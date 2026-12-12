@@ -137,7 +137,7 @@ const config={apiKey:"AIzaSyCZt_8RUuoGWoZ0oB7wXxGAZIb5M5N_aKw",authDomain:"bombo
 const base='https://www.gstatic.com/firebasejs/11.10.0/';
 let a,f,auth,db,uid=null,started=false,booting=false,closing=false,failed=false;
 const keys=['ordr2331.save.v1','ordr2331.save.v1.auto'],cache=new Map(),revs=new Map(),counts=new Map(),tails=new Map();
-const limit=6*1024*1024,chunk=384*1024;
+const limit=6*1024*1024,chunk=384*1024;const pendingAuto=()=>`bb:${uid}:ordr:pending-auto`;let pendingRaw=null,autoBusy=false,autoConflict=false;function backupAuto(raw){pendingRaw=raw;try{localStorage.setItem(pendingAuto(),JSON.stringify({revision:revs.get(keys[1]),raw}))}catch(e){console.error(e)}}
 const slot=k=>{if(!keys.includes(k))throw Error('저장 슬롯 오류');return k===keys[0]?'ordr-manual':'ordr-auto'};
 const ref=(id,u=uid)=>f.doc(db,'users',u,'saves',id);
 const panel=document.createElement('div');panel.style.cssText='position:fixed;right:8px;bottom:8px;z-index:99999;background:#182235ee;color:white;border:1px solid #64748b;border-radius:8px;padding:5px;font:11px system-ui;display:flex;align-items:center;gap:6px';
@@ -160,6 +160,7 @@ async function persist(k,raw,u){check(u);const p=rawCheck(raw),bytes=new TextEnc
  tx.set(ref(id,u),{revision:next,chunks:n,savedAt:p.savedAt,updatedAt:f.serverTimestamp()});});
  revs.set(k,next);counts.set(k,n);cache.set(k,raw);
 }
+async function flushAuto(){if(!pendingRaw||autoBusy||autoConflict||!navigator.onLine)return;autoBusy=true;const raw=pendingRaw;try{await enqueue(keys[1],raw);if(pendingRaw===raw){pendingRaw=null;try{localStorage.removeItem(pendingAuto())}catch(e){console.error(e)}}else backupAuto(pendingRaw)}catch(e){if(e.message.includes('다른 기기'))autoConflict=true;status.textContent=autoConflict?'⚠ 다른 기기 저장 충돌':'⚠ 자동 저장 실패 · 재시도'}finally{autoBusy=false}}
 function enqueue(k,raw){const u=uid;check(u);status.textContent='☁ 저장 중…';const task=(tails.get(k)||Promise.resolve()).catch(()=>{}).then(()=>persist(k,raw,u));tails.set(k,task);task.then(()=>{status.textContent='☁ 저장 완료 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});status.title=''},e=>{console.error(e);status.textContent='⚠ 저장 실패';status.title=e.message}).finally(()=>{if(tails.get(k)===task)tails.delete(k);if(tails.size)status.textContent='☁ 저장 중…'});return task}
 async function launch(user){if(booting||started||failed)return;booting=true;uid=user.uid;login.hidden=true;msg.textContent='계정 저장 확인 중…';
  try{for(const k of keys)await read(k);check(uid);
@@ -167,14 +168,15 @@ async function launch(user){if(booting||started||failed)return;booting=true;uid=
  check(uid);
  for(const k of keys){if(cache.has(k))continue;let old;try{old=localStorage.getItem(k);if(old)parse917(old)}catch(_){continue}if(old&&confirm('이 브라우저의 기존 '+(k===keys[0]?'수동':'자동')+' 저장을 '+(user.email||'현재 계정')+'에 복사할까요?'))await enqueue(k,old)}
  read917=k=>cache.get(k)||null;
- write917=k=>{const raw=pack917();if(!closing&&auth.currentUser?.uid===uid)enqueue(k,raw);return raw};
+ write917=k=>{const raw=pack917();if(!closing&&auth.currentUser?.uid===uid){if(k===keys[1]){backupAuto(raw);flushAuto();if(!navigator.onLine)status.textContent='☁ 오프라인 · 로컬 백업'}else enqueue(k,raw)}return raw};
  saveAction917=async k=>{try{if(read917(k)&&!confirm('기존 클라우드 저장을 덮어쓸까요?'))return;await enqueue(k,pack917());notice('클라우드 저장 완료');openSave917()}catch(e){alert('저장 실패: '+e.message)}};
  const oldLoad=load917;load917=function(raw){const r=oldLoad(raw);autoSave917=true;lastAuto917=performance.now();return r};
  const oldRestart=restart;restart=function(){const r=oldRestart();autoSave917=true;lastAuto917=performance.now();return r};
  const oldMenu=openSave917;openSave917=function(){oldMenu();const b=document.getElementById('abilityBody');if(b){const ps=b.querySelectorAll('p.muted');for(const p of ps)if(p.textContent.includes('자동 저장은 기본 OFF'))p.textContent='Google 계정별 클라우드 저장 · 자동 저장 기본 ON · 저장 완료 표시 확인';}};
- const newest=[...cache.values()].sort((x,y)=>rawCheck(y).savedAt-rawCheck(x).savedAt)[0];if(newest)load917(newest);
- autoSave917=true;lastAuto917=performance.now();
- account.title=user.email||'Google 계정';account.onclick=async()=>{if(closing||!confirm((user.email||'Google 계정')+'\n저장 후 로그아웃할까요?'))return;closing=true;account.disabled=true;try{if(!ended&&phase!=='ready')await enqueue(keys[1],pack917());await Promise.all([...tails.values()]);await a.signOut(auth);location.reload()}catch(e){closing=false;account.disabled=false;alert('저장 또는 로그아웃 실패: '+e.message)}};
+ let recovered=null;try{const p=JSON.parse(localStorage.getItem(pendingAuto())||'null');if(p){rawCheck(p.raw);if(p.raw===cache.get(keys[1]))localStorage.removeItem(pendingAuto());else if(p.revision===revs.get(keys[1])){pendingRaw=p.raw;recovered=p.raw}else{autoConflict=true;throw Error('다른 기기의 저장과 로컬 백업 충돌: 기존 백업 보존 중')}}}catch(e){throw e}
+ const newest=[...cache.values(),...(recovered?[recovered]:[])].sort((x,y)=>rawCheck(y).savedAt-rawCheck(x).savedAt)[0];if(newest)load917(newest);
+ autoSave917=true;lastAuto917=performance.now();setInterval(()=>{if(!closing&&autoSave917&&!ended&&phase!=='ready'&&performance.now()-lastAuto917>=30000){try{write917(keys[1]);lastAuto917=performance.now()}catch(e){console.error(e)}}flushAuto()},5000);window.addEventListener('online',flushAuto);if(recovered)flushAuto();
+ account.title=user.email||'Google 계정';account.onclick=async()=>{if(closing||!confirm((user.email||'Google 계정')+'\n저장 후 로그아웃할까요?'))return;closing=true;account.disabled=true;try{if(!ended&&phase!=='ready')backupAuto(pack917());await Promise.all([...tails.values()]);if(pendingRaw){await enqueue(keys[1],pendingRaw);pendingRaw=null;localStorage.removeItem(pendingAuto())}await a.signOut(auth);location.reload()}catch(e){closing=false;account.disabled=false;alert('저장 또는 로그아웃 실패: '+e.message)}};
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!closing&&autoSave917&&!ended&&phase!=='ready'&&auth.currentUser?.uid===uid){try{write917(keys[1]);lastAuto917=performance.now()}catch(e){console.error(e)}}});
  window.addEventListener('beforeunload',e=>{if(tails.size){e.preventDefault();e.returnValue=''}});
  original.forEach(x=>x.inert=false);document.body.append(panel);gate.remove();started=true;status.textContent=newest?'☁ 저장 복원 완료':'☁ 클라우드 연결';
