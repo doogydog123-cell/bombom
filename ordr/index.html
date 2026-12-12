@@ -125,5 +125,64 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <script src="./assets/textures-01.js"></script>
 <script src="./assets/textures-02.js"></script>
 <script src="./assets/audio.js"></script>
-<script src="./game.js"></script>
+<script type="module">
+const gate=document.createElement('div');
+gate.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#101827;color:white;display:grid;place-items:center;text-align:center;font:16px system-ui;padding:20px';
+gate.innerHTML='<section style="width:min(360px,100%);background:#202d42;padding:24px;border-radius:16px;box-sizing:border-box"><h1>원랜디</h1><p id="cloudMessage">로그인 확인 중…</p><button id="cloudLogin" hidden style="padding:14px;width:100%;background:white;color:#222;border:0;border-radius:8px;font-weight:bold">Google 계정으로 로그인</button><button id="cloudRetry" hidden style="padding:10px;margin-top:10px">다시 시도</button></section>';
+document.body.append(gate);
+const msg=gate.querySelector('#cloudMessage'),login=gate.querySelector('#cloudLogin'),retry=gate.querySelector('#cloudRetry');
+const original=[...document.body.children].filter(x=>x!==gate&&x.tagName!=='SCRIPT');original.forEach(x=>x.inert=true);
+retry.onclick=()=>location.reload();
+const config={apiKey:"AIzaSyCZt_8RUuoGWoZ0oB7wXxGAZIb5M5N_aKw",authDomain:"bombom-games.firebaseapp.com",projectId:"bombom-games",storageBucket:"bombom-games.firebasestorage.app",messagingSenderId:"906260317001",appId:"1:906260317001:web:e289435785ec4ec0c55098"};
+const base='https://www.gstatic.com/firebasejs/11.10.0/';
+let a,f,auth,db,uid=null,started=false,booting=false,closing=false,failed=false;
+const keys=['ordr2331.save.v1','ordr2331.save.v1.auto'],cache=new Map(),revs=new Map(),counts=new Map(),tails=new Map();
+const limit=6*1024*1024,chunk=384*1024;
+const slot=k=>{if(!keys.includes(k))throw Error('저장 슬롯 오류');return k===keys[0]?'ordr-manual':'ordr-auto'};
+const ref=(id,u=uid)=>f.doc(db,'users',u,'saves',id);
+const panel=document.createElement('div');panel.style.cssText='position:fixed;right:8px;bottom:8px;z-index:99999;background:#182235ee;color:white;border:1px solid #64748b;border-radius:8px;padding:5px;font:11px system-ui;display:flex;align-items:center;gap:6px';
+const status=document.createElement('span');status.setAttribute('role','status');const account=document.createElement('button');account.textContent='계정 / 로그아웃';account.style.cssText='background:#334155;color:white;border:1px solid #94a3b8;border-radius:5px;padding:5px;font:inherit';panel.append(status,account);
+function report(e){console.error(e);msg.textContent='연결 오류: '+(e.code||e.message);retry.hidden=false;failed=true}
+function check(u){if(!u||auth.currentUser?.uid!==u||uid!==u)throw Error('계정 변경: 새로고침 필요')}
+function rawCheck(raw){const p=JSON.parse(raw);if(p.format!=='ORDR-2.331-web-save'||p.schema!==1||!Number.isFinite(p.savedAt))throw Error('저장 형식 오류');return p}
+async function read(k){const id=slot(k),m=await f.getDocFromServer(ref(id));if(!m.exists()){revs.set(k,0);counts.set(k,0);return}
+ const d=m.data();if(!Number.isSafeInteger(d.revision)||d.revision<1||!Number.isInteger(d.chunks)||d.chunks<1||d.chunks>16)throw Error('저장 정보 오류');
+ const parts=await Promise.all(Array.from({length:d.chunks},(_,i)=>f.getDocFromServer(ref(id+'-part-'+i))));
+ const arrays=parts.map(p=>{const v=p.data();if(v?.revision!==d.revision||!v.bytes?.toUint8Array)throw Error('저장 변경 감지: 다시 접속하세요');return v.bytes.toUint8Array()});
+ const n=arrays.reduce((n,x)=>n+x.length,0);if(n>limit)throw Error('저장 용량 초과');const bytes=new Uint8Array(n);let offset=0;for(const x of arrays){bytes.set(x,offset);offset+=x.length}
+ const raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes);rawCheck(raw);cache.set(k,raw);revs.set(k,d.revision);counts.set(k,d.chunks);
+}
+async function persist(k,raw,u){check(u);const p=rawCheck(raw),bytes=new TextEncoder().encode(raw);if(bytes.length>limit)throw Error('클라우드 저장 6MB 초과: JSON 내보내기를 이용하세요');
+ const id=slot(k),n=Math.ceil(bytes.length/chunk),expected=revs.get(k),next=expected+1;
+ await f.runTransaction(db,async tx=>{check(u);const m=await tx.get(ref(id,u));if((m.exists()?m.data().revision:0)!==expected)throw Error('다른 기기의 새 저장 발견: JSON 백업 후 새로고침하세요');
+ for(let i=0;i<n;i++)tx.set(ref(id+'-part-'+i,u),{revision:next,bytes:f.Bytes.fromUint8Array(bytes.slice(i*chunk,(i+1)*chunk))});
+ for(let i=n;i<(counts.get(k)||0);i++)tx.delete(ref(id+'-part-'+i,u));
+ tx.set(ref(id,u),{revision:next,chunks:n,savedAt:p.savedAt,updatedAt:f.serverTimestamp()});});
+ revs.set(k,next);counts.set(k,n);cache.set(k,raw);
+}
+function enqueue(k,raw){const u=uid;check(u);status.textContent='☁ 저장 중…';const task=(tails.get(k)||Promise.resolve()).catch(()=>{}).then(()=>persist(k,raw,u));tails.set(k,task);task.then(()=>{status.textContent='☁ 저장 완료 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});status.title=''},e=>{console.error(e);status.textContent='⚠ 저장 실패';status.title=e.message}).finally(()=>{if(tails.get(k)===task)tails.delete(k);if(tails.size)status.textContent='☁ 저장 중…'});return task}
+async function launch(user){if(booting||started||failed)return;booting=true;uid=user.uid;login.hidden=true;msg.textContent='계정 저장 확인 중…';
+ try{for(const k of keys)await read(k);check(uid);
+ await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./game.js';s.onload=resolve;s.onerror=()=>reject(Error('게임 코드 로딩 실패'));document.body.append(s)});
+ check(uid);
+ for(const k of keys){if(cache.has(k))continue;let old;try{old=localStorage.getItem(k);if(old)parse917(old)}catch(_){continue}if(old&&confirm('이 브라우저의 기존 '+(k===keys[0]?'수동':'자동')+' 저장을 '+(user.email||'현재 계정')+'에 복사할까요?'))await enqueue(k,old)}
+ read917=k=>cache.get(k)||null;
+ write917=k=>{const raw=pack917();if(!closing&&auth.currentUser?.uid===uid)enqueue(k,raw);return raw};
+ saveAction917=async k=>{try{if(read917(k)&&!confirm('기존 클라우드 저장을 덮어쓸까요?'))return;await enqueue(k,pack917());notice('클라우드 저장 완료');openSave917()}catch(e){alert('저장 실패: '+e.message)}};
+ const oldLoad=load917;load917=function(raw){const r=oldLoad(raw);autoSave917=true;lastAuto917=performance.now();return r};
+ const oldRestart=restart;restart=function(){const r=oldRestart();autoSave917=true;lastAuto917=performance.now();return r};
+ const oldMenu=openSave917;openSave917=function(){oldMenu();const b=document.getElementById('abilityBody');if(b){const ps=b.querySelectorAll('p.muted');for(const p of ps)if(p.textContent.includes('자동 저장은 기본 OFF'))p.textContent='Google 계정별 클라우드 저장 · 자동 저장 기본 ON · 저장 완료 표시 확인';}};
+ const newest=[...cache.values()].sort((x,y)=>rawCheck(y).savedAt-rawCheck(x).savedAt)[0];if(newest)load917(newest);
+ autoSave917=true;lastAuto917=performance.now();
+ account.title=user.email||'Google 계정';account.onclick=async()=>{if(closing||!confirm((user.email||'Google 계정')+'\n저장 후 로그아웃할까요?'))return;closing=true;account.disabled=true;try{if(!ended&&phase!=='ready')await enqueue(keys[1],pack917());await Promise.all([...tails.values()]);await a.signOut(auth);location.reload()}catch(e){closing=false;account.disabled=false;alert('저장 또는 로그아웃 실패: '+e.message)}};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&!closing&&autoSave917&&!ended&&phase!=='ready'&&auth.currentUser?.uid===uid){try{write917(keys[1]);lastAuto917=performance.now()}catch(e){console.error(e)}}});
+ window.addEventListener('beforeunload',e=>{if(tails.size){e.preventDefault();e.returnValue=''}});
+ original.forEach(x=>x.inert=false);document.body.append(panel);gate.remove();started=true;status.textContent=newest?'☁ 저장 복원 완료':'☁ 클라우드 연결';
+ }catch(e){report(e)}finally{booting=false}}
+try{const [app,aa,ff]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);a=aa;f=ff;const instance=app.initializeApp(config);auth=a.getAuth(instance);db=f.getFirestore(instance);await a.setPersistence(auth,a.browserLocalPersistence);const provider=new a.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
+ login.onclick=async()=>{login.disabled=true;msg.textContent='Google 로그인 중…';try{await a.signInWithPopup(auth,provider)}catch(e){msg.textContent='로그인 실패: '+(e.code||e.message);login.disabled=false;retry.hidden=false}};
+ a.onAuthStateChanged(auth,user=>{if(started&&user?.uid!==uid){location.reload();return}if(user)launch(user);else if(!booting&&!started&&!failed){msg.textContent='Google 계정으로 로그인하면 게임을 시작할 수 있습니다.';login.hidden=false;login.disabled=false}},report);
+}catch(e){report(e)}
+
+</script>
 </body></html>
