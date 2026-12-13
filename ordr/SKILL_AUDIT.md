@@ -1,24 +1,15 @@
-# ORDR v0.9.76 — ID inventory audit
+# ORDR v0.9.77 — ID inventory audit
 
-Unique skill IDs: 814; code text hits: 802; missing text IDs: 12. Traits: 60; missing text IDs: 7. Text presence is not implementation or functional validation.
+Unique skill IDs: 814; code text hits: 811; missing text IDs: 3. Traits: 60; missing text IDs: 1. Text presence is not implementation or functional validation.
 
 ## Unregistered traits
 
-- A0KL 특성강화 :: 수련
-- A0RS 특성강화 :: 해왕류의 지배자
-- A129 특성강화 :: 열매 각성
-- A04X 특성강화 :: 제르마 블랙
-- A14U 특성강화 :: PUNK-006
 - A130 특성강화 :: 리턴 쇼크
-- A0T3 특성강화 :: 대함대
 
 ## Unregistered non-trait IDs
 
-- A0JI 루키 — 해군의 홍일점
 - A14N 펑크 레코드 — 세계 최고의 과학자
-- A0VA 대식가 — 일그러진 미래
 - A0LQ 경단먹이기(Q) — 오타마 - 특수
-- A1B9 와노쿠니의 혼(D) — 시모츠키 류마 - 영원
 
 ## v0.9.71 verified scope
 
@@ -43,3 +34,7 @@ Iceberg six ship choices, 5-second cast and one-use state; Foxy eligible target 
 ## v0.9.76 verified scope
 
 Twelve trait gates with functional effects: Zeus, Franky general, Blackbeard, Sabo, Jinbe, plant shop, Kizaru, Rayleigh, Crocodile, Redfield, Tesoro, King. Local 2.331 extracted values take precedence; missing mechanics supplemented from ordsearch.net public character descriptions (version not guaranteed identical). Cross-version values, Sabo field tick cadence, Rayleigh loot, upgraded models and hero attributes remain partial. Source URLs: https://ordsearch.net/characters?query=%ED%82%B9 ; https://ordsearch.net/characters?query=%ED%82%A4%EC%9E%90%EB%A3%A8%EC%B4%88%EC%9B%94 ; https://ordsearch.net/iframe/character/198 ; https://ordsearch.net/iframe/character/204 ; https://ordsearch.net/characters/214 ; https://ordsearch.net/iframe/character/216 ; https://ordsearch.net/characters?query=%ED%81%AC%EB%A1%9C%EC%BB%A4%EB%8B%A4%EC%9D%BC%EC%A0%9C%ED%95%9C . Isolated assertions 29/29. Browser/Firebase testing remains pending.
+
+## v0.9.77 verified scope
+
+Tashigi training, provisional hero XP and growth, Shirahoshi level gates, Lucci awakened finger, Sanji trait buffs, Shiki fleet and ship consumption, Ryuma three craft synergies, York proxy attacks, Bonney meal. Public references: https://ordr.kr/character/TR27 ; https://ordsearch.net/characters/250 ; https://ordsearch.net/iframe/character/190 ; https://ordsearch.net/characters/371 ; https://ordsearch.net/characters?query=%EC%99%80%EB%85%B8%EC%BF%A0%EB%8B%88 ; https://ordsearch.net/characters?query=%ED%95%B4%EC%A0%81%EC%84%A0+%ED%9E%88%EB%93%A0 ; https://ordsearch.net/characters/200 . Original XP/stat formula, Bonney health consumption/rate, intermediate fleet tier, independent York/ship model, some form stats and Wano synergies remain provisional. A130 Return Shock, A14N satellite purchase, A0LQ multiplayer transfer intentionally not faked. Isolated assertions 29/29. Browser/Firebase not tested.
