@@ -1,3 +1,4 @@
+import {sharedName,claimName} from '../shared-nickname.js?v=1';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFirestore,doc,collection,getDocFromServer,getDocs,query,orderBy,limit,where,getCountFromServer,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
@@ -47,12 +48,11 @@ async function restore(u){
   if(pending.revision===revision&&pending.progress.cleared>=state.cleared){state=clone(pending.progress);nickname=nickname|| (validName(pending.nickname)?pending.nickname:'');dirty=JSON.stringify(state)!==JSON.stringify(saved)||!hasSave;}
   else if(JSON.stringify(pending.progress)!==JSON.stringify(state)){if(!confirm('다른 기기 저장이 더 최신입니다. 미전송 기록을 별도 백업하고 서버 기록으로 계속할까요?'))throw Error('저장 충돌 · 백업 유지');localStorage.setItem(key()+':conflict:'+Date.now(),raw);localStorage.removeItem(key());}
  }
- try{const r=(await getDocFromServer(rankRef())).data();if(validRank(r)){rankAck=r.rankKey;nickname=r.nickname;}}catch{}
- if(!validName(nickname)){try{const r=(await getDocFromServer(doc(db,'minesweeperRankings',u.uid))).data();if(validName(r?.nickname))nickname=r.nickname;}catch{}}
+ const common=await sharedName(db,u.uid);const r=(await getDocFromServer(rankRef())).data();if(validRank(r)){rankAck=r.rankKey;nickname=r.nickname;}else if(validName(common)){nickname=common;}else if(validName(nickname)){nickname=await claimName(db,u.uid,nickname);}
  if(auth.currentUser?.uid!==u.uid)return;
  if(validName(nickname))start();else{$('olGateMsg').textContent='랭킹에 공개할 닉네임을 정해주세요. (한글·영문·숫자 1~8자)';$('olNameForm').hidden=false;$('olName').focus();}
 }
-$('olNameForm').onsubmit=e=>{e.preventDefault();if(!user||active)return;const n=$('olName').value.trim().normalize('NFC');if(!validName(n)){$('olGateMsg').textContent='한글·영문·숫자 1~8자로 입력하세요.';return;}nickname=n;dirty=true;start();};
+$('olNameForm').onsubmit=async e=>{e.preventDefault();if(!user||active)return;const n=$('olName').value.trim().normalize('NFC');if(!validName(n)){$('olGateMsg').textContent='한글·영문·숫자 1~8자로 입력하세요.';return;}try{nickname=await claimName(db,user.uid,n);dirty=true;start();}catch(err){$('olGateMsg').textContent='닉네임 저장 실패: '+(err.code||err.message);}};
 $('olRetry').onclick=()=>location.reload();
 onAuthStateChanged(auth,async u=>{if(!u){active=false;location.replace('../index.html');return;}if(user){if(user.uid!==u.uid){active=false;location.reload()}return;}user=u;try{await restore(u)}catch(e){console.error(e);fail('계정 저장을 불러오지 못했습니다: '+(e.code||e.message));}},()=>fail('로그인 확인 실패 · 메인에서 다시 로그인해주세요.'));
 async function loadRanking(){
