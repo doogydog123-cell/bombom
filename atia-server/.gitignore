@@ -1,0 +1,7 @@
+.env
+.env.*
+*.sqlite3
+*.pem
+*credentials*.json
+*service-account*.json
+__pycache__/

@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: atia-engine
+    runtime: docker
+    plan: starter
+    numInstances: 1
+    healthCheckPath: /healthz
+    envVars:
+      - key: ATIA_MODE
+        value: firebase
+      - key: HOST
+        value: 0.0.0.0
+      - key: FIREBASE_PROJECT_ID
+        value: bombom-games
+      - key: FIREBASE_WEB_CONFIG
+        sync: false
+      - key: ATIA_PUBLIC_ORIGIN
+        sync: false
+      - key: ATIA_ALLOWED_ORIGIN
+        value: https://doogydog123-cell.github.io
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        value: /etc/secrets/firebase-admin.json

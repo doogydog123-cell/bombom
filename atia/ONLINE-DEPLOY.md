@@ -1,12 +1,7 @@
-# AtiaWorld online engine 0.2.0
-현재 상태: 공개 서버용 엔진 패키지 준비, 호스팅 미실시. 기존 웹 체험판 0.1.9는 그대로 운영한다.
+# AtiaWorld online engine 0.2.1
 
-- 서버는 Python aiohttp/WebSocket, 단일 인스턴스, Firebase Admin 인증 및 Firestore 저장을 사용한다.
-- 배포용 ZIP(별도 전달)의 Dockerfile을 사용한다. 이 저장소에는 아직 서버 소스 및 ZIP 자체가 없다.
-- 원본 SCX 추출 리소스는 공개 배포 패키지에 포함하지 않는다. 시험 데이터와 자체 그래픽을 사용한다.
-- 호스트에 ATIA_MODE=firebase, FIREBASE_PROJECT_ID=bombom-games, FIREBASE_WEB_CONFIG, ATIA_PUBLIC_ORIGIN(실제 HTTPS origin, 끝 슬래시 없음), ATIA_ALLOWED_ORIGIN=https://doogydog123-cell.github.io, HOST=0.0.0.0을 지정한다.
-- Firebase Admin 자격증명은 호스팅 서비스의 비밀 저장소 또는 ADC로 설정한다. 키 파일을 GitHub에 올리지 않는다.
-- Firebase Authentication 승인 도메인에 실제 호스트를 추가한다.
-- /healthz 및 /config를 검사하고 실제 Google 계정 2개로 동시 접속, 저장, 재접속을 검증한다.
-- 검증 이후에만 server.json의 enabled를 true로 바꾸고 실제 HTTPS origin을 설정한다. 현재 false를 유지한다.
-- 10개 로컬 HTTP/WebSocket 검사 통과(모의 인증/저장). 실 Firebase, 실제 호스팅, 인터넷 및 브라우저 검증 미완료. Docker 실제 빌드 미실시.
+서버 소스는 같은 저장소의 `atia-server/`에 있습니다. Render Web Service의 Git repository를 bombom, branch를 main, root directory를 atia-server, runtime을 Docker로 지정합니다. 단일 인스턴스만 지원합니다. 요금제 및 비용은 호스팅 계정에서 확인 후 결정합니다. 실제 호스팅은 아직 개설하지 않았습니다.
+
+환경 변수: ATIA_MODE=firebase, FIREBASE_PROJECT_ID=bombom-games, FIREBASE_WEB_CONFIG(기존 웹 앱 공개 설정), ATIA_PUBLIC_ORIGIN(실제 HTTPS origin, 끝 슬래시 없음), ATIA_ALLOWED_ORIGIN=https://doogydog123-cell.github.io, HOST=0.0.0.0. PORT는 호스트 제공 값. Firebase Admin 자격증명은 안전한 호스트 비밀 저장소 또는 ADC를 사용하고 키를 GitHub에 올리지 않습니다. Firebase Authentication 승인 도메인에 실제 호스트를 추가합니다.
+
+/healthz는 프로세스 생존 검사, /readyz는 Firestore 읽기 준비 상태 검사, /config는 모드와 버전 확인용입니다. 10개 기존 및 12개 신규 실제 로컬 WebSocket 검사 통과(모의 인증 및 메모리/SQLite 저장). 실계정 인증, 실제 Firestore, Docker 빌드, 인터넷 접속, 호스팅 부하 테스트 미완료. 실제 계정 2개로 동시 접속, 저장, 재접속을 검증한 뒤에만 server.json을 활성화합니다. 기존 싱글 체험판은 그대로 유지합니다. 원본 SCX 리소스 미포함.
