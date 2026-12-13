@@ -368,6 +368,7 @@ html.touchUI #mobModeHint{border-radius:6px}
 .rewardCardText5 small{display:block;color:#d7d9cf;font-size:11px;margin-top:2px;line-height:1.3;overflow-wrap:anywhere}
 .rewardCTA5{background:#efd28b;color:#3c2a10;border-radius:4px;font-size:11px;font-weight:800;padding:6px 8px;white-space:nowrap}
 .rewardCard5.info .rewardCTA5{background:#badade;color:#193a44}
+@media(min-width:1100px) and (max-width:1450px){html:not(.touchUI) body>header .right button{font-size:11px;padding:4px 5px}html:not(.touchUI) body>header .stat{padding:4px 5px}html:not(.touchUI) body>header{gap:4px}}
 html.touchUI #mobReward[data-reward5="claim"]{min-height:44px;padding:15px 3px 4px!important;font-size:11px;line-height:1.1}
 html.touchUI #mobReward[data-reward5="claim"]::after{top:1px;right:3px;height:14px;font-size:9px}
 html.touchUI #uxSideQuick4 button[data-reward5="claim"]{white-space:normal;line-height:1.15}
@@ -419,8 +420,8 @@ function installReward5(){
   const txt=n>0?label:quiet;if(b.textContent!==txt||b.childElementCount)b.textContent=txt;
   const badge=n>0&&!info?String(n):'';
   if((b.dataset.rewardCount5||'')!==badge)b.dataset.rewardCount5=badge;
-  if(newly&&n>0){b.classList.remove('rewardNew5');void b.offsetWidth;b.classList.add('rewardNew5')}
-  if(!n)b.classList.remove('rewardNew5');
+  if(newly&&n>0&&!info){b.classList.remove('rewardNew5');void b.offsetWidth;b.classList.add('rewardNew5')}
+  if(!n||info)b.classList.remove('rewardNew5');
   b.classList.remove('rewardReady','readyNotice');
   if(b.id==='mobReward')b.classList.remove('available');
   b.setAttribute('aria-label',txt+(badge?' · '+badge+(b.id==='progressBtn'||b.id==='mobReward'?'종류':'개'):''));
@@ -432,7 +433,7 @@ function installReward5(){
   for(const id of ['storyBtn','uxStory4'])mark(el(id),s.story,'스토리 수령!',id==='storyBtn'?'스토리 보상':'스토리',false,inc('story'));
   for(const id of ['adventureBtn','uxDig4'])mark(el(id),s.dig||s.items,s.dig?'발굴 가능!':'아이템 사용!',id==='adventureBtn'?'미션·발굴':'발굴',false,inc('dig')||inc('items'));
   mark(el('uxQuest4'),s.record,'새 기록 확인!','퀘스트',true,inc('record'));
-  mark(el('logBtn'),s.record||s.nav||s.special,s.special?'특수 위습 사용!':s.nav?'항법 선택!':'새 기록 확인!','기록지침',!s.special,inc('special')||inc('record')||inc('nav'));
+  mark(el('logBtn'),s.special||s.record||s.nav,s.special?'특수 위습 사용!':s.nav?'항법 선택!':'새 기록 확인!','기록지침',!s.special,inc('special')||inc('record')||inc('nav'));
   // Count is the number of available categories; individual quantities remain on their own cards.
   if(animate&&prev&&performance.now()-lastToast>1800){
    const gained=keys5.filter(x=>inc(x)&&x!=='items');
@@ -470,6 +471,9 @@ function installReward5(){
  const progressBefore=openProgress097;
  openProgress097=function(){const r=progressBefore();cards(el('abilityBody'),snapshot());return r};
  el('progressBtn').onclick=el('mobReward').onclick=openProgress097;
+ el('adventureBtn').onclick=()=>{const s=snapshot();closeModal097();openAdventure(s.dig?'dig':s.items?'items':'mission')};
+ el('uxDig4').onclick=()=>{const s=snapshot();closeModal097();openAdventure(s.dig?'dig':s.items?'items':'dig')};
+ const logClick=el('logBtn').onclick;el('logBtn').onclick=function(event){if(event?.isTrusted){const s=snapshot();if(s.special)logTab='special';else if(s.nav)logTab='nav';else if(s.record)logTab='quest'}const r=logClick.call(this,event);refresh(false);return r};
  const storyBefore=refreshStory;
  refreshStory=function(force=false){const r=storyBefore(force);try{if(!el('storyPanel').hidden)for(const b of el('storyRewards').querySelectorAll('button')){const good=!b.disabled&&/^(선택 소환|쿠마 소환|소환)$/.test(b.textContent.trim());if(good)b.classList.add('rewardAction5');else b.classList.remove('rewardAction5')}}catch(_){}return r};
  function decorateBody(which){
