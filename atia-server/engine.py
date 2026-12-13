@@ -6,11 +6,11 @@ BASE=Path(__file__).resolve().parent
 CAT=json.loads((BASE/'data/content_catalog.json').read_text(encoding='utf-8'))
 ITEMS=growth.catalog(CAT)
 PUBLIC_FIXTURES=CAT.get("public_fixtures") is True
-VERSION="0.2.1"
+VERSION="0.2.2"
 CLASSES=[x['class_label'] for x in CAT['class_skill_candidates']]
 # All combat numbers are isolated synthetic fixtures, NOT recovered original values.
 W,H=960,560
-CAP=6; TICK=.05; GRACE=30; ATTACK_RANGE=120; SPEED=170
+CAP=6; TICK=.10; GRACE=30; ATTACK_RANGE=120; SPEED=170
 class Reject(Exception): pass
 
 def fresh(job):
@@ -67,7 +67,7 @@ class Player:
         self.storage_uid=uid+":world-test" if room.world else uid
         if room.world: growth.migrate(c)
         self.path=[]; self.path_goal=None; self.mp=100.; self.skill_until=0.; self.skill_serial=0; self.e_until=0.; self.guard_until=0.; self.potion_until=0.
-        self.id=uuid.uuid4().hex[:10]; self.ws=None; self.target=None; self.attack_target=None; self.last_attack=-100.; self.until=0; self.last_seq=0; self.hp=100; self.respawn=0; self.attack_serial=0; self.attack_point=None
+        self.id=uuid.uuid4().hex[:10]; self.ws=None; self.target=None; self.attack_target=None; self.last_attack=-100.; self.until=0; self.last_seq=0; self.hp=100; self.respawn=0; self.attack_serial=0; self.attack_point=None; self.compact=False; self.last_snapshot=None; self.snapshot_ready=False
     def build(self):
         return growth.view(self.c,ITEMS) if self.room.world else dict(attack=20,spell=30,defense=0,maxHp=100,maxMp=100)
     def public(self): return dict(maxHp=self.build()['maxHp'],maxMp=self.build()['maxMp'],id=self.id,job=self.c['job'],x=round(self.c['x'],2),y=round(self.c['y'],2),online=self.ws is not None,hp=self.hp,attackTarget=self.attack_target,attackSerial=self.attack_serial,attackPoint=self.attack_point,mp=round(self.mp,1),skillSerial=self.skill_serial)
@@ -81,10 +81,30 @@ class Room:
             for k,n,x,y,h,b in world.EXTRA_MONSTERS:
                 self.monsters[k]=dict(id=k,name=n,x=x,y=y,hp=h,maxHp=h,respawn=0,boss=b,hitSerial=0,lastDamage=0,last_hit=0,homeX=x,homeY=y,ai='idle')
     def snapshot(self,p):
-        return dict(type='state',room=self.name,world=self.world,worldSize=[world.SIZE,world.SIZE] if self.world else [W,H],npc=list(self.npc),walls=world.WALLS if self.world else [],regions=world.REGIONS if self.world else [],tileSize=world.TILE_SIZE,sourceTiles=0 if PUBLIC_FIXTURES else world.SOURCE_TILES,skillReady=max(0,round(p.skill_until-time.monotonic(),2)),extraSkill=skills.E[p.c['job']] if self.world else None,extraReady=max(0,round(p.e_until-time.monotonic(),2)),guardReady=max(0,round(p.guard_until-time.monotonic(),2)),shop=growth.shop(p.c['job'],ITEMS) if self.world else [],potionReady=max(0,round(p.potion_until-time.monotonic(),2)),tick=self.tick,you=p.id,players=[v.public() for v in self.players.values()],monsters=[{k:v for k,v in m.items() if k not in ('last_hit','homeX','homeY','respawn')} for m in self.monsters.values()],drops=[dict(id=d['id'],x=d['x'],y=d['y'],name=d['name'],mine=d['owner']==p.id) for d in self.drops.values()],personal=copy.deepcopy(p.c),growth=p.build() if self.world else None)
+        return dict(type='state',room=self.name,world=self.world,worldSize=[world.SIZE,world.SIZE] if self.world else [W,H],npc=list(self.npc),walls=world.WALLS if self.world else [],regions=world.REGIONS if self.world else [],tileSize=world.TILE_SIZE,sourceTiles=0 if PUBLIC_FIXTURES else world.SOURCE_TILES,skillReady=max(0,round(p.skill_until-time.monotonic(),2)),extraSkill=skills.E[p.c['job']] if self.world else None,extraReady=max(0,round(p.e_until-time.monotonic(),2)),guardReady=max(0,round(p.guard_until-time.monotonic(),2)),shop=growth.shop(p.c['job'],ITEMS) if self.world else [],potionReady=max(0,round(p.potion_until-time.monotonic(),2)),tick=self.tick,you=p.id,players=[v.public() for v in self.players.values()],monsters=[{k:v for k,v in m.items() if k not in ('last_hit','homeX','homeY','respawn','route_path','route_goal','route_at')} for m in self.monsters.values()],drops=[dict(id=d['id'],x=d['x'],y=d['y'],name=d['name'],mine=d['owner']==p.id) for d in self.drops.values()],personal=copy.deepcopy(p.c),growth=p.build() if self.world else None)
 class Engine:
-    def __init__(self,store,mode='local',verify=None): self.store=store; self.mode=mode; self.verify=verify; self.rooms={}; self.active={}; self.tokens={}; self.lock=asyncio.Lock(); self.task=None; self.stopping=False; self.world_enabled=mode=='local' or PUBLIC_FIXTURES
-    async def save(self,p): await asyncio.to_thread(self.store.save,p.storage_uid,p.slot,p.c) if self.mode=='firebase' else self.store.save(p.storage_uid,p.slot,p.c)
+    def __init__(self,store,mode='local',verify=None): self.store=store; self.mode=mode; self.verify=verify; self.rooms={}; self.active={}; self.tokens={}; self.lock=asyncio.Lock(); self.task=None; self.stopping=False; self.world_enabled=mode=='local' or PUBLIC_FIXTURES; self.last_tick_ms=0.; self.last_save_ms=0.
+    async def save(self,p):
+        start=time.monotonic()
+        try:
+            if self.mode=='firebase': await asyncio.to_thread(self.store.save,p.storage_uid,p.slot,p.c)
+            else: self.store.save(p.storage_uid,p.slot,p.c)
+        finally: self.last_save_ms=round((time.monotonic()-start)*1000,1)
+    def packet(self,p,full=False):
+        snap=p.room.snapshot(p)
+        snap['perf']={'tickMs':self.last_tick_ms,'saveMs':self.last_save_ms,'intervalMs':round(TICK*1000)}
+        if not p.compact:return snap
+        prev=p.last_snapshot
+        p.last_snapshot=copy.deepcopy(snap)
+        if full or prev is None:return snap
+        changes={k:v for k,v in snap.items() if k not in ('type','tick') and prev.get(k)!=v}
+        lists={}
+        for key in ('players','monsters','drops'):
+            if key not in changes:continue
+            before={v['id']:v for v in prev[key]}; after={v['id']:v for v in snap[key]}
+            lists[key]={'put':[v for k,v in after.items() if before.get(k)!=v],'remove':[k for k in before if k not in after]}
+            del changes[key]
+        return dict(type='delta',baseTick=prev['tick'],tick=snap['tick'],changes=changes,lists=lists)
     async def load(self,uid,slot): return await asyncio.to_thread(self.store.load,uid,slot) if self.mode=='firebase' else self.store.load(uid,slot)
     async def auth(self,t):
         if not isinstance(t,str) or len(t)>8192: raise Reject('invalid_token')
@@ -103,7 +123,7 @@ class Engine:
                 if p.ws is not None: raise Reject('already_online')
                 if p.room.name!=room or p.slot!=slot: raise Reject('reconnect_original_slot')
                 if p.until<=now: raise Reject('reconnect_expired_retry')
-                p.ws=ws; p.until=0; p.last_seq=0; return p
+                p.ws=ws; p.until=0; p.last_seq=0; p.snapshot_ready=False; return p
             r=self.rooms.get(room)
             if r is None:r=Room(room);self.rooms[room]=r
             if len(r.players)>=CAP: raise Reject('channel_full')
@@ -274,8 +294,11 @@ class Engine:
                     if v.c['quest']=='active' and not monster['boss']: v.c['kills']=min(2,v.c['kills']+1)
                 for v in boss_players: v.c['boss']=True
                 rows=[(v.storage_uid,v.slot,v.c) for v in affected]
-                if self.mode=='firebase': await asyncio.to_thread(self.store.save_many,rows)
-                else: self.store.save_many(rows)
+                started=time.monotonic()
+                try:
+                    if self.mode=='firebase': await asyncio.to_thread(self.store.save_many,rows)
+                    else: self.store.save_many(rows)
+                finally: self.last_save_ms=round((time.monotonic()-started)*1000,1)
             except Exception:
                 for v,c in old.items(): v.c=c
                 raise
@@ -287,11 +310,15 @@ class Engine:
             for v in r.players.values():
                 if v.attack_target==monster['id']: v.attack_target=None; v.target=None;v.path=[];v.path_goal=None
     async def tick(self):
+        last=time.monotonic(); deadline=last+TICK
         while not self.stopping:
-            await asyncio.sleep(TICK); now=time.monotonic()
+            await asyncio.sleep(max(0,deadline-time.monotonic())); now=time.monotonic()
+            dt=min(.20,max(0,now-last)); last=now; deadline=max(deadline+TICK,now+TICK*.25)
+            started=now
             sends=[]
             async with self.lock:
                 for r in self.rooms.values():
+                    if not r.players: continue
                     r.tick+=1
                     for p in list(r.players.values()):
                         if p.ws is None and p.until<=now:
@@ -300,7 +327,7 @@ class Engine:
                             del r.players[p.id]; self.active.pop(p.uid,None); continue
                         if p.ws is None: continue
                         if p.hp<=0 and now>=p.respawn: p.hp=p.build()['maxHp']; p.mp=p.build()['maxMp']; p.c.update(x=float(r.npc[0]),y=float(r.npc[1])); p.target=None; p.attack_target=None;p.path=[];p.path_goal=None
-                        if p.hp>0:p.mp=min(p.build()['maxMp'],p.mp+TICK*2)
+                        if p.hp>0:p.mp=min(p.build()['maxMp'],p.mp+dt*2)
                         if p.attack_target and p.hp>0:
                             m=r.monsters.get(p.attack_target)
                             if not m or m['hp']<=0: p.attack_target=None; p.target=None
@@ -317,18 +344,20 @@ class Engine:
                                         p.attack_target=None; p.target=None
                                         # Stop this order on persistence failure; do not crash the world.
                         if p.target and p.hp>0:
-                            x,y=p.target; dist=self.distance(p,x,y); step=SPEED*TICK
+                            x,y=p.target; dist=self.distance(p,x,y); step=SPEED*dt
                             if r.world:
                                 nx,ny=world.step((p.c["x"],p.c["y"]),p.path,step);p.c.update(x=nx,y=ny)
                                 if not p.path:p.target=None;p.path_goal=None
                             elif dist<=step: p.c.update(x=x,y=y); p.target=None
                             else: p.c['x']+=(x-p.c['x'])*step/dist; p.c['y']+=(y-p.c['y'])*step/dist
+                    if not any(p.ws is not None for p in r.players.values()): continue
+                    live=[p for p in r.players.values() if p.ws is not None and p.hp>0]
                     for m in r.monsters.values():
-                        if m['hp']==0 and now>=m['respawn']: m.update(hp=m['maxHp'],respawn=0,x=m['homeX'],y=m['homeY'],ai='idle')
+                        if m['hp']==0 and now>=m['respawn']: m.update(hp=m['maxHp'],respawn=0,x=m['homeX'],y=m['homeY'],ai='idle',route_path=[],route_goal=None,route_at=0)
                         if m['hp']<=0: continue
                         if r.world:
                             home=(m['homeX'],m['homeY']); pos=(m['x'],m['y'])
-                            candidates=[p for p in r.players.values() if p.ws is not None and p.hp>0 and self.distance(p,*pos)<=200 and self.distance(p,*home)<=320]
+                            candidates=[p for p in live if self.distance(p,*pos)<=200 and self.distance(p,*home)<=320]
                             target=min(candidates,key=lambda p:self.distance(p,*pos),default=None)
                             if math.dist(pos,home)>340 or m['ai']=='return':target=None
                             if target and self.distance(target,*pos)<=46 and self.los(target,m):m['ai']='attack'
@@ -336,21 +365,24 @@ class Engine:
                                 goal=(target.c['x'],target.c['y']) if target else home
                                 m['ai']='chase' if target else ('return' if math.dist(pos,home)>1 else 'idle')
                                 if m['ai']!='idle':
-                                    path=world.route(pos,goal)
-                                    if path:m['x'],m['y']=world.step(pos,path,75*TICK)
+                                    # Reuse a route until the destination changes materially.
+                                    path=m.get('route_path',[]); old_goal=m.get('route_goal')
+                                    if not path or old_goal is None or math.dist(old_goal,goal)>24 or now>=m.get('route_at',0):
+                                        path=world.route(pos,goal) or []; m.update(route_path=path,route_goal=goal,route_at=now+.35)
+                                    if path:m['x'],m['y']=world.step(pos,path,75*dt)
                                     if not target and math.dist((m['x'],m['y']),home)<=1:m.update(ai='idle',hp=m['maxHp'])
-                        nearby=[p for p in r.players.values() if p.ws is not None and p.hp>0 and self.distance(p,m['x'],m['y'])<=55 and self.los(p,m) and (not r.world or m['ai']!='return')]
+                        nearby=[p for p in live if p.hp>0 and self.distance(p,m['x'],m['y'])<=55 and self.los(p,m) and (not r.world or m['ai']!='return')]
                         if nearby and now-m['last_hit']>=1.3:
                             v=min(nearby,key=lambda p:self.distance(p,m['x'],m['y'])); m['last_hit']=now; v.hp=max(0,v.hp-max(1,(5-v.build()['defense']//5)//(2 if now<v.guard_until else 1)))
                             if not v.hp: v.guard_until=0; v.respawn=now+3; v.target=None; v.attack_target=None;v.path=[];v.path_goal=None
                     for k,d in list(r.drops.items()):
                         if now>=d['expires']: del r.drops[k]
-                    if r.tick%2==0:
-                        for p in r.players.values():
-                            if p.ws is not None: sends.append((p.ws,r.snapshot(p)))
+                    for p in r.players.values():
+                        if p.ws is not None and p.snapshot_ready: sends.append((p.ws,self.packet(p)))
+            self.last_tick_ms=round((time.monotonic()-started)*1000,1)
             # bounded send; no slow client can hold simulation lock
             async def push(ws,payload):
-                try: await asyncio.wait_for(ws.send_json(payload),.2)
+                try: await asyncio.wait_for(ws.send_json(payload,dumps=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':'))),.2)
                 except Exception: await ws.close()
             if sends: await asyncio.gather(*(push(*s) for s in sends),return_exceptions=True)
 
@@ -397,7 +429,7 @@ def make_app(mode='local',dbpath='atia_local.sqlite3',firebase_config=None, *, t
             if msg.type!=WSMsgType.TEXT: raise Reject('join_required')
             m=json.loads(msg.data)
             if not isinstance(m,dict) or m.get('type')!='join': raise Reject('join_required')
-            uid=await e.auth(m.get('token')); p=await e.join(uid,m,ws); await ws.send_json(dict(type='joined',you=p.id,room=p.room.name)); await ws.send_json(p.room.snapshot(p))
+            uid=await e.auth(m.get('token')); p=await e.join(uid,m,ws); p.compact=m.get('compact') is True; p.last_snapshot=None; await ws.send_json(dict(type='joined',you=p.id,room=p.room.name)); await ws.send_json(e.packet(p,full=True)); p.snapshot_ready=True
             times=[]
             async def session_expiry():
                 await asyncio.sleep(45*60)
@@ -411,6 +443,8 @@ def make_app(mode='local',dbpath='atia_local.sqlite3',firebase_config=None, *, t
                 try:
                     m=json.loads(msg.data)
                     if not isinstance(m,dict): raise Reject('bad_command')
+                    if m.get('type')=='ping':
+                        await ws.send_json(dict(type='pong')); continue
                     result=await e.command(p,m); await ws.send_json(dict(type='ack',seq=m.get('seq')))
                     if isinstance(result,dict):await ws.send_json(result)
                     if result=='leave': leave=True; break
