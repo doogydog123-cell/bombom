@@ -1,32 +1,36 @@
-// Firebase Console > Firestore Database > Rules
-// Add this match block inside the existing match /databases/{database}/documents.
-// Do not replace existing users/{userId}/saves/{gameId} rules.
-// The existing deny-all fallback may remain unchanged.
-match /minesweeperRankings/{uid} {
-  allow read: if request.auth != null;
-  function validRank() {
-    let d = request.resource.data;
-    return d.keys().hasAll(['regions','score','rankKey','updatedAt','nickname'])
-      && d.keys().hasOnly(['regions','score','rankKey','updatedAt','nickname'])
-      && d.nickname is string && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8} && d.regions >= 0 && d.regions <= 1000000
-      && d.score is int && d.score >= 0 && d.score < 1000000000
-      && d.rankKey is int && d.rankKey == d.regions * 1000000000 + d.score
-      && d.updatedAt == request.time;
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      match /saves/{gameId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    match /minesweeperRankings/{uid} {
+      allow read: if request.auth != null;
+      function validRank() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['regions','score','rankKey','updatedAt','nickname'])
+          && d.keys().hasOnly(['regions','score','rankKey','updatedAt','nickname'])
+          && d.nickname is string
+          && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$')
+          && d.regions is int && d.regions >= 0 && d.regions <= 1000000
+          && d.score is int && d.score >= 0 && d.score < 1000000000
+          && d.rankKey is int && d.rankKey == d.regions * 1000000000 + d.score
+          && d.updatedAt == request.time;
+      }
+      allow create: if request.auth != null && request.auth.uid == uid && validRank();
+      allow update: if request.auth != null && request.auth.uid == uid && validRank()
+        && request.resource.data.rankKey >= resource.data.rankKey
+        && (!('nickname' in resource.data) || request.resource.data.nickname == resource.data.nickname);
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
-  allow create: if request.auth != null && request.auth.uid == uid && validRank();
-  allow update: if request.auth != null && request.auth.uid == uid && validRank()
-    && request.resource.data.rankKey >= resource.data.rankKey
-    && (!('nickname' in resource.data) || request.resource.data.nickname == resource.data.nickname);
-  allow delete: if false;
-}
-)
-      && d.regions is int && d.regions >= 0 && d.regions <= 1000000
-      && d.score is int && d.score >= 0 && d.score < 1000000000
-      && d.rankKey is int && d.rankKey == d.regions * 1000000000 + d.score
-      && d.updatedAt == request.time;
-  }
-  allow create: if request.auth != null && request.auth.uid == uid && validRank();
-  allow update: if request.auth != null && request.auth.uid == uid && validRank()
-    && request.resource.data.rankKey >= resource.data.rankKey;
-  allow delete: if false;
 }
