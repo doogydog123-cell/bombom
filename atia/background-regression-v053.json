@@ -1,0 +1,11 @@
+{
+  "method": "Mocked document visibility and timer; actual scheduling code; no real browser throttling test",
+  "checks": [
+    "starts hidden timer",
+    "250ms split to safe ticks",
+    "suspension bounded to 1s",
+    "no hidden tick when visible",
+    "timer cleared",
+    "disabled timer off"
+  ]
+}
