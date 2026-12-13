@@ -1,0 +1,24 @@
+    // Suika Orchard rankings: add INSIDE match /databases/{database}/documents.
+    match /suikaRankings/{uid} {
+      allow read: if request.auth != null;
+      function valid() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['nickname','classic','endless','rtaMs','updatedAt'])
+          && d.keys().hasOnly(['nickname','classic','endless','rtaMs','updatedAt'])
+          && d.nickname is string
+          && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$')
+          && d.nickname == get(/databases/$(database)/documents/users/$(uid)).data.nickname
+          && d.classic is int && d.classic >= 0 && d.classic <= 999999999
+          && d.endless is int && d.endless >= 0 && d.endless <= 999999999
+          && d.rtaMs is int && d.rtaMs >= 0 && d.rtaMs <= 86400000
+          && d.updatedAt == request.time;
+      }
+      allow create: if request.auth != null && request.auth.uid == uid && valid();
+      allow update: if request.auth != null && request.auth.uid == uid && valid()
+        && request.resource.data.nickname == resource.data.nickname
+        && request.resource.data.classic >= resource.data.classic
+        && request.resource.data.endless >= resource.data.endless
+        && (resource.data.rtaMs == 0 || (request.resource.data.rtaMs > 0
+            && request.resource.data.rtaMs <= resource.data.rtaMs));
+      allow delete: if false;
+    }
