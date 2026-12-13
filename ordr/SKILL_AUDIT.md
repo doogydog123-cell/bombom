@@ -1,6 +1,6 @@
-# ORDR v0.9.74 — ID inventory audit
+# ORDR v0.9.75 — ID inventory audit
 
-Unique skill IDs: 814; code text hits: 784; missing text IDs: 30. Traits: 60; missing text IDs: 19. Text presence is not implementation or functional validation.
+Unique skill IDs: 814; code text hits: 790; missing text IDs: 24. Traits: 60; missing text IDs: 19. Text presence is not implementation or functional validation.
 
 ## Unregistered traits
 
@@ -26,16 +26,10 @@ Unique skill IDs: 814; code text hits: 784; missing text IDs: 30. Traits: 60; mi
 
 ## Unregistered non-trait IDs
 
-- A057 하늘귀신 — 돈키호테 도플라밍고 - 희귀
 - A0JI 루키 — 해군의 홍일점
-- A0CB 하늘귀신 — 어둠의 조커
 - A14N 펑크 레코드 — 세계 최고의 과학자
 - A0VA 대식가 — 일그러진 미래
-- A091 레이드 슈트 — 빈스모크 레이쥬 - 전설
-- A0DI 초 일류 조선공 — 아이스버그 - 특수
 - A0LQ 경단먹이기(Q) — 오타마 - 특수
-- A0ZS 영역전개 :: 무량공처 — 고죠 사토루 - 신비
-- A12T 데비백파이트 3라운드(Z) — 폭시 - 특수
 - A1B9 와노쿠니의 혼(D) — 시모츠키 류마 - 영원
 
 ## v0.9.71 verified scope
@@ -53,3 +47,7 @@ Timed Chopper/Usopp transformation logic; Chopper permanent state, Bonney and Ma
 ## v0.9.74 verified scope
 
 Sunny shared quick proc, Shiki timed rocks, Moria zombie, Sugar toy, Anya family attack, Gunko mode switch, unique box, Brulee and ancient ship UI, five partial trait gates. Missing summon limits, exact rock hit intervals, Gunko upgraded values and trait-specific missing abilities remain partial. Isolated assertions 16/16. Browser gameplay not tested.
+
+## v0.9.75 verified scope
+
+Iceberg six ship choices, 5-second cast and one-use state; Foxy eligible target and 50% win/loss; Gojo 50 damage ticks and continuous freeze, story excluded; flying visual height for extracted flight IDs (not terrain collision). Save graph round-trip and reset/sanitization of v0.9.72–75 unit state. Domain trigger mana, Foxy reward distribution/second-loss compensation, original terrain movement and remaining XP/satellite/transfer/synergy data are not verified. Traits without extracted upgraded stats intentionally remain unregistered. Isolated assertions 17/17. Browser/Firebase testing remains pending.
