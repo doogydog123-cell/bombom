@@ -1,0 +1,924 @@
+{
+  "method": "actual engine 0.1s ticks; initialized required level normal regional set or hard dungeon relic set, recommended stats, R/P/Q/E upgrades, 12 normal potions and auto combat; no mastery; not browser",
+  "checks": [
+    "repeat locked",
+    "repeat duplicate accept",
+    "exclude wrong region and boss",
+    "repeat ready",
+    "repeat reward",
+    "repeat no double claim",
+    "repeat resets",
+    "daily claim",
+    "daily no repeat",
+    "rollback doesn't reset",
+    "KST midnight",
+    "legacy fields",
+    "hard locked without clear",
+    "hard entry",
+    "hard first reward",
+    "mastery locked",
+    "mastery actual stats",
+    "medals insufficient",
+    "save roundtrip",
+    "invalid mastery",
+    "UI IDs"
+  ],
+  "results": [
+    {
+      "job": "기사",
+      "tier": 0,
+      "hard": false,
+      "cleared": true,
+      "sec": 13,
+      "hp": 191
+    },
+    {
+      "job": "기사",
+      "tier": 1,
+      "hard": false,
+      "cleared": true,
+      "sec": 17,
+      "hp": 249
+    },
+    {
+      "job": "기사",
+      "tier": 2,
+      "hard": false,
+      "cleared": true,
+      "sec": 19,
+      "hp": 291
+    },
+    {
+      "job": "기사",
+      "tier": 3,
+      "hard": false,
+      "cleared": true,
+      "sec": 25,
+      "hp": 361
+    },
+    {
+      "job": "기사",
+      "tier": 4,
+      "hard": false,
+      "cleared": true,
+      "sec": 27,
+      "hp": 379
+    },
+    {
+      "job": "기사",
+      "tier": 5,
+      "hard": false,
+      "cleared": true,
+      "sec": 33,
+      "hp": 407
+    },
+    {
+      "job": "기사",
+      "tier": 6,
+      "hard": false,
+      "cleared": true,
+      "sec": 35,
+      "hp": 324
+    },
+    {
+      "job": "투사",
+      "tier": 0,
+      "hard": false,
+      "cleared": true,
+      "sec": 13,
+      "hp": 185
+    },
+    {
+      "job": "투사",
+      "tier": 1,
+      "hard": false,
+      "cleared": true,
+      "sec": 16,
+      "hp": 231
+    },
+    {
+      "job": "투사",
+      "tier": 2,
+      "hard": false,
+      "cleared": true,
+      "sec": 19,
+      "hp": 262
+    },
+    {
+      "job": "투사",
+      "tier": 3,
+      "hard": false,
+      "cleared": true,
+      "sec": 22,
+      "hp": 282
+    },
+    {
+      "job": "투사",
+      "tier": 4,
+      "hard": false,
+      "cleared": true,
+      "sec": 26,
+      "hp": 241
+    },
+    {
+      "job": "투사",
+      "tier": 5,
+      "hard": false,
+      "cleared": true,
+      "sec": 30,
+      "hp": 292
+    },
+    {
+      "job": "투사",
+      "tier": 6,
+      "hard": false,
+      "cleared": true,
+      "sec": 33,
+      "hp": 353
+    },
+    {
+      "job": "로그",
+      "tier": 0,
+      "hard": false,
+      "cleared": true,
+      "sec": 11,
+      "hp": 155
+    },
+    {
+      "job": "로그",
+      "tier": 1,
+      "hard": false,
+      "cleared": true,
+      "sec": 15,
+      "hp": 188
+    },
+    {
+      "job": "로그",
+      "tier": 2,
+      "hard": false,
+      "cleared": true,
+      "sec": 17,
+      "hp": 217
+    },
+    {
+      "job": "로그",
+      "tier": 3,
+      "hard": false,
+      "cleared": true,
+      "sec": 18,
+      "hp": 243
+    },
+    {
+      "job": "로그",
+      "tier": 4,
+      "hard": false,
+      "cleared": true,
+      "sec": 18,
+      "hp": 220
+    },
+    {
+      "job": "로그",
+      "tier": 5,
+      "hard": false,
+      "cleared": true,
+      "sec": 21,
+      "hp": 210
+    },
+    {
+      "job": "로그",
+      "tier": 6,
+      "hard": false,
+      "cleared": true,
+      "sec": 24,
+      "hp": 241
+    },
+    {
+      "job": "헌터",
+      "tier": 0,
+      "hard": false,
+      "cleared": true,
+      "sec": 11,
+      "hp": 137
+    },
+    {
+      "job": "헌터",
+      "tier": 1,
+      "hard": false,
+      "cleared": true,
+      "sec": 13,
+      "hp": 172
+    },
+    {
+      "job": "헌터",
+      "tier": 2,
+      "hard": false,
+      "cleared": true,
+      "sec": 15,
+      "hp": 205
+    },
+    {
+      "job": "헌터",
+      "tier": 3,
+      "hard": false,
+      "cleared": true,
+      "sec": 18,
+      "hp": 196
+    },
+    {
+      "job": "헌터",
+      "tier": 4,
+      "hard": false,
+      "cleared": true,
+      "sec": 19,
+      "hp": 178
+    },
+    {
+      "job": "헌터",
+      "tier": 5,
+      "hard": false,
+      "cleared": true,
+      "sec": 22,
+      "hp": 213
+    },
+    {
+      "job": "헌터",
+      "tier": 6,
+      "hard": false,
+      "cleared": true,
+      "sec": 24,
+      "hp": 286
+    },
+    {
+      "job": "궁수",
+      "tier": 0,
+      "hard": false,
+      "cleared": true,
+      "sec": 13,
+      "hp": 127
+    },
+    {
+      "job": "궁수",
+      "tier": 1,
+      "hard": false,
+      "cleared": true,
+      "sec": 14,
+      "hp": 145
+    },
+    {
+      "job": "궁수",
+      "tier": 2,
+      "hard": false,
+      "cleared": true,
+      "sec": 18,
+      "hp": 162
+    },
+    {
+      "job": "궁수",
+      "tier": 3,
+      "hard": false,
+      "cleared": true,
+      "sec": 20,
+      "hp": 160
+    },
+    {
+      "job": "궁수",
+      "tier": 4,
+      "hard": false,
+      "cleared": true,
+      "sec": 23,
+      "hp": 185
+    },
+    {
+      "job": "궁수",
+      "tier": 5,
+      "hard": false,
+      "cleared": true,
+      "sec": 26,
+      "hp": 220
+    },
+    {
+      "job": "궁수",
+      "tier": 6,
+      "hard": false,
+      "cleared": true,
+      "sec": 30,
+      "hp": 210
+    },
+    {
+      "job": "마법사",
+      "tier": 0,
+      "hard": false,
+      "cleared": true,
+      "sec": 12,
+      "hp": 126
+    },
+    {
+      "job": "마법사",
+      "tier": 1,
+      "hard": false,
+      "cleared": true,
+      "sec": 16,
+      "hp": 145
+    },
+    {
+      "job": "마법사",
+      "tier": 2,
+      "hard": false,
+      "cleared": true,
+      "sec": 19,
+      "hp": 168
+    },
+    {
+      "job": "마법사",
+      "tier": 3,
+      "hard": false,
+      "cleared": true,
+      "sec": 24,
+      "hp": 147
+    },
+    {
+      "job": "마법사",
+      "tier": 4,
+      "hard": false,
+      "cleared": true,
+      "sec": 26,
+      "hp": 144
+    },
+    {
+      "job": "마법사",
+      "tier": 5,
+      "hard": false,
+      "cleared": true,
+      "sec": 30,
+      "hp": 216
+    },
+    {
+      "job": "마법사",
+      "tier": 6,
+      "hard": false,
+      "cleared": true,
+      "sec": 33,
+      "hp": 209
+    },
+    {
+      "job": "소환사",
+      "tier": 0,
+      "hard": false,
+      "cleared": true,
+      "sec": 10,
+      "hp": 132
+    },
+    {
+      "job": "소환사",
+      "tier": 1,
+      "hard": false,
+      "cleared": true,
+      "sec": 14,
+      "hp": 155
+    },
+    {
+      "job": "소환사",
+      "tier": 2,
+      "hard": false,
+      "cleared": true,
+      "sec": 16,
+      "hp": 182
+    },
+    {
+      "job": "소환사",
+      "tier": 3,
+      "hard": false,
+      "cleared": true,
+      "sec": 18,
+      "hp": 191
+    },
+    {
+      "job": "소환사",
+      "tier": 4,
+      "hard": false,
+      "cleared": true,
+      "sec": 20,
+      "hp": 159
+    },
+    {
+      "job": "소환사",
+      "tier": 5,
+      "hard": false,
+      "cleared": true,
+      "sec": 20,
+      "hp": 236
+    },
+    {
+      "job": "소환사",
+      "tier": 6,
+      "hard": false,
+      "cleared": true,
+      "sec": 23,
+      "hp": 254
+    },
+    {
+      "job": "사제",
+      "tier": 0,
+      "hard": false,
+      "cleared": true,
+      "sec": 12,
+      "hp": 143
+    },
+    {
+      "job": "사제",
+      "tier": 1,
+      "hard": false,
+      "cleared": true,
+      "sec": 16,
+      "hp": 178
+    },
+    {
+      "job": "사제",
+      "tier": 2,
+      "hard": false,
+      "cleared": true,
+      "sec": 19,
+      "hp": 186
+    },
+    {
+      "job": "사제",
+      "tier": 3,
+      "hard": false,
+      "cleared": true,
+      "sec": 23,
+      "hp": 193
+    },
+    {
+      "job": "사제",
+      "tier": 4,
+      "hard": false,
+      "cleared": true,
+      "sec": 26,
+      "hp": 286
+    },
+    {
+      "job": "사제",
+      "tier": 5,
+      "hard": false,
+      "cleared": true,
+      "sec": 30,
+      "hp": 309
+    },
+    {
+      "job": "사제",
+      "tier": 6,
+      "hard": false,
+      "cleared": true,
+      "sec": 33,
+      "hp": 380
+    },
+    {
+      "job": "기사",
+      "tier": 0,
+      "hard": true,
+      "cleared": true,
+      "sec": 17,
+      "hp": 237
+    },
+    {
+      "job": "기사",
+      "tier": 1,
+      "hard": true,
+      "cleared": true,
+      "sec": 21,
+      "hp": 286
+    },
+    {
+      "job": "기사",
+      "tier": 2,
+      "hard": true,
+      "cleared": true,
+      "sec": 27,
+      "hp": 356
+    },
+    {
+      "job": "기사",
+      "tier": 3,
+      "hard": true,
+      "cleared": true,
+      "sec": 33,
+      "hp": 387
+    },
+    {
+      "job": "기사",
+      "tier": 4,
+      "hard": true,
+      "cleared": true,
+      "sec": 37,
+      "hp": 434
+    },
+    {
+      "job": "기사",
+      "tier": 5,
+      "hard": true,
+      "cleared": true,
+      "sec": 41,
+      "hp": 365
+    },
+    {
+      "job": "기사",
+      "tier": 6,
+      "hard": true,
+      "cleared": true,
+      "sec": 47,
+      "hp": 387
+    },
+    {
+      "job": "투사",
+      "tier": 0,
+      "hard": true,
+      "cleared": true,
+      "sec": 16,
+      "hp": 222
+    },
+    {
+      "job": "투사",
+      "tier": 1,
+      "hard": true,
+      "cleared": true,
+      "sec": 20,
+      "hp": 253
+    },
+    {
+      "job": "투사",
+      "tier": 2,
+      "hard": true,
+      "cleared": true,
+      "sec": 26,
+      "hp": 291
+    },
+    {
+      "job": "투사",
+      "tier": 3,
+      "hard": true,
+      "cleared": true,
+      "sec": 32,
+      "hp": 256
+    },
+    {
+      "job": "투사",
+      "tier": 4,
+      "hard": true,
+      "cleared": true,
+      "sec": 38,
+      "hp": 260
+    },
+    {
+      "job": "투사",
+      "tier": 5,
+      "hard": true,
+      "cleared": true,
+      "sec": 41,
+      "hp": 209
+    },
+    {
+      "job": "투사",
+      "tier": 6,
+      "hard": true,
+      "cleared": true,
+      "sec": 76,
+      "hp": 422
+    },
+    {
+      "job": "로그",
+      "tier": 0,
+      "hard": true,
+      "cleared": true,
+      "sec": 15,
+      "hp": 179
+    },
+    {
+      "job": "로그",
+      "tier": 1,
+      "hard": true,
+      "cleared": true,
+      "sec": 18,
+      "hp": 204
+    },
+    {
+      "job": "로그",
+      "tier": 2,
+      "hard": true,
+      "cleared": true,
+      "sec": 18,
+      "hp": 239
+    },
+    {
+      "job": "로그",
+      "tier": 3,
+      "hard": true,
+      "cleared": true,
+      "sec": 23,
+      "hp": 227
+    },
+    {
+      "job": "로그",
+      "tier": 4,
+      "hard": true,
+      "cleared": true,
+      "sec": 25,
+      "hp": 289
+    },
+    {
+      "job": "로그",
+      "tier": 5,
+      "hard": true,
+      "cleared": true,
+      "sec": 28,
+      "hp": 294
+    },
+    {
+      "job": "로그",
+      "tier": 6,
+      "hard": true,
+      "cleared": true,
+      "sec": 31,
+      "hp": 327
+    },
+    {
+      "job": "헌터",
+      "tier": 0,
+      "hard": true,
+      "cleared": true,
+      "sec": 13,
+      "hp": 160
+    },
+    {
+      "job": "헌터",
+      "tier": 1,
+      "hard": true,
+      "cleared": true,
+      "sec": 16,
+      "hp": 186
+    },
+    {
+      "job": "헌터",
+      "tier": 2,
+      "hard": true,
+      "cleared": true,
+      "sec": 19,
+      "hp": 202
+    },
+    {
+      "job": "헌터",
+      "tier": 3,
+      "hard": true,
+      "cleared": true,
+      "sec": 23,
+      "hp": 217
+    },
+    {
+      "job": "헌터",
+      "tier": 4,
+      "hard": true,
+      "cleared": true,
+      "sec": 26,
+      "hp": 219
+    },
+    {
+      "job": "헌터",
+      "tier": 5,
+      "hard": true,
+      "cleared": true,
+      "sec": 28,
+      "hp": 274
+    },
+    {
+      "job": "헌터",
+      "tier": 6,
+      "hard": true,
+      "cleared": true,
+      "sec": 33,
+      "hp": 280
+    },
+    {
+      "job": "궁수",
+      "tier": 0,
+      "hard": true,
+      "cleared": true,
+      "sec": 14,
+      "hp": 138
+    },
+    {
+      "job": "궁수",
+      "tier": 1,
+      "hard": true,
+      "cleared": true,
+      "sec": 18,
+      "hp": 158
+    },
+    {
+      "job": "궁수",
+      "tier": 2,
+      "hard": true,
+      "cleared": true,
+      "sec": 22,
+      "hp": 169
+    },
+    {
+      "job": "궁수",
+      "tier": 3,
+      "hard": true,
+      "cleared": true,
+      "sec": 27,
+      "hp": 201
+    },
+    {
+      "job": "궁수",
+      "tier": 4,
+      "hard": true,
+      "cleared": true,
+      "sec": 33,
+      "hp": 176
+    },
+    {
+      "job": "궁수",
+      "tier": 5,
+      "hard": true,
+      "cleared": true,
+      "sec": 36,
+      "hp": 254
+    },
+    {
+      "job": "궁수",
+      "tier": 6,
+      "hard": true,
+      "cleared": true,
+      "sec": 44,
+      "hp": 248
+    },
+    {
+      "job": "마법사",
+      "tier": 0,
+      "hard": true,
+      "cleared": true,
+      "sec": 16,
+      "hp": 138
+    },
+    {
+      "job": "마법사",
+      "tier": 1,
+      "hard": true,
+      "cleared": true,
+      "sec": 20,
+      "hp": 167
+    },
+    {
+      "job": "마법사",
+      "tier": 2,
+      "hard": true,
+      "cleared": true,
+      "sec": 25,
+      "hp": 172
+    },
+    {
+      "job": "마법사",
+      "tier": 3,
+      "hard": true,
+      "cleared": true,
+      "sec": 30,
+      "hp": 178
+    },
+    {
+      "job": "마법사",
+      "tier": 4,
+      "hard": true,
+      "cleared": true,
+      "sec": 35,
+      "hp": 211
+    },
+    {
+      "job": "마법사",
+      "tier": 5,
+      "hard": true,
+      "cleared": true,
+      "sec": 39,
+      "hp": 241
+    },
+    {
+      "job": "마법사",
+      "tier": 6,
+      "hard": true,
+      "cleared": true,
+      "sec": 44,
+      "hp": 298
+    },
+    {
+      "job": "소환사",
+      "tier": 0,
+      "hard": true,
+      "cleared": true,
+      "sec": 13,
+      "hp": 153
+    },
+    {
+      "job": "소환사",
+      "tier": 1,
+      "hard": true,
+      "cleared": true,
+      "sec": 17,
+      "hp": 174
+    },
+    {
+      "job": "소환사",
+      "tier": 2,
+      "hard": true,
+      "cleared": true,
+      "sec": 21,
+      "hp": 192
+    },
+    {
+      "job": "소환사",
+      "tier": 3,
+      "hard": true,
+      "cleared": true,
+      "sec": 23,
+      "hp": 158
+    },
+    {
+      "job": "소환사",
+      "tier": 4,
+      "hard": true,
+      "cleared": true,
+      "sec": 26,
+      "hp": 179
+    },
+    {
+      "job": "소환사",
+      "tier": 5,
+      "hard": true,
+      "cleared": true,
+      "sec": 27,
+      "hp": 272
+    },
+    {
+      "job": "소환사",
+      "tier": 6,
+      "hard": true,
+      "cleared": true,
+      "sec": 31,
+      "hp": 265
+    },
+    {
+      "job": "사제",
+      "tier": 0,
+      "hard": true,
+      "cleared": true,
+      "sec": 15,
+      "hp": 171
+    },
+    {
+      "job": "사제",
+      "tier": 1,
+      "hard": true,
+      "cleared": true,
+      "sec": 20,
+      "hp": 188
+    },
+    {
+      "job": "사제",
+      "tier": 2,
+      "hard": true,
+      "cleared": true,
+      "sec": 25,
+      "hp": 211
+    },
+    {
+      "job": "사제",
+      "tier": 3,
+      "hard": true,
+      "cleared": true,
+      "sec": 31,
+      "hp": 214
+    },
+    {
+      "job": "사제",
+      "tier": 4,
+      "hard": true,
+      "cleared": true,
+      "sec": 36,
+      "hp": 324
+    },
+    {
+      "job": "사제",
+      "tier": 5,
+      "hard": true,
+      "cleared": true,
+      "sec": 41,
+      "hp": 365
+    },
+    {
+      "job": "사제",
+      "tier": 6,
+      "hard": true,
+      "cleared": true,
+      "sec": 46,
+      "hp": 416
+    }
+  ]
+}
