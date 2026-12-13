@@ -74,13 +74,31 @@ a.onAuthStateChanged(auth,u=>{if(engine&&u?.uid!==account){checkpoint();finish()
 buttons(false);status(auth.currentUser?'게임 시작 대기':'Google 로그인 후 시작')}
 async function prepareAssets(snapshot){
  const panel=document.createElement('div');panel.setAttribute('role','status');panel.setAttribute('aria-live','polite');panel.style.cssText='position:fixed;inset:0;z-index:99999;background:#10151e;color:#e7c17c;display:grid;place-content:center;text-align:center;gap:18px;padding:24px;font:16px system-ui';
- const title=document.createElement('h2');title.textContent='아티아월드 · 리소스 준비 중';const progress=document.createElement('progress');progress.max=3;progress.value=0;progress.style.cssText='width:min(320px,75vw);accent-color:#e7c17c';const detail=document.createElement('div');panel.append(title,progress,detail);document.body.append(panel);
- const step=async(message,fn)=>{detail.textContent=message;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await fn();progress.value++;};
+ const title=document.createElement('h2');title.textContent='아티아월드 · 리소스 준비 중';const progress=document.createElement('progress');progress.max=1;progress.value=0;progress.style.cssText='width:min(320px,75vw);accent-color:#e7c17c';const detail=document.createElement('div');detail.textContent='에셋 목록 확인 중…';panel.append(title,progress,detail);document.body.append(panel);
+ const get=async(path,signal)=>{const url=new URL('./assets/'+path,location.href);url.searchParams.set('v','stage1');const response=await fetch(url,{cache:'default',signal});if(!response.ok)throw Error('리소스 다운로드 실패: '+path+' ('+response.status+')');return response};
  try{
- await step('캐릭터 및 전투 그래픽 확인',()=>{for(const key of ['ground','person','wolf','monster','drop','attackFx','impactFx','skillFx'])if(typeof window.AtiaArt?.[key]!=='function')throw Error('그래픽 모듈 누락: '+key)});
- await step('필수 이미지 및 사운드 준비',async()=>{const manifest=window.AtiaAssetManifest||[];for(const asset of manifest){const url=typeof asset==='string'?asset:asset.url;const response=await fetch(url,{cache:'default',signal:AbortSignal.timeout(30000)});if(!response.ok)throw Error('리소스 다운로드 실패: '+url);const blob=await response.blob();if(!blob.size)throw Error('빈 리소스: '+url);if(/\.(png|webp|jpg|jpeg|gif|svg)(\?|$)/i.test(url)){const image=new Image(),objectUrl=URL.createObjectURL(blob);try{image.src=objectUrl;await image.decode();(window.AtiaPreloadedImages||=new Map()).set(url,image)}finally{URL.revokeObjectURL(objectUrl)}}else if(/\.(ogg|mp3|wav|m4a)(\?|$)/i.test(url)){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('오디오 미지원');const context=new AC();try{(window.AtiaPreloadedAudio||=new Map()).set(url,await context.decodeAudioData(await blob.arrayBuffer()))}finally{await context.close()}}}});
- await step('월드 지형 및 미니맵 준비',()=>window.AtiaWorld.load(snapshot));
- detail.textContent='준비 완료 · 게임 입장'; 
+ for(const key of ['ground','person','wolf','monster','drop','attackFx','impactFx','skillFx'])if(typeof window.AtiaArt?.[key]!=='function')throw Error('그래픽 모듈 누락: '+key);
+ if(!window.AtiaAssets){
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),180000),signal=controller.signal;
+ try{
+ const manifest=await (await get('manifest.json',signal)).json();
+ if(manifest.version!==1||!manifest.sprites||!manifest.effects||!manifest.terrain||!manifest.audio||Object.keys(manifest.classMap||{}).length!==8)throw Error('잘못된 에셋 목록');
+ const entries=new Map();
+ for(const group of ['sprites','terrain','effects'])for(const a of Object.values(manifest[group])){entries.set(a.src,'image');if(a.manifest)entries.set(a.manifest,'json')}
+ for(const a of Object.values(manifest.audio))entries.set(a.src,'audio');
+ entries.set('ui/flare-icons.png','image');for(let n=0;n<18;n++)entries.set('ui/borders/panel-border-'+String(n).padStart(3,'0')+'.png','image');
+ const tasks=[...entries],images=new Map(),audio=new Map(),metadata=new Map();let next=0,done=0;
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('오디오 디코딩 미지원');
+ const ac=new AC();progress.max=tasks.length+1;
+ try{
+ const worker=async()=>{while(!signal.aborted&&next<tasks.length){const [path,type]=tasks[next++];try{const response=await get(path,signal);if(type==='json')metadata.set(path,await response.json());else if(type==='audio'){const buffer=await ac.decodeAudioData(await response.arrayBuffer());if(!buffer.length)throw Error('빈 오디오');audio.set(path,buffer)}else{const blob=await response.blob(),image=new Image(),url=URL.createObjectURL(blob);try{image.src=url;await image.decode();if(!image.naturalWidth||!image.naturalHeight)throw Error('빈 이미지');images.set(path,image)}finally{URL.revokeObjectURL(url)}}done++;progress.value=done;detail.textContent='리소스 준비 '+done+' / '+tasks.length+' · '+Math.floor(done/(tasks.length+1)*100)+'%'}catch(e){controller.abort();throw Error(path+' · '+e.message)}}};
+ const results=await Promise.allSettled(Array.from({length:4},worker));const failed=results.find(r=>r.status==='rejected');if(failed)throw failed.reason;if(done!==tasks.length)throw Error('리소스 준비 중단');
+ for(const a of Object.values(manifest.sprites)){const im=images.get(a.src),[w,h]=a.cell;if(!im||im.naturalWidth<w*8||Object.values(a.animations).some(v=>(v.row+v.frames)*h>im.naturalHeight))throw Error('스프라이트 프레임 오류: '+a.src)}
+ window.AtiaAssets={manifest,images,audio,metadata};
+ }finally{await ac.close().catch(()=>{})}
+ }finally{clearTimeout(timeout)}
+ }else{progress.max=2;progress.value=1}
+ detail.textContent='월드 지형 및 미니맵 준비 중';await new Promise(resolve=>setTimeout(resolve,0));await window.AtiaWorld.load(snapshot);progress.value=progress.max;
  }finally{panel.remove()}
 }
 async function connect(){if(opening||closing||engine||!auth)return;opening=true;buttons(true);status('저장 확인 중…');try{let u=auth.currentUser;if(!u)u=(await sdk.signInWithPopup(auth,new sdk.GoogleAuthProvider())).user;const uid=u.uid,s=Number($('slot').value),job=$('job').value,ok=()=>auth.currentUser?.uid===uid;
