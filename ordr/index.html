@@ -272,13 +272,13 @@ html.touchUI .uxDamageRow3 button,html.touchUI .uxTreeLine3 button{min-height:38
 
 function installStats3(){
  const E=(tag,cls,text)=>makeEl(tag,cls,text),N=v=>Math.round(v||0).toLocaleString('ko-KR'),MAX=600;
- let totals=new Map(),history=[],current=null,fromRound=round,omitted=0,external=0,view='units',scope='all',liveOnly=false;
+ let totals=new Map(),history=[],current=null,fromRound=round,omitted=0,external=0,view='units',scope='all',liveOnly=false,advancing=false;
  const safe=n=>typeof n==='number'&&Number.isFinite(n)&&n>=0?n:0;
  const startWave=(partial=false)=>({r:round,start:sim,partial:!!partial,line:0,story:0,other:0,k0:kills,d0:death,peak:lineCount()});
  function reset(partial=false){totals.clear();history=[];current=phase==='wave'?startWave(partial):null;fromRound=round;omitted=0;external=0}
- function sample(){if(phase==='wave'&&round>0){if(!current||current.r!==round)current=startWave(true);current.peak=Math.max(current.peak,lineCount())}}
+ function sample(){if(!advancing&&phase==='wave'&&round>0){if(!current||current.r!==round)current=startWave(true);current.peak=Math.max(current.peak,lineCount())}}
  function summary(result){if(!current)return null;return {r:current.r,partial:current.partial,line:current.line,story:current.story,other:current.other,seconds:Math.max(0,sim-current.start),kills:Math.max(0,kills-current.k0),death:Math.max(0,current.d0-death),peak:Math.max(current.peak,lineCount()),left:lineCount(),result}}
- function closeWave(result){if(!current)return;const row=summary(result);const i=history.findIndex(x=>x.r===row.r);if(i>=0)history[i]=row;else history.push(row);if(history.length>65)history.shift();current=null}
+ function closeWave(result,snapshot=null){if(!current)return;const row=snapshot||summary(result);const i=history.findIndex(x=>x.r===row.r);if(i>=0)history[i]=row;else history.push(row);if(history.length>65)history.shift();current=null}
  function record(u,e,a,aid,oldHP){
   if(!e?.d||!Number.isFinite(a)||a<=0)return;
   const bucket=e.d.mission?'other':e.d.story?'story':'line';
@@ -292,7 +292,7 @@ function installStats3(){
  const damageBefore=damage;
  damage=function(u,e,d,t='physical',aid=null){const hp=e?.hp||0,a=damageBefore(u,e,d,t,aid);try{record(u,e,a,aid,hp)}catch(_){}return a};
  const nextBefore=nextRound;
- nextRound=function(){const prev=round,was=phase;const ret=nextBefore();try{if(was==='wave'&&current&&current.r===prev&&(round!==prev||phase!=='wave'))closeWave(ended?'종료':'진행 완료');if(!ended&&phase==='wave'&&(!current||current.r!==round))current=startWave(false)}catch(_){}return ret};
+ nextRound=function(){const prev=round,was=phase;let snapshot=null;try{if(was==='wave'&&current)snapshot=summary('진행 완료')}catch(_){}advancing=true;let ret;try{ret=nextBefore()}finally{advancing=false}try{if(was==='wave'&&current&&current.r===prev&&(round!==prev||phase!=='wave'))closeWave(ended?'종료':'진행 완료',snapshot);if(!ended&&phase==='wave'&&(!current||current.r!==round))current=startWave(false)}catch(_){}return ret};
  const finishBefore=finish;
  finish=function(win,msg){try{if(current)closeWave(win?'클리어':'실패')}catch(_){}return finishBefore(win,msg)};
  const restartBefore=restart;
