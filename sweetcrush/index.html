@@ -159,6 +159,16 @@
     @keyframes clearEnter {from {opacity:0;transform:scale(.72) translateY(9px);}to {opacity:1;transform:scale(1) translateY(0);}}
     @keyframes clearShine {to {transform:rotate(360deg);}}
     @media (prefers-reduced-motion:reduce) {.clear-card,.clear-card::before {animation:none;}}
+  
+    #app {max-width: min(100%, 460px); max-height: 100dvh; padding-top:max(8px,env(safe-area-inset-top)); padding-bottom:max(8px,env(safe-area-inset-bottom));}
+    #screen-title {overflow-y:auto; justify-content:safe center;}
+    #screen-game > .glass-panel {flex-shrink:0;}
+    #board-wrapper {min-height:0;}
+    #screen-game .booster-btn {min-width:0;padding-inline:2px;}
+    #sweet-rank, #sweet-rank-game {min-height:36px;cursor:pointer;}
+    @media(min-width:768px){#app{max-width:620px;max-height:960px;padding:16px 24px;}#campaign-map > .glass-panel{max-width:560px;}#screen-game > .glass-panel{padding:12px 16px;}}
+    @media(max-width:380px){#screen-game > .glass-panel{padding:6px;}#screen-game .combo-hud{font-size:10px;}#screen-game .combo-hud strong{font-size:12px;}#screen-game .booster-btn span{overflow-wrap:anywhere;}#screen-game .bgm-toggle-btn,#screen-game .sfx-toggle-btn{padding-inline:3px;}#hud-goal-box{min-width:54px;padding-inline:3px;}}
+
   </style>
 </head>
 <body>
@@ -190,7 +200,7 @@
         </button>
 
         <button type="button" id="btn-stage-map" class="candy-btn candy-btn-blue text-white rounded-2xl w-full py-2.5 mb-2">🗺 스테이지 선택</button>
-        <div class="flex gap-2 mb-2"><button type="button" id="sweet-rank" class="candy-btn text-white rounded-2xl py-2 flex-1 text-sm">🏆 랭킹</button><a href="../" class="bg-white border-2 border-pink-300 text-pink-800 rounded-2xl py-2 flex-1 text-sm">게임즈 홈</a></div><div id="campaign-info" class="text-xs text-pink-800 mb-1"></div>
+        <div class="flex gap-2 mb-2"><button type="button" id="sweet-rank" class="candy-btn text-white rounded-2xl py-2 flex-1 text-base" aria-label="전체 랭킹 보기">🏆 전체 랭킹</button><a href="../" class="bg-white border-2 border-pink-300 text-pink-800 rounded-2xl py-2 flex-1 text-sm">게임즈 홈</a></div><div id="campaign-info" class="text-xs text-pink-800 mb-1"></div>
         <div class="text-sm text-purple-800 mb-3">🏆 전체 최고 콤보 <span id="title-best-combo">0</span></div>
         <div class="flex gap-2 justify-center">
           <button type="button" id="btn-how-to-play" class="candy-btn candy-btn-blue text-white text-sm rounded-2xl px-4 py-2.5 flex-1">
@@ -262,11 +272,11 @@
             <span id="star-marker-3" class="absolute -top-1.5 text-sm transition-transform" style="left: 95%;">⭐</span>
           </div>
         </div>
-        <div class="combo-hud" aria-label="콤보 기록">
+        <div class="flex items-center gap-2"><button type="button" id="sweet-rank-game" class="rounded-xl bg-amber-100 border border-amber-300 text-amber-900 px-2 text-sm shrink-0" aria-label="전체 랭킹 보기">🏆 랭킹</button><div class="combo-hud flex-1 min-w-0" aria-label="콤보 기록">
           <div class="combo-current"><span id="hud-combo-label">현재 콤보</span><strong id="hud-combo">0</strong><small id="hud-combo-mult">×1</small></div>
           <div><span>이번 최고</span><strong id="hud-stage-combo">0</strong></div>
           <div><span>전체 최고 🏆</span><strong id="hud-best-combo">0</strong></div>
-        </div>
+        </div></div>
       </div>
 
       <!-- 중앙 게임 보드 캔버스 영역 -->
@@ -440,7 +450,7 @@
  </div>
 </div>
 <script type="application/x-bombom-game" data-parts="assets-part-1.txt,assets-part-2.txt,assets-part-3.txt,assets-part-4.txt,assets-part-5.txt,assets-part-6.txt,assets-part-7.txt,assets-part-8.txt,game.js"></script>
-<script type="module" src="./account.js"></script>
+<script type="module" src="./account.js?v=20261213-2"></script>
 <!-- Asset credits: CraftPix / free-game-assets (Match3 PNG, adapted colors); Anipixels / Crisp Juice Free Sampler (resized VFX); Kenney Particle Pack CC0; rnmpt Cozy Cute UI SFX (compressed); Puzzle Loops Vol.1 CC0 (compressed). -->
 </body>
 </html>
