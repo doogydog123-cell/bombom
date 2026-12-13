@@ -1557,9 +1557,10 @@
     <section id="loginOverlay"><h2>BOMBOM GAMES</h2><p id="loginMessage">Google 계정 확인 중…</p>
       <form id="nicknameForm" class="hidden" autocomplete="off">
         <label for="nicknameInput">닉네임 설정</label>
-        <input id="nicknameInput" type="text" maxlength="8" placeholder="최대 8자" required autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="nicknameHelp nicknameError">
+        <input id="nicknameInput" type="text" maxlength="8" placeholder="최대 8자" required autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="nicknameHelp nicknameWarning nicknameError">
         <div id="nicknameCount">0/8</div>
-        <p id="nicknameHelp">한글·영문·숫자 1~8자. 랭킹에 공개되며 설정 후 변경할 수 없습니다. Google 이름과 이메일은 표시되지 않습니다.</p>
+        <p id="nicknameHelp">한글·영문·숫자 1~8자. 랭킹에 닉네임만 표시됩니다. Google 이름과 이메일은 표시되지 않습니다.</p>
+        <p id="nicknameWarning" role="note" style="background:#4b3331;border:1px solid #b77a66;border-radius:8px;padding:10px;color:#ffcfb9;font-weight:800;font-size:13px;line-height:1.55">⚠️ 닉네임은 한 번 설정하면 변경할 수 없습니다. 신중하게 입력해 주세요.</p>
         <div id="nicknameError" role="status"></div>
         <button id="nicknameSubmit" type="submit" class="rank-action">닉네임 저장 및 시작</button>
       </form>
@@ -1936,7 +1937,7 @@ class InfiniteMinesweeper {
         // 청크(지역) 크기: 8x8 타일 단위로 지역(청크) 구성
         this.CHUNK_SIZE = 8;
         this.MINE_DENSITY = 0.175; // 적당한 긴장감의 지뢰 밀도
-        this.GEM_DENSITY = 0.028;  // 타일당 보석 출현 확률
+        this.GEM_DENSITY = 0.014;  // 보석 출현 확률 (기존의 절반)
 
         // 사운드 매니저 먼저 초기화 (loadPersistentData에서 참조함)
         this.sound = new SoundManager();
@@ -3183,18 +3184,13 @@ class InfiniteMinesweeper {
                     this.drawRoundedRect(ctx, px + pad, py + pad, cs - pad * 2, cs - pad * 2, cornerRadius);
                     ctx.fill();
 
-                    // 보석이 숨겨진 타일은 은은하게 반짝이는 힌트 광채 표현
-                    if (cell.hasGem && !cell.flagged) {
-                        const pulse = 0.25 + 0.2 * Math.sin(performance.now() * 0.005 + gx + gy);
-                        ctx.fillStyle = `rgba(255, 255, 255, ${pulse})`;
-                        ctx.beginPath();
-                        ctx.arc(px + cs * 0.72, py + cs * 0.28, cs * 0.08, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-
                     // 깃발이 꽂힌 경우
                     if (cell.flagged) {
                         this.drawFlag(ctx, px, py, cs, skin.flag);
+                    }
+                    // 미획득 보석은 모든 스킨에서 선명한 고정 다이아몬드로 표시.
+                    if (cell.hasGem && !cell.gemCollected) {
+                        this.drawGemMarker(ctx, px, py, cs, cell.flagged);
                     }
                 } else {
                     // 개방된 타일
@@ -3315,6 +3311,38 @@ class InfiniteMinesweeper {
         ctx.lineTo(x, y + r);
         ctx.quadraticCurveTo(x, y, x + r, y);
         ctx.closePath();
+    }
+
+    drawGemMarker(ctx, px, py, cs, flagged) {
+        const size = cs * (flagged ? 0.32 : 0.53);
+        const x = px + cs * (flagged ? 0.74 : 0.5);
+        const y = py + cs * (flagged ? 0.27 : 0.5);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(size, size);
+        ctx.beginPath();
+        ctx.moveTo(-0.29, -0.38);
+        ctx.lineTo(0.29, -0.38);
+        ctx.lineTo(0.5, -0.09);
+        ctx.lineTo(0, 0.46);
+        ctx.lineTo(-0.5, -0.09);
+        ctx.closePath();
+        ctx.fillStyle = '#DF416D';
+        ctx.strokeStyle = '#FFF1F5';
+        ctx.lineWidth = 0.075;
+        ctx.lineJoin = 'round';
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-0.5, -0.09);
+        ctx.lineTo(0.5, -0.09);
+        ctx.moveTo(-0.29, -0.38);
+        ctx.lineTo(0, 0.46);
+        ctx.lineTo(0.29, -0.38);
+        ctx.strokeStyle = '#FFD1DF';
+        ctx.lineWidth = 0.045;
+        ctx.stroke();
+        ctx.restore();
     }
 
     drawFlag(ctx, px, py, cs, color) {
