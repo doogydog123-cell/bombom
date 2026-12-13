@@ -6,8 +6,20 @@ match /minesweeperRankings/{uid} {
   allow read: if request.auth != null;
   function validRank() {
     let d = request.resource.data;
-    return d.keys().hasAll(['regions','score','rankKey','updatedAt'])
-      && d.keys().hasOnly(['regions','score','rankKey','updatedAt'])
+    return d.keys().hasAll(['regions','score','rankKey','updatedAt','nickname'])
+      && d.keys().hasOnly(['regions','score','rankKey','updatedAt','nickname'])
+      && d.nickname is string && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8} && d.regions >= 0 && d.regions <= 1000000
+      && d.score is int && d.score >= 0 && d.score < 1000000000
+      && d.rankKey is int && d.rankKey == d.regions * 1000000000 + d.score
+      && d.updatedAt == request.time;
+  }
+  allow create: if request.auth != null && request.auth.uid == uid && validRank();
+  allow update: if request.auth != null && request.auth.uid == uid && validRank()
+    && request.resource.data.rankKey >= resource.data.rankKey
+    && (!('nickname' in resource.data) || request.resource.data.nickname == resource.data.nickname);
+  allow delete: if false;
+}
+)
       && d.regions is int && d.regions >= 0 && d.regions <= 1000000
       && d.score is int && d.score >= 0 && d.score < 1000000000
       && d.rankKey is int && d.rankKey == d.regions * 1000000000 + d.score
