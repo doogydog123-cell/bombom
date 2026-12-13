@@ -1,0 +1,97 @@
+{
+  "version": "0.3.9",
+  "method": "Isolated encounters, 0.1s engine ticks; actual HP/MP/damage/skills/loot/quest conditions. NPC reposition between fights, rest and gear management; deterministic loot; travel/wait time excluded; not end-to-end browser play.",
+  "checks": [
+    "stat allocation",
+    "future level allocation",
+    "OFF leaves points",
+    "magic recommended INT",
+    "auto Q",
+    "stop prevents auto Q",
+    "auto heal",
+    "save flags",
+    "auto dodge avoids warning",
+    "stop resets dodge",
+    "no early rest",
+    "NPC rest",
+    "no remote rest",
+    "tutorial first",
+    "tutorial steps",
+    "tutorial preference",
+    "legacy defaults"
+  ],
+  "simulation": [
+    {
+      "job": "기사",
+      "cleared": 7,
+      "level": 56,
+      "deaths": 0,
+      "fights": 36,
+      "combatSeconds": 38,
+      "issue": null
+    },
+    {
+      "job": "투사",
+      "cleared": 7,
+      "level": 56,
+      "deaths": 0,
+      "fights": 36,
+      "combatSeconds": 18,
+      "issue": null
+    },
+    {
+      "job": "로그",
+      "cleared": 7,
+      "level": 56,
+      "deaths": 0,
+      "fights": 36,
+      "combatSeconds": 11,
+      "issue": null
+    },
+    {
+      "job": "헌터",
+      "cleared": 7,
+      "level": 56,
+      "deaths": 0,
+      "fights": 36,
+      "combatSeconds": 18,
+      "issue": null
+    },
+    {
+      "job": "궁수",
+      "cleared": 7,
+      "level": 56,
+      "deaths": 0,
+      "fights": 36,
+      "combatSeconds": 16,
+      "issue": null
+    },
+    {
+      "job": "마법사",
+      "cleared": 7,
+      "level": 56,
+      "deaths": 0,
+      "fights": 36,
+      "combatSeconds": 16,
+      "issue": null
+    },
+    {
+      "job": "소환사",
+      "cleared": 7,
+      "level": 56,
+      "deaths": 0,
+      "fights": 36,
+      "combatSeconds": 19,
+      "issue": null
+    },
+    {
+      "job": "사제",
+      "cleared": 7,
+      "level": 56,
+      "deaths": 0,
+      "fights": 36,
+      "combatSeconds": 37,
+      "issue": null
+    }
+  ]
+}
