@@ -1,28 +1,16 @@
-# ORDR v0.9.75 — ID inventory audit
+# ORDR v0.9.76 — ID inventory audit
 
-Unique skill IDs: 814; code text hits: 790; missing text IDs: 24. Traits: 60; missing text IDs: 19. Text presence is not implementation or functional validation.
+Unique skill IDs: 814; code text hits: 802; missing text IDs: 12. Traits: 60; missing text IDs: 7. Text presence is not implementation or functional validation.
 
 ## Unregistered traits
 
 - A0KL 특성강화 :: 수련
 - A0RS 특성강화 :: 해왕류의 지배자
-- A0SO 특성강화 :: 제우스
 - A129 특성강화 :: 열매 각성
-- A12D 특성강화 :: 프랑키장군
-- A13N 특성강화 :: 지진과 인력 강화
-- A0MI 특성강화 :: 유대의 불주먹
-- A11Q 특성강화 :: 귀신기와 정권
-- A0OT 특성강화 :: 수상한 씨앗 상자
 - A04X 특성강화 :: 제르마 블랙
 - A14U 특성강화 :: PUNK-006
-- A0DX 특성강화 :: 천총운검
 - A130 특성강화 :: 리턴 쇼크
-- A11O 특성강화 :: 피안화
 - A0T3 특성강화 :: 대함대
-- A04L 특성강화 :: 침식윤회
-- A1AV 특성강화 :: 핏빛 폭연
-- A11G 특성강화 :: 황금관
-- A0SA 특성강화 :: 카류우돈
 
 ## Unregistered non-trait IDs
 
@@ -51,3 +39,7 @@ Sunny shared quick proc, Shiki timed rocks, Moria zombie, Sugar toy, Anya family
 ## v0.9.75 verified scope
 
 Iceberg six ship choices, 5-second cast and one-use state; Foxy eligible target and 50% win/loss; Gojo 50 damage ticks and continuous freeze, story excluded; flying visual height for extracted flight IDs (not terrain collision). Save graph round-trip and reset/sanitization of v0.9.72–75 unit state. Domain trigger mana, Foxy reward distribution/second-loss compensation, original terrain movement and remaining XP/satellite/transfer/synergy data are not verified. Traits without extracted upgraded stats intentionally remain unregistered. Isolated assertions 17/17. Browser/Firebase testing remains pending.
+
+## v0.9.76 verified scope
+
+Twelve trait gates with functional effects: Zeus, Franky general, Blackbeard, Sabo, Jinbe, plant shop, Kizaru, Rayleigh, Crocodile, Redfield, Tesoro, King. Local 2.331 extracted values take precedence; missing mechanics supplemented from ordsearch.net public character descriptions (version not guaranteed identical). Cross-version values, Sabo field tick cadence, Rayleigh loot, upgraded models and hero attributes remain partial. Source URLs: https://ordsearch.net/characters?query=%ED%82%B9 ; https://ordsearch.net/characters?query=%ED%82%A4%EC%9E%90%EB%A3%A8%EC%B4%88%EC%9B%94 ; https://ordsearch.net/iframe/character/198 ; https://ordsearch.net/iframe/character/204 ; https://ordsearch.net/characters/214 ; https://ordsearch.net/iframe/character/216 ; https://ordsearch.net/characters?query=%ED%81%AC%EB%A1%9C%EC%BB%A4%EB%8B%A4%EC%9D%BC%EC%A0%9C%ED%95%9C . Isolated assertions 29/29. Browser/Firebase testing remains pending.
