@@ -1,7 +1,0 @@
-**/__pycache__
-*.sqlite3
-.env*
-*.pem
-*credentials*
-*service-account*
-tests
