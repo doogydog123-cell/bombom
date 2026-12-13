@@ -1,0 +1,12 @@
+{
+  "sprites": 22,
+  "jobs": 8,
+  "monsters": 11,
+  "npcs": 3,
+  "effects": 12,
+  "terrain": 4,
+  "audio": 38,
+  "bgm": 4,
+  "sfx": 34,
+  "validation": "Decoded sprite atlases and checked animation bounds, effect frame bounds, Ogg headers. No in-game/browser tests."
+}
