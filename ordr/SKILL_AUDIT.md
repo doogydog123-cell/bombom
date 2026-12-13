@@ -1,6 +1,6 @@
-# ORDR v0.9.69 — ID inventory audit
+# ORDR v0.9.70 — ID inventory audit
 
-Unique skill IDs: 814; code text hits: 692; missing text IDs: 122. Traits: 60; missing text IDs: 30. Text presence is not implementation or functional validation.
+Unique skill IDs: 814; code text hits: 713; missing text IDs: 101. Traits: 60; missing text IDs: 30. Text presence is not implementation or functional validation.
 
 ## Unregistered traits
 
@@ -43,16 +43,13 @@ Unique skill IDs: 814; code text hits: 692; missing text IDs: 122. Traits: 60; m
 - A0EJ 분열(Q) — 카포네 갱 벳지 - 특별
 - A0EQ 사람으로서 부끄러움(Q) — 파이러츠 도킹5 - 특별
 - A057 하늘귀신 — 돈키호테 도플라밍고 - 희귀
-- A053 빛의 이동(Q) — 키자루 - 희귀
 - A03F 하비하비 열매 :: Lv.1 — 슈가 - 희귀
 - A0JI 루키 — 해군의 홍일점
 - A0ON 럼블볼 폭주 — 순록 의사
 - A0OY 우솝 해머 — 바다의 전사
 - A0CB 하늘귀신 — 어둠의 조커
-- A04W 월보(Q) — 지옥에서 돌아온 자
 - A14N 펑크 레코드 — 세계 최고의 과학자
 - A0VA 대식가 — 일그러진 미래
-- A1CQ 월보(Q) — 해군의 미래
 - A0AM 도둑고양이 나미 — 나미 도둑고양이 - 전설
 - A09Z 크로우즈 :: Lv.2 — 검은수염 - 전설
 - A099 전이 :: 여행을 떠난다면(W) — 바솔로뮤 쿠마 - 전설, S-베어 - 세라핌
@@ -61,10 +58,7 @@ Unique skill IDs: 814; code text hits: 692; missing text IDs: 122. Traits: 60; m
 - A08G 샨디아의 창(Q) — 카르가라 - 전설
 - A08Y 크래커 비스킷(B) — 샬롯 크래커 - 전설
 - A0HC 선제 공격 — 사우전드 써니호 - 히든
-- A0BO 최상의 음식(W) — 발라티에 - 히든
-- A0C2 흰수염의 독려 — 모비딕호 - 히든
 - A0DV 표적표적 열매 :: 노아 — 반 더 데켄 - 히든
-- A0BG 뇌영 — 방주맥심 - 히든
 - A0DP 호르몬호르몬 열매 :: Lv.2 (Q) — 엠포리오 이완코브 - 히든, 엠포리오 이완코브 - 히든
 - A07F 보물 색별(R) — 시노부 - 전설, 진짜 시노부 - 전설
 - A0DZ 레드라인을 돌파한 사나이 — 피셔 타이거 - 히든
@@ -72,14 +66,8 @@ Unique skill IDs: 814; code text hits: 692; missing text IDs: 122. Traits: 60; m
 - A0E1 증오 — 피셔 타이거 - 히든
 - A0QO 둥실둥실 열매 :: 부유물 낙하 — 금사자 시키 - 불멸
 - A0LN 쌍극의 눈동자(F) — 맨마이어 군코 - 전설
-- A0E6 뇌영 :: Lv.2 — 갓 에넬 - 제한
-- A0NT 멘트라 :: Lv.2(Q) — 갓 에넬 - 제한
-- A004 금강보도 — 크로커다일 - 제한
-- A0GK 단신 최강 — 패트릭 레드필드 - 제한
-- A055 도끼손 — 모건 - 특수
 - A0DI 초 일류 조선공 — 아이스버그 - 특수
 - A0LQ 경단먹이기(Q) — 오타마 - 특수
-- A0LS 격려(Q) — 페루 - 특수
 - A0KB 해적선 생성 — 고대의 배 - 희귀
 - A0KC 레일리 도박 — 고대의 배 - 희귀
 - A0YN 폭렬! 익스플로전!(R) — 메구밍 - 랜덤전용
@@ -90,7 +78,6 @@ Unique skill IDs: 814; code text hits: 692; missing text IDs: 122. Traits: 60; m
 - A0YR 저격(Q) — 센토 이스즈 - 랜덤전용
 - A0YW 판단력(Q) — 카미조 토우마 - 랜덤전용
 - A0YO 소환 :: 행운의 토큰(Q) — 엘리자베스 - 랜덤전용
-- A0NM 강력범 — 거인족 - 초월
 - A0O8 컬러즈 트랩 - 감정의 팔레트 (W) — 미스 골든위크 - 특수
 - A0OM 컬러즈 트랩 - 슬픔의 파랑 — 미스 골든위크 - 특수
 - A0WD 종경백제검 — 쿠치키 뱌쿠야 - 신비
@@ -100,12 +87,6 @@ Unique skill IDs: 814; code text hits: 692; missing text IDs: 122. Traits: 60; m
 - A0LL 격려격려 열매 :: 정기 — 베티 - 특수
 - A0LK 격려격려 열매 :: 원기 — 베티 - 특수
 - A08K 콩알탄 :: 완두콩 — 완두콩 - 초월
-- A0MV 버기즈 딜리버리 — 알비다 - 제한
-- A0MW 쇠몽둥이 — 알비다 - 제한
-- A0MX 미끌미끌 스매쉬 — 알비다 - 제한
-- A0MY 미끌미끌 슈플 — 알비다 - 제한
-- A0Y2 와노쿠니의 혼 — 코즈키 오뎅 - 영원
-- A0XZ 도원 토츠카 — 코즈키 오뎅 - 영원
 - A114 미러미러 열매 :: 복사(Z) — 샬롯 브륄레 - 전설
 - A12V 급속냉동탄 :: 백설콩 — 백설콩 - 초월
 - A0ZS 영역전개 :: 무량공처 — 고죠 사토루 - 신비
@@ -117,11 +98,9 @@ Unique skill IDs: 814; code text hits: 692; missing text IDs: 122. Traits: 60; m
 - A0XR 강탈 — 히그마 - 신비
 - A0BU 옥졸수 :: 미노지브라 — 옥졸수 미노지브라 - 불멸
 - A0WX 염동 :: 회오리 — 타츠마키 - 신비
-- A0WZ 협회수당(Q) — 타츠마키 - 신비
 - A0WY 염동 :: 운석낙하 — 타츠마키 - 신비
 - A0DH 가이몬의 꿈 — 가이몬 - 특수
 - A149 꾸러미상자 :: 아이템(D) — 꾸러미 상자 - 초월
-- A0KA 꾸러미상자 :: 자원(W) — 꾸러미 상자 - 초월
 - A0S1 죽여 주마 — 한마 유지로 - 신비
 - A0QN 배면귀 — 한마 유지로 - 신비
 - A0IJ 오거모드 — 한마 유지로 - 신비
