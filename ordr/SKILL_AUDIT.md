@@ -1,6 +1,6 @@
-# ORDR v0.9.77 — ID inventory audit
+# ORDR v0.9.78 — ID inventory audit
 
-Unique skill IDs: 814; code text hits: 811; missing text IDs: 3. Traits: 60; missing text IDs: 1. Text presence is not implementation or functional validation.
+Unique skill IDs: 814; code text hits: 812; missing text IDs: 2. Traits: 60; missing text IDs: 1. Text presence is not implementation or functional validation.
 
 ## Unregistered traits
 
@@ -8,7 +8,6 @@ Unique skill IDs: 814; code text hits: 811; missing text IDs: 3. Traits: 60; mis
 
 ## Unregistered non-trait IDs
 
-- A14N 펑크 레코드 — 세계 최고의 과학자
 - A0LQ 경단먹이기(Q) — 오타마 - 특수
 
 ## v0.9.71 verified scope
@@ -38,3 +37,7 @@ Twelve trait gates with functional effects: Zeus, Franky general, Blackbeard, Sa
 ## v0.9.77 verified scope
 
 Tashigi training, provisional hero XP and growth, Shirahoshi level gates, Lucci awakened finger, Sanji trait buffs, Shiki fleet and ship consumption, Ryuma three craft synergies, York proxy attacks, Bonney meal. Public references: https://ordr.kr/character/TR27 ; https://ordsearch.net/characters/250 ; https://ordsearch.net/iframe/character/190 ; https://ordsearch.net/characters/371 ; https://ordsearch.net/characters?query=%EC%99%80%EB%85%B8%EC%BF%A0%EB%8B%88 ; https://ordsearch.net/characters?query=%ED%95%B4%EC%A0%81%EC%84%A0+%ED%9E%88%EB%93%A0 ; https://ordsearch.net/characters/200 . Original XP/stat formula, Bonney health consumption/rate, intermediate fleet tier, independent York/ship model, some form stats and Wano synergies remain provisional. A130 Return Shock, A14N satellite purchase, A0LQ multiplayer transfer intentionally not faked. Isolated assertions 29/29. Browser/Firebase not tested.
+
+## v0.9.78 verified scope
+
+Solo balance: normal enemy HP factors R33 0.98, R34 0.95, R35 0.90, R36 0.94, R37 0.97, R38 0.99, all difficulty multipliers retained; R35 35→40 seconds, same story objective/deadline round, same spawn counts and boss stats. Old saves migrated on load (HP ratios preserved and 5 seconds added only if currently R35). Verified original and patched enemyData across six difficulties and R31–40. A14N partial: Lilith/Atlas unique purchase and linked combat/charge; Mother Flame 90 mana over 3 seconds; original purchase cost, independent models, some aura/haste and XP formula unknown. Cost 3 wood each and +20% XP per satellite are provisional; known combat descriptions cross-referenced with https://ordr.kr/character/TR30 (2.323, not guaranteed 2.331). A130 and multiplayer A0LQ remain unresolved. Anya mana increment fix, airborne mouse/touch picking, prefiltered aura sources. Assertions 70/70; JS syntax passed. Real browser and Firebase not tested.
