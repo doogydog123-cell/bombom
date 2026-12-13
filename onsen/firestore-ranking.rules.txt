@@ -1,0 +1,23 @@
+// 기존 firestore.rules의 match /databases/{database}/documents 내부에 추가.
+// 기존 users 저장 허용 및 다른 게임 랭킹 규칙은 유지.
+match /onsenRankings/{uid} {
+  allow read: if request.auth != null;
+  function validRank() {
+    let d = request.resource.data;
+    let profile = get(/databases/$(database)/documents/users/$(uid)).data;
+    let saved = get(/databases/$(database)/documents/users/$(uid)/saves/onsen-profile-v1).data;
+    return d.keys().hasAll(['regions','score','rankKey','nickname','updatedAt'])
+      && d.keys().hasOnly(['regions','score','rankKey','nickname','updatedAt'])
+      && d.regions is int && d.regions >= 1 && d.regions <= 10
+      && d.score is int && d.score >= 0 && d.score < 1000000000
+      && d.rankKey is int && d.rankKey == d.regions * 1000000000 + d.score
+      && d.nickname is string && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$')
+      && d.nickname == profile.nickname
+      && d.regions == saved.regions && d.score == saved.score && d.rankKey == saved.rankKey
+      && d.updatedAt == request.time;
+  }
+  allow create: if request.auth != null && request.auth.uid == uid && validRank();
+  allow update: if request.auth != null && request.auth.uid == uid
+    && validRank() && request.resource.data.rankKey >= resource.data.rankKey;
+  allow delete: if false;
+}
