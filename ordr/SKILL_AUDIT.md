@@ -1,6 +1,6 @@
-# ORDR v0.9.67 — ID inventory audit
+# ORDR v0.9.68 — ID inventory audit
 
-Unique skill IDs: 814; code text hits: 641; missing text IDs: 173. Traits: 60; missing text IDs: 33. Text presence is not implementation or functional validation.
+Unique skill IDs: 814; code text hits: 663; missing text IDs: 151. Traits: 60; missing text IDs: 32. Text presence is not implementation or functional validation.
 
 ## Unregistered traits
 
@@ -18,7 +18,6 @@ Unique skill IDs: 814; code text hits: 641; missing text IDs: 173. Traits: 60; m
 - A04X 특성강화 :: 제르마 블랙
 - A14U 특성강화 :: PUNK-006
 - A0DX 특성강화 :: 천총운검
-- A12Z 특성강화 :: 백사구
 - A0VH 특성강화 :: 자유로워진 미래
 - A1CW 특성강화 :: 영웅의 제자
 - A130 특성강화 :: 리턴 쇼크
@@ -49,32 +48,11 @@ Unique skill IDs: 814; code text hits: 641; missing text IDs: 173. Traits: 60; m
 - A053 빛의 이동(Q) — 키자루 - 희귀
 - A03F 하비하비 열매 :: Lv.1 — 슈가 - 희귀
 - A0JI 루키 — 해군의 홍일점
-- A0KZ 해왕류 다이브 :: Lv.2 — 해왕류를 다스리는 인어공주
-- A0L1 고대병기 포세이돈 :: Lv.2 — 해왕류를 다스리는 인어공주
-- A0L0 인어공주 — 해왕류를 다스리는 인어공주
-- A0L7 해류조정 — 해왕류를 다스리는 인어공주
-- A0RB 잠행(Q) — 검은 정의를 좇는 하얀 새
-- A0R4 사이버 폴 이지스 제로 Ver. CP.0 — 검은 정의를 좇는 하얀 새
-- A0R3 육왕건 :: Lv.2 — 검은 정의를 좇는 하얀 새
-- A0E2 솔져도크 시스템 — 무적의 아이언 파이러츠
-- A0E3 베가펑크의 지식 — 무적의 아이언 파이러츠
-- A0E4 꾸드방! — 무적의 아이언 파이러츠
-- A0G7 조선공 — 무적의 아이언 파이러츠
-- A0G6 라디칼 빔 — 무적의 아이언 파이러츠
 - A0ON 럼블볼 폭주 — 순록 의사
-- A0M3 용조권 :: Lv.2 — 혁명군 참모총장
-- A0M1 이글이글 열매 Ver. 사보 — 혁명군 참모총장
-- A0M2 화염용왕 — 혁명군 참모총장
 - A0OY 우솝 해머 — 바다의 전사
 - A0CB 하늘귀신 — 어둠의 조커
 - A04W 월보(Q) — 지옥에서 돌아온 자
-- A05M 만능 흡수 변환로 :: 베가펑크 — 세계 최고의 과학자
-- A06K 마더 플레임 :: 베가펑크 — 세계 최고의 과학자
 - A14N 펑크 레코드 — 세계 최고의 과학자
-- A12H 패왕색 휘감기 — 오니히메
-- A12G 뇌명 팔괘 Ver. 야마토 — 오니히메
-- A12B 인수화《강화》 — 오니히메
-- A12P 개개 열매 환수종 :: 오오구치마카미 — 오니히메
 - A0UF 거대화 — 태양의 신
 - A0UC 고무고무 던 개틀링 — 태양의 신
 - A0UM 고무고무 바즈랑 건 — 태양의 신
