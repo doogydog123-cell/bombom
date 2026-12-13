@@ -1311,6 +1311,15 @@
         #loginOverlay {justify-content:center;align-items:center;text-align:center;z-index:60}
         #loginOverlay p {font-size:13px;color:#c0ccd2}
         #cloudState {font-size:10px;color:#b8cbd3}
+        #nicknameForm {width:100%;max-width:300px;display:grid;gap:10px;padding:18px;background:#344753;border:1px solid #465d68;border-radius:14px;text-align:left}
+        #nicknameForm label {font-weight:800;font-size:14px}
+        #nicknameForm input {user-select:text;-webkit-user-select:text;touch-action:auto;min-width:0;width:100%;border:1px solid #81939c;border-radius:9px;background:#edf1ef;color:#253744;padding:12px;font-size:18px;outline-offset:2px}
+        #nicknameForm button {min-height:44px}
+        #nicknameForm button:disabled {opacity:.55}
+        #nicknameError {min-height:18px;color:#ffbdab;font-size:12px;overflow-wrap:anywhere}
+        #nicknameCount {font-size:12px;color:#c5d1d8;text-align:right}
+        #rankName {color:#dce9ec;overflow-wrap:anywhere}
+        #rankModal td:nth-child(2) {word-break:keep-all;overflow-wrap:anywhere}
     </style>
 </head>
 <body>
@@ -1540,12 +1549,22 @@
     <section id="rankModal" class="hidden" role="dialog" aria-label="전체 랭킹" aria-modal="true">
       <div class="rank-head"><h2>🏆 전체 랭킹</h2><button id="rankClose">닫기 ✕</button></div>
       <p style="font-size:12px;color:#c5d1d8">지역 해금 수 우선 · 동률이면 점수 순 · 한 판 최고 기록</p>
-      <div class="rank-summary"><div><small>내 순위</small><strong id="rankMyPlace">—</strong></div><div><small>내 최고 기록</small><strong id="rankBest">—</strong></div></div>
+      <div class="rank-summary"><div><small>내 닉네임 · 순위</small><strong id="rankName">—</strong><br><strong id="rankMyPlace">—</strong></div><div><small>내 최고 기록</small><strong id="rankBest">—</strong></div></div>
       <p id="rankStatus" role="status">랭킹 조회 중…</p>
-      <div class="rank-table-wrap"><table><thead><tr><th>순위</th><th>플레이어</th><th>지역 해금</th><th>점수</th></tr></thead><tbody id="rankRows"></tbody></table></div>
+      <div class="rank-table-wrap"><table><thead><tr><th>순위</th><th>닉네임</th><th>지역 해금</th><th>점수</th></tr></thead><tbody id="rankRows"></tbody></table></div>
       <div class="rank-foot"><a class="rank-action" href="../index.html">게임 목록</a><button class="rank-action" id="rankRefresh">새로고침</button></div>
     </section>
-    <section id="loginOverlay"><h2>BOMBOM GAMES</h2><p id="loginMessage">Google 계정 확인 중…</p><a class="rank-action" href="../index.html">게임 목록으로</a></section>
+    <section id="loginOverlay"><h2>BOMBOM GAMES</h2><p id="loginMessage">Google 계정 확인 중…</p>
+      <form id="nicknameForm" class="hidden" autocomplete="off">
+        <label for="nicknameInput">닉네임 설정</label>
+        <input id="nicknameInput" type="text" maxlength="8" placeholder="최대 8자" required autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="nicknameHelp nicknameError">
+        <div id="nicknameCount">0/8</div>
+        <p id="nicknameHelp">한글·영문·숫자 1~8자. 랭킹에 공개되며 설정 후 변경할 수 없습니다. Google 이름과 이메일은 표시되지 않습니다.</p>
+        <div id="nicknameError" role="status"></div>
+        <button id="nicknameSubmit" type="submit" class="rank-action">닉네임 저장 및 시작</button>
+      </form>
+      <button id="retryName" class="rank-action hidden">다시 확인</button>
+      <a class="rank-action" href="../index.html">게임 목록으로</a></section>
     </main>
 <script>
 /**
@@ -3355,6 +3374,6 @@ window.startMinesweeper = () => {
     return window.game;
 };
 </script>
-<script type="module" src="./bombom.js"></script>
+<script type="module" src="./bombom-v2.js"></script>
 </body>
 </html>
