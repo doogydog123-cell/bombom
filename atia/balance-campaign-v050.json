@@ -1,0 +1,509 @@
+{
+  "method": "Fresh characters, seeded drops, real movement and combat ticks, isolated encounters (other monsters disabled while traveling/resting), all seven main quests, final normal/hard dungeons and raid. No XP, stats, items, money, or damage injected; commands and earned loot only. Test driver does not represent continuous world/browser.",
+  "results": [
+    {
+      "job": "기사",
+      "ok": true,
+      "level": 40,
+      "seconds": 2009,
+      "combat": 630,
+      "walk": 284,
+      "rest": 1095,
+      "fights": 55,
+      "stage": [
+        {
+          "tier": 0,
+          "level": 5,
+          "gold": 77
+        },
+        {
+          "tier": 1,
+          "level": 9,
+          "gold": 165
+        },
+        {
+          "tier": 2,
+          "level": 12,
+          "gold": 235
+        },
+        {
+          "tier": 3,
+          "level": 16,
+          "gold": 393
+        },
+        {
+          "tier": 4,
+          "level": 19,
+          "gold": 670
+        },
+        {
+          "tier": 5,
+          "level": 23,
+          "gold": 1093
+        },
+        {
+          "tier": 6,
+          "level": 28,
+          "gold": 1775
+        }
+      ],
+      "raidRuns": 1,
+      "gear": {
+        "offhand": "dungeon-6-offhand",
+        "weapon": "dungeon-6-weapon",
+        "armor": "dungeon-6-armor"
+      },
+      "mastery": {
+        "power": 0,
+        "vitality": 0,
+        "focus": 0
+      },
+      "raid": {
+        "clears": 1,
+        "seals": 1,
+        "bestMs": 60700
+      }
+    },
+    {
+      "job": "투사",
+      "ok": true,
+      "level": 40,
+      "seconds": 2618,
+      "combat": 530,
+      "walk": 284,
+      "rest": 1805,
+      "fights": 55,
+      "stage": [
+        {
+          "tier": 0,
+          "level": 5,
+          "gold": 77
+        },
+        {
+          "tier": 1,
+          "level": 9,
+          "gold": 165
+        },
+        {
+          "tier": 2,
+          "level": 12,
+          "gold": 235
+        },
+        {
+          "tier": 3,
+          "level": 16,
+          "gold": 393
+        },
+        {
+          "tier": 4,
+          "level": 19,
+          "gold": 670
+        },
+        {
+          "tier": 5,
+          "level": 23,
+          "gold": 1093
+        },
+        {
+          "tier": 6,
+          "level": 28,
+          "gold": 1775
+        }
+      ],
+      "raidRuns": 1,
+      "gear": {
+        "offhand": "dungeon-6-offhand",
+        "weapon": "dungeon-6-weapon",
+        "armor": "dungeon-6-armor"
+      },
+      "mastery": {
+        "power": 0,
+        "vitality": 0,
+        "focus": 0
+      },
+      "raid": {
+        "clears": 1,
+        "seals": 1,
+        "bestMs": 56400
+      }
+    },
+    {
+      "job": "로그",
+      "ok": true,
+      "level": 40,
+      "seconds": 2310,
+      "combat": 432,
+      "walk": 284,
+      "rest": 1594,
+      "fights": 55,
+      "stage": [
+        {
+          "tier": 0,
+          "level": 5,
+          "gold": 77
+        },
+        {
+          "tier": 1,
+          "level": 9,
+          "gold": 165
+        },
+        {
+          "tier": 2,
+          "level": 12,
+          "gold": 235
+        },
+        {
+          "tier": 3,
+          "level": 16,
+          "gold": 393
+        },
+        {
+          "tier": 4,
+          "level": 19,
+          "gold": 670
+        },
+        {
+          "tier": 5,
+          "level": 23,
+          "gold": 1093
+        },
+        {
+          "tier": 6,
+          "level": 28,
+          "gold": 1775
+        }
+      ],
+      "raidRuns": 1,
+      "gear": {
+        "offhand": "dungeon-6-offhand",
+        "weapon": "dungeon-6-weapon",
+        "armor": "dungeon-6-armor"
+      },
+      "mastery": {
+        "power": 0,
+        "vitality": 0,
+        "focus": 0
+      },
+      "raid": {
+        "clears": 1,
+        "seals": 1,
+        "bestMs": 41600
+      }
+    },
+    {
+      "job": "헌터",
+      "ok": true,
+      "level": 40,
+      "seconds": 2241,
+      "combat": 417,
+      "walk": 254,
+      "rest": 1570,
+      "fights": 55,
+      "stage": [
+        {
+          "tier": 0,
+          "level": 5,
+          "gold": 77
+        },
+        {
+          "tier": 1,
+          "level": 9,
+          "gold": 165
+        },
+        {
+          "tier": 2,
+          "level": 12,
+          "gold": 235
+        },
+        {
+          "tier": 3,
+          "level": 16,
+          "gold": 393
+        },
+        {
+          "tier": 4,
+          "level": 19,
+          "gold": 670
+        },
+        {
+          "tier": 5,
+          "level": 23,
+          "gold": 1093
+        },
+        {
+          "tier": 6,
+          "level": 28,
+          "gold": 1775
+        }
+      ],
+      "raidRuns": 1,
+      "gear": {
+        "offhand": "dungeon-6-offhand",
+        "weapon": "dungeon-6-weapon",
+        "armor": "dungeon-6-armor"
+      },
+      "mastery": {
+        "power": 0,
+        "vitality": 0,
+        "focus": 0
+      },
+      "raid": {
+        "clears": 1,
+        "seals": 1,
+        "bestMs": 42200
+      }
+    },
+    {
+      "job": "궁수",
+      "ok": true,
+      "level": 40,
+      "seconds": 2714,
+      "combat": 496,
+      "walk": 243,
+      "rest": 1975,
+      "fights": 55,
+      "stage": [
+        {
+          "tier": 0,
+          "level": 5,
+          "gold": 77
+        },
+        {
+          "tier": 1,
+          "level": 9,
+          "gold": 165
+        },
+        {
+          "tier": 2,
+          "level": 12,
+          "gold": 235
+        },
+        {
+          "tier": 3,
+          "level": 16,
+          "gold": 393
+        },
+        {
+          "tier": 4,
+          "level": 19,
+          "gold": 670
+        },
+        {
+          "tier": 5,
+          "level": 23,
+          "gold": 1093
+        },
+        {
+          "tier": 6,
+          "level": 28,
+          "gold": 1775
+        }
+      ],
+      "raidRuns": 1,
+      "gear": {
+        "offhand": "dungeon-6-offhand",
+        "weapon": "dungeon-6-weapon",
+        "armor": "dungeon-6-armor"
+      },
+      "mastery": {
+        "power": 0,
+        "vitality": 0,
+        "focus": 0
+      },
+      "raid": {
+        "clears": 1,
+        "seals": 1,
+        "bestMs": 59600
+      }
+    },
+    {
+      "job": "마법사",
+      "ok": true,
+      "level": 40,
+      "seconds": 1764,
+      "combat": 539,
+      "walk": 254,
+      "rest": 970,
+      "fights": 55,
+      "stage": [
+        {
+          "tier": 0,
+          "level": 5,
+          "gold": 77
+        },
+        {
+          "tier": 1,
+          "level": 9,
+          "gold": 165
+        },
+        {
+          "tier": 2,
+          "level": 12,
+          "gold": 235
+        },
+        {
+          "tier": 3,
+          "level": 16,
+          "gold": 393
+        },
+        {
+          "tier": 4,
+          "level": 19,
+          "gold": 670
+        },
+        {
+          "tier": 5,
+          "level": 23,
+          "gold": 1093
+        },
+        {
+          "tier": 6,
+          "level": 28,
+          "gold": 1775
+        }
+      ],
+      "raidRuns": 1,
+      "gear": {
+        "offhand": "dungeon-6-offhand",
+        "weapon": "dungeon-6-weapon",
+        "armor": "dungeon-6-armor"
+      },
+      "mastery": {
+        "power": 0,
+        "vitality": 0,
+        "focus": 0
+      },
+      "raid": {
+        "clears": 1,
+        "seals": 1,
+        "bestMs": 56800
+      }
+    },
+    {
+      "job": "소환사",
+      "ok": true,
+      "level": 40,
+      "seconds": 1383,
+      "combat": 438,
+      "walk": 259,
+      "rest": 686,
+      "fights": 55,
+      "stage": [
+        {
+          "tier": 0,
+          "level": 5,
+          "gold": 77
+        },
+        {
+          "tier": 1,
+          "level": 9,
+          "gold": 165
+        },
+        {
+          "tier": 2,
+          "level": 12,
+          "gold": 235
+        },
+        {
+          "tier": 3,
+          "level": 16,
+          "gold": 393
+        },
+        {
+          "tier": 4,
+          "level": 19,
+          "gold": 670
+        },
+        {
+          "tier": 5,
+          "level": 23,
+          "gold": 1093
+        },
+        {
+          "tier": 6,
+          "level": 28,
+          "gold": 1775
+        }
+      ],
+      "raidRuns": 1,
+      "gear": {
+        "offhand": "dungeon-6-offhand",
+        "weapon": "dungeon-6-weapon",
+        "armor": "dungeon-6-armor"
+      },
+      "mastery": {
+        "power": 0,
+        "vitality": 0,
+        "focus": 0
+      },
+      "raid": {
+        "clears": 1,
+        "seals": 1,
+        "bestMs": 42100
+      }
+    },
+    {
+      "job": "사제",
+      "ok": true,
+      "level": 40,
+      "seconds": 1330,
+      "combat": 583,
+      "walk": 263,
+      "rest": 485,
+      "fights": 55,
+      "stage": [
+        {
+          "tier": 0,
+          "level": 5,
+          "gold": 77
+        },
+        {
+          "tier": 1,
+          "level": 9,
+          "gold": 165
+        },
+        {
+          "tier": 2,
+          "level": 12,
+          "gold": 235
+        },
+        {
+          "tier": 3,
+          "level": 16,
+          "gold": 393
+        },
+        {
+          "tier": 4,
+          "level": 19,
+          "gold": 670
+        },
+        {
+          "tier": 5,
+          "level": 23,
+          "gold": 1093
+        },
+        {
+          "tier": 6,
+          "level": 28,
+          "gold": 1775
+        }
+      ],
+      "raidRuns": 1,
+      "gear": {
+        "offhand": "dungeon-6-offhand",
+        "weapon": "dungeon-6-weapon",
+        "armor": "dungeon-6-armor"
+      },
+      "mastery": {
+        "power": 0,
+        "vitality": 0,
+        "focus": 0
+      },
+      "raid": {
+        "clears": 1,
+        "seals": 1,
+        "bestMs": 57400
+      }
+    }
+  ]
+}
