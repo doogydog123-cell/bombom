@@ -1,6 +1,6 @@
-# ORDR v0.9.70 — ID inventory audit
+# ORDR v0.9.71 — ID inventory audit
 
-Unique skill IDs: 814; code text hits: 713; missing text IDs: 101. Traits: 60; missing text IDs: 30. Text presence is not implementation or functional validation.
+Unique skill IDs: 814; code text hits: 728; missing text IDs: 86. Traits: 60; missing text IDs: 30. Text presence is not implementation or functional validation.
 
 ## Unregistered traits
 
@@ -38,7 +38,6 @@ Unique skill IDs: 814; code text hits: 713; missing text IDs: 101. Traits: 60; m
 ## Unregistered non-trait IDs
 
 - A087 그림자그림자 열매 :: Lv.1 — 겟코 모리아 - 특별
-- A0EK 작살 — 캡틴 크로 - 특별
 - A0EB 동강동강 긴급탈출!(Q) — 버기 마기탄 - 특별
 - A0EJ 분열(Q) — 카포네 갱 벳지 - 특별
 - A0EQ 사람으로서 부끄러움(Q) — 파이러츠 도킹5 - 특별
@@ -50,8 +49,6 @@ Unique skill IDs: 814; code text hits: 713; missing text IDs: 101. Traits: 60; m
 - A0CB 하늘귀신 — 어둠의 조커
 - A14N 펑크 레코드 — 세계 최고의 과학자
 - A0VA 대식가 — 일그러진 미래
-- A0AM 도둑고양이 나미 — 나미 도둑고양이 - 전설
-- A09Z 크로우즈 :: Lv.2 — 검은수염 - 전설
 - A099 전이 :: 여행을 떠난다면(W) — 바솔로뮤 쿠마 - 전설, S-베어 - 세라핌
 - A091 레이드 슈트 — 빈스모크 레이쥬 - 전설
 - A06T 둥실둥실 열매 — 금사자 시키 - 전설
@@ -61,9 +58,6 @@ Unique skill IDs: 814; code text hits: 713; missing text IDs: 101. Traits: 60; m
 - A0DV 표적표적 열매 :: 노아 — 반 더 데켄 - 히든
 - A0DP 호르몬호르몬 열매 :: Lv.2 (Q) — 엠포리오 이완코브 - 히든, 엠포리오 이완코브 - 히든
 - A07F 보물 색별(R) — 시노부 - 전설, 진짜 시노부 - 전설
-- A0DZ 레드라인을 돌파한 사나이 — 피셔 타이거 - 히든
-- A0E0 혼자서 마리조아를 탈환한 신체 — 피셔 타이거 - 히든
-- A0E1 증오 — 피셔 타이거 - 히든
 - A0QO 둥실둥실 열매 :: 부유물 낙하 — 금사자 시키 - 불멸
 - A0LN 쌍극의 눈동자(F) — 맨마이어 군코 - 전설
 - A0DI 초 일류 조선공 — 아이스버그 - 특수
@@ -80,25 +74,16 @@ Unique skill IDs: 814; code text hits: 713; missing text IDs: 101. Traits: 60; m
 - A0YO 소환 :: 행운의 토큰(Q) — 엘리자베스 - 랜덤전용
 - A0O8 컬러즈 트랩 - 감정의 팔레트 (W) — 미스 골든위크 - 특수
 - A0OM 컬러즈 트랩 - 슬픔의 파랑 — 미스 골든위크 - 특수
-- A0WD 종경백제검 — 쿠치키 뱌쿠야 - 신비
 - A10J 스파이패밀리 — 아냐 포저 - 신비
 - A10O 스파이패밀리 :: 가족사진(Q) — 아냐 포저 - 신비
 - A0DQ 격려격려 열매 :: 고무(W) — 베티 - 특수
 - A0LL 격려격려 열매 :: 정기 — 베티 - 특수
 - A0LK 격려격려 열매 :: 원기 — 베티 - 특수
-- A08K 콩알탄 :: 완두콩 — 완두콩 - 초월
 - A114 미러미러 열매 :: 복사(Z) — 샬롯 브륄레 - 전설
-- A12V 급속냉동탄 :: 백설콩 — 백설콩 - 초월
 - A0ZS 영역전개 :: 무량공처 — 고죠 사토루 - 신비
-- A12W 포식 :: 먹깨비 — 먹깨비 - 초월
-- A0LB 광합성 :: 해바라기 — 해바라기 - 초월
 - A12T 데비백파이트 3라운드(Z) — 폭시 - 특수
 - A0ZB 훌쩍 떠나는 폐역하차 여행 — 야쿠모 유카리 - 신비
 - A0XU 총알세례 — 히그마 - 신비
-- A0XR 강탈 — 히그마 - 신비
-- A0BU 옥졸수 :: 미노지브라 — 옥졸수 미노지브라 - 불멸
-- A0WX 염동 :: 회오리 — 타츠마키 - 신비
-- A0WY 염동 :: 운석낙하 — 타츠마키 - 신비
 - A0DH 가이몬의 꿈 — 가이몬 - 특수
 - A149 꾸러미상자 :: 아이템(D) — 꾸러미 상자 - 초월
 - A0S1 죽여 주마 — 한마 유지로 - 신비
@@ -108,3 +93,7 @@ Unique skill IDs: 814; code text hits: 713; missing text IDs: 101. Traits: 60; m
 - A1B9 와노쿠니의 혼(D) — 시모츠키 류마 - 영원
 - A0HL 사랑의 도시락(B) — 히바리 - 전설
 - A0HN 사랑의 도시락 — 사랑의 도시락 - 전설
+
+## v0.9.71 verified scope
+
+Plant fixed rate, splash/critical, freeze, normal-line execute, sunflower timer; Fisher Tiger combat/aura; Byakuya, Tatsumaki and Higuma charge skills; Blackbeard shared quick trigger; Minozebra armor aura. Nami/Kuro already had underlying behavior. Unverified terrain movement, mana base rates and models remain partial. Focused isolated logic assertions: 27/27. Full browser gameplay not tested.
