@@ -1288,6 +1288,8 @@
         #skinGrid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
         #gameShell .hidden { display: none !important; }
         button:focus-visible { outline: 2px solid #f0b54e; outline-offset: 2px; }
+        /* Desktop: more board area, while retaining centered side gutters. */
+        @media (min-width: 768px) and (pointer: fine) { #gameShell { max-width: 640px; } }
         @media (max-width: 350px) { #topHud { padding-inline: 8px; gap: 7px; } .hud-actions { gap: 4px; } .hud-actions button { font-size: 11px; gap: 2px; } .hud-actions button > svg { width: 14px; height: 14px; } .stat strong { font-size: 14px; } }
         @media (max-height: 530px) { #topHud { gap: 5px; padding-block: 6px; } .hud-title h1 { font-size: 17px; } .eyebrow { display: none; } .stat { padding-block: 3px; } #bottomHud { padding-block: 4px; } }
         @media (prefers-reduced-motion: reduce) { .hud-btn { transition: none; } }
