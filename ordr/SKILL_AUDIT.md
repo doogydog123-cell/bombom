@@ -1,6 +1,6 @@
-# ORDR v0.9.73 — ID inventory audit
+# ORDR v0.9.74 — ID inventory audit
 
-Unique skill IDs: 814; code text hits: 768; missing text IDs: 46. Traits: 60; missing text IDs: 24. Text presence is not implementation or functional validation.
+Unique skill IDs: 814; code text hits: 784; missing text IDs: 30. Traits: 60; missing text IDs: 19. Text presence is not implementation or functional validation.
 
 ## Unregistered traits
 
@@ -11,7 +11,6 @@ Unique skill IDs: 814; code text hits: 768; missing text IDs: 46. Traits: 60; mi
 - A12D 특성강화 :: 프랑키장군
 - A13N 특성강화 :: 지진과 인력 강화
 - A0MI 특성강화 :: 유대의 불주먹
-- A10T 특성강화 :: R-룸
 - A11Q 특성강화 :: 귀신기와 정권
 - A0OT 특성강화 :: 수상한 씨앗 상자
 - A04X 특성강화 :: 제르마 블랙
@@ -20,38 +19,23 @@ Unique skill IDs: 814; code text hits: 768; missing text IDs: 46. Traits: 60; mi
 - A130 특성강화 :: 리턴 쇼크
 - A11O 특성강화 :: 피안화
 - A0T3 특성강화 :: 대함대
-- A116 특성강화 :: 특제 호미즈
-- A193 특성강화 :: 즉시 발화
-- A0RN 특성강화 :: 석화
 - A04L 특성강화 :: 침식윤회
 - A1AV 특성강화 :: 핏빛 폭연
 - A11G 특성강화 :: 황금관
-- A1AQ 특성강화 :: 견문색의 패기
 - A0SA 특성강화 :: 카류우돈
 
 ## Unregistered non-trait IDs
 
-- A087 그림자그림자 열매 :: Lv.1 — 겟코 모리아 - 특별
 - A057 하늘귀신 — 돈키호테 도플라밍고 - 희귀
-- A03F 하비하비 열매 :: Lv.1 — 슈가 - 희귀
 - A0JI 루키 — 해군의 홍일점
 - A0CB 하늘귀신 — 어둠의 조커
 - A14N 펑크 레코드 — 세계 최고의 과학자
 - A0VA 대식가 — 일그러진 미래
 - A091 레이드 슈트 — 빈스모크 레이쥬 - 전설
-- A06T 둥실둥실 열매 — 금사자 시키 - 전설
-- A0HC 선제 공격 — 사우전드 써니호 - 히든
-- A0QO 둥실둥실 열매 :: 부유물 낙하 — 금사자 시키 - 불멸
-- A0LN 쌍극의 눈동자(F) — 맨마이어 군코 - 전설
 - A0DI 초 일류 조선공 — 아이스버그 - 특수
 - A0LQ 경단먹이기(Q) — 오타마 - 특수
-- A0KB 해적선 생성 — 고대의 배 - 희귀
-- A0KC 레일리 도박 — 고대의 배 - 희귀
-- A10J 스파이패밀리 — 아냐 포저 - 신비
-- A114 미러미러 열매 :: 복사(Z) — 샬롯 브륄레 - 전설
 - A0ZS 영역전개 :: 무량공처 — 고죠 사토루 - 신비
 - A12T 데비백파이트 3라운드(Z) — 폭시 - 특수
-- A149 꾸러미상자 :: 아이템(D) — 꾸러미 상자 - 초월
 - A1B9 와노쿠니의 혼(D) — 시모츠키 류마 - 영원
 
 ## v0.9.71 verified scope
@@ -65,3 +49,7 @@ Manual target selection, delayed split/lunch/biscuit/reveal, permanent satiety, 
 ## v0.9.73 verified scope
 
 Timed Chopper/Usopp transformation logic; Chopper permanent state, Bonney and Marco trait gates; Goldenweek palette, Buggy split, Kalgara mana action, Yotsuba wisp, Kuma path transfer, Noah/Paimon/Yukari charge, Higuma burst, Yujiro casts and intimidation. Missing original form models, Hoof Palm, exact haste/attack/crit multipliers, wisp distribution and unenhanced trait stats are partial; no browser gameplay test. Isolated assertions 25/25.
+
+## v0.9.74 verified scope
+
+Sunny shared quick proc, Shiki timed rocks, Moria zombie, Sugar toy, Anya family attack, Gunko mode switch, unique box, Brulee and ancient ship UI, five partial trait gates. Missing summon limits, exact rock hit intervals, Gunko upgraded values and trait-specific missing abilities remain partial. Isolated assertions 16/16. Browser gameplay not tested.
