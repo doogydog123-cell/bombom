@@ -1,0 +1,26 @@
+// Firebase Console > Firestore Database > Rules
+// Insert ONLY the following match block inside match /databases/{database}/documents.
+// Keep all other existing game/user rules, including minesweeperRankings, unchanged.
+    match /oneLineRankings/{uid} {
+      allow read: if request.auth != null;
+      function validOneLineRank() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['regions','score','rankKey','updatedAt','nickname'])
+          && d.keys().hasOnly(['regions','score','rankKey','updatedAt','nickname'])
+          && d.nickname is string
+          && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$')
+          && d.score is int && d.score >= 0 && d.score <= 1000
+          && d.regions is int && d.regions >= 1 && d.regions <= 10
+          && ((d.regions < 10 && d.score >= (d.regions - 1) * 100 && d.score < d.regions * 100)
+            || (d.regions == 10 && d.score >= 900))
+          && d.rankKey is int && d.rankKey == d.regions * 1000000000 + d.score
+          && d.updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(uid)/saves/oneline)
+          && get(/databases/$(database)/documents/users/$(uid)/saves/oneline).data.cleared == d.score;
+      }
+      allow create: if request.auth != null && request.auth.uid == uid && validOneLineRank();
+      allow update: if request.auth != null && request.auth.uid == uid && validOneLineRank()
+        && request.resource.data.rankKey >= resource.data.rankKey
+        && request.resource.data.nickname == resource.data.nickname;
+      allow delete: if false;
+    }

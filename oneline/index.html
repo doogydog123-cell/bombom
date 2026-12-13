@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>One-Line Neon Puzzle · v2.1 · BOMBOM</title>
+  <!-- Tailwind CSS -->
+
+  <!-- Google Fonts: Inter & Press Start 2P -->
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #050811;
+      font-family: 'Inter', sans-serif;
+      color: #F8FAFC;
+      touch-action: manipulation;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    /* 네온 버튼 & 보드 글로우 스타일 */
+    .neon-btn {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.15), inset 0 0 10px rgba(56, 189, 248, 0.08);
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .neon-btn:hover {
+      border-color: rgba(56, 189, 248, 0.9);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.4), inset 0 0 12px rgba(56, 189, 248, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .neon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .hard-badge {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.25), rgba(249, 115, 22, 0.25));
+      border: 1px solid rgba(251, 113, 133, 0.65);
+      box-shadow: 0 0 14px rgba(244, 63, 94, 0.35);
+      animation: hardPulse 2s infinite ease-in-out;
+    }
+
+    @keyframes hardPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(244, 63, 94, 0.3); }
+      50% { box-shadow: 0 0 20px rgba(244, 63, 94, 0.65); }
+    }
+
+    @keyframes shakeBoard {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake-anim {
+      animation: shakeBoard 0.32s ease-in-out;
+    }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    body{display:flex;flex-direction:column;align-items:center;justify-content:space-between;height:100dvh}button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.35;cursor:not-allowed}button{border:0} .hidden{display:none!important}.flex{display:flex}.flex-col{flex-direction:column}.items-center{align-items:center}.items-start{align-items:flex-start}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.flex-wrap{flex-wrap:wrap}.gap-2{gap:8px}.gap-3{gap:12px}.text-center{text-align:center}.font-bold,.font-extrabold,.font-black{font-weight:800}.text-xs{font-size:12px}.text-sm{font-size:14px}.text-slate-400{color:#94a3b8}.text-amber-300,.text-amber-400{color:#fbbf24}.text-sky-300{color:#7dd3fc}.text-emerald-300{color:#6ee7b7}.text-rose-300,.text-rose-400{color:#fb7185}.text-white{color:white}.w-full{width:100%}.h-full{height:100%}.flex-1{flex:1}.overflow-y-auto{overflow-y:auto;touch-action:pan-y}.relative{position:relative}.fixed{position:fixed}.absolute{position:absolute}.pointer-events-none{pointer-events:none}.opacity-0{opacity:0}.z-10{z-index:10}.z-20{z-index:20} p,h2,h3{margin:0}svg{display:block;width:22px;height:22px} header,footer{position:relative;z-index:10;width:min(100%,512px);padding:10px 16px;flex-shrink:0}header{display:flex;flex-direction:column;gap:8px}header>div:first-child{display:flex;justify-content:space-between;align-items:flex-start}header>div:first-child>div:first-child{gap:6px;min-width:80px;font-size:11px}header>div:first-child>div:nth-child(2){gap:5px}header>div:first-child>div:nth-child(2)>div:nth-child(2){height:6px;width:112px;background:#253249;border-radius:8px;overflow:hidden}#stageProgressEl{height:100%;background:linear-gradient(90deg,#38bdf8,#67e8f9)}#bestScoreEl{font-size:18px;color:white}#stageLabelEl{font-size:15px}#currentScoreEl{font-size:12px;color:#cbd5e1}#hardBadgeEl{border-radius:20px;padding:2px 6px;font-size:10px}header button{width:36px;height:36px;border-radius:11px;color:#7dd3fc}header>div:first-child>div:last-child{display:flex;gap:6px}header>div:nth-child(2){display:flex;justify-content:center;gap:6px;font-size:11px}#tileCounterEl,#gimmickStatusEl,#keyRequirementBannerEl{border:1px solid #385773;border-radius:18px;padding:3px 9px;font-size:11px;color:#7dd3fc}#boardWrapper{width:min(100%,512px);flex:1;min-height:0;overflow:hidden;position:relative;z-index:10;display:flex;align-items:center;justify-content:center}#canvasContainer{display:flex;align-items:center;justify-content:center;width:100%;height:100%}#toastEl{position:absolute;top:6px;left:50%;transform:translateX(-50%);max-width:95%;padding:7px 12px;background:#111c32;border:1px solid #38bdf8;border-radius:12px;font-size:11px;text-align:center;color:#bae6fd;transition:opacity .2s;z-index:20;white-space:normal;width:max-content}footer{display:flex;flex-direction:column;align-items:center;gap:8px;padding-bottom:max(12px,env(safe-area-inset-bottom))}footer>div:nth-of-type(3){display:flex;gap:12px}footer button{width:50px;height:50px;padding:10px;border-radius:15px;position:relative;display:flex;align-items:center;justify-content:center}footer p{font-size:10px;text-align:center;color:#94a3b8}#gimmickLegendEl{font-size:10px;gap:6px;justify-content:center;padding:5px 9px;background:#111a2a;border:1px solid #29364a;border-radius:12px}#keyRequirementBannerEl{color:#fde68a} .hint-count{position:absolute;right:-4px;top:-4px;min-width:22px;padding:3px 4px;border-radius:10px;background:#fbbf24;color:#0f172a;font-weight:900;font-size:11px}
+    #clearModal,#stageModal,#guideModal{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(2,6,23,.88);backdrop-filter:blur(4px)}#clearModal>div,#stageModal>div,#guideModal>div{width:min(100%,420px);max-height:86dvh;border:1px solid #475569;border-radius:22px;background:#0f172a;padding:18px;display:flex;flex-direction:column;gap:12px;overflow:hidden}#clearModal>div{text-align:center;border-color:#38bdf8}#clearModal>div>div:first-child{font-size:28px}#clearModal>div>div:nth-of-type(2){background:#020617;border:1px solid #334155;padding:12px;border-radius:12px;display:flex;flex-direction:column;gap:10px}#clearTitleEl{font-size:18px}#clearSubtitleEl{font-size:12px;color:#7dd3fc}#nextStageBtn,#confirmGuideBtn,#stageJumpForm button{background:#38bdf8;color:#071525;font-weight:bold;padding:12px;border-radius:12px}#stageModal>div>div:first-child,#guideModal>div>div:first-child{display:flex;justify-content:space-between;align-items:center}#closeStageModalBtn,#closeGuideModalBtn{background:#334155;border-radius:8px;width:32px;height:32px}#stageModal p{font-size:11px}#stageJumpForm{display:flex;gap:8px}#stageJumpInput{min-width:0;width:100%;background:#020617;border:1px solid #475569;border-radius:10px;padding:8px}#stageModal>div>div:nth-of-type(2){display:flex;justify-content:space-between;align-items:center;font-size:12px}#stagePrevPage,#stageNextPage{padding:8px;border-radius:9px}#stageGridEl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;overflow-y:auto;min-height:0;padding:4px;touch-action:pan-y}#stageGridEl button{padding:9px;border:1px solid #334155;background:#111c2e;border-radius:12px;text-align:left;color:#e2e8f0;min-height:56px;font-size:11px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}#stageGridEl button.bg-sky-500\/20{border-color:#38bdf8;background:#164e63}#stageGridEl button>div{display:flex;justify-content:space-between;gap:3px}#guideModal>div>div:nth-of-type(2),#extraGuide{overflow:auto;touch-action:pan-y;min-height:0;font-size:12px;color:#cbd5e1}#guideModal>div>div:nth-of-type(2)>div,#extraGuide>div{background:#09101e;border:1px solid #29364a;border-radius:10px;padding:9px;margin-bottom:6px}#extraGuide b{color:#c4b5fd}#extraGuide p{margin-top:4px;line-height:1.4}#guideModal>div>div:nth-of-type(2){flex:1;min-height:0;max-height:none}#extraGuide{overflow:visible;flex:none}#confirmGuideBtn{flex-shrink:0} @media(max-height:500px){header,footer{padding:4px 12px}footer{gap:3px}footer button{width:38px;height:38px}#gimmickLegendEl{padding:2px}#currentScoreEl{display:none}}
+    .olOverlay{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:#020617eF;padding:14px;touch-action:auto}
+    .olOverlay[hidden],.olOverlay [hidden]{display:none!important}
+    .olPanel{background:#0f172a;border:1px solid #475569;border-radius:18px;width:min(100%,440px);max-height:85dvh;padding:18px;overflow:auto;touch-action:pan-y;display:flex;flex-direction:column;gap:12px}
+    .olPanel h2{font-size:18px;margin:0;color:#7dd3fc}.olPanel p{margin:0;font-size:13px}.olPanel button,.olPanel input,#olRegion{padding:9px 10px;border-radius:8px;background:#172337;border:1px solid #475569;color:#f8fafc;touch-action:auto}
+    .olPanel input{width:100%;user-select:text}.olPanel form{display:flex;flex-direction:column;gap:8px}.olPanel a{color:#7dd3fc;font-size:13px}
+    .olPanel table{width:100%;border-collapse:collapse;text-align:center;font-size:13px}.olPanel th,.olPanel td{padding:9px 3px;border-bottom:1px solid #334155}.olMine{background:#164e63}.olStats{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:#cbd5e1}
+    #olRegion{width:100%;font-size:12px}#olCloud{font-size:10px;color:#94a3b8}#olRankBtn{font-size:17px}
+  </style>
+</head>
+<body class="flex flex-col justify-between items-center relative">
+  <!-- 우주 별빛 배경 캔버스 -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- 상단 HUD 영역 -->
+  <header class="relative z-10 w-full max-w-lg px-4 pt-3 sm:pt-4 flex flex-col gap-2">
+    <div class="flex items-start justify-between">
+      <!-- 최고 클리어 -->
+      <div class="flex flex-col">
+        <span class="text-[11px] sm:text-xs font-extrabold tracking-wider text-amber-400 uppercase drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]">최고 점수</span>
+        <span id="bestScoreEl" class="font-pixel text-base sm:text-xl text-white tracking-tight mt-1">0</span>
+      </div>
+
+      <!-- 중앙 스테이지 및 진행도 -->
+      <div class="flex flex-col items-center">
+        <div class="flex items-center gap-2">
+          <span id="stageLabelEl" class="text-xs sm:text-sm font-bold text-slate-200 tracking-wide">Stage 1</span>
+          <span id="hardBadgeEl" class="hidden hard-badge text-[10px] font-black text-rose-300 px-2 py-0.5 rounded-full tracking-wider">HARD</span>
+        </div>
+        <!-- 스테이지 진행 바 -->
+        <div class="w-28 sm:w-36 h-1.5 bg-slate-800/90 rounded-full overflow-hidden mt-1.5 border border-slate-700/60">
+          <div id="stageProgressEl" class="h-full bg-gradient-to-r from-sky-400 to-cyan-300 rounded-full transition-all duration-300" style="width: 10%"></div>
+        </div>
+        <!-- 전체 진행도 -->
+        <div id="currentScoreEl" class="text-sm font-bold text-white mt-2.5 drop-shadow-[0_0_12px_rgba(56,189,248,0.6)]">0</div>
+      </div>
+
+      <!-- 우측 스테이지 선택 & 사운드/도움말 버튼 -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="olRankBtn" title="랭킹" aria-label="랭킹" class="neon-btn w-9 h-9 rounded-xl flex items-center justify-center">🏆</button>
+        <button id="stageSelectBtn" title="스테이지 선택" class="neon-btn w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-sky-300">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <button id="soundToggleBtn" title="사운드 켜기/끄기" class="neon-btn w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-sky-300">
+          <svg id="soundOnIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="soundOffIcon" class="w-5 h-5 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 상태 요약 & 기믹 배지 바 -->
+    <div class="flex flex-wrap items-center justify-center gap-2 mt-0.5">
+      <span id="tileCounterEl" class="text-[11px] font-bold text-sky-300 bg-sky-500/10 border border-sky-400/30 px-2.5 py-0.5 rounded-full">
+        타일 0 / 0
+      </span>
+      <span id="gimmickStatusEl" class="hidden text-[11px] font-bold text-amber-300 bg-amber-500/10 border border-amber-400/30 px-2.5 py-0.5 rounded-full">
+        🔑 0 / 0
+      </span>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;padding:0 2px"><a href="../index.html" style="color:#7dd3fc">‹ 게임 목록</a><span id="olRegionHud">지역 해금 1 / 10</span><span id="olCloud">계정 연결 중</span></div>
+  </header>
+
+  <!-- 중앙 게임 보드 영역 -->
+  <main id="boardWrapper" class="relative z-10 flex-1 w-full max-w-lg flex items-center justify-center px-3 py-1 overflow-hidden">
+    <div id="canvasContainer" class="w-full h-full flex items-center justify-center">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+
+    <!-- 플로팅 토스트 메시지 -->
+    <div id="toastEl" class="pointer-events-none opacity-0 transition-opacity duration-200 absolute top-2 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-sky-400/50 text-sky-200 text-xs font-bold px-4 py-1.5 rounded-full shadow-lg whitespace-nowrap z-20">
+      메시지
+    </div>
+  </main>
+
+  <!-- 하단 기믹 안내 및 컨트롤 버튼 영역 -->
+  <footer class="relative z-10 w-full max-w-lg px-4 pb-4 sm:pb-6 flex flex-col items-center gap-2.5">
+    <!-- 현재 스테이지 기믹 미니 범례 -->
+    <div id="gimmickLegendEl" class="hidden flex-wrap items-center justify-center gap-2 text-[10px] text-slate-300 bg-slate-900/70 border border-slate-800 px-3 py-1 rounded-full">
+    </div>
+
+    <!-- 열쇠 필요 개수 전용 안내 배너 (열쇠가 있는 스테이지에서 노출) -->
+    <div id="keyRequirementBannerEl" class="hidden items-center justify-center gap-2 text-[11px] font-semibold text-amber-200 bg-amber-500/10 border border-amber-400/35 px-3.5 py-1 rounded-full">
+      <span id="keyRequirementText">🔑 필요 열쇠: 총 0개</span>
+    </div>
+
+    <!-- 액션 버튼 그룹: 초기화 / 힌트 / 한 칸 되돌리기 / 기믹 가이드 -->
+    <div class="flex items-center justify-center gap-3.5 sm:gap-5">
+      <!-- 초기화 버튼 -->
+      <button id="resetBtn" title="스테이지 초기화 (R)" class="neon-btn w-13 h-13 sm:w-14 sm:h-14 p-3.5 rounded-2xl flex items-center justify-center text-white">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+      </button>
+
+      <!-- 힌트 버튼 -->
+      <button id="hintBtn" title="갈림길 / 되돌리기 힌트" class="neon-btn relative w-13 h-13 sm:w-14 sm:h-14 p-3.5 rounded-2xl flex items-center justify-center text-amber-300">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z" />
+        </svg>
+        <span id="hintCount" class="hint-count">5</span>
+      </button>
+
+      <!-- 한 칸 되돌리기(Undo) 버튼 -->
+      <button id="undoBtn" title="한 칸 되돌리기 (Z / Backspace)" class="neon-btn relative w-13 h-13 sm:w-14 sm:h-14 p-3.5 rounded-2xl flex items-center justify-center text-sky-300">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9m0 0l5-5M4 9h10.5a5.5 5.5 0 015.5 5.5v0a5.5 5.5 0 01-5.5 5.5H11" />
+        </svg>
+      </button>
+
+      <!-- 기믹 안내 모달 버튼 -->
+      <button id="guideBtn" title="기믹 설명서" class="neon-btn w-13 h-13 sm:w-14 sm:h-14 p-3.5 rounded-2xl flex items-center justify-center text-emerald-300 font-extrabold text-base">
+        ?
+      </button>
+    </div>
+
+    <p class="text-[11px] text-slate-400 text-center">
+      PC: 마우스 드래그 / 방향키 · 모바일: 터치 드래그 / 한 칸씩 탭 · v2.1 · BOMBOM
+    </p>
+  </footer>
+
+  <!-- 스테이지 클리어 모달 -->
+  <div id="clearModal" class="hidden fixed inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900/95 border border-sky-400/50 rounded-3xl p-6 text-center shadow-[0_0_40px_rgba(56,189,248,0.25)]">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-sky-500/20 border border-sky-400/40 text-3xl mb-3">
+        ✨
+      </div>
+      <h2 id="clearTitleEl" class="font-pixel text-lg sm:text-xl text-white">STAGE CLEAR!</h2>
+      <p id="clearSubtitleEl" class="text-xs text-sky-300 font-semibold mt-2">완벽한 한붓그리기 성공!</p>
+
+      <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-4 my-5 flex flex-col gap-2">
+        <div class="flex justify-between text-xs text-slate-400">
+          <span>진행도</span>
+          <span id="clearBaseScoreEl" class="font-bold text-white">+0</span>
+        </div>
+        <div id="clearBonusRowEl" class="flex justify-between text-xs text-amber-400">
+          <span>힌트 보상</span>
+          <span id="clearBonusScoreEl" class="font-bold">+0</span>
+        </div>
+        <div class="border-t border-slate-800 pt-2 flex justify-between text-sm font-extrabold text-sky-300">
+          <span>보유 힌트</span>
+          <span id="clearTotalScoreEl" class="font-pixel text-sm text-white">0</span>
+        </div>
+      </div>
+
+      <button id="nextStageBtn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-400 text-slate-950 font-black text-sm tracking-wide shadow-[0_0_20px_rgba(56,189,248,0.5)] hover:brightness-110 active:scale-95 transition">
+        다음 스테이지로 이동 →
+      </button>
+    </div>
+  </div>
+
+  <!-- 스테이지 선택 모달 -->
+  <div id="stageModal" class="hidden fixed inset-0 z-30 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl p-5 shadow-2xl max-h-[82vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="text-base font-extrabold text-white">스테이지 선택</h3>
+        <button id="closeStageModalBtn" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-400 mt-3">고정 1,000개 · 완료한 스테이지와 현재 도전만 선택 가능</p>
+      <select id="olRegion" aria-label="지역 선택"></select>
+      <form id="stageJumpForm" class="flex gap-2 mt-2" style="touch-action:auto">
+        <input id="stageJumpInput" aria-label="스테이지 번호" type="text" inputmode="numeric" pattern="[0-9]+" required maxlength="16" placeholder="스테이지 번호" class="min-w-0 flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" style="user-select:text;touch-action:auto" />
+        <button type="submit" class="bg-sky-500 text-slate-950 font-bold px-4 rounded-xl text-xs">이동</button>
+      </form>
+      <div class="flex justify-between items-center mt-3 text-xs text-slate-300">
+        <button id="stagePrevPage" class="neon-btn px-3 py-2 rounded-lg" type="button">◀ 이전</button>
+        <span id="stagePageLabel"></span>
+        <button id="stageNextPage" class="neon-btn px-3 py-2 rounded-lg" type="button">다음 ▶</button>
+      </div>
+      <div id="stageGridEl" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 overflow-y-auto py-4 pr-1">
+        <!-- JS에서 스테이지 카드 렌더링 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 기믹 가이드 모달 -->
+  <div id="guideModal" class="hidden fixed inset-0 z-30 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-700 rounded-3xl p-5 shadow-2xl max-h-[84vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="text-base font-extrabold text-white">퍼즐 기믹 가이드</h3>
+        <button id="closeGuideModalBtn" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
+      </div>
+      <div class="flex flex-col gap-3 py-4 overflow-y-auto text-xs text-slate-300">
+        <div class="flex items-start gap-3 bg-slate-950/70 p-3 rounded-2xl border border-slate-800">
+          <span class="text-xl">🔑</span>
+          <div>
+            <p class="font-bold text-amber-300">열쇠 & 자물쇠 (Key & Lock)</p>
+            <p class="text-slate-400 mt-0.5">맵에 배치된 모든 황금 열쇠(🔑)를 먼저 획득해야 잠긴 자물쇠(🔒) 타일이 열립니다(🔓).</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 bg-slate-950/70 p-3 rounded-2xl border border-slate-800">
+          <span class="text-xl font-black text-sky-400 px-1">×2</span>
+          <div>
+            <p class="font-bold text-sky-300">2회 방문 타일 (Double-Step)</p>
+            <p class="text-slate-400 mt-0.5">우측 상단 뱃지에 남은 방문 횟수(2 → 1)가 표시됩니다. 총 두 번 지나가야 완전히 채워집니다. 직전 ×2 타일에 방문 횟수가 남아 있으면 재방문하며, 되돌리기는 Undo 버튼 또는 Z키를 사용하세요.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 bg-slate-950/70 p-3 rounded-2xl border border-slate-800">
+          <span class="text-xl text-emerald-400">➡</span>
+          <div>
+            <p class="font-bold text-emerald-300">일방통행 화살표 (One-Way)</p>
+            <p class="text-slate-400 mt-0.5">화살표 타일에서는 반드시 화살표가 가리키는 방향으로만 다음 칸으로 이동할 수 있습니다.</p>
+          </div>
+        </div>
+        <div class="flex items-start gap-3 bg-slate-950/70 p-3 rounded-2xl border border-slate-800">
+          <span class="text-xl text-purple-400">🌀</span>
+          <div>
+            <p class="font-bold text-purple-300">워프 포탈 (Warp Portal)</p>
+            <p class="text-slate-400 mt-0.5">같은 알파벳(A, B)의 포탈에 진입하면 반대편 포탈로 즉시 순간이동합니다. 드래그는 출구에서 이어가거나 손을 떼고 다시 시작하세요. Undo는 입구와 출구를 함께 취소합니다.</p>
+          </div>
+        </div>
+        <div id="extraGuide" class="extra-guide"></div>
+      </div>
+      <button id="confirmGuideBtn" class="w-full py-3 rounded-2xl bg-sky-500 text-slate-950 font-extrabold text-xs">확인</button>
+    </div>
+  </div>
+
+  <section id="olGate" class="olOverlay"><div class="olPanel" style="text-align:center"><h2>BOMBOM GAMES</h2><p id="olGateMsg">Google 계정 및 저장 확인 중…</p><form id="olNameForm" hidden><input id="olName" maxlength="8" placeholder="닉네임 (1~8자)" required autocomplete="off"/><button type="submit">게임 시작</button></form><button id="olRetry" hidden>다시 시도</button><a href="../index.html">게임 목록으로 돌아가기</a></div></section>
+  <section id="olRank" class="olOverlay" hidden><div class="olPanel"><div style="display:flex;justify-content:space-between;align-items:center"><h2>🏆 전체 랭킹</h2><button id="olRankClose">닫기</button></div><div class="olStats"><span>닉네임 <b id="olRankName">—</b></span><span>내 순위 <b id="olPlace">—</b></span></div><p>내 최고 기록: <b id="olBest">—</b></p><p style="color:#94a3b8">지역 해금 우선 · 점수 순 · 최초 클리어당 1점</p><table><thead><tr><th>순위</th><th>닉네임</th><th>지역해금</th><th>점수</th></tr></thead><tbody id="olRows"></tbody></table><p id="olRankStatus" role="status" style="color:#7dd3fc"></p><button id="olRankRefresh">새로고침</button></div></section>
+  <script src="./stages.js"></script>
+  <script>
+    /**
+     * Web Audio API 기반 오르골 & 네온 신디사이저 사운드 엔진
+     * 외부 오디오 파일 없이 부드러운 펜타토닉 멜로디와 효과음을 생성합니다.
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        // C Major 펜타토닉 2옥타브 음계 (Hz)
+        this.scale = [
+          261.63, 293.66, 329.63, 392.00, 440.00,
+          523.25, 587.33, 659.25, 783.99, 880.00,
+          1046.50, 1174.66, 1318.51
+        ];
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            this.ctx = new AudioCtx();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, duration = 0.25, type = 'sine', volume = 0.14, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      playStep(stepIndex) {
+        const idx = stepIndex % this.scale.length;
+        const octaveShift = Math.floor(stepIndex / this.scale.length) * 0.25;
+        const freq = this.scale[idx] * (1 + Math.min(0.5, octaveShift));
+        this.playTone(freq, 0.28, 'sine', 0.14);
+        this.playTone(freq * 2, 0.16, 'triangle', 0.035);
+      }
+
+      playUndo() {
+        this.playTone(310, 0.12, 'triangle', 0.09);
+        this.playTone(230, 0.15, 'sine', 0.08, 0.04);
+      }
+
+      playBlocked() {
+        this.playTone(135, 0.18, 'sawtooth', 0.09);
+        this.playTone(110, 0.22, 'sawtooth', 0.08, 0.05);
+      }
+
+      playKeyPickup() {
+        this.playTone(880, 0.18, 'sine', 0.15);
+        this.playTone(1174.66, 0.25, 'triangle', 0.13, 0.07);
+        this.playTone(1567.98, 0.35, 'sine', 0.12, 0.14);
+      }
+
+      playWarp() {
+        this.playTone(440, 0.18, 'sine', 0.12);
+        this.playTone(659.25, 0.2, 'triangle', 0.12, 0.05);
+        this.playTone(987.77, 0.28, 'sine', 0.11, 0.1);
+      }
+
+      playClick() {
+        this.playTone(620, 0.08, 'sine', 0.08);
+      }
+
+      playClearFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+        notes.forEach((n, i) => {
+          this.playTone(n, 0.42, 'sine', 0.15, i * 0.075);
+          this.playTone(n * 0.5, 0.45, 'triangle', 0.07, i * 0.075);
+        });
+      }
+    }
+
+    /**
+     * 후보 경로에서 격자를 구성한다. 실제 이동 규칙에 따른 검증은 등록 단계에서 수행한다.
+     */
+    const DIRS = { U: [-1, 0], D: [1, 0], L: [0, -1], R: [0, 1] };
+    function makePuzzle(stage) {
+      const rows = stage.grid.length, cols = stage.grid[0].length, n = rows * cols;
+      const index = ([r,c]) => Number.isInteger(r) && Number.isInteger(c) && r >= 0 && r < rows && c >= 0 && c < cols ? r * cols + c : -1;
+      const coord = i => [Math.floor(i / cols), i % cols];
+      const required = stage.grid.flat().map(v => v === 1 ? 1 : 0);
+      const activeIndex = p => { const i = index(p); if (i < 0 || !required[i]) throw Error(`Stage ${stage.id}: 비활성 기믹 좌표 ${p}`); return i; };
+      const keySet = new Set(stage.keys.map(activeIndex)), lockSet = new Set(stage.locks.map(activeIndex));
+      const arrows = new Map(), portals = new Map();
+      const extras=new Map((stage.extra||[]).map(g=>[g.i,g]));
+      const finish=[...extras.values()].find(g=>g.t==='finish')?.i;
+      const ordered=[...extras.values()].filter(g=>g.t==='order').sort((a,b)=>a.n-b.n);
+      const timers=[...extras.values()].filter(g=>g.t==='timer');
+      const specialHistory=[...extras.values()].some(g=>['cross','bridge','color','colorLock','timer','combo'].includes(g.t));
+      for (const p of stage.doubles) required[activeIndex(p)] = 2;
+      for(const g of extras.values()) {
+        if(g.t==='decoy') {if(required[g.i]!==0) throw Error('decoy active');continue;}
+        if(!required[g.i]) throw Error('inactive extra');
+        if(g.t==='triple') required[g.i]=3;
+        if(g.t==='cross') required[g.i]=2;
+      }
+      for (const a of stage.arrows) {
+        if (!DIRS[a.dir]) throw Error(`Stage ${stage.id}: 잘못된 화살표`);
+        arrows.set(activeIndex([a.r,a.c]), a.dir);
+      }
+      for (const p of stage.portals) {
+        const a = activeIndex(p.a), b = activeIndex(p.b);
+        if (a === b || portals.has(a) || portals.has(b) || required[a] !== 1 || required[b] !== 1) throw Error(`Stage ${stage.id}: 잘못된 포탈`);
+        portals.set(a,b); portals.set(b,a);
+      }
+      const start = activeIndex(stage.start);
+      if (lockSet.has(start) || portals.has(start)) throw Error(`Stage ${stage.id}: 시작점 기믹 오류`);
+      const neighbors = Array.from({length:n}, (_,i) => {
+        const [r,c] = coord(i);
+        return Object.entries(DIRS).filter(([d]) => !arrows.has(i) || arrows.get(i) === d).map(([, [dr,dc]]) => index([r+dr,c+dc])).filter(j=>j>=0 && required[j]);
+      });
+      return {rows,cols,n,index,coord,required,keySet,lockSet,portals,start,neighbors,extras,finish,ordered,timers,specialHistory,total:required.reduce((a,b)=>a+b,0)};
+    }
+    function initialVisits(p) { const v = new Uint8Array(p.n); v[p.start]=1; return v; }
+    function allKeys(p,v, extra=-1) { return [...p.keySet].every(i=>v[i]>0 || i===extra); }
+    const direction=(p,a,b)=>{if(a<0||b<0)return '';const [r,c]=p.coord(a),[s,t]=p.coord(b);return Object.keys(DIRS).find(d=>DIRS[d][0]===s-r&&DIRS[d][1]===t-c)||'';};
+    const rotated=(d,n)=>'URDL'[('URDL'.indexOf(d)+n)%4];
+    const nextAt=(p,i,d,dist=1)=>{const [r,c]=p.coord(i),[dr,dc]=DIRS[d];return p.index([r+dr*dist,c+dc*dist]);};
+    function planMove(p,v,head,target,history=[head]) {
+      if(target<0 || !p.neighbors[head].includes(target)) return {error:p.extras.get(target)?.t==='decoy'?'decoy':'direction'};
+      const work=Uint8Array.from(v), h=history.slice(), cells=[];
+      function allowed(a,b,forced=false) {
+        if(b<0||!p.required[b]||work[b]>=p.required[b])return 'visited';
+        if(p.lockSet.has(b)&&!allKeys(p,work))return 'lock';
+        const from=p.extras.get(a), to=p.extras.get(b), d=direction(p,a,b);
+        if(from?.t==='rotate'&&d!==rotated(from.d,work[a]-1))return 'gimmick';
+        if(from?.t==='cross'&&d!==direction(p,h.at(-2)??-1,a))return 'gimmick';
+        if(from?.t==='combo'&&from.next!==undefined&&b!==from.next)return 'gimmick';
+        if(from?.t==='bridge'&&b===from.to&&h.some((x,k)=>x===a&&h[k+1]===b||x===b&&h[k+1]===a))return 'gimmick';
+        if(to?.t==='bridge'&&a===to.to&&h.some((x,k)=>x===a&&h[k+1]===b||x===b&&h[k+1]===a))return 'gimmick';
+        if(to?.t==='entry'&&d!==to.d)return 'gimmick';
+        if(to?.t==='order'&&p.ordered.some(g=>g.n<to.n&&!work[g.i]))return 'gimmick';
+        if(to?.t==='gate'&&work[to.ref]%2!==1)return 'gimmick';
+        if(to?.t==='hidden'&&!work[to.ref])return 'gimmick';
+        if(to?.t==='step'&&h.length<to.n)return 'gimmick';
+        if(to?.t==='colorLock'&&[...h].reverse().map(i=>p.extras.get(i)).find(g=>g?.t==='color')?.n!==to.n)return 'gimmick';
+        if(to?.t==='cross') {
+          if(!d)return 'gimmick';
+          if(h.some((i,k)=>i===b&&('UD'.includes(direction(p,h[k-1]??-1,b))==='UD'.includes(d))))return 'gimmick';
+        }
+        if(to?.t==='finish'&&h.length!==p.total-1)return 'gimmick';
+        if(to?.t==='timerEnd'&&!work[to.ref])return 'gimmick';
+        for(const g of p.timers) { const at=h.indexOf(g.i); if(at>=0&&!work[g.to]&&h.length-at>g.n)return 'gimmick'; }
+        return null;
+      }
+      function add(i){work[i]++;h.push(i);cells.push(i);}
+      let a=head,b=target,dir=direction(p,a,b);
+      for(let k=0;k<=p.n;k++){
+        const err=allowed(a,b,k>0);if(err)return {error:err}; add(b);
+        if(p.portals.has(b)){const exit=p.portals.get(b); if(work[exit]>=p.required[exit]||(p.lockSet.has(exit)&&!allKeys(p,work)))return {error:'portal'};add(exit);break;}
+        const g=p.extras.get(b);
+        if(g?.t==='ice'){
+          const q=nextAt(p,b,dir);if(q<0||!p.required[q]||work[q]>=p.required[q])break;
+          a=b;b=q;continue;
+        }
+        if(g?.t==='jump'){a=b;dir=g.d;b=nextAt(p,a,dir,2);continue;}
+        break;
+      }
+      return {cells};
+    }
+    function isPuzzleComplete(p,v,head) { return p.required.every((n,i)=>v[i]===n) && (p.finish===undefined||head===p.finish) && p.extras.get(head)?.t!=='cross'; }
+    function verifyPuzzlePath(p,path) {
+      if (!Array.isArray(path) || !path.length || p.index(path[0])!==p.start) return false;
+      const v=initialVisits(p), h=[p.start]; let head=p.start;
+      for(let k=1;k<path.length;) {
+        const m=planMove(p,v,head,p.index(path[k]),h);
+        if (!m.cells) return false;
+        for(const i of m.cells) { if(k>=path.length || p.index(path[k++])!==i) return false; v[i]++; head=i; h.push(i); }
+      }
+      return isPuzzleComplete(p,v,head);
+    }
+    // DFS + 백트래킹. 제한 초과와 해답 없음은 구분한다. 방문 상태를 캐시한다.
+    function searchPuzzle(p, visits=initialVisits(p), head=p.start, limit=250000, history=[head]) {
+      const v=Uint8Array.from(visits), route=[head], hst=history.slice(), failed=new Set(); let nodes=0, capped=false;
+      const remaining=()=>p.required.reduce((sum,n,i)=>sum+n-v[i],0);
+      // 남은 칸에 연결될 가능성이 없는 상태를 제거 (방향/잠금은 완화하여 안전하게 검사).
+      function connected(h) {
+        const seen=new Set([h]), queue=[h];
+        for(let k=0;k<queue.length;k++) {
+          const i=queue[k], [r,c]=p.coord(i);
+          const next=Object.values(DIRS).map(([dr,dc])=>p.index([r+dr,c+dc]));
+          if(p.portals.has(i)) next.push(p.portals.get(i));
+          for(const j of next) if(j>=0 && !seen.has(j) && v[j]<p.required[j]) {seen.add(j);queue.push(j);}
+        }
+        return p.required.every((n,i)=>v[i]===n || seen.has(i));
+      }
+      function dfs(h,left) {
+        if(left===0) return isPuzzleComplete(p,v,h);
+        if(++nodes>limit) {capped=true;return false;}
+        const state=h+':'+v.join('')+(p.specialHistory?':'+hst.join(','):'');
+        if(failed.has(state)) return false;
+        if(![...p.extras.values()].some(g=>g.t==='jump')&&!connected(h)) {failed.add(state);return false;}
+        const moves=p.neighbors[h].map(i=>planMove(p,v,h,i,hst)).filter(m=>m.cells);
+        for(const m of moves) {
+          for(const i of m.cells){v[i]++;route.push(i);hst.push(i);}
+          if(dfs(m.cells.at(-1),left-m.cells.length)) return true;
+          for(const i of m.cells){v[i]--;route.pop();hst.pop();}
+          if(capped) return false;
+        }
+        failed.add(state);return false;
+      }
+      return dfs(head,remaining()) ? {status:'solved',path:route.map(p.coord),nodes} : {status:capped?'limit':'unsolvable',path:[],nodes};
+    }
+
+    const MAX_STAGE=1000, SAVE_KEY='oneline_neon_fixed_v1';
+    const STAGES=window.BombomStages;
+    for(const s of STAGES){s.puzzle=makePuzzle(s);if(!verifyPuzzlePath(s.puzzle,s.verifiedPath))throw Error('고정 스테이지 검증 실패: '+s.id);}
+    function getStage(idx){if(!Number.isInteger(idx)||idx<0||idx>=MAX_STAGE)throw RangeError('잘못된 스테이지 번호');return STAGES[idx];}
+    function stageNumber(value,fallback=1){const n=Number(value);return Number.isInteger(n)&&n>=1&&n<=MAX_STAGE?n:fallback;}
+    const GIMMICKS={
+      finish:['⚑','도착점','모든 필수 방문을 완료하는 마지막 타일입니다.'],
+      order:['①','순서 타일','① → ② → ③ 순으로 방문합니다. 사이에 일반 타일을 지나도 됩니다.'],
+      ice:['❄','빙판','진입한 방향으로 일반 타일 또는 벽까지 자동 이동합니다. 강제 이동이 잠금 조건에 막히면 진입할 수 없습니다.'],
+      entry:['⇥','진입 방향','표시된 방향으로만 진입할 수 있습니다.'],
+      switch:['S','스위치','S를 방문하면 같은 S 게이트가 열립니다. 다시 방문하면 닫힙니다.'],
+      cross:['＋','교차로','가로와 세로로 각각 한 번씩 직진 통과해야 합니다.'],
+      jump:['↠','점프','진입하면 화살표 방향 두 칸 앞에 착지합니다. 중간 칸은 방문하지 않습니다.'],
+      triple:['×3','3회 방문','세 번 방문해야 완료됩니다.'],
+      step:['≥','방문 잠금','표시된 횟수 이상 방문한 뒤 진입할 수 있습니다. 시작 타일도 포함합니다.'],
+      color:['◆','색상 변환','색상 타일을 밟아 같은 색의 잠금 타일을 통과합니다.'],
+      rotate:['↻','회전 화살표','방문할 때마다 진출 방향이 시계 방향으로 90도 바뀝니다. 첫 방문은 표시된 초기 방향입니다.'],
+      bridge:['═','일회용 다리','표시된 방향의 연결은 한 번만 통과할 수 있습니다.'],
+      combo:['C1','연속 방문','C1 다음에는 반드시 C2를 방문합니다.'],
+      timer:['◷','카운트다운','시작 타일을 밟은 후 표시된 이동 횟수 이내에 T에 도착해야 합니다. 시간 제한은 없습니다.'],
+      decoy:['×','가짜 타일','필수 방문 대상이 아니며 밟으려고 하면 이동이 차단됩니다.'],
+      reveal:['V','변형 지형','V를 밟으면 숨겨진 타일이 활성화됩니다.'],
+    };
+    const family={gate:'switch',colorLock:'color',comboEnd:'combo',timerEnd:'timer',hidden:'reveal'};
+    const dirGlyph={U:'↑',D:'↓',L:'←',R:'→'};
+    function extraLabel(g,p,v,h){switch(g.t){case 'order':return ['①','②','③'][g.n-1];case 'entry':return dirGlyph[g.d]+'│';case 'rotate':return '↻'+dirGlyph[rotated(g.d,Math.max(0,v[g.i]-1))];case 'jump':return '2'+dirGlyph[g.d];case 'bridge':return '═'+dirGlyph[g.d];case 'step':return '≥'+g.n;case 'switch':return 'S';case 'gate':return v[g.ref]%2?'S✓':'S🔒';case 'color':return '◆'+g.n;case 'colorLock':return '◇'+g.n;case 'comboEnd':return 'C2';case 'timer':{const at=h.indexOf(g.i);return v[g.to]?'T✓':'◷'+(at<0?g.n:Math.max(0,g.n-(h.length-1-at)));}case 'timerEnd':return 'T';case 'hidden':return v[g.ref]?'V✓':'V?';case 'decoy':return '×';default:return GIMMICKS[g.t]?.[0]||'?';}}
+    function loadProgress(){try{const a=JSON.parse(window.BombomOneLine.read()||'null');if(a&&a.version===1&&Number.isInteger(a.cleared)&&a.cleared>=0&&a.cleared<=MAX_STAGE&&Number.isInteger(a.hints)&&a.hints>=0&&a.hints<=5+Math.floor(a.cleared/5))return {version:1,cleared:a.cleared,hints:a.hints,current:Math.min(stageNumber(a.current),a.cleared+1,MAX_STAGE),used:a.used&&typeof a.used==='object'?a.used:{}};}catch(e){}return {version:1,cleared:0,hints:5,current:1,used:{}};}
+    /**
+     * 메인 한붓그리기 게임 엔진
+     */
+    class OneLineNeonGame {
+      constructor() {
+        this.sound = new SoundEngine();
+
+        this.bgCanvas = document.getElementById('bgCanvas');
+        this.bgCtx = this.bgCanvas.getContext('2d');
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.boardWrapper = document.getElementById('boardWrapper');
+
+        // HUD DOM 요소
+        this.bestScoreEl = document.getElementById('bestScoreEl');
+        this.currentScoreEl = document.getElementById('currentScoreEl');
+        this.stageLabelEl = document.getElementById('stageLabelEl');
+        this.hardBadgeEl = document.getElementById('hardBadgeEl');
+        this.stageProgressEl = document.getElementById('stageProgressEl');
+        this.tileCounterEl = document.getElementById('tileCounterEl');
+        this.gimmickStatusEl = document.getElementById('gimmickStatusEl');
+        this.gimmickLegendEl = document.getElementById('gimmickLegendEl');
+        this.keyRequirementBannerEl = document.getElementById('keyRequirementBannerEl');
+        this.keyRequirementText = document.getElementById('keyRequirementText');
+        this.toastEl = document.getElementById('toastEl');
+
+        // 모달 DOM 요소
+        this.clearModal = document.getElementById('clearModal');
+        this.stageModal = document.getElementById('stageModal');
+        this.guideModal = document.getElementById('guideModal');
+
+        // 게임 상태
+        this.progress=loadProgress();
+        this.currentStageIdx=this.progress.current-1;
+        this.unlockedStage=Math.min(MAX_STAGE-1,this.progress.cleared);
+        this.hintCache=new Map();
+        this.stagePage = 0;
+
+        this.grid = [];
+        this.rows = 0;
+        this.cols = 0;
+        this.path = [];
+        this.totalRequiredSteps = 0;
+        this.isDragging = false;
+        this.isCleared = false;
+        this.showHint = false;
+        this.hintPath = [];
+
+        // 파티클 및 배경 별
+        this.stars = [];
+        this.particles = [];
+
+        // 레이아웃 좌표 캐시
+        this.cellSize = 50;
+        this.gap = 8;
+        this.offsetX = 0;
+        this.offsetY = 0;
+
+        document.getElementById('extraGuide').innerHTML=Object.values(GIMMICKS).map(g=>`<div><b>${g[0]} ${g[1]}</b><p>${g[2]}</p></div>`).join('');
+        this.initStars();
+        this.bindEvents();
+        this.resizeCanvases();
+        this.loadStage(this.currentStageIdx);
+      }
+
+      initStars() {
+        this.stars = Array.from({ length: 55 }, () => ({
+          x: Math.random(),
+          y: Math.random(),
+          r: Math.random() * 1.8 + 0.5,
+          alpha: Math.random() * 0.7 + 0.2,
+          speed: Math.random() * 0.002 + 0.0005,
+          phase: Math.random() * Math.PI * 2
+        }));
+      }
+
+      resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+
+        // 배경 캔버스
+        this.bgCanvas.width = window.innerWidth * dpr;
+        this.bgCanvas.height = window.innerHeight * dpr;
+        this.bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // 보드 캔버스
+        const rect = this.boardWrapper.getBoundingClientRect();
+        const w = Math.max(100, rect.width - 16);
+        const h = Math.max(100, rect.height - 8);
+        this.canvas.width = w * dpr;
+        this.canvas.height = h * dpr;
+        this.canvas.style.width = `${w}px`;
+        this.canvas.style.height = `${h}px`;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        this.computeBoardLayout();
+      }
+
+      computeBoardLayout() {
+        if (!this.rows || !this.cols) return;
+        const w = parseFloat(this.canvas.style.width) || 320;
+        const h = parseFloat(this.canvas.style.height) || 320;
+
+        const maxBoardW = w * 0.94;
+        const maxBoardH = h * 0.94;
+        this.gap = Math.max(3, Math.min(8, Math.floor(Math.min(maxBoardW, maxBoardH) / (Math.max(this.rows, this.cols) * 7))));
+
+        const cellW = (maxBoardW - this.gap * (this.cols - 1)) / this.cols;
+        const cellH = (maxBoardH - this.gap * (this.rows - 1)) / this.rows;
+        this.cellSize = Math.floor(Math.min(cellW, cellH, 68));
+
+        const totalW = this.cols * this.cellSize + (this.cols - 1) * this.gap;
+        const totalH = this.rows * this.cellSize + (this.rows - 1) * this.gap;
+        this.offsetX = Math.floor((w - totalW) / 2);
+        this.offsetY = Math.floor((h - totalH) / 2);
+      }
+
+      saveProgress(){try{window.BombomOneLine.save(this.progress);}catch(e){this.showToast('저장 공간에 접근할 수 없습니다. 진행이 저장되지 않을 수 있습니다.');}}
+      loadStage(idx) {
+        if (!Number.isSafeInteger(idx) || idx < 0 || idx >= MAX_STAGE || idx>this.unlockedStage) { this.showToast('스테이지 번호 범위를 확인하세요'); return; }
+        this.currentStageIdx = idx;
+        this.progress.current=idx+1;this.saveProgress();
+        this.stageEpoch = (this.stageEpoch || 0) + 1;
+        this.clearModal.classList.add('hidden');
+        const stage = getStage(this.currentStageIdx);
+
+        this.rows = stage.grid.length;
+        this.cols = stage.grid[0].length;
+        this.isCleared = false;
+        this.isDragging = false;
+        this.showHint = false;
+        this.particles = [];
+        this.totalRequiredSteps = 0;
+        this.puzzle = stage.puzzle;
+        this.visitState = initialVisits(this.puzzle);
+        this.moveHistory = [];
+        this.dragAwaitExit = false;
+        this.lastDragPoint = null;
+        this.lastDragCell = null;
+        this.hintStatus = 'solved';
+
+        this.grid = Array.from({ length: this.rows }, (_, r) =>
+          Array.from({ length: this.cols }, (_, c) => {
+            const active = stage.grid[r][c] === 1;
+              const hasKey = active && stage.keys && stage.keys.some(([kr, kc]) => kr === r && kc === c);
+            const isLock = active && stage.locks && stage.locks.some(([lr, lc]) => lr === r && lc === c);
+            const arrowObj = active && stage.arrows ? stage.arrows.find(a => a.r === r && a.c === c) : null;
+
+            let portalInfo = null;
+            if (active && stage.portals) {
+              for (const p of stage.portals) {
+                if (p.a[0] === r && p.a[1] === c) portalInfo = { id: p.id, target: p.b };
+                else if (p.b[0] === r && p.b[1] === c) portalInfo = { id: p.id, target: p.a };
+              }
+            }
+
+            const requiredVisits = this.puzzle.required[r*this.cols+c];
+            this.totalRequiredSteps += requiredVisits;
+
+            return {
+              r,
+              c,
+              active,
+              requiredVisits,
+              visits: 0,
+              hasKey,
+              isLock,
+              arrow: arrowObj ? arrowObj.dir : null,
+              portal: portalInfo,
+              extra: this.puzzle.extras.get(r*this.cols+c),
+              popAnim: 0
+            };
+          })
+        );
+
+        // 시작 위치 초기화
+        const [sr, sc] = stage.start;
+        this.grid[sr][sc].visits = 1;
+        this.grid[sr][sc].popAnim = 1;
+        this.path = [{ r: sr, c: sc }];
+
+        // 정답 경로 계산 (힌트용)
+        this.hintPath = [];this.hintTarget=null;this.hintUndo=false;this.activeHint=null;
+
+        this.renderGimmickLegend(stage);
+        this.updateHUD();this.resizeCanvases();
+        const intro={13:'finish',21:'order',31:'ice',41:'entry',51:'switch',61:'cross',71:'jump',81:'triple',91:'step',101:'color',121:'rotate',141:'bridge',161:'combo',181:'timer',201:'decoy',226:'reveal'}[stage.id];
+        if(intro&&this.progress.cleared<stage.id)this.showToast('신규 기믹: '+GIMMICKS[intro][1]+' · 하단 ?에서 설명 확인');
+      }
+
+      renderGimmickLegend(stage) {
+        const items = [];
+        if (stage.keys && stage.keys.length > 0) items.push(`<span>🔑 열쇠 ${stage.keys.length}개 획득 후 🔒 잠금 해제</span>`);
+        if (stage.doubles && stage.doubles.length > 0) items.push(`<span>×2 두 번 방문</span>`);
+        if (stage.arrows && stage.arrows.length > 0) items.push(`<span>➡ 진출 방향</span>`);
+        if (stage.portals && stage.portals.length > 0) items.push(`<span>🌀 포탈 순간이동</span>`);
+
+        for(const t of new Set((stage.extra||[]).map(g=>family[g.t]||g.t))) {const info=GIMMICKS[t];if(info)items.push(`<span>${info[0]} ${info[1]}</span>`);}
+        if (items.length > 0) {
+          this.gimmickLegendEl.innerHTML = items.join('<span class="text-slate-600">•</span>');
+          this.gimmickLegendEl.classList.remove('hidden');
+          this.gimmickLegendEl.classList.add('flex');
+        } else {
+          this.gimmickLegendEl.classList.add('hidden');
+          this.gimmickLegendEl.classList.remove('flex');
+        }
+      }
+
+      getTotalKeysCount() {
+        const stage = getStage(this.currentStageIdx);
+        return stage.keys ? stage.keys.length : 0;
+      }
+
+      getCollectedKeysCount() {
+        let count = 0;
+        for (let r = 0; r < this.rows; r++) {
+          for (let c = 0; c < this.cols; c++) {
+            if (this.grid[r][c].hasKey && this.grid[r][c].visits > 0) {
+              count++;
+            }
+          }
+        }
+        return count;
+      }
+
+      updateHUD() {
+        const stage = getStage(this.currentStageIdx);
+        this.bestScoreEl.textContent = this.progress.cleared.toLocaleString()+"점";
+        document.getElementById("olRegionHud").textContent="지역 해금 "+Math.min(10,Math.floor(this.progress.cleared/100)+1)+" / 10";
+        this.currentScoreEl.textContent = `${this.progress.cleared.toLocaleString()} / 1,000 완료`;
+        document.getElementById("hintCount").textContent=this.progress.hints;
+        this.stageLabelEl.textContent = `지역 ${Math.ceil(stage.id/100)} · Stage ${stage.id}`;
+
+        if (stage.hard) {
+          this.hardBadgeEl.classList.remove('hidden');
+        } else {
+          this.hardBadgeEl.classList.add('hidden');
+        }
+
+        const pct = Math.min(100, Math.round((this.path.length / Math.max(1, this.totalRequiredSteps)) * 100));
+        this.stageProgressEl.style.width = `${pct}%`;
+        this.tileCounterEl.textContent = `타일 ${this.path.length} / ${this.totalRequiredSteps}`;
+
+        const totalKeys = this.getTotalKeysCount();
+        if (totalKeys > 0) {
+          const gotKeys = this.getCollectedKeysCount();
+          const remainingKeys = Math.max(0, totalKeys - gotKeys);
+          const lockCount = stage.locks ? stage.locks.length : 0;
+
+          this.gimmickStatusEl.textContent = `🔑 ${gotKeys} / ${totalKeys} (남음 ${remainingKeys})`;
+          this.gimmickStatusEl.classList.remove('hidden');
+          if (gotKeys === totalKeys) {
+            this.gimmickStatusEl.classList.replace('text-amber-300', 'text-emerald-300');
+          } else {
+            this.gimmickStatusEl.classList.replace('text-emerald-300', 'text-amber-300');
+          }
+
+          this.keyRequirementBannerEl.classList.remove('hidden');
+          this.keyRequirementBannerEl.classList.add('flex');
+          this.keyRequirementText.textContent =
+            remainingKeys > 0
+              ? `🔑 필요 열쇠: 총 ${totalKeys}개 · 남은 열쇠 ${remainingKeys}개 (🔒 ${lockCount}칸)`
+              : `🔓 모든 열쇠(${totalKeys}/${totalKeys}) 획득 완료! 자물쇠가 열렸습니다`;
+        } else {
+          this.gimmickStatusEl.classList.add('hidden');
+          this.keyRequirementBannerEl.classList.add('hidden');
+          this.keyRequirementBannerEl.classList.remove('flex');
+        }
+      }
+
+      showToast(msg) {
+        this.toastEl.textContent = msg;
+        this.toastEl.style.opacity = '1';
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(() => {
+          this.toastEl.style.opacity = '0';
+        }, 1600);
+      }
+
+      triggerShake() {
+        this.boardWrapper.classList.remove('shake-anim');
+        void this.boardWrapper.offsetWidth;
+        this.boardWrapper.classList.add('shake-anim');
+      }
+
+      spawnBurst(x, y, color = '#38BDF8', count = 12) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const speed = Math.random() * 2.8 + 1.2;
+          this.particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            r: Math.random() * 3 + 1.5,
+            alpha: 1,
+            color
+          });
+        }
+      }
+
+      /**
+       * 한 칸 이동 또는 직전 칸 되돌리기(Undo) 핵심 판정 로직
+       */
+      tryMoveTo(targetR, targetC) {
+        if (this.isCleared) return false;
+        const p = this.puzzle, target = p.index([targetR,targetC]);
+        const head = this.path.at(-1);
+        if (target < 0 || !head) return false;
+        const h = p.index([head.r,head.c]);
+        if (target === h) return false;
+        const move = planMove(p,this.visitState,h,target,this.path.map(q=>p.index([q.r,q.c])));
+        if (!move.cells) {
+          // 남은 방문 횟수가 있는 직전 ×2 타일은 정상 방문 우선.
+          // 일반 타일로 되돌아갈 때만 기존 자동 Undo 유지. 버튼/Z는 항상 Undo.
+          const prev = this.path.at(-2);
+          if (prev && prev.r === targetR && prev.c === targetC &&
+              (this.visitState[target] >= p.required[target] || p.portals.get(h) === target)) {
+            this.undoStep();
+            return true;
+          }
+          if (move.error === 'lock' || move.error === 'portal') {
+            this.sound.playBlocked(); this.triggerShake();
+            this.showToast('🔒 필요한 열쇠를 먼저 획득하세요');
+          } else if (move.error === 'gimmick' || move.error === 'decoy') {this.sound.playBlocked();this.showToast(move.error==='decoy'?'가짜 타일은 방문 대상이 아닙니다':'기믹 조건을 먼저 충족하세요');
+          } else if (move.error === 'direction' && this.grid[head.r][head.c].arrow &&
+                     Math.abs(targetR-head.r)+Math.abs(targetC-head.c)===1) {
+            this.sound.playBlocked(); this.triggerShake();
+            this.showToast('➡ 일방통행 화살표 방향으로만 이동할 수 있습니다!');
+          }
+          return false;
+        }
+        this.moveHistory.push(move.cells);
+        for (let k=0; k<move.cells.length; k++) {
+          const i=move.cells[k], [r,c]=p.coord(i), cell=this.grid[r][c];
+          const first=this.visitState[i]===0;
+          this.visitState[i]++; cell.visits=this.visitState[i]; cell.popAnim=1;
+          this.path.push({r,c});
+          const x=this.offsetX+c*(this.cellSize+this.gap)+this.cellSize/2;
+          const y=this.offsetY+r*(this.cellSize+this.gap)+this.cellSize/2;
+          if (cell.hasKey && first) {
+            this.sound.playKeyPickup(); this.spawnBurst(x,y,'#FBBF24',18);
+            const rem=this.getTotalKeysCount()-this.getCollectedKeysCount();
+            this.showToast(rem ? `🔑 열쇠 획득! (남은 열쇠 ${rem}개)` : '🔓 모든 열쇠 획득! 자물쇠 해제!');
+          } else if (k===1 && p.portals.has(move.cells[0])) {
+            this.sound.playWarp(); this.spawnBurst(x,y,'#C084FC',16);
+          } else {
+            this.sound.playStep(this.path.length-1);
+            this.spawnBurst(x,y,cell.requiredVisits===2 && cell.visits===1?'#F59E0B':'#38BDF8',10);
+          }
+        }
+        if (move.cells.length>1 && this.isDragging) this.dragAwaitExit=true;
+        this.updateHUD(); this.checkStageClear();
+        this.keepHintAfterMove();
+        return true;
+      }
+
+      undoStep() {
+        if (this.isCleared || !this.moveHistory.length) return;
+        const removed=this.moveHistory.pop();
+        // 포탈 입구/출구는 한 번의 이동으로 묶여 함께 취소된다.
+        for (const i of removed.slice().reverse()) {
+          this.path.pop(); this.visitState[i]--;
+          const [r,c]=this.puzzle.coord(i), cell=this.grid[r][c];
+          cell.visits=this.visitState[i]; cell.popAnim=0.6;
+        }
+        this.dragAwaitExit=removed.length>1 && this.isDragging;
+        this.sound.playUndo(); this.updateHUD();
+        this.keepHintAfterMove();
+      }
+
+      clearHint(){this.showHint=false;this.hintPath=[];this.hintTarget=null;this.hintUndo=false;this.activeHint=null;}
+      keepHintAfterMove(){if(!this.showHint||!this.activeHint)return;const a=this.activeHint,h=this.path.map(q=>this.puzzle.index([q.r,q.c]));if(a.undo){if(h.length<=a.backTo)this.clearHint();}else if(!a.guide||h.length>=a.guide.length||!h.every((v,i)=>v===a.guide[i]))this.clearHint();}
+      refreshHint(){
+        const stage=getStage(this.currentStageIdx),p=this.puzzle,full=stage.verifiedPath;
+        const history=this.path.map(q=>p.index([q.r,q.c])), key=stage.id+':'+history.join(',');
+        const cached=this.progress.used[key];
+        if(cached){this.activeHint=cached;this.hintTarget=cached.target;this.hintUndo=cached.undo;this.showHint=true;this.showToast(cached.msg);return;}
+        if(!this.progress.hints){this.showToast('힌트가 없습니다. HARD 최초 클리어 시 +1');return;}
+        const prefix=(h)=>h.length<=full.length&&h.every((i,k)=>i===p.index(full[k]));
+        let result=prefix(history)?{status:'solved',path:full.slice(history.length-1)}:searchPuzzle(p,this.visitState,history.at(-1),22000,history);
+        let target,undo=false,msg,guide=null,backTo=null;
+        if(result.status==='solved'&&result.path.length>1){
+          // Follow forced moves internally; reveal only the next true branching choice, or next step if none.
+          const v=Uint8Array.from(this.visitState),h=history.slice(),route=result.path.map(p.index);let k=1;target=route[1];guide=history.concat(route.slice(1,2));
+          while(k<route.length){const head=h.at(-1),moves=p.neighbors[head].map(i=>planMove(p,v,head,i,h)).filter(m=>m.cells);const m=planMove(p,v,head,route[k],h);if(!m.cells)break;if(moves.length>1){target=route[k];guide=h.concat(m.cells);break;}for(const i of m.cells){v[i]++;h.push(i);k++;}}
+          msg='💡 황금 표시 타일로 이동하세요. 갈림길 선택을 안내합니다.';
+        }else{
+          // Search budget exhaustion is not proof of impossibility. Give a known valid recovery checkpoint.
+          let len=history.length;for(let i=this.moveHistory.length-1;i>=0&&!prefix(history.slice(0,len));i--)len-=this.moveHistory[i].length;
+          if(len>=history.length){this.showToast('힌트를 계산하지 못했습니다. 차감하지 않습니다.');return;}
+          target=history[len-1];undo=true;backTo=len;msg=result.status==='limit'?'💡 탐색 한도 초과 · 표시된 지점까지 되돌리면 검증된 해답으로 복귀합니다.':'💡 표시된 지점까지 되돌리세요.';
+        }
+        if(target===undefined){this.showToast('힌트를 계산하지 못했습니다. 차감하지 않습니다.');return;}
+        this.progress.hints--;this.progress.used[key]={target,undo,msg,guide,backTo};this.activeHint=this.progress.used[key];this.hintTarget=target;this.hintUndo=undo;this.showHint=true;this.saveProgress();this.updateHUD();this.showToast(msg);
+      }
+      advanceStage(){this.clearModal.classList.add('hidden');if(this.currentStageIdx===MAX_STAGE-1){this.openStageModal(true);return;}this.loadStage(this.currentStageIdx+1);}
+
+      checkStageClear() {
+        if (!this.isCleared && isPuzzleComplete(this.puzzle, this.visitState,this.puzzle.index([this.path.at(-1).r,this.path.at(-1).c]))) {
+          this.isCleared = true;
+          this.isDragging = false;
+          this.sound.playClearFanfare();
+
+          const stage = getStage(this.currentStageIdx);
+          const epoch = this.stageEpoch;
+          const first=stage.id===this.progress.cleared+1;
+          const reward=first&&stage.hard?1:0;
+          if(first){this.progress.cleared=stage.id;this.progress.hints+=reward;this.unlockedStage=Math.min(MAX_STAGE-1,this.progress.cleared);this.progress.current=Math.min(MAX_STAGE,stage.id+1);this.saveProgress();}
+          this.updateHUD();
+
+          // 보드 전체 축하 파티클
+          for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+              if (epoch !== this.stageEpoch) return;
+              const rx = this.offsetX + Math.random() * (this.cols * this.cellSize);
+              const ry = this.offsetY + Math.random() * (this.rows * this.cellSize);
+              this.spawnBurst(rx, ry, i % 2 === 0 ? '#38BDF8' : '#FBBF24', 18);
+            }, i * 110);
+          }
+
+          setTimeout(() => {
+            if (epoch !== this.stageEpoch) return;
+            document.getElementById('clearTitleEl').textContent = stage.id===1000?'ALL CLEAR!':`STAGE ${stage.id} CLEAR!`;
+            document.getElementById('clearSubtitleEl').textContent=stage.id===1000?'1,000개 퍼즐 완주!':reward?'HARD 최초 클리어 · 힌트 +1':first?'한붓그리기 성공!':'다시 클리어했습니다. 중복 보상 없음';
+            document.getElementById('clearBaseScoreEl').textContent=`${this.progress.cleared} / 1,000`;
+            document.getElementById('clearBonusScoreEl').textContent=reward?'+1':'—';
+            document.getElementById('clearTotalScoreEl').textContent=this.progress.hints;
+            document.getElementById('nextStageBtn').textContent=stage.id===1000?'스테이지 선택':'다음 스테이지로 이동 →';
+            this.clearModal.classList.remove('hidden');
+          }, 420);
+        }
+      }
+
+      /**
+       * 좌표(clientX, clientY)가 속한 사각형 셀 판정
+       * 사각형 영역 경계(간격의 절반 포함)에 접촉하는 즉시 해당 셀로 인식합니다.
+       */
+      getCellFromPoint(clientX, clientY, dragging = false) {
+        const rect = this.canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        const pad = dragging ? -this.cellSize * 0.08 : this.gap * 0.5;
+        for (let r = 0; r < this.rows; r++) {
+          for (let c = 0; c < this.cols; c++) {
+            const cx = this.offsetX + c * (this.cellSize + this.gap);
+            const cy = this.offsetY + r * (this.cellSize + this.gap);
+            if (
+              x >= cx - pad &&
+              x <= cx + this.cellSize + pad &&
+              y >= cy - pad &&
+              y <= cy + this.cellSize + pad
+            ) {
+              return { r, c };
+            }
+          }
+        }
+        return null;
+      }
+
+      /**
+       * 마우스/터치 드래그 중 사각형 경계 접촉 또는 현재 헤드 사각형 이탈 시 즉각 이동 판정
+       */
+      handleDragAtPoint(clientX, clientY) {
+        if (!this.isDragging || this.isCleared) return;
+        const from=this.lastDragPoint || {x:clientX,y:clientY};
+        const distance=Math.hypot(clientX-from.x,clientY-from.y);
+        const samples=Math.max(1,Math.ceil(distance/Math.max(3,this.cellSize*0.22)));
+        this.lastDragPoint={x:clientX,y:clientY};
+        for(let j=1;j<=samples && !this.isCleared;j++) {
+          const x=from.x+(clientX-from.x)*j/samples, y=from.y+(clientY-from.y)*j/samples;
+          const cell=this.getCellFromPoint(x,y,true);
+          if(!cell) continue;
+          const cellId=this.puzzle.index([cell.r,cell.c]);
+          if(cellId===this.lastDragCell) continue;
+          this.lastDragCell=cellId;
+          const head=this.path.at(-1);
+          if (this.dragAwaitExit) {
+            // 순간이동 직후 이전 포탈 위치의 포인터가 경로를 되돌리지 않게 한다.
+            if(cell.r===head.r && cell.c===head.c) this.dragAwaitExit=false;
+            continue;
+          }
+          if (cell.r===head.r && cell.c===head.c) continue;
+          this.tryMoveTo(cell.r,cell.c);
+        }
+      }
+
+      bindEvents() {
+        window.addEventListener('resize', () => this.resizeCanvases());
+        // 마우스/터치/펜을 단일 입력 경로로 처리한다.
+        this.canvas.addEventListener('pointerdown', e => {
+          if (!e.isPrimary || e.button!==0 || this.isCleared || !this.stageModal.classList.contains('hidden') || !this.guideModal.classList.contains('hidden')) return;
+          const cell=this.getCellFromPoint(e.clientX,e.clientY);
+          if (!cell) return;
+          this.sound.init();
+          this.isDragging=true; this.dragAwaitExit=false;
+          this.lastDragPoint={x:e.clientX,y:e.clientY};
+          this.lastDragCell=this.puzzle.index([cell.r,cell.c]);
+          const head=this.path.at(-1);
+          if (!(cell.r===head.r && cell.c===head.c) && !this.tryMoveTo(cell.r,cell.c)) {
+            this.isDragging=false; return;
+          }
+          this.activePointer=e.pointerId;
+          this.canvas.setPointerCapture(e.pointerId);
+          e.preventDefault();
+        });
+        this.canvas.addEventListener('pointermove', e => {
+          if (this.isDragging && e.pointerId===this.activePointer) this.handleDragAtPoint(e.clientX,e.clientY);
+        });
+        const stopDrag=e=>{
+          if(e.pointerId!==this.activePointer) return;
+          this.isDragging=false; this.lastDragPoint=null; this.lastDragCell=null; this.dragAwaitExit=false; this.activePointer=null;
+        };
+        for(const name of ['pointerup','pointercancel','lostpointercapture']) this.canvas.addEventListener(name,stopDrag);
+        window.addEventListener('blur',()=>{this.isDragging=false;this.lastDragPoint=null;this.lastDragCell=null;this.dragAwaitExit=false;this.activePointer=null;});
+
+        // PC 키보드 방향키 / WASD / 단축키
+        window.addEventListener('keydown', (e) => {
+          if (!this.clearModal.classList.contains('hidden')) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              this.clearModal.classList.add('hidden');
+              this.advanceStage();
+            }
+            return;
+          }
+
+          if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+          if (!this.stageModal.classList.contains('hidden') || !this.guideModal.classList.contains('hidden')) return;
+          const head = this.path[this.path.length - 1];
+          if (!head) return;
+
+          switch (e.key) {
+            case 'ArrowUp':
+            case 'w':
+            case 'W':
+              e.preventDefault();
+              this.tryMoveTo(head.r - 1, head.c);
+              break;
+            case 'ArrowDown':
+            case 's':
+            case 'S':
+              e.preventDefault();
+              this.tryMoveTo(head.r + 1, head.c);
+              break;
+            case 'ArrowLeft':
+            case 'a':
+            case 'A':
+              e.preventDefault();
+              this.tryMoveTo(head.r, head.c - 1);
+              break;
+            case 'ArrowRight':
+            case 'd':
+            case 'D':
+              e.preventDefault();
+              this.tryMoveTo(head.r, head.c + 1);
+              break;
+            case 'z':
+            case 'Z':
+            case 'Backspace':
+              e.preventDefault();
+              this.undoStep();
+              break;
+            case 'r':
+            case 'R':
+              e.preventDefault();
+              this.loadStage(this.currentStageIdx);
+              break;
+          }
+        });
+
+        // 하단 버튼 이벤트
+        document.getElementById('resetBtn').addEventListener('click', () => {
+          this.sound.playClick();
+          this.loadStage(this.currentStageIdx);
+          this.showToast('스테이지를 초기화했습니다');
+        });
+
+        document.getElementById('undoBtn').addEventListener('click', () => {
+          this.undoStep();
+        });
+
+        document.getElementById('hintBtn').addEventListener('click', () => {
+          this.sound.playClick();
+          if (this.isCleared) return;
+          if(this.showHint){this.clearHint();return;}this.refreshHint();
+        });
+
+        document.getElementById('nextStageBtn').addEventListener('click', () => {
+          this.sound.playClick();
+          this.clearModal.classList.add('hidden');
+          this.advanceStage();
+        });
+
+        // 사운드 토글
+        document.getElementById('soundToggleBtn').addEventListener('click', () => {
+          this.sound.enabled = !this.sound.enabled;
+          document.getElementById('soundOnIcon').classList.toggle('hidden', !this.sound.enabled);
+          document.getElementById('soundOffIcon').classList.toggle('hidden', this.sound.enabled);
+          if (this.sound.enabled) this.sound.playClick();
+        });
+
+        // 스테이지 선택 모달
+        document.getElementById('stageSelectBtn').addEventListener('click', () => {
+          this.sound.playClick();
+          this.openStageModal(true);
+        });
+        document.getElementById('closeStageModalBtn').addEventListener('click', () => {
+          this.stageModal.classList.add('hidden');
+        });
+
+        document.getElementById('olRegion').addEventListener('change',e=>{this.stagePage=Number(e.target.value)*5;this.openStageModal();});
+        document.getElementById('stagePrevPage').addEventListener('click',()=>{this.stagePage=Math.max(0,this.stagePage-1);this.openStageModal();});
+        document.getElementById('stageNextPage').addEventListener('click',()=>{this.stagePage=Math.min(Math.floor(this.unlockedStage/20),this.stagePage+1);this.openStageModal();});
+        document.getElementById('stageJumpForm').addEventListener('submit',e=>{
+          e.preventDefault();
+          const input=document.getElementById('stageJumpInput'), id=stageNumber(input.value,0);
+          if(!id || id>this.unlockedStage+1 || !/^\d+$/.test(input.value)) {input.setCustomValidity('해금된 스테이지 번호를 입력하세요');input.reportValidity();return;}
+          this.stageModal.classList.add('hidden');this.loadStage(id-1);
+        });
+        document.getElementById('stageJumpInput').addEventListener('input',e=>e.target.setCustomValidity(''));
+
+        // 기믹 가이드 모달
+        document.getElementById('guideBtn').addEventListener('click', () => {
+          this.sound.playClick();
+          this.guideModal.classList.remove('hidden');
+        });
+        document.getElementById('closeGuideModalBtn').addEventListener('click', () => {
+          this.guideModal.classList.add('hidden');
+        });
+        document.getElementById('confirmGuideBtn').addEventListener('click', () => {
+          this.guideModal.classList.add('hidden');
+        });
+      }
+
+      openStageModal(resetPage=false) {
+        if(resetPage) this.stagePage=Math.floor(this.currentStageIdx/20);
+        const gridEl = document.getElementById('stageGridEl');
+        gridEl.innerHTML = '';
+
+        const start=this.stagePage*20, end=Math.min(MAX_STAGE,start+20);
+        const select=document.getElementById('olRegion');select.replaceChildren();
+        for(let i=0;i<10;i++){const o=document.createElement('option');o.value=String(i);o.disabled=i*100>this.unlockedStage;o.textContent='지역 '+(i+1)+' · '+(i*100+1)+'~'+((i+1)*100)+(o.disabled?' 🔒':'');select.append(o);}select.value=String(Math.floor(start/100));
+        document.getElementById('stagePageLabel').textContent=`${start+1}–${end}`;
+        document.getElementById('stagePrevPage').disabled=start===0;
+        document.getElementById('stageNextPage').disabled=end>this.unlockedStage||end===MAX_STAGE;
+        document.getElementById('stageJumpInput').value='';
+        document.getElementById('stageJumpInput').setCustomValidity('');
+        for(let idx=start;idx<end;idx++) {
+          const st=getStage(idx);
+          const btn = document.createElement('button');
+          const isCurrent = idx === this.currentStageIdx;
+          const locked=idx>this.unlockedStage;btn.disabled=locked;
+          btn.className = `p-3 rounded-2xl border text-left flex flex-col justify-between transition ${
+            isCurrent
+              ? 'bg-sky-500/20 border-sky-400 text-white shadow-[0_0_15px_rgba(56,189,248,0.3)]'
+              : 'bg-slate-950/80 border-slate-800 text-slate-200 hover:border-sky-500/60'
+          }`;
+
+          const badges = [];
+          if (st.hard) badges.push('<span class="text-[9px] font-black text-rose-400">HARD</span>');
+          if (st.keys && st.keys.length) badges.push('<span class="text-[10px]">🔑</span>');
+          if (st.doubles && st.doubles.length) badges.push('<span class="text-[9px] font-bold text-sky-400">×2</span>');
+          if (st.arrows && st.arrows.length) badges.push('<span class="text-[10px] text-emerald-400">➡</span>');
+          if (st.portals && st.portals.length) badges.push('<span class="text-[10px]">🌀</span>');
+          if(st.extra?.length)badges.push('<span class="text-[10px]">✦</span>');
+
+          btn.innerHTML = `
+            <div class="flex items-center justify-between w-full">
+              <span class="font-pixel text-[9px] break-all">${st.id}</span>
+              <div class="flex items-center gap-0.5">${badges.join('')}</div>
+            </div>
+            <span class="text-[10px] text-slate-400 mt-2">${st.grid.length}×${st.grid[0].length} · ${locked?"🔒":idx<this.progress.cleared?"✓ 완료":"도전"}</span>
+          `;
+
+          btn.addEventListener('click', () => {
+            this.sound.playClick();
+            this.stageModal.classList.add('hidden');
+            this.loadStage(idx);
+          });
+
+          gridEl.appendChild(btn);
+        }
+
+        this.stageModal.classList.remove('hidden');
+      }
+
+      drawRoundedRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      renderBg(time) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        this.bgCtx.clearRect(0, 0, w, h);
+
+        // 은은한 네온 성운 그라데이션
+        const grad = this.bgCtx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+        grad.addColorStop(0, '#0B152C');
+        grad.addColorStop(0.6, '#060A17');
+        grad.addColorStop(1, '#03050C');
+        this.bgCtx.fillStyle = grad;
+        this.bgCtx.fillRect(0, 0, w, h);
+
+        // 반짝이는 별 입자
+        for (const s of this.stars) {
+          const twinkle = 0.5 + 0.5 * Math.sin(time * s.speed * 10 + s.phase);
+          this.bgCtx.beginPath();
+          this.bgCtx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+          this.bgCtx.fillStyle = `rgba(125, 211, 252, ${s.alpha * twinkle})`;
+          this.bgCtx.fill();
+        }
+      }
+
+      renderBoard(time) {
+        const w = parseFloat(this.canvas.style.width) || 320;
+        const h = parseFloat(this.canvas.style.height) || 320;
+        this.ctx.clearRect(0, 0, w, h);
+
+        if (!this.rows || !this.cols) return;
+
+        const totalKeys = this.getTotalKeysCount();
+        const gotKeys = this.getCollectedKeysCount();
+        const allKeysCollected = gotKeys >= totalKeys;
+        this.renderHistory=this.path.map(q=>this.puzzle.index([q.r,q.c]));
+        const head = this.path[this.path.length - 1];
+
+        // 1. 타일 렌더링
+        for (let r = 0; r < this.rows; r++) {
+          for (let c = 0; c < this.cols; c++) {
+            const cell = this.grid[r][c];
+            if (!cell.active && cell.extra?.t!=="decoy") continue;
+
+            if (cell.popAnim > 0) {
+              cell.popAnim = Math.max(0, cell.popAnim - 0.08);
+            }
+
+            const scale = 1 + Math.sin(cell.popAnim * Math.PI) * 0.08;
+            const baseX = this.offsetX + c * (this.cellSize + this.gap);
+            const baseY = this.offsetY + r * (this.cellSize + this.gap);
+            const size = this.cellSize * scale;
+            const x = baseX - (size - this.cellSize) / 2;
+            const y = baseY - (size - this.cellSize) / 2;
+            const cx = x + size / 2;
+            const cy = y + size / 2;
+            const corner = Math.max(8, Math.floor(size * 0.18));
+
+            const isHead = head && head.r === r && head.c === c;
+            const isCompleted = cell.visits >= cell.requiredVisits;
+            const isPartialDouble = cell.requiredVisits > 1 && cell.visits > 0 && !isCompleted;
+
+            this.ctx.save();
+
+            // 타일 배경 색상 & 네온 글로우
+            if(cell.extra?.t==='decoy'){this.ctx.fillStyle='#FCA5A5';}
+            else if(cell.extra?.t==='hidden'&&!this.visitState[cell.extra.ref]){this.ctx.fillStyle='#334155';}
+            else if (isCompleted) {
+              this.ctx.shadowColor = isHead ? 'rgba(56, 189, 248, 0.85)' : 'rgba(56, 189, 248, 0.45)';
+              this.ctx.shadowBlur = isHead ? 18 : 10;
+              this.ctx.fillStyle = isHead ? '#7DD3FC' : '#38BDF8';
+            } else if (isPartialDouble) {
+              // 2회 방문 타일을 1번 밟은 상태 (선명한 앰버-시안 투톤)
+              this.ctx.shadowColor = 'rgba(245, 158, 11, 0.65)';
+              this.ctx.shadowBlur = 14;
+              this.ctx.fillStyle = '#0EA5E9';
+            } else if (cell.isLock && !allKeysCollected) {
+              this.ctx.fillStyle = '#CBD5E1';
+            } else {
+              // 레퍼런스 이미지와 동일한 밝은 화이트-아이보리 블록
+              this.ctx.shadowColor = 'rgba(255, 255, 255, 0.12)';
+              this.ctx.shadowBlur = 6;
+              this.ctx.fillStyle = '#F1F5F9';
+            }
+
+            this.drawRoundedRect(this.ctx, x, y, size, size, corner);
+            this.ctx.fill();
+
+            // 입체감을 살리는 하단 미세 음영 테두리
+            this.ctx.lineWidth = isHead ? 2.5 : 1.5;
+            this.ctx.strokeStyle = isHead
+              ? '#FFFFFF'
+              : isCompleted
+              ? 'rgba(186, 230, 253, 0.7)'
+              : 'rgba(148, 163, 184, 0.45)';
+            this.ctx.stroke();
+            this.ctx.restore();
+
+            // 2회 방문 타일 (남은 방문 횟수를 상단 뱃지 & 중앙 텍스트로 명확히 표시)
+            if (cell.requiredVisits > 1 && !isCompleted) {
+              const remainingVisits = cell.requiredVisits - cell.visits; // 2 또는 1
+              this.ctx.save();
+
+              const badgeR = Math.max(9, this.cellSize * 0.2);
+              const badgeX = x + size - badgeR * 0.95;
+              const badgeY = y + badgeR * 0.95;
+
+              this.ctx.beginPath();
+              this.ctx.arc(badgeX, badgeY, badgeR, 0, Math.PI * 2);
+              this.ctx.fillStyle = isPartialDouble ? '#F59E0B' : '#0F172A';
+              this.ctx.fill();
+              this.ctx.lineWidth = 1.5;
+              this.ctx.strokeStyle = '#FFFFFF';
+              this.ctx.stroke();
+
+              this.ctx.font = `800 ${Math.max(10, Math.floor(badgeR * 1.15))}px Inter, sans-serif`;
+              this.ctx.textAlign = 'center';
+              this.ctx.textBaseline = 'middle';
+              this.ctx.fillStyle = '#FFFFFF';
+              this.ctx.fillText(String(remainingVisits), badgeX, badgeY + 0.5);
+
+              this.ctx.font = `900 ${Math.floor(this.cellSize * 0.34)}px Inter, sans-serif`;
+              this.ctx.fillStyle = isPartialDouble ? '#FFFFFF' : '#0369A1';
+              if(!cell.extra||cell.extra.t==='triple')this.ctx.fillText('×'+remainingVisits, cx, cy + 2);
+              this.ctx.restore();
+            }
+
+            // 열쇠 기믹 표시
+            if (cell.hasKey && cell.visits === 0) {
+              this.ctx.save();
+              const pulse = 1 + 0.08 * Math.sin(time * 0.006);
+              this.ctx.translate(cx, cy);
+              this.ctx.scale(pulse, pulse);
+              this.ctx.font = `${Math.floor(this.cellSize * 0.44)}px sans-serif`;
+              this.ctx.textAlign = 'center';
+              this.ctx.textBaseline = 'middle';
+              this.ctx.fillText('🔑', 0, -this.cellSize * 0.03);
+
+              this.ctx.font = `800 ${Math.max(9, Math.floor(this.cellSize * 0.2))}px Inter, sans-serif`;
+              this.ctx.fillStyle = '#92400E';
+              this.ctx.textAlign = 'right';
+              this.ctx.textBaseline = 'top';
+              if(this.cellSize>=43)this.ctx.fillText(`총${totalKeys}`, size / 2 - 4, -size / 2 + 3);
+              this.ctx.restore();
+            }
+
+            // 자물쇠 기믹 표시
+            if (cell.isLock && !isCompleted) {
+              this.ctx.save();
+              this.ctx.font = `${Math.floor(this.cellSize * 0.42)}px sans-serif`;
+              this.ctx.textAlign = 'center';
+              this.ctx.textBaseline = 'middle';
+              this.ctx.fillText(allKeysCollected ? '🔓' : '🔒', cx, cy + 1);
+
+              if (!allKeysCollected && totalKeys > 0 && this.cellSize>=43) {
+                this.ctx.font = `800 ${Math.max(9, Math.floor(this.cellSize * 0.19))}px Inter, sans-serif`;
+                this.ctx.fillStyle = '#B91C1C';
+                this.ctx.textAlign = 'center';
+                this.ctx.textBaseline = 'bottom';
+                this.ctx.fillText(`🔑${totalKeys}필요`, cx, y + size - 3);
+              }
+              this.ctx.restore();
+            }
+
+            // 일방통행 화살표 기믹 표시
+            if (cell.arrow) {
+              this.ctx.save();
+              const arrowChar = { U: '⬆', D: '⬇', L: '⬅', R: '➡' }[cell.arrow];
+              this.ctx.font = `900 ${Math.floor(this.cellSize * 0.42)}px sans-serif`;
+              this.ctx.textAlign = 'center';
+              this.ctx.textBaseline = 'middle';
+              this.ctx.fillStyle = isCompleted ? '#0F172A' : '#059669';
+              this.ctx.fillText(arrowChar, cx, cy);
+              this.ctx.restore();
+            }
+
+            if(cell.extra && cell.extra.t!=='triple'){
+              const g=cell.extra;this.ctx.save();this.ctx.font=`900 ${Math.max(9,Math.floor(this.cellSize*(g.t==='timer'||g.t==='step'?.31:.39)))}px sans-serif`;
+              this.ctx.textAlign='center';this.ctx.textBaseline='middle';this.ctx.fillStyle=g.t==='hidden'&&!this.visitState[g.ref]?'#E2E8F0':g.t==='color'||g.t==='colorLock'?(g.n===2?'#0369A1':'#BE185D'):g.t==='decoy'?'#991B1B':g.t==='ice'?'#0369A1':'#5B21B6';
+              this.ctx.fillText(extraLabel(g,this.puzzle,this.visitState,this.renderHistory),cx,cy);this.ctx.restore();
+            }
+            // 워프 포탈 기믹 표시
+            if (cell.portal) {
+              this.ctx.save();
+              this.ctx.beginPath();
+              this.ctx.arc(cx, cy, this.cellSize * 0.28, 0, Math.PI * 2);
+              this.ctx.fillStyle = 'rgba(147, 51, 234, 0.22)';
+              this.ctx.fill();
+              this.ctx.lineWidth = 2;
+              this.ctx.strokeStyle = '#9333EA';
+              this.ctx.stroke();
+
+              this.ctx.font = `900 ${Math.floor(this.cellSize * 0.28)}px Inter, sans-serif`;
+              this.ctx.textAlign = 'center';
+              this.ctx.textBaseline = 'middle';
+              this.ctx.fillStyle = isCompleted ? '#FFFFFF' : '#7E22CE';
+              this.ctx.fillText(cell.portal.id, cx, cy);
+              this.ctx.restore();
+            }
+          }
+        }
+
+        // 2. 연결된 한붓그리기 네온 라인 렌더링
+        if (this.path.length > 1) {
+          this.ctx.save();
+          this.ctx.lineCap = 'round';
+          this.ctx.lineJoin = 'round';
+          this.ctx.lineWidth = Math.max(5, this.cellSize * 0.16);
+          this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          this.ctx.shadowColor = '#38BDF8';
+          this.ctx.shadowBlur = 12;
+
+          for (let i = 0; i < this.path.length - 1; i++) {
+            const p1 = this.path[i];
+            const p2 = this.path[i + 1];
+            const isAdjacent = Math.abs(p1.r - p2.r) + Math.abs(p1.c - p2.c) === 1;
+            if (!isAdjacent) continue; // 워프 점프 구간은 직선 연결 생략
+
+            const x1 = this.offsetX + p1.c * (this.cellSize + this.gap) + this.cellSize / 2;
+            const y1 = this.offsetY + p1.r * (this.cellSize + this.gap) + this.cellSize / 2;
+            const x2 = this.offsetX + p2.c * (this.cellSize + this.gap) + this.cellSize / 2;
+            const y2 = this.offsetY + p2.r * (this.cellSize + this.gap) + this.cellSize / 2;
+
+            this.ctx.beginPath();
+            this.ctx.moveTo(x1, y1);
+            this.ctx.lineTo(x2, y2);
+            this.ctx.stroke();
+          }
+          this.ctx.restore();
+        }
+
+        // 3. One paid hint highlights a single choice or recovery point, not an entire solution.
+        if(this.showHint&&this.hintTarget!==null){const [r,c]=this.puzzle.coord(this.hintTarget),x=this.offsetX+c*(this.cellSize+this.gap),y=this.offsetY+r*(this.cellSize+this.gap);this.ctx.save();this.ctx.strokeStyle=this.hintUndo?'#FB7185':'#FBBF24';this.ctx.shadowColor=this.ctx.strokeStyle;this.ctx.shadowBlur=10;this.ctx.lineWidth=3;this.drawRoundedRect(this.ctx,x-2,y-2,this.cellSize+4,this.cellSize+4,7);this.ctx.stroke();this.ctx.restore();}
+
+        // 4. 현재 헤드 위치 펄스 인디케이터
+        if (head) {
+          const hx = this.offsetX + head.c * (this.cellSize + this.gap) + this.cellSize / 2;
+          const hy = this.offsetY + head.r * (this.cellSize + this.gap) + this.cellSize / 2;
+          const pulseR = this.cellSize * (0.16 + 0.04 * Math.sin(time * 0.008));
+
+          this.ctx.save();
+          this.ctx.beginPath();
+          this.ctx.arc(hx, hy, pulseR, 0, Math.PI * 2);
+          this.ctx.fillStyle = '#0F172A';
+          this.ctx.fill();
+          this.ctx.restore();
+        }
+
+        // 5. 스파크 파티클 업데이트 & 렌더링
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= 0.03;
+
+          if (p.alpha <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+
+          this.ctx.save();
+          this.ctx.globalAlpha = p.alpha;
+          this.ctx.beginPath();
+          this.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          this.ctx.fillStyle = p.color;
+          this.ctx.fill();
+          this.ctx.restore();
+        }
+      }
+
+      loop(time = 0) {
+        this.renderBg(time);
+        this.renderBoard(time);
+        requestAnimationFrame((t) => this.loop(t));
+      }
+    }
+
+    window.startOneLineGame = function () {
+      const game = new OneLineNeonGame();
+      game.loop();
+      return game;
+    };
+  </script>
+  <script type="module" src="./bombom.js"></script>
+</body>
+</html>
