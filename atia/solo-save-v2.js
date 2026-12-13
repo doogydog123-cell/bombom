@@ -1,20 +1,20 @@
-import {decode} from './solo-engine.js?v=043';
+import {decode} from './solo-engine.js?v=044';
 // Single-player cloud checkpoint. No network waits in the gameplay loop.
 export class SoloCloud {
   constructor({uid,slot,storage,remote,accountOK,status}) {
     Object.assign(this,{uid,slot,storage,remote,accountOK,status});
     this.metaKey='bombom.atia.solo.meta.v2:'+uid+':'+slot;
-    this.rev=0;this.ack=null;this.enabled=false;this.busy=false;this.conflict=false;this.lastState='';
+    this.rev=0;this.ack=null;this.enabled=false;this.busy=false;this.conflict=false;this.lastState='';this.lastSavedAt=null;
   }
   say(s){this.lastState=s;this.status(s)}
   meta(){try{const m=JSON.parse(this.storage.getItem(this.metaKey)||'null');return m&&Number.isSafeInteger(m.rev)&&m.rev>=0&&typeof m.ack==='string'?m:null}catch{return null}}
-  remember(){try{this.storage.setItem(this.metaKey,JSON.stringify({rev:this.rev,ack:this.ack}))}catch{this.say('로컬 동기화 정보 저장 실패')}}
+  remember(){try{this.storage.setItem(this.metaKey,JSON.stringify({rev:this.rev,ack:this.ack,lastSavedAt:this.lastSavedAt}))}catch{this.say('로컬 동기화 정보 저장 실패')}}
   static decode(raw){return decode(raw)}
   async open(local){
-    const raw=local?JSON.stringify(local):null,m=this.meta();this.say('클라우드 저장 확인 중');
+    const raw=local?JSON.stringify(local):null,m=this.meta();if(Number.isFinite(m?.lastSavedAt))this.lastSavedAt=m.lastSavedAt;this.say('클라우드 저장 확인 중');
     let d;
     try{d=await this.remote.read();if(!this.accountOK())throw Error('계정 변경');if(d&&(!Number.isSafeInteger(d.rev)||d.rev<1||typeof d.payload!=='string'))throw Error('저장 형식 오류');if(d)SoloCloud.decode(d.payload)}catch(e){this.say('클라우드 연결 실패 · 로컬만 저장 (재접속 시 확인)');return local}
-    const remoteRaw=d?.payload??null;this.rev=d?.rev??0;this.ack=remoteRaw;
+    const remoteRaw=d?.payload??null;this.rev=d?.rev??0;this.ack=remoteRaw;const timestamp=d?.updatedAt?.toMillis?.();this.lastSavedAt=Number.isFinite(timestamp)?timestamp:remoteRaw!==null&&m?.rev===this.rev&&m?.ack===remoteRaw&&Number.isFinite(m?.lastSavedAt)?m.lastSavedAt:null;
     if(d&&raw!==null&&raw!==remoteRaw&&!(m&&((m.rev===this.rev&&m.ack===remoteRaw)||raw===m.ack))){
       this.conflict=true;this.say('저장 충돌 · 로컬/클라우드 모두 보존 · 자동 동기화 중지');return local
     }
@@ -28,7 +28,7 @@ export class SoloCloud {
     if(!this.enabled||this.conflict||this.busy||!this.accountOK()||typeof raw!=='string'||raw===this.ack)return false;
     this.busy=true;const expected=this.rev;this.say('클라우드 저장 중 · 플레이 가능');
     try{SoloCloud.decode(raw);if(raw.length>250000)throw Error('저장 용량 초과');
-      await this.remote.write(expected,raw);this.rev=expected+1;this.ack=raw;this.remember();this.say('클라우드 저장 완료 '+new Date().toLocaleTimeString('ko-KR'));return true
+      await this.remote.write(expected,raw);this.rev=expected+1;this.ack=raw;this.lastSavedAt=Date.now();this.remember();this.say('클라우드 저장 완료 '+new Date().toLocaleTimeString('ko-KR'));return true
     }catch(e){if(e?.code==='solo-conflict'){this.conflict=true;this.say('저장 충돌 · 양쪽 데이터 보존 · 자동 동기화 중지')}else this.say('클라우드 저장 실패 · 로컬 백업 유지');return false}finally{this.busy=false}
   }
 }
