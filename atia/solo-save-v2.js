@@ -1,4 +1,4 @@
-import {decode} from './solo-engine.js?v=044';
+import {decode} from './solo-engine.js?v=045';
 // Single-player cloud checkpoint. No network waits in the gameplay loop.
 export class SoloCloud {
   constructor({uid,slot,storage,remote,accountOK,status}) {
