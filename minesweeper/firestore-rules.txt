@@ -24,7 +24,8 @@ service cloud.firestore {
       }
       allow create: if request.auth != null && request.auth.uid == uid && validRank();
       allow update: if request.auth != null && request.auth.uid == uid && validRank()
-        && request.resource.data.rankKey >= resource.data.rankKey;
+        && request.resource.data.rankKey >= resource.data.rankKey
+        && (!('nickname' in resource.data) || request.resource.data.nickname == resource.data.nickname);
       allow delete: if false;
     }
 
