@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ko" data-bombom-game="sweetcrush">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>스위트 크러쉬 사가 (Sweet Crush Saga)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Jua', 'Noto Sans KR', sans-serif;
+      background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 45%, #a1c4fd 100%);
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* 배경 떠다니는 캔디 장식 애니메이션 */
+    .bg-bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(255,255,255,0.1));
+      pointer-events: none;
+      animation: floatUp linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(110vh) scale(0.8); opacity: 0; }
+      20% { opacity: 0.6; }
+      80% { opacity: 0.6; }
+      100% { transform: translateY(-20vh) scale(1.1); opacity: 0; }
+    }
+
+    /* 달콤한 사탕 버튼 스타일 */
+    .candy-btn {
+      background: linear-gradient(180deg, #ff6b9d 0%, #ff3377 100%);
+      border: 3px solid #fff;
+      box-shadow: 0 5px 0 #c9184a, 0 8px 15px rgba(201, 24, 74, 0.35);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+      cursor: pointer;
+    }
+    .candy-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .candy-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #c9184a, 0 3px 6px rgba(201, 24, 74, 0.35);
+    }
+    .candy-btn:disabled {
+      filter: grayscale(0.7);
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .candy-btn-blue {
+      background: linear-gradient(180deg, #4cc9f0 0%, #3a86ff 100%);
+      box-shadow: 0 5px 0 #1d4ed8, 0 8px 15px rgba(29, 78, 216, 0.3);
+    }
+    .candy-btn-blue:active:not(:disabled) {
+      box-shadow: 0 1px 0 #1d4ed8, 0 3px 6px rgba(29, 78, 216, 0.3);
+    }
+
+    .candy-btn-green {
+      background: linear-gradient(180deg, #52b788 0%, #2d6a4f 100%);
+      box-shadow: 0 5px 0 #1b4332, 0 8px 15px rgba(27, 67, 50, 0.3);
+    }
+    .candy-btn-green:active:not(:disabled) {
+      box-shadow: 0 1px 0 #1b4332, 0 3px 6px rgba(27, 67, 50, 0.3);
+    }
+
+    /* 유리 질감 패널 */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border: 3px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 12px 30px rgba(180, 70, 120, 0.22), inset 0 2px 6px rgba(255, 255, 255, 0.9);
+    }
+
+    /* 텍스트 외곽선 */
+    .text-stroke {
+      text-shadow:
+        -2px -2px 0 #8a1c4a,
+         2px -2px 0 #8a1c4a,
+        -2px  2px 0 #8a1c4a,
+         2px  2px 0 #8a1c4a,
+         0px  4px 6px rgba(0,0,0,0.25);
+    }
+
+    .text-stroke-sm {
+      text-shadow:
+        -1px -1px 0 #6b1438,
+         1px -1px 0 #6b1438,
+        -1px  1px 0 #6b1438,
+         1px  1px 0 #6b1438;
+    }
+
+    /* 부스터 선택 시 펄스 효과 */
+    .booster-active {
+      animation: boosterPulse 0.8s infinite alternate;
+      border-color: #ffd166 !important;
+      box-shadow: 0 0 18px #ffd166, 0 4px 0 #d97706 !important;
+    }
+
+    @keyframes boosterPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    /* 캔버스 컨테이너 */
+    #board-wrapper {
+      position: relative;
+      touch-action: none;
+    }
+
+    /* 커스텀 스크롤바 숨김 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .combo-hud { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:5px; font-size:11px; line-height:1.15; color:#8a1c4a; }
+    .combo-hud > div { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:3px; padding:4px 2px; border-radius:9px; background:#fff0f7; border:1px solid #f5c1dd; min-width:0; }
+    .combo-hud strong { font-size:15px; font-variant-numeric:tabular-nums; }
+    .combo-hud small { color:#a21caf; font-size:10px; }
+    .combo-hud .combo-current[data-hot="true"] { background:#fff0b3; border-color:#f5ad39; color:#a63b10; }
+    @keyframes comboBump { 0% {transform:scale(.88)} 45% {transform:scale(1.2)} 100% {transform:scale(1)} }
+    .combo-bump { animation:comboBump .24s ease-out; }
+    @media (prefers-reduced-motion:reduce) {.combo-bump {animation:none;}}
+    #clear-celebration[hidden] {display:none!important;}
+    #clear-celebration {position:absolute;inset:0;z-index:15;display:flex;align-items:center;justify-content:center;pointer-events:none;border-radius:24px;background:rgba(113,32,83,.28);}
+    .clear-card {position:relative;overflow:hidden;width:min(92%,340px);padding:16px 10px 18px;text-align:center;border-radius:28px;border:3px solid #fff;background:linear-gradient(155deg,#fff7d7 0%,#fff0f8 52%,#ffe4aa 100%);box-shadow:0 0 0 3px #f5b44b,0 12px 28px #8a1c4a55;animation:clearEnter .38s cubic-bezier(.2,.85,.3,1.2) both;}
+    .clear-card::before {content:'';position:absolute;inset:-60%;background:conic-gradient(from 10deg,transparent 0deg,#fff8 20deg,transparent 40deg,transparent 60deg,#fff8 80deg,transparent 100deg,transparent 120deg,#fff8 140deg,transparent 160deg,transparent 180deg,#fff8 200deg,transparent 220deg,transparent 240deg,#fff8 260deg,transparent 280deg,transparent 300deg,#fff8 320deg,transparent 340deg);animation:clearShine 12s linear infinite;pointer-events:none;}
+    .clear-card > * {position:relative;}
+    .clear-sparkles {color:#e6a421;font-size:25px;letter-spacing:7px;line-height:1.2;}
+    .clear-kicker {font-size:12px;color:#a15a27;letter-spacing:2px;margin-top:4px;}
+    .clear-headline {font-size:clamp(28px,8vw,39px);line-height:1.15;color:#d62c76;text-shadow:0 2px 0 #fff,0 4px 0 #f7b5d2;margin:3px 0 8px;}
+    .clear-detail {font-size:clamp(13px,3.8vw,16px);color:#87254e;line-height:1.4;}
+    .clear-detail strong {color:#b86608;font-size:1.2em;}
+    #hud-goal-box.goal-cleared {background:#fff2b7!important;border-color:#efbb49!important;}
+    #hud-goal-box.goal-cleared #hud-goal-label,#hud-goal-box.goal-cleared #hud-goal-value {color:#9a570a!important;}
+    #bonus-controls {box-shadow:inset 0 0 0 2px #f5ba55;}
+    #bonus-earned {font-variant-numeric:tabular-nums;color:#a45008;font-size:13px;line-height:1.1;}
+    @keyframes clearEnter {from {opacity:0;transform:scale(.72) translateY(9px);}to {opacity:1;transform:scale(1) translateY(0);}}
+    @keyframes clearShine {to {transform:rotate(360deg);}}
+    @media (prefers-reduced-motion:reduce) {.clear-card,.clear-card::before {animation:none;}}
+  </style>
+</head>
+<body>
+
+  <!-- 배경 떠다니는 비눗방울 컨테이너 -->
+  <div id="bg-decorations" class="fixed inset-0 overflow-hidden pointer-events-none"></div>
+
+  <!-- 메인 앱 컨테이너 -->
+  <div id="app" class="relative z-10 w-full max-w-md h-full max-h-[860px] flex flex-col justify-between p-2 sm:p-4">
+
+    <!-- ==================== 1. 심플 타이틀 시작 화면 ==================== -->
+    <div id="screen-title" class="w-full h-full flex flex-col justify-center items-center py-4 gap-5">
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 text-center w-full relative overflow-hidden">
+        <div class="inline-block px-3.5 py-1 rounded-full bg-pink-500 text-white text-xs tracking-wider mb-3 shadow-sm">
+          ✨ 2x2 정사각형 물고기 매치 & 귀여운 퍼즐 BGM ✨
+        </div>
+        <div class="text-5xl sm:text-6xl mb-2 drop-shadow">🍭🍬🧁</div>
+        <h1 class="text-4xl sm:text-5xl text-white text-stroke tracking-wide leading-tight mb-2">
+          스위트 크러쉬<br>사가
+        </h1>
+        <p class="text-sm text-pink-800 bg-white/75 rounded-2xl py-2 px-4 mb-6 border border-pink-200">
+          20개 챕터 · 1,000개 스테이지에 도전하세요!<br>
+          <span class="text-xs text-pink-600">상하좌우 3매치 + 2x2 정사각형 4매치 지원</span>
+        </p>
+
+        <!-- 게임 시작 메인 버튼 -->
+        <button type="button" id="btn-start-game" class="candy-btn text-white text-2xl rounded-3xl w-full py-4 mb-3 tracking-wider">
+          ▶ 게임 시작 (STAGE 1)
+        </button>
+
+        <button type="button" id="btn-stage-map" class="candy-btn candy-btn-blue text-white rounded-2xl w-full py-2.5 mb-2">🗺 스테이지 선택</button>
+        <div class="flex gap-2 mb-2"><button type="button" id="sweet-rank" class="candy-btn text-white rounded-2xl py-2 flex-1 text-sm">🏆 랭킹</button><a href="../" class="bg-white border-2 border-pink-300 text-pink-800 rounded-2xl py-2 flex-1 text-sm">게임즈 홈</a></div><div id="campaign-info" class="text-xs text-pink-800 mb-1"></div>
+        <div class="text-sm text-purple-800 mb-3">🏆 전체 최고 콤보 <span id="title-best-combo">0</span></div>
+        <div class="flex gap-2 justify-center">
+          <button type="button" id="btn-how-to-play" class="candy-btn candy-btn-blue text-white text-sm rounded-2xl px-4 py-2.5 flex-1">
+            📖 특수 캔디 도감
+          </button>
+          <button type="button" id="btn-bgm-title" class="bgm-toggle-btn bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 text-amber-900 text-sm rounded-2xl px-3 py-2.5 shadow-sm active:scale-95 cursor-pointer">
+            🎵 BGM ON
+          </button>
+          <button type="button" id="btn-sfx-title" class="sfx-toggle-btn bg-pink-100 hover:bg-pink-200 border-2 border-pink-300 text-pink-900 text-sm rounded-2xl px-3 py-2.5 shadow-sm active:scale-95 cursor-pointer">
+            🔊 SFX ON
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-2xl px-4 py-2.5 text-center text-xs text-pink-900 w-full">
+        💡 4개 이상 맞추면 특수 캔디가 탄생하며 화려한 콤보 이펙트가 발동합니다!
+      </div>
+    </div>
+
+    <!-- ==================== 2. 인게임 플레이 화면 ==================== -->
+    <div id="screen-game" class="hidden w-full h-full flex flex-col justify-between gap-1.5">
+      
+      <!-- 상단 HUD: 스테이지, 이동 횟수, 목표, 점수 게이지 -->
+      <div class="glass-panel rounded-3xl p-2.5 sm:p-3 flex flex-col gap-2">
+        <div class="flex items-center justify-between gap-1.5">
+          <!-- 좌측: 스테이지 & 처음부터 리셋 -->
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btn-restart-from-one" class="w-9 h-9 rounded-2xl bg-pink-100 hover:bg-pink-200 border-2 border-pink-300 flex items-center justify-center text-pink-700 text-base shadow-sm active:scale-95 cursor-pointer" title="스테이지 선택">
+              🏠
+            </button>
+            <div class="bg-pink-500 text-white px-3 py-1 rounded-2xl shadow-inner text-center">
+              <div class="text-[10px] leading-none opacity-90">STAGE</div>
+              <div id="hud-stage-num" class="text-lg leading-tight">1</div>
+            </div>
+          </div>
+
+          <!-- 중앙: 남은 이동 횟수 -->
+          <div class="bg-gradient-to-b from-amber-300 to-orange-400 border-2 border-white rounded-2xl px-3.5 py-1 text-center shadow">
+            <div class="text-[10px] text-amber-950 leading-none">남은 이동</div>
+            <div id="hud-moves" class="text-2xl text-white text-stroke-sm leading-tight">20</div>
+          </div>
+
+          <!-- 우측: 미션 목표 & BGM / SFX 개별 토글 -->
+          <div class="flex items-center gap-1">
+            <div id="hud-goal-box" class="bg-sky-100 border-2 border-sky-300 rounded-2xl px-2.5 py-1 text-center min-w-[70px]">
+              <div id="hud-goal-label" class="text-[10px] text-sky-800 leading-none">목표 점수</div>
+              <div id="hud-goal-value" class="text-sm sm:text-base text-sky-900 leading-tight">1,500</div>
+            </div>
+            <div class="flex flex-col gap-1">
+              <button type="button" id="btn-bgm-game" class="bgm-toggle-btn px-2 py-0.5 rounded-xl bg-amber-100 border border-amber-300 text-[11px] text-amber-900 shadow-sm active:scale-95 cursor-pointer" title="배경음악 켜기/끄기">
+                🎵 BGM
+              </button>
+              <button type="button" id="btn-sfx-game" class="sfx-toggle-btn px-2 py-0.5 rounded-xl bg-pink-100 border border-pink-300 text-[11px] text-pink-900 shadow-sm active:scale-95 cursor-pointer" title="효과음 켜기/끄기">
+                🔊 SFX
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="gimmick-tip" class="hidden text-[11px] text-center rounded-xl bg-amber-50 text-amber-900 px-1 py-0.5"></div>
+        <!-- 점수 및 별 게이지 바 -->
+        <div class="flex items-center gap-2 px-1">
+          <span id="hud-score" class="text-sm text-pink-800 min-w-[54px] text-right">0</span>
+          <div class="relative flex-1 h-4 bg-pink-200/80 rounded-full border border-pink-300 overflow-visible">
+            <div id="hud-score-bar" class="h-full bg-gradient-to-r from-pink-500 via-rose-400 to-amber-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            <!-- 별 1, 2, 3 마커 -->
+            <span id="star-marker-1" class="absolute -top-1.5 text-sm transition-transform" style="left: 45%;">⭐</span>
+            <span id="star-marker-2" class="absolute -top-1.5 text-sm transition-transform" style="left: 72%;">⭐</span>
+            <span id="star-marker-3" class="absolute -top-1.5 text-sm transition-transform" style="left: 95%;">⭐</span>
+          </div>
+        </div>
+        <div class="combo-hud" aria-label="콤보 기록">
+          <div class="combo-current"><span id="hud-combo-label">현재 콤보</span><strong id="hud-combo">0</strong><small id="hud-combo-mult">×1</small></div>
+          <div><span>이번 최고</span><strong id="hud-stage-combo">0</strong></div>
+          <div><span>전체 최고 🏆</span><strong id="hud-best-combo">0</strong></div>
+        </div>
+      </div>
+
+      <!-- 중앙 게임 보드 캔버스 영역 -->
+      <div id="board-wrapper" class="flex-1 flex items-center justify-center w-full min-h-0 my-0.5">
+        <div class="glass-panel rounded-3xl p-2 sm:p-2.5 shadow-2xl flex items-center justify-center">
+          <canvas id="game-canvas" class="rounded-2xl cursor-pointer block"></canvas>
+        </div>
+        <div id="clear-celebration" hidden role="status" aria-live="polite">
+          <div class="clear-card">
+            <div class="clear-sparkles" aria-hidden="true">✦ ★ ✦</div>
+            <div class="clear-kicker">SWEET VICTORY</div>
+            <div class="clear-headline">스테이지 클리어!</div>
+            <div id="clear-detail" class="clear-detail"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단 인게임 부스터 아이템 바 -->
+      <div class="glass-panel rounded-3xl p-2 sm:p-2.5 relative">
+        <div id="bonus-controls" class="hidden absolute inset-0 z-20 rounded-3xl bg-gradient-to-r from-pink-100 to-amber-100 border-2 border-white px-3 flex items-center justify-between gap-2">
+          <div class="min-w-0 text-pink-800">
+            <div class="text-sm sm:text-base">✓ 클리어 완료! · 보너스 타임</div>
+            <div id="bonus-status" class="text-[11px] sm:text-xs">남은 이동을 점수로 바꾸는 중</div>
+            <div id="bonus-earned">추가 점수 +0</div>
+          </div>
+          <button type="button" id="btn-skip-bonus" class="candy-btn text-white rounded-2xl px-3 py-2 text-sm sm:text-base shrink-0" title="점수는 그대로 계산하고 연출만 건너뛰기">스킵 ⏩</button>
+        </div>
+        <div id="booster-hint-banner" class="hidden text-center text-xs text-amber-800 bg-amber-100 border border-amber-300 rounded-full py-0.5 px-2 mb-1.5 animate-pulse">
+          ✨ 사용할 캔디 위치를 보드에서 터치하세요! (취소하려면 아이템 재클릭)
+        </div>
+        <div class="grid grid-cols-5 gap-1">
+          <!-- 부스터 1: 롤리팝 해머 -->
+          <button type="button" id="booster-hammer" class="booster-btn relative bg-gradient-to-b from-rose-100 to-rose-200 border-2 border-rose-300 rounded-2xl py-1.5 px-2 flex flex-col items-center justify-center shadow active:scale-95 transition cursor-pointer">
+            <span class="text-xl sm:text-2xl">🔨</span>
+            <span class="text-[11px] sm:text-xs text-rose-900">해머</span>
+            <span id="count-hammer" class="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-rose-600 text-white text-xs flex items-center justify-center border-2 border-white shadow">2</span>
+          </button>
+
+          <!-- 부스터 2: 프리 스위치 -->
+          <button type="button" id="booster-switch" class="booster-btn relative bg-gradient-to-b from-sky-100 to-sky-200 border-2 border-sky-300 rounded-2xl py-1.5 px-2 flex flex-col items-center justify-center shadow active:scale-95 transition cursor-pointer">
+            <span class="text-xl sm:text-2xl">🔄</span>
+            <span class="text-[11px] sm:text-xs text-sky-900">맘대로 바꾸기</span>
+            <span id="count-switch" class="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-sky-600 text-white text-xs flex items-center justify-center border-2 border-white shadow">2</span>
+          </button>
+
+          <!-- 부스터 3: 컬러폭탄 추가 -->
+          <button type="button" id="booster-bomb" class="booster-btn relative bg-gradient-to-b from-purple-100 to-purple-200 border-2 border-purple-300 rounded-2xl py-1.5 px-2 flex flex-col items-center justify-center shadow active:scale-95 transition cursor-pointer">
+            <span class="text-xl sm:text-2xl">🪩</span>
+            <span class="text-[11px] sm:text-xs text-purple-900">컬러폭탄</span>
+            <span id="count-bomb" class="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-purple-600 text-white text-xs flex items-center justify-center border-2 border-white shadow">1</span>
+          </button>
+          <button type="button" id="booster-wheel" class="booster-btn relative bg-amber-100 border-2 border-amber-300 rounded-2xl py-1.5 flex flex-col items-center"><span class="text-xl">🥥</span><span class="text-[10px]">코코넛휠</span><span id="count-wheel" class="absolute -top-1 -right-1 rounded-full bg-amber-600 text-white text-xs px-1.5">1</span></button>
+          <button type="button" id="booster-ufo" class="booster-btn relative bg-violet-100 border-2 border-violet-300 rounded-2xl py-1.5 flex flex-col items-center"><span class="text-xl">🛸</span><span class="text-[10px]">UFO</span><span id="count-ufo" class="absolute -top-1 -right-1 rounded-full bg-violet-600 text-white text-xs px-1.5">1</span></button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ==================== 3. 모달 오버레이 (결과 / 특수 캔디 도감 / 확인) ==================== -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    
+    <!-- (A) 스테이지 결과 모달 -->
+    <div id="modal-result" class="hidden glass-panel rounded-3xl max-w-sm w-full p-6 text-center transform transition-all scale-100">
+      <div id="result-badge" class="inline-block px-4 py-1 rounded-full bg-pink-500 text-white text-sm mb-2 shadow">
+        STAGE 1
+      </div>
+      <h2 id="result-title" class="text-3xl text-white text-stroke mb-3">
+        스테이지 클리어!
+      </h2>
+      <div id="result-stars" class="flex justify-center gap-3 text-4xl my-3">
+        <span>⭐</span><span>⭐</span><span>⭐</span>
+      </div>
+      <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-3 mb-5">
+        <div class="text-xs text-pink-600">최종 점수</div>
+        <div id="result-score" class="text-2xl text-pink-900">0</div>
+        <div id="result-bonus-score" class="hidden text-sm text-amber-800 mt-1"></div>
+        <div class="flex justify-center gap-4 mt-2 text-xs text-purple-800">
+          <span>이번 최고 콤보 <strong id="result-stage-combo">0</strong></span>
+          <span>전체 최고 <strong id="result-best-combo">0</strong></span>
+        </div>
+        <div id="result-combo-record" class="hidden text-sm text-amber-700 mt-1">🏆 최고 콤보 신기록!</div>
+        <div id="result-subtext" class="text-xs text-pink-700 mt-1">달콤한 승리예요!</div>
+      </div>
+      <div class="flex gap-2 justify-center">
+        <button type="button" id="btn-result-home" class="candy-btn candy-btn-blue text-white rounded-2xl px-3 py-2.5 flex-1 text-sm sm:text-base">
+          스테이지 선택
+        </button>
+        <button type="button" id="btn-result-retry" class="candy-btn text-white rounded-2xl px-3 py-2.5 flex-1 text-sm sm:text-base">
+          다시 도전
+        </button>
+        <button type="button" id="btn-result-next" class="candy-btn candy-btn-green text-white rounded-2xl px-4 py-2.5 flex-[1.3] text-sm sm:text-base">
+          다음 스테이지 ▶
+        </button>
+      </div>
+    </div>
+
+    <!-- (B) 특수 캔디 도감 모달 -->
+    <div id="modal-guide" class="hidden glass-panel rounded-3xl max-w-sm w-full p-5 text-left max-h-[85dvh] overflow-y-auto no-scrollbar">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-2xl text-pink-700">📖 특수 캔디 & 기믹 도감</h2>
+        <button type="button" id="btn-close-guide" class="w-8 h-8 rounded-full bg-pink-200 hover:bg-pink-300 text-pink-800 flex items-center justify-center font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-sm text-pink-950">
+        <div class="bg-white/80 rounded-2xl p-3 border border-pink-200">
+          <div class="font-bold text-pink-600 mb-0.5">🐟 2x2 정사각형 4매치 → 젤리물고기</div>
+          <p class="text-xs text-gray-700">상하좌우 2x2 정사각형으로 4개를 맞추면 젤리물고기가 생성됩니다! 터질 때 남은 젤리나 프로스팅 장애물을 찾아 곡선으로 날아가 파괴합니다.</p>
+        </div>
+
+        <div class="bg-white/80 rounded-2xl p-3 border border-pink-200">
+          <div class="font-bold text-sky-600 mb-0.5">🍭 직선 4매치 → 줄무늬 캔디</div>
+          <p class="text-xs text-gray-700">가로 또는 세로로 4개를 일렬로 맞추면 해당 행/열 전체를 레이저 빔으로 날려버리는 줄무늬 캔디가 탄생합니다.</p>
+        </div>
+
+        <div class="bg-white/80 rounded-2xl p-3 border border-pink-200">
+          <div class="font-bold text-amber-600 mb-0.5">🎁 L자 / T자 5매치 → 포장 캔디</div>
+          <p class="text-xs text-gray-700">가로 3개와 세로 3개가 교차하면 주변 3x3 범위를 낙하 후 한 번 더, 총 두 번 폭파하는 포장 캔디가 생성됩니다.</p>
+        </div>
+
+        <div class="bg-white/80 rounded-2xl p-3 border border-pink-200">
+          <div class="font-bold text-purple-600 mb-0.5">🪩 직선 5매치 → 컬러폭탄</div>
+          <p class="text-xs text-gray-700">일렬로 5개를 맞추면 초콜릿 컬러폭탄이 등장! 원하는 색상의 캔디와 교환하면 보드 위의 같은 색 캔디를 무지개 광선으로 모두 제거합니다.</p>
+        </div>
+
+        <div class="bg-white/80 rounded-2xl p-3 border border-pink-200">
+          <div class="font-bold text-rose-600 mb-0.5">✨ 특수 캔디끼리의 초강력 콤보</div>
+          <p class="text-xs text-gray-700">줄무늬+줄무늬(십자 레이저), 봉지+줄무늬(3줄 거대 십자), 물고기+특수(물고기 3마리 소환) 등 특수 캔디끼리 맞바꾸면 화려한 콤보가 발동합니다!</p>
+        </div>
+      </div>
+
+      <div class="space-y-2 mt-3 text-sm text-pink-950">
+        <div class="bg-white/80 rounded-2xl p-3 border border-pink-200"><b>특수 조합</b><p class="text-xs">포장+포장: 5×5 두 번. 줄무늬+줄무늬: 십자. 줄무늬+포장: 가로·세로 3줄. 컬러폭탄+특수: 해당 색 전환 후 발동. 물고기+특수: 도착 위치에서 해당 효과 발동.</p></div>
+        <div class="bg-white/80 rounded-2xl p-3 border border-pink-200"><b>9~16탄 신규 기믹</b><p class="text-xs">머랭: 여러 겹 파괴. 감초: 인접 제거, X 감초: 이동 잠금. 초콜릿: 매 이동 증식, 기계: 매 이동 새 초콜릿 생성. 카멜레온: 매 이동 색 변경. 미스터리: 제거 시 특수 또는 장애물 생성. 캔디폭탄: 이동마다 숫자 감소, 0이면 실패. 코코넛휠: 교환 방향으로 굴러가며 줄무늬 변환. UFO: 세 곳에 포장 캔디를 생성·폭발.</p></div>
+      </div>
+      <button type="button" id="btn-close-guide-bottom" class="candy-btn text-white rounded-2xl w-full py-2.5 mt-4 text-base">
+        확인했어요!
+      </button>
+    </div>
+
+    <!-- (C) 1탄부터 재시작 확인 모달 -->
+    <div id="modal-confirm" class="hidden glass-panel rounded-3xl max-w-xs w-full p-5 text-center">
+      <div class="text-3xl mb-2">🏠</div>
+      <h3 class="text-xl text-pink-800 mb-2">처음부터 다시 시작</h3>
+      <p id="confirm-message" class="text-sm text-gray-700 mb-5">1탄부터 처음부터 다시 시작할까요?</p>
+      <div class="flex gap-2">
+        <button type="button" id="btn-confirm-cancel" class="candy-btn candy-btn-blue text-white rounded-2xl py-2 flex-1 text-sm">
+          취소
+        </button>
+        <button type="button" id="btn-confirm-ok" class="candy-btn text-white rounded-2xl py-2 flex-1 text-sm">
+          1탄 시작
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+<div id="campaign-map" class="hidden fixed inset-0 z-[60] bg-black/45 flex items-center justify-center p-3" role="dialog" aria-label="스테이지 선택">
+ <div class="glass-panel rounded-3xl w-full max-w-md p-4 flex flex-col gap-3 max-h-[90dvh] overflow-y-auto">
+  <div class="flex items-center justify-between"><h2 class="text-xl text-pink-800">🗺 달콤한 모험</h2><button id="map-close" class="rounded-full bg-pink-100 px-3 py-1 text-pink-800">✕</button></div>
+  <div class="flex items-center justify-between gap-2"><button id="map-prev" class="candy-btn candy-btn-blue text-white rounded-xl px-3 py-1">◀</button><div class="text-center"><div id="map-chapter" class="text-pink-800"></div><div id="map-progress" class="text-xs text-pink-600"></div></div><button id="map-next" class="candy-btn candy-btn-blue text-white rounded-xl px-3 py-1">▶</button></div>
+  <div id="map-grid" class="grid grid-cols-5 gap-1.5"></div><div class="text-xs text-pink-700 text-center">스테이지를 선택하면 새 보드로 시작해요. 부스터 수량은 그대로 유지됩니다.</div>
+  <button id="map-continue" class="candy-btn text-white rounded-2xl py-2">최신 스테이지</button>
+ </div>
+</div>
+<div id="booster-tutorial" class="hidden fixed inset-0 z-[70] bg-black/50 flex items-center justify-center p-4" role="dialog" aria-label="새 부스터 해금">
+ <div class="glass-panel rounded-3xl w-full max-w-xs p-5 text-center">
+  <div class="text-sm text-pink-600">✨ 새로운 부스터 해금!</div><div id="tutorial-icon" class="text-5xl my-3"></div><h2 id="tutorial-name" class="text-xl text-pink-800"></h2><div class="bg-amber-100 text-amber-900 rounded-xl my-3 py-2">🎁 최초 해금 선물 5개 지급!</div><p id="tutorial-text" class="text-sm text-pink-950 mb-3"></p><p class="text-xs text-pink-600 mb-3">사용한 부스터는 재도전해도 복구되지 않아요. 지금 꼭 사용할 필요는 없어요.</p><button id="tutorial-ok" class="candy-btn text-white w-full rounded-2xl py-2">확인했어요!</button>
+ </div>
+</div>
+<script type="application/x-bombom-game" data-parts="assets-part-1.txt,assets-part-2.txt,assets-part-3.txt,assets-part-4.txt,assets-part-5.txt,assets-part-6.txt,assets-part-7.txt,assets-part-8.txt,game.js"></script>
+<script type="module" src="./account.js"></script>
+<!-- Asset credits: CraftPix / free-game-assets (Match3 PNG, adapted colors); Anipixels / Crisp Juice Free Sampler (resized VFX); Kenney Particle Pack CC0; rnmpt Cozy Cute UI SFX (compressed); Puzzle Loops Vol.1 CC0 (compressed). -->
+</body>
+</html>

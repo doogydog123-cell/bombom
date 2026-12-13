@@ -1,0 +1,24 @@
+// Add this match inside match /databases/{database}/documents. Keep all existing game rules.
+match /sweetCrushRankings/{uid} {
+  allow read: if request.auth != null;
+  function validRank() {
+    let d = request.resource.data;
+    return d.keys().hasAll(['nickname','cleared','score','bestCombo','rankKey','updatedAt'])
+      && d.keys().hasOnly(['nickname','cleared','score','bestCombo','rankKey','updatedAt'])
+      && d.nickname is string && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$')
+      && d.cleared is int && d.cleared >= 0 && d.cleared <= 1000
+      && d.score is int && d.score >= 0 && d.score <= 999999999
+      && d.bestCombo is int && d.bestCombo >= 0 && d.bestCombo <= 999999999
+      && d.rankKey is int && d.rankKey == d.cleared * 1000000000 + d.score
+      && d.updatedAt == request.time;
+  }
+  allow create: if request.auth != null && request.auth.uid == uid && validRank()
+    && request.resource.data.cleared == 0 && request.resource.data.score == 0
+    && request.resource.data.bestCombo == 0;
+  allow update: if request.auth != null && request.auth.uid == uid && validRank()
+    && request.resource.data.nickname == resource.data.nickname
+    && request.resource.data.cleared >= resource.data.cleared
+    && request.resource.data.score >= resource.data.score
+    && request.resource.data.bestCombo >= resource.data.bestCombo;
+  allow delete: if false;
+}
