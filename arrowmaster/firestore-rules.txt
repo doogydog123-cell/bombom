@@ -1,0 +1,25 @@
+// Insert inside match /databases/{database}/documents, not as a replacement for other rules.
+match /arrowMasterRankings/{uid} {
+  allow read: if request.auth != null;
+  function validRank() {
+    let d = request.resource.data;
+    let p = get(/databases/$(database)/documents/users/$(uid)).data;
+    let s = get(/databases/$(database)/documents/users/$(uid)/saves/arrowmaster).data;
+    let maxLevels = [10,10,10,10,4,7,3,4,4,2,10,5,2];
+    return d.keys().hasAll(['stage','level','cleared','rankKey','nickname','updatedAt'])
+      && d.keys().hasOnly(['stage','level','cleared','rankKey','nickname','updatedAt'])
+      && d.stage is int && d.stage >= 1 && d.stage <= 13
+      && d.level is int && d.level >= 1 && d.level <= maxLevels[d.stage - 1]
+      && d.cleared is bool && (!d.cleared || d.stage == 13)
+      && d.rankKey is int && d.rankKey == d.stage * 1000 + (d.cleared ? 100 : 0) + d.level
+      && d.nickname is string && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$')
+      && d.nickname == p.nickname
+      && d.stage == s.stage && d.level == s.level && d.cleared == s.cleared && d.rankKey == s.rankKey
+      && d.updatedAt == request.time;
+  }
+  allow create: if request.auth != null && request.auth.uid == uid && validRank();
+  allow update: if request.auth != null && request.auth.uid == uid && validRank()
+    && request.resource.data.rankKey >= resource.data.rankKey
+    && request.resource.data.nickname == resource.data.nickname;
+  allow delete: if false;
+}
