@@ -1,0 +1,20 @@
+// Firebase Console > Firestore Database > Rules
+// Add this match block inside the existing match /databases/{database}/documents.
+// Do not replace existing users/{userId}/saves/{gameId} rules.
+// The existing deny-all fallback may remain unchanged.
+match /minesweeperRankings/{uid} {
+  allow read: if request.auth != null;
+  function validRank() {
+    let d = request.resource.data;
+    return d.keys().hasAll(['regions','score','rankKey','updatedAt'])
+      && d.keys().hasOnly(['regions','score','rankKey','updatedAt'])
+      && d.regions is int && d.regions >= 0 && d.regions <= 1000000
+      && d.score is int && d.score >= 0 && d.score < 1000000000
+      && d.rankKey is int && d.rankKey == d.regions * 1000000000 + d.score
+      && d.updatedAt == request.time;
+  }
+  allow create: if request.auth != null && request.auth.uid == uid && validRank();
+  allow update: if request.auth != null && request.auth.uid == uid && validRank()
+    && request.resource.data.rankKey >= resource.data.rankKey;
+  allow delete: if false;
+}
