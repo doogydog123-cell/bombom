@@ -1,3 +1,4 @@
+import {sharedName,claimName} from '../shared-nickname.js?v=1';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 import {getFirestore,doc,collection,getDoc,getDocs,query,orderBy,limit,where,getCountFromServer,runTransaction,setDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js';
@@ -29,6 +30,7 @@ async function flushRank(){
  if(!active||!user||!best||rankBusy||best.rankKey<=confirmed)return;
  rankBusy=true; const candidate=best;
  try{
+  const canonical=await claimName(db,user.uid,n);
   const ref=doc(rankCollection,user.uid);
   const saved=await runTransaction(db,async tx=>{
    const snap=await tx.get(ref),old=snap.data();
@@ -111,7 +113,7 @@ $('nicknameForm').onsubmit=async e=>{
    const snap=await tx.get(ref),old=snap.data();
    if(valid(old)&&validNickname(old.nickname))return old;
    const current=valid(old)?record(old.regions,old.score):record(0,0);
-   const next={...current,nickname:n};
+   const next={...current,nickname:canonical};
    tx.set(ref,{...next,updatedAt:serverTimestamp()});
    return next;
   });
@@ -126,10 +128,12 @@ $('retryName').onclick=checkName;
 async function checkName(){
  $('retryName').classList.add('hidden');$('loginMessage').textContent='닉네임 확인 중…';
  try{
+  const common=await sharedName(db,user.uid);
   const s=await getDoc(doc(rankCollection,user.uid)),r=s.data();
   if(auth.currentUser?.uid!==user.uid)return;
   adoptRank(r);
   if(valid(r)&&validNickname(r.nickname)){nickname=r.nickname;startGame()}
+  else if(common){const saved=await runTransaction(db,async tx=>{const ref=doc(rankCollection,user.uid),old=(await tx.get(ref)).data();if(valid(old)&&validNickname(old.nickname))return old;const next={...(valid(old)?record(old.regions,old.score):record(0,0)),nickname:common};tx.set(ref,{...next,updatedAt:serverTimestamp()});return next;});nickname=saved.nickname;adoptRank(saved);startGame();}
   else promptName();
  }catch(e){
   $('loginMessage').textContent='닉네임 조회 실패. 연결 또는 Firebase 권한을 확인하세요.';
