@@ -88,7 +88,10 @@ const ballisticIds=['long','triple','javelin','hammer'];
 const gravity=9.81;
 const approachIds=['long','javelin','triple'];
 const approachCap=id=>id==='javelin'?15.45:id==='long'?15.17:14.8;
+// v0.31: shared triple-jump landing geometry and contact feedback.
 const APPROACH_WINDOW=3,TRIPLE_CONTACT=.32;
+const TRIPLE_SAND_START=11,TRIPLE_SAND_END=25;
+function tripleLandingValid(distance){return distance>=TRIPLE_SAND_START&&distance<=TRIPLE_SAND_END;}
 // The post-contact step is a small fitted motion, not an original ROM distance.
 const TRIPLE_STEP_TIME=.16,TRIPLE_STEP_DISTANCE=.24;
 function tripleStepOffset(){return TRIPLE_STEP_DISTANCE*cl((g.tripleStepT||0)/TRIPLE_STEP_TIME,0,1);}
@@ -107,7 +110,7 @@ function trajectoryAt(f,t=f.t){t=cl(t,0,f.duration);return {x:f.x+f.vx*t+(f.impu
 function launchBallistic(id){let stage=g.stage,speed=id==='long'?cl((g.launchV+(g.boardBonus||0))/13,0,1):id==='javelin'?cl(g.launchV/15.45,0,1):id==='triple'?cl(g.launchV/14.8,0,1):cl(g.launchV/15,0,1);let origin=id==='hammer'?0:id==='triple'&&stage>0?tripleStepPoint():g.launchX;let v,h;
  if(id==='long'){v=9.65*speed*(1-.0012*Math.abs(g.angle-42));h=.18;}else if(id==='triple'){v=[7.9,8.5,8.9][stage]*speed*(1-.004*Math.abs(g.angle-approachAngle(id)));h=.10;}else if(id==='javelin'){v=29.3*speed;h=1.8;g.flightInputs=0;}else{v=30.5*speed*(.8+.2*cl(g.quality,0,1))*(1-.002*Math.abs(g.angle-45));h=1.6;}
  if(id==='triple'){(g.tripleAngles??=[])[stage]=g.angle;if(stage===0)g.tripleBoard=fieldLine(id)-g.launchX;}g.path=trajectory(origin,v,g.angle,h);if(id==='javelin'){g.ufoEligible=g.angle>=79.99&&g.angle<=80.01&&g.launchV>=14.5;g.ufoHit=false;}g.flight=g.path.duration;g.distance=0;setPhase('air','');tone(700,.1);}
-function advanceBallistic(dt,id){const f=g.path;f.t=Math.min(f.duration,f.t+dt);g.flight=f.duration-f.t;const pt=trajectoryAt(f);if(id==='javelin'&&g.ufoEligible&&!g.ufoHit&&f.t>=f.vy/gravity){g.ufoHit=true;g.ufoAt=f.t;g.ufoWorldX=pt.x;g.arcadeBonus=(g.arcadeBonus||0)+1000;g.message='SKY BONUS +1000';tone(880,.22);}if(f.t+1e-9<f.duration)return;g.contactX=pt.x;g.distance=Math.max(0,pt.x-(id==='hammer'?0:fieldLine(id)));if(id==='triple'&&g.stage<2){g.total=g.distance;g.contactStage=g.stage;(g.contactMarks??=[]).push(g.contactX);g.stage++;g.tripleStepT=0;g.contactSpeed=g.launchV*.97;g.v=g.contactSpeed;setPhase('hopwait','LAND / B');tone(180,.08);return;}finish(g.distance,g.distance>0?'FINISH':'SHORT / FOUL');}
+function advanceBallistic(dt,id){const f=g.path;f.t=Math.min(f.duration,f.t+dt);g.flight=f.duration-f.t;const pt=trajectoryAt(f);if(id==='javelin'&&g.ufoEligible&&!g.ufoHit&&f.t>=f.vy/gravity){g.ufoHit=true;g.ufoAt=f.t;g.ufoWorldX=pt.x;g.arcadeBonus=(g.arcadeBonus||0)+1000;g.message='SKY BONUS +1000';tone(880,.22);}if(f.t+1e-9<f.duration)return;g.contactX=pt.x;g.distance=Math.max(0,pt.x-(id==='hammer'?0:fieldLine(id)));if(id==='triple'&&g.stage<2){g.total=g.distance;g.contactStage=g.stage;(g.contactMarks??=[]).push(g.contactX);g.stage++;g.tripleStepT=0;g.contactSpeed=g.launchV*.97;g.v=g.contactSpeed;setPhase('hopwait','LAND / B');tone(180,.08);return;}if(id==='triple'&&!tripleLandingValid(g.distance)){finish(null,'OUTSIDE SAND');return;}finish(g.distance,g.distance>0?'FINISH':'SHORT / FOUL');}
 
 // Trial geometry in metres. Drawing and contact checks use the same world points.
 const clearanceIds=['high','pole'];
@@ -288,7 +291,7 @@ function down(k){if(!g||paused||g.phase==='done'||held.has(k))return;held.add(k)
  if(p==='horse1'&&!run){g.message='WAIT FOR CONTACT';return}if(p==='handstand'&&!run){if(g.phaseT>=HORSE_PUSH_MIN&&g.phaseT<=HORSE_PUSH_MAX)pushHorse();else finish(null,'EARLY PUSH');return}
  if(p==='horseair'){if(run)horseRoll();return}
  if(p==='air'||p==='spring'){if(id==='javelin'&&run&&p==='air'){javelinBoost();return}if(id==='high'&&p==='air'){highInput(run);}else if(id==='pole'&&p==='air'&&run){g.tuck=cl((g.tuck||0)+.08,0,1);}return}
- if(p==='hopwait'&&!run){g.contactDelay=g.phaseT;g.launchV=g.contactSpeed*cl(1-g.contactDelay*.65,.65,1);g.angle=0;g.hold=0;setPhase('aim','ANGLE');return}
+ if(p==='hopwait'&&!run){g.contactDelay=g.phaseT;g.launchV=g.contactSpeed*cl(1-g.contactDelay*.65,.65,1);g.v=g.launchV;g.angle=0;g.hold=0;setPhase('aim','ANGLE');return}
 }
 function up(k){const wasHeld=held.has(k);held.delete(k);document.querySelector(`[data-k=${k}]`)?.classList.remove('down');if(wasHeld&&k==='B'&&g&&!paused){if(event.id==='javelin'&&['ready','run'].includes(g.phase)){g.javelinQueued=false;g.feedback=0;g.message='';}if(g.phase==='aim')releaseAim();else if(g.phase==='spring'&&event.id==='pole')poleRelease();}}
 function tick(dt){if(!g||paused||g.phase==='done')return;g.inputFrame=(g.inputFrame||0)+1;let id=event.id,p=g.phase;g.phaseT=(g.phaseT||0)+dt;g.anim+=dt;
@@ -575,18 +578,18 @@ function sportsFieldFooter(id,q){
  sportsFooter(id,qual,detail);text(isPolePractice()?'PRACTICE · NO RANK':'TRY '+g.round+'/'+(id==='pole'?heightList(id).length:3),9,207,C.white,7);
 }
 function tripleVideoView(q){
- const {point,base,scale,ground,cam,X,Y}=tripleProjection(q),sand=base+11;
+ const {point,base,scale,ground,cam,X,Y}=tripleProjection(q),sand=base+TRIPLE_SAND_START;
  sportsField('triple',cam);
- const left=cl(X(sand),0,256),right=cl(X(base+25),0,256);
+ const left=cl(X(sand),0,256),right=cl(X(base+TRIPLE_SAND_END),0,256);
  if(right>left){rect(left,139,right-left,24,'#a0a0a0');px(left,139,right-left,2,'#f2f2d9');px(left,161,right-left,2,'#e1e0ca');for(let i=0;i<75;i++){let x=mod(i*23-cam,256);if(x>=left&&x<right)px(x,142+i*7%17,1,1,i%2?'#bfc0bd':'#777a79');}}
  let board=X(base);if(board>=-4&&board<=256){px(board-3,145,4,18,C.white);px(board+1,145,1,18,C.red);}
  // Original-style metre ruler: anchored to the board, not to each jump.
  for(let m=10;m<=25;m++){let x=X(base+m);if(x<5||x>251)continue;px(x-scale/2,126,scale,11,'#e5e2d2');px(x-scale/2,136,1,3,'#393b37');text(m,x,127,'#171c23',8,'center');}
  for(const m of g.contactMarks||[]){let x=X(m);if(x>0&&x<256)px(x-2,ground,4,2,'#ffee78');}
  const x=X(point.x),y=Y(point.h);athleteShadow(x,ground+1,16,2);if(q==='run'||q==='ready')sprint(x,ground,{distance:g.x,speed:q==='run'?g.v:0,ready:q==='ready'});else if(q==='aim'&&!g.path)pixelAthlete(x,ground,15);else tripleSprite(x,y,point.h,q);
- if(q==='aim'){let angle=g.angle*D;line(x,ground-4,x+20*Math.cos(angle),ground-4-20*Math.sin(angle),'#fff100',1);text(g.angle.toFixed(0)+'°',128,157,'#ffff00',8,'center');}
- if(q==='hopwait')sceneMark(x,115,g.stage===1?'STEP · B':'JUMP · B');if(q==='aim'&&g.stage>0&&debug)sceneMark(x,115,'CONTACT '+(g.contactDelay*1000).toFixed(0)+'ms');
- if(q==='air'&&g.path.t>=g.path.duration-1e-8&&g.stage===2){rect(cl(x+14,3,204),113,49,13,'#000');box(cl(x+14,3,204),113,49,13,'#00ffff');text(Math.max(0,point.x-base).toFixed(2)+'m',cl(x+38,27,228),115,C.white,8,'center');}
+ if(q==='aim'){let angle=g.angle*D;line(x,ground-4,x+20*Math.cos(angle),ground-4-20*Math.sin(angle),'#fff100',1);text(g.angle.toFixed(0)+'° / '+approachAngle('triple')+'°',128,157,Math.abs(g.angle-approachAngle('triple'))<=2?C.green:'#ffff00',8,'center');}
+ if(q==='hopwait'){sceneMark(x,115,g.stage===1?'STEP · B':'JUMP · B');let bx=cl(x-20,4,212);rect(bx,121,40,3,C.ink);rect(bx,121,40*cl(1-g.phaseT/TRIPLE_CONTACT,0,1),3,C.gold);}if(q==='aim'&&g.stage>0&&debug)sceneMark(x,115,'CONTACT '+(g.contactDelay*1000).toFixed(0)+'ms');
+ if(q==='air'&&g.path.t>=g.path.duration-1e-8&&g.stage===2&&tripleLandingValid(point.x-base)){rect(cl(x+14,3,204),113,49,13,'#000');box(cl(x+14,3,204),113,49,13,'#00ffff');text(Math.max(0,point.x-base).toFixed(2)+'m',cl(x+38,27,228),115,C.white,8,'center');}
  if(debug){groundMark(x,ground);box(X(base)-3*scale,145,3*scale,18,C.green);}
 }
 
