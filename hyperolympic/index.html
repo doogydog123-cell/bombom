@@ -1146,10 +1146,10 @@ window.addEventListener('blur',()=>audioStop());document.addEventListener('visib
 // v0.29: physical input ownership; a key remains held until its final source releases.
 const keymap={ArrowLeft:'A',ArrowUp:'B',ArrowRight:'C',KeyA:'A',KeyB:'B',KeyC:'C'};
 const inputSources=new Map();
-function clearInputSources(){inputSources.clear();held.clear();document.querySelectorAll('.key').forEach(b=>b.classList.remove('down'));}
+function clearInputSources(){inputSources.clear();held.clear();if(g){g.approachQueued=false;g.poleQueued=false;g.javelinQueued=false;}document.querySelectorAll('.key').forEach(b=>b.classList.remove('down'));}
 function pauseForInterruption(){resetWallClock();clearInputSources();if(g&&g.phase!=='done'){if(g.phase==='spring')g.resumeSpring=true;if(g.phase==='aim')g.resumeAim=true;paused=true;$('pause').textContent='계속하기';}audioStop();}
 function physicalDown(source,k){if(!g||paused||g.phase==='done'||inputSources.has(source))return;advanceInputClock();if(!g||paused||g.phase==='done')return;const already=[...inputSources.values()].some(v=>v===k);inputSources.set(source,k);if(!already)down(k);}
-function physicalUp(source,cancel=false){if(!inputSources.has(source))return;if(!cancel)advanceInputClock();const k=inputSources.get(source);if(!k)return;inputSources.delete(source);if([...inputSources.values()].some(v=>v===k))return;if(cancel){held.delete(k);document.querySelector(`[data-k=${k}]`)?.classList.remove('down');if(k==='B'&&g&&['aim','spring'].includes(g.phase))pauseForInterruption();}else up(k);}
+function physicalUp(source,cancel=false){if(!inputSources.has(source))return;if(!cancel)advanceInputClock();const k=inputSources.get(source);if(!k)return;inputSources.delete(source);if([...inputSources.values()].some(v=>v===k))return;if(cancel){held.delete(k);document.querySelector(`[data-k=${k}]`)?.classList.remove('down');if(k==='B'&&g){g.approachQueued=false;g.poleQueued=false;g.javelinQueued=false;if(['aim','spring'].includes(g.phase))pauseForInterruption();}}else up(k);}
 const releaseStart=start,releaseMenu=menu,releaseFinish=finish;
 start=function(...args){clearInputSources();lastPaintKey='';resetWallClock();return releaseStart(...args);};
 menu=function(...args){clearInputSources();resetWallClock();return releaseMenu(...args);};
@@ -1233,7 +1233,8 @@ finish=function(...args){let before=g?.phase,r=tourFinishBase(...args);
  if(tour&&g?.phase==='done'&&before!=='done'&&tour.rows.length===tour.index){let n=g.finalRecord,t=event;tour.rows.push({id:t.id,name:t.name,result:n==null?'파울':fmt(t,n),points:pts(t,n),bonus:g.sessionBonus||0});tourUI();}
  return r;};
 $('tour1').onclick=()=>beginTour(1);$('tour2').onclick=()=>beginTour(2);$('tourAll').onclick=()=>beginTour(0);$('tourNext').onclick=advanceTour;$('tourClose').onclick=()=>{$('tourSummary').hidden=true;};
-$('back').onclick=$('exit').onclick=$('rankback').onclick=menu;
+function leaveTour(){if(tour&&!window.confirm('연속 경기 도전을 종료할까요? 완료한 종목의 개인 최고 기록은 유지됩니다.'))return;menu();}
+$('back').onclick=$('exit').onclick=leaveTour;$('rankback').onclick=menu;
 function startPolePractice(){start(events.find(e=>e.id==='pole'),1,null,0,0,{attempts:[],poleStreak:0,highAwarded:false,polePractice:true});}
 $('polePractice').onclick=()=>{if(!tour)startPolePractice();};$('again').onclick=$('restart').onclick=()=>{if(!tour){if(isPolePractice())startPolePractice();else start(event);}};
 
