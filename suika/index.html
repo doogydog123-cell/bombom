@@ -162,7 +162,57 @@
       #gameOverModal{position:fixed!important;inset:0!important;z-index:1000!important;backdrop-filter:none!important}
       #gameOverModal>div{max-height:95dvh;overflow:auto}
     }
-    #btnUndo:not(:disabled){background:linear-gradient(#fde68a,#f59e0b);color:#63370b;box-shadow:0 3px 0 #b45309} #btnUndo:disabled{opacity:.45} .mode-locked{opacity:.55;filter:saturate(.45)} #orchardNotice{min-height:1.2em} #orchardGate{position:fixed;inset:0;background:#fff5df;z-index:99999;display:grid;place-items:center;text-align:center;padding:20px} #orchardGate[hidden]{display:none} dialog.orchard{margin:auto;width:min(94vw,480px);max-height:85dvh;overflow:auto;border:3px solid #d49a5a;border-radius:20px;background:#fff8eb;color:#4a2c11;padding:18px;box-shadow:0 12px 40px #0005} dialog.orchard::backdrop{background:#2d180799} .rank-row{padding:8px;border-bottom:1px solid #e5be8a} .rank-me{background:#dcfce7} @media(max-width:640px){header .wood-panel{box-shadow:0 3px 0 #b87b3d} #evolutionChart{grid-template-columns:repeat(4,minmax(0,1fr))}} </style>
+    #btnUndo:not(:disabled){background:linear-gradient(#fde68a,#f59e0b);color:#63370b;box-shadow:0 3px 0 #b45309} #btnUndo:disabled{opacity:.45} .mode-locked{opacity:.55;filter:saturate(.45)} #orchardNotice{min-height:1.2em} #orchardGate{position:fixed;inset:0;background:#fff5df;z-index:99999;display:grid;place-items:center;text-align:center;padding:20px} #orchardGate[hidden]{display:none} dialog.orchard{margin:auto;width:min(94vw,480px);max-height:85dvh;overflow:auto;border:3px solid #d49a5a;border-radius:20px;background:#fff8eb;color:#4a2c11;padding:18px;box-shadow:0 12px 40px #0005} dialog.orchard::backdrop{background:#2d180799} .rank-row{padding:8px;border-bottom:1px solid #e5be8a} .rank-me{background:#dcfce7} @media(max-width:640px){header .wood-panel{box-shadow:0 3px 0 #b87b3d} #evolutionChart{grid-template-columns:repeat(4,minmax(0,1fr))}} 
+    /* v1.2.1: three compact rows; keep desktop layout intact. */
+    #mobileRankStatus{display:none}
+    @media(max-width:1023px){
+      #orchardHeader{gap:0!important}
+      #headerGrid{gap:3px!important;grid-template-columns:minmax(0,1fr) auto}
+      #gameBrand h1{font-size:17px!important;line-height:20px!important;white-space:nowrap}
+      #gameBrand>span{font-size:17px!important}
+      #headerTools{gap:3px!important}
+      #headerTools>a,#headerTools>button{min-width:29px!important;height:32px!important;padding:2px 4px!important;font-size:12px!important;line-height:16px!important;white-space:nowrap}
+      #orchardRank .desktopToolLabel{display:none!important}
+      #modeTabs{padding:2px!important;gap:3px!important;border-radius:9px!important}
+      #modeTabs>button{height:29px!important;min-height:29px!important;font-size:12px!important;line-height:16px!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+      #modeTabs .modeLabelDesktop{display:none}
+      #modeTabs .modeLabelMobile{display:inline}
+      #orchardNotice,#orchardStatus{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;max-height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important;margin:0!important;padding:0!important}
+      #orchardMain{grid-template-columns:minmax(0,1.7fr) minmax(0,.78fr) minmax(0,.75fr);gap:4px!important;grid-template-rows:34px minmax(0,1fr) auto auto}
+      #scoreCard,#modeInfoCard,#nextPreview{height:34px!important;min-height:34px!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:2px 4px!important;border-radius:8px!important;white-space:nowrap!important}
+      #scoreCard{justify-content:flex-start!important;position:relative}
+      #scoreCard>div:first-child{display:none!important}
+      #scoreDisplay{font-size:clamp(15px,4.5vw,21px)!important;line-height:24px!important;min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+      #scoreDisplay:before{content:'점수 ';font-family:'Noto Sans KR',sans-serif;font-size:10px;color:#9c622b;font-weight:700}
+      #scoreCard>div:last-child{border:0!important;padding:0!important;margin-left:auto!important;gap:2px!important;font-size:10px!important;min-width:0;overflow:hidden}
+      #scoreCard>div:last-child>span:first-child{font-size:0!important}
+      #scoreCard>div:last-child>span:first-child:after{content:'최고';font-size:10px}
+      #bestScoreDisplay{min-width:0;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+      #modeInfoCard>div:first-child{display:contents!important}
+      #modeInfoTitle,#modeInfoCard>div:last-child,#modeInfoMain{display:none!important}
+      #watermelonCountBadge{display:inline-flex!important;align-items:center;justify-content:center;font-size:11px!important;white-space:nowrap;min-width:0}
+      html[data-mode="rta"] #watermelonCountBadge{display:none!important}
+      html[data-mode="rta"] #modeInfoMain{display:block!important;font-size:clamp(12px,3.8vw,16px)!important;line-height:18px!important;white-space:nowrap!important}
+      #nextPreview{gap:2px!important}
+      #nextPreview>span{font-size:9px!important;letter-spacing:0!important}
+      #nextPreview>div{width:26px!important;height:26px!important;flex:0 0 26px!important}
+      #mobileRankStatus{display:block;margin-top:8px;font-size:11px;color:#8a5624}
+      #mobileNoticeToast{position:absolute;z-index:25;top:5px;left:50%;transform:translateX(-50%);max-width:94%;width:max-content;background:#5c3310ed;color:#fff8eb;font-size:11px;line-height:1.35;text-align:center;padding:5px 9px;border-radius:8px;pointer-events:none;box-shadow:0 2px 6px #0003}
+      #mobileNoticeToast[hidden]{display:none!important}
+    }
+    @media(max-width:340px){
+      #gameBrand h1{font-size:15px!important}
+      #headerTools>a,#headerTools>button{min-width:25px!important;padding:2px 3px!important}
+      #modeTabs>button{font-size:11px!important}
+      #scoreCard,#modeInfoCard,#nextPreview{padding:2px 3px!important}
+      #scoreCard>div:last-child,#scoreCard>div:last-child>span:first-child:after,#scoreDisplay:before{font-size:9px!important}
+    }
+    @media(max-width:1023px) and (max-height:500px) and (min-width:600px){
+      #headerGrid{grid-template-columns:auto minmax(0,1fr) auto}
+      #orchardMain{grid-template-columns:minmax(0,1.7fr) minmax(0,.78fr) minmax(0,.75fr) minmax(0,2fr);grid-template-rows:34px 42px minmax(0,1fr)}
+    }
+    @media(min-width:1024px){#modeTabs .modeLabelMobile,#mobileNoticeToast{display:none!important}}
+    </style>
 </head>
 <body class="flex flex-col items-center justify-between py-2 px-2 sm:py-4 sm:px-4">
 
@@ -195,7 +245,7 @@
             <!-- 사운드 / BGM / 리스타트 컨트롤 -->
             <div id="headerTools" class="flex items-center gap-1.5 flex-wrap">
                 <a href="../" aria-label="봄봄 게임즈 홈" title="홈" class="wood-panel rounded-xl px-2 py-1 text-xs font-bold">⌂<span class="desktopToolLabel"> 홈</span></a>
-                <button id="orchardRank" class="wood-panel rounded-xl px-2 py-1 text-xs font-bold">🏆 랭킹</button>
+                <button id="orchardRank" class="wood-panel rounded-xl px-2 py-1 text-xs font-bold" aria-label="랭킹" title="랭킹">🏆<span class="desktopToolLabel"> 랭킹</span></button>
                 <button id="btnSfxToggle" onclick="toggleSfx()" title="효과음 켜기/끄기"
                     class="btn-bounce wood-panel px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1">
                     <span id="sfxIcon">🔊</span><span class="hidden sm:inline">효과음</span>
@@ -210,7 +260,7 @@
                 </button>
             </div>
         </div>
-    <div id="orchardNotice" class="text-center text-xs font-bold text-[#8a5624]" aria-live="polite">클래식에서 수박을 만들면 다른 모드가 해금됩니다.</div><div id="orchardStatus" class="text-center text-[11px] text-[#8a5624]">계정 연결 중 · v1.2.0</div></header>
+    <div id="orchardNotice" class="text-center text-xs font-bold text-[#8a5624]" aria-live="polite">클래식에서 수박을 만들면 다른 모드가 해금됩니다.</div><div id="orchardStatus" class="text-center text-[11px] text-[#8a5624]">계정 연결 중 · v1.2.1</div></header>
 
     <!-- 메인 게임 스테이지 (반응형 3단 구조) -->
     <main id="orchardMain" class="w-full max-w-[920px] flex-1 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-3 sm:gap-5">
@@ -264,7 +314,7 @@
         </aside>
 
         <!-- 중앙 메인 게임 캔버스 컨테이너 (논리 해상도 420 x 620) -->
-        <section id="boardArea" class="relative flex flex-col items-center justify-center">
+        <section id="boardArea" class="relative flex flex-col items-center justify-center"><div id="mobileNoticeToast" hidden></div>
             <div id="canvasWrapper" class="game-frame rounded-b-[28px] rounded-t-xl overflow-hidden relative">
                 <canvas id="gameCanvas"></canvas>
 
@@ -338,7 +388,7 @@
             </div>
         </aside>
     <button id="mobileGuide" type="button" aria-label="과일 진화 도감과 게임 규칙" onclick="openFruitGuide()"><span>진화</span><span id="mobileFruitStrip" aria-hidden="true"></span><span>도감 ›</span></button></main>
-    <dialog id="fruitGuide" class="orchard" aria-label="과일 진화 도감"><div style="display:flex;align-items:center;justify-content:space-between"><h2 class="font-jua text-xl">🍓 과일 진화 도감</h2><button type="button" onclick="document.getElementById('fruitGuide').close()" style="min-height:40px;padding:6px 12px">✕ 닫기</button></div><div id="evolutionChartMobile" class="guide-grid"></div><div id="mobileRules" style="font-size:12px;line-height:1.5"></div></dialog>
+    <dialog id="fruitGuide" class="orchard" aria-label="과일 진화 도감"><div style="display:flex;align-items:center;justify-content:space-between"><h2 class="font-jua text-xl">🍓 과일 진화 도감</h2><button type="button" onclick="document.getElementById('fruitGuide').close()" style="min-height:40px;padding:6px 12px">✕ 닫기</button></div><div id="evolutionChartMobile" class="guide-grid"></div><div id="mobileRules" style="font-size:12px;line-height:1.5"></div><div id="mobileRankStatus"></div></dialog>
 
     <div id="orchardGate"><div><h2 class="font-jua text-3xl">🍉 BOMBOM GAMES</h2><p id="gateText">계정 기록 확인 중…</p><a href="../" class="underline">메인으로 돌아가기</a><p><button onclick="location.reload()" class="wood-panel rounded-lg p-2 mt-3">다시 시도</button></p></div></div>
     <script type="application/x-bombom-game">
@@ -595,13 +645,14 @@
         let bestScores = {classic:profile.classic||0,endless:profile.endless||0,rta:0};
         let bestRtaMs = profile.rtaMs||0;
         let classicUnlocked=!!profile.unlocked, undoUsed=false, undoSnapshot=null, fruitQueue=[], fruitCursor=0, runFinalized=false, dropCount=0, bannerTimer=null, comboFlash=0;
-        function notice(s){document.getElementById('orchardNotice').textContent=s;}
+        let mobileNoticeTimer;function notice(s){document.getElementById('orchardNotice').textContent=s;const t=document.getElementById('mobileNoticeToast');clearTimeout(mobileNoticeTimer);t.hidden=true;if(/해금!|복원 완료|^🔒|클리어!/.test(s)){t.textContent=s;t.hidden=false;mobileNoticeTimer=setTimeout(()=>{t.hidden=true;},2400);}}
         function syncProfile(){window.orchardAccount.save({unlocked:classicUnlocked,classic:bestScores.classic,endless:bestScores.endless,rtaMs:bestRtaMs});}
         function finalizeRun(){if(runFinalized||!dropCount)return;runFinalized=true;if(gameMode!=='rta')bestScores[gameMode]=Math.max(bestScores[gameMode],score);syncProfile();}
         function updateLocks(){
+          document.documentElement.dataset.mode=gameMode;
           for(const [m,id,label] of [['classic','btnModeClassic','🏆 클래식'],['endless','btnModeEndless','♾️ 무한 모드'],['rta','btnModeRTA','⏱️ 타임어택']]){
             const b=document.getElementById(id),locked=m!=='classic'&&!classicUnlocked;
-            b.textContent=(locked?'🔒 ':'')+label;b.className='btn-bounce px-2.5 sm:px-3.5 py-1 rounded-xl text-xs sm:text-sm font-bold border '+(gameMode===m?'mode-pill-active':'mode-pill-inactive')+(locked?' mode-locked':'');
+            const desktop=document.createElement('span'),mobile=document.createElement('span');desktop.className='modeLabelDesktop';desktop.textContent=(locked?'🔒 ':'')+label;mobile.className='modeLabelMobile';mobile.textContent=(locked?'🔒 ':'')+({classic:'클래식',endless:'무한',rta:'타임어택'}[m]);b.replaceChildren(desktop,mobile);b.className='btn-bounce px-2.5 sm:px-3.5 py-1 rounded-xl text-xs sm:text-sm font-bold border '+(gameMode===m?'mode-pill-active':'mode-pill-inactive')+(locked?' mode-locked':'');
             b.setAttribute('aria-disabled',String(locked));b.title=locked?'클래식에서 수박 완성 후 해금':'';
           }
         }
@@ -1460,6 +1511,7 @@
             if(dialog.open)return;
             renderEvolutionChart(document.getElementById('evolutionChartMobile'));
             document.getElementById('mobileRules').innerHTML=document.getElementById('desktopGuide').lastElementChild.innerHTML;
+            document.getElementById('mobileRankStatus').textContent=document.getElementById('orchardStatus').textContent+' · '+document.getElementById('orchardNotice').textContent;
             dialog.showModal();
         }
         function renderMobileStrip(){
