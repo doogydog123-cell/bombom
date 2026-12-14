@@ -11,7 +11,7 @@ let uid='',nickname='',profile=clean(),busy=false,dirty=false,rankDirty=true,rea
 const saveRef=()=>doc(db,'users',uid,'saves','suika'),rankRef=()=>doc(db,'suikaRankings',uid),key=()=> 'bb:'+uid+':suika:pending-v1';
 function account(){if(!uid||auth.currentUser?.uid!==uid)throw Error('계정 연결 해제');}
 function pending(){try{localStorage.setItem(key(),JSON.stringify(profile))}catch(e){status.textContent='⚠ 로컬 백업 실패';}}
-function label(s){status.textContent=s+' · v1.2.0';}
+function label(s){status.textContent=s+' · v1.2.1';}
 async function flush(){if(!ready||busy||(!dirty&&!rankDirty))return;busy=true;try{account();if(dirty){const snap=clean(profile);const saved=await runTransaction(db,async tx=>{account();const prev=await tx.get(saveRef());const next=merge(prev.data(),snap);tx.set(saveRef(),{...next,updatedAt:serverTimestamp()});return next});profile=merge(profile,saved);dirty=JSON.stringify(saved)!==JSON.stringify(profile);if(dirty)pending();else try{localStorage.removeItem(key())}catch(_){};rankDirty=true;}
 if(rankDirty){const snap=clean(profile);await runTransaction(db,async tx=>{account();const old=await tx.get(rankRef());const d=old.data();if(d&&d.nickname!==nickname)throw Error('공통 닉네임 불일치');const next=merge(d,snap);tx.set(rankRef(),{nickname,classic:next.classic,endless:next.endless,rtaMs:next.rtaMs,updatedAt:serverTimestamp()});});rankDirty=JSON.stringify(snap)!==JSON.stringify(clean(profile));}
 label(dirty?'☁ 저장 대기':'☁ 계정 저장 · 랭킹 연결');}catch(e){label(dirty?'⚠ 저장 재시도 중':'☁ 계정 저장 · 랭킹 연결 대기');console.warn(e);}finally{busy=false;}}
