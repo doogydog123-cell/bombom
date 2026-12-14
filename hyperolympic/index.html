@@ -188,7 +188,8 @@ function advanceClay(dt=1/60){trackClay();if(g.clayMode==='ghost'){if(g.phaseT>=
 
 
 // v1.2.2: supplied video 473–483s and 531–534s, normalized to 256x224.
-const ARCHERY_SCREEN={left:12,launch:20,right:244,center:126,top:56,bottom:158,radius:14,speed:30,arrowSpeed:204};
+// v0.30: unify visible contact and unmodified two-axis scoring.
+const ARCHERY_SCREEN={left:12,launch:20,right:239,center:126,top:56,bottom:158,radius:14,speed:30,arrowSpeed:204};
 const ARROW_FLIGHT=(ARCHERY_SCREEN.right-ARCHERY_SCREEN.launch)/ARCHERY_SCREEN.arrowSpeed;
 const ARCHERY_CYCLE=(ARCHERY_SCREEN.bottom-ARCHERY_SCREEN.top)/ARCHERY_SCREEN.speed;
 function archeryCycle(t=g.t){return Math.floor(Math.max(0,t-(g.targetEpoch||0))/ARCHERY_CYCLE);}
@@ -199,17 +200,16 @@ function arrowDestination(angle,wind){return {x:ARCHERY_SCREEN.right,y:ARCHERY_S
 function arrowPoint(t=g.phaseT){let u=cl(t/ARROW_FLIGHT,0,1);return {x:ARCHERY_SCREEN.launch+(ARCHERY_SCREEN.right-ARCHERY_SCREEN.launch)*u,y:ARCHERY_SCREEN.center+(g.arrow.y-ARCHERY_SCREEN.center)*u};}
 // Shared visible contact and front-face impact; exact ROM score table is not established.
 function archeryHit(offset,angle,apple=false){
- const radius=apple?4:ARCHERY_SCREEN.radius,hit=Math.abs(offset)<=radius;
- let elevation=apple?0:(angle-5)*8;
- if(hit){const limit=Math.sqrt(Math.max(0,radius*radius-offset*offset));elevation=cl(elevation,-limit,limit);}
- const r=Math.hypot(offset,elevation);
+ const radius=apple?4:ARCHERY_SCREEN.radius;
+ const elevation=apple?0:(angle-5)*8;
+ const r=Math.hypot(offset,elevation),hit=r<=radius;
  const score=!hit?0:apple?1000:r<=2?600:Math.max(20,600-20*Math.ceil((r-2)*29/(radius-2)));
  return {hit,score,offset,elevation,r};
 }
 function fireArrow(){g.angle=g.appleMode?5:0;g.hold=0;g.arrow=arrowDestination(g.angle,g.wind);g.shot=null;g.impactScreen=null;g.shotPass=-1;setPhase('shot','ARROW');tone(520,.08);}
-function advanceArrow(){
+function advanceArrow(dt){
  if(g.shot===null){
-  if(!g.appleMode&&held.has('B')){g.hold=Math.min(ARROW_FLIGHT,g.hold+Math.min(1/60,Math.max(0,ARROW_FLIGHT-(g.phaseT-1/60))));g.angle=Math.min(10,Math.round(g.hold*60)*.2);}
+  if(!g.appleMode&&held.has('B')){g.hold=Math.min(ARROW_FLIGHT,g.hold+Math.min(dt,Math.max(0,ARROW_FLIGHT-(g.phaseT-dt))));g.angle=Math.min(10,Math.round(g.hold*60)*.2);}
   g.arrow=arrowDestination(g.angle,g.wind);
   if(g.phaseT+1e-9>=ARROW_FLIGHT){
    const at=g.t-Math.max(0,g.phaseT-ARROW_FLIGHT);g.shotTarget=archeryTrack(at);g.shotPass=archeryCycle(at);g.impact=archeryHit(g.arrow.y-g.shotTarget,g.angle,!!g.appleMode);
@@ -310,7 +310,7 @@ function tick(dt){if(!g||paused||g.phase==='done')return;g.inputFrame=(g.inputFr
  if(p==='skeet'){advanceClay(dt);return}
  if(p==='horse1'){let f=g.path;f.t=Math.min(f.duration,f.t+dt);if(horseContact()){horseSupport();return;}g.message='REACH HORSE';if(f.t>=f.duration-1e-9||horsePoint().handX>HORSE_X+HORSE_HALF)finish(null,'MISSED HORSE');return}
  if(p==='handstand'){g.message=g.phaseT>=HORSE_PUSH_MIN?'PUSH B!':'HANDSTAND';if(g.phaseT>HORSE_PUSH_MAX)finish(null,'MISSED PUSH');return}if(p==='horseair'){advanceHorse(dt);return}
- if(p==='shot'){advanceArrow();return}
+ if(p==='shot'){advanceArrow(dt);return}
  if(p==='lock'){advanceLock(dt);return}if(p==='drop'){advanceDrop();return}
  if(p==='lift'||p==='press'){advanceLift(dt);return}
 }
@@ -807,8 +807,8 @@ function archeryRetro(q){
  rect(0,49,256,128,'#09ba20');px(11,49,1,128,'#f9ffeb');rect(243,49,5,128,'#101710');px(248,49,1,128,'#89d169');
  ctx.save();ctx.beginPath();ctx.rect(0,49,256,128);ctx.clip();
  if(!['ready','wait'].includes(q)){
-  if(g.appleMode){let im=romTile2(0x15e,0);if(im)ctx.drawImage(im,a.right-9,ty-6,12,12);else{circle(a.right-3,ty,r,'#dc332b');px(a.right-3,ty-r-2,1,2,C.gold);}}
-  else{rect(a.right-4,ty-r,4,r*2,'#dfbc8b');rect(a.right-5,ty-r,1,r*2,C.white);rect(a.right-7,ty-r*.74,2,r*1.48,'#25cb35');rect(a.right-9,ty-r*.51,2,r*1.02,'#1d40cb');rect(a.right-11,ty-r*.30,2,r*.6,'#e12332');px(a.right-12,ty-2,1,4,C.gold);}
+  if(g.appleMode){let im=romTile2(0x15e,0);if(im)ctx.drawImage(im,a.right,ty-6,12,12);else{circle(a.right+r,ty,r,'#dc332b');px(a.right+r,ty-r-2,1,2,C.gold);}}
+  else{rect(a.right,ty-r,5,r*2,'#dfbc8b');rect(a.right,ty-r,1,r*2,C.white);rect(a.right,ty-r*.74,2,r*1.48,'#25cb35');rect(a.right,ty-r*.51,3,r*1.02,'#1d40cb');rect(a.right,ty-r*.30,4,r*.6,'#e12332');px(a.right,ty-2,5,4,C.gold);}
  }
  const x=a.left,y=a.center,pull=q==='shot'&&g.shot===null&&held.has('B')?.8:0;
  px(x-5,y-3,7,6,'#f6e2bd');px(x-3,y-4,5,3,'#855643');px(x-5,y+1,4,3,'#ba6a46');pixelStroke(x,y-2,x+8,y,2,'#f4e3cc');pixelStroke(x-1,y+2,x+8,y+1,2,'#e9c29e');pixelStroke(x+5,y-4,x+9,y,1,'#735337');pixelStroke(x+9,y,x+5,y+4,1,'#735337');pixelStroke(x+5,y-4,x+4-2*pull,y,1,C.white);pixelStroke(x+4-2*pull,y,x+5,y+4,1,C.white);
