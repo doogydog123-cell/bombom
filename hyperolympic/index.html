@@ -102,7 +102,8 @@ function approachBoost(id){if(!acceptRunFrame('approach'))return;let cap=approac
 function hammerQuality(){return Math.max(0,-Math.sin(g.spin));}
 function hammerBoost(k){if(g.hammerLast===k||!acceptRunFrame('hammer'))return;g.hammerLast=k;g.v=cl(g.v+.16,0,15);}
 function hammerAdvance(dt){g.v=cl(g.v+dt*2.05,0,15);g.spin+=dt*(1.3+g.v*.48);g.hammerTurns=g.spin/(Math.PI*2);g.message=hammerQuality()>=.45?'B NOW!':'SPIN';if(g.hammerTurns>=9||g.phaseT>18)finish(null,'MISSED RELEASE');}
-function javelinBoost(){let f=g.path;if(!f||f.t>=f.duration||!acceptRunFrame('flight'))return;g.flightInputs=(g.flightInputs||0)+1;if(g.flightInputs%2===0&&g.flightInputs<=48){(f.impulses??=[]).push({t:f.t,dv:.16});}}
+// v0.32: cap accepted flight inputs, preserve existing boost physics.
+function javelinBoost(){let f=g.path;if(!f||f.t>=f.duration||(g.flightInputs||0)>=48||!acceptRunFrame('flight'))return;g.flightInputs=(g.flightInputs||0)+1;if(g.flightInputs%2===0){(f.impulses??=[]).push({t:f.t,dv:.16});}}
 function javelinVX(f,t=f.t){return f.vx+(f.impulses||[]).reduce((a,i)=>a+(i.t<=t?i.dv:0),0);}
 
 function trajectory(x,v,a,h){const vx=v*Math.cos(a*D),vy=v*Math.sin(a*D),duration=(vy+Math.sqrt(vy*vy+2*gravity*h))/gravity;return {x,vx,vy,h,duration,t:0};}
@@ -303,7 +304,7 @@ function tick(dt){if(!g||paused||g.phase==='done')return;g.inputFrame=(g.inputFr
   if(id==='swim'){advanceSwim(dt);return}if(isRace(id)){advanceRace(dt,id);return}
   g.feedback=Math.max(0,(g.feedback||0)-dt);if(!g.feedback)g.message=g.need?'BREATH':'';let auto=['high','horse','pole'].includes(id);if(auto)g.v=Math.min(8.5,g.v+dt*9);if(!auto)g.v=Math.max(0,g.v-dt*(approachIds.includes(id)?.65+.15*g.v:.85));let oldX=g.x,oldJump=g.jump;g.x+=g.v*dt;g.jump=Math.max(0,g.jump-dt);
   
-  let line=fieldLine(id);if(id==='javelin'){if(g.javelinQueued&&held.has('B')&&g.x>=line-APPROACH_WINDOW&&g.x<=line){takeoff();return;}if(g.x>line+.15){finish(null,'FOUL');return;}g.message=g.x>=line-APPROACH_WINDOW?'HOLD B!':g.javelinQueued&&held.has('B')?'B HELD / RUN':'';return;}if(g.x>=(id==='horse'?HORSE_BOARD_START:line-(id==='high'?HIGH_WINDOW:id==='pole'?POLE_WINDOW:APPROACH_WINDOW))&&g.x<=line&&!g.feedback)g.message='B NOW!';if(g.x>line+.15)finish(null,'FOUL');return
+  let line=fieldLine(id);if(id==='javelin'){if(g.javelinQueued&&held.has('B')&&oldX<=line&&g.x>=line-APPROACH_WINDOW){g.x=Math.max(oldX,line-APPROACH_WINDOW);takeoff();return;}if(g.x>line){finish(null,'FOUL');return;}g.message=g.x>=line-APPROACH_WINDOW?'HOLD B!':g.javelinQueued&&held.has('B')?'B HELD / RUN':'';return;}if(g.x>=(id==='horse'?HORSE_BOARD_START:line-(id==='high'?HIGH_WINDOW:id==='pole'?POLE_WINDOW:APPROACH_WINDOW))&&g.x<=line&&!g.feedback)g.message='B NOW!';if(g.x>line+.15)finish(null,'FOUL');return
  }
  if(p==='aim'){if(g.resumeAim)return;g.hold+=dt;if(id==='triple'&&g.stage>0)g.tripleStepT=Math.min(TRIPLE_STEP_TIME,(g.tripleStepT||0)+dt);g.angle=id==='javelin'?cl(20+Math.round(60*g.hold),20,80):cl(Math.round(g.hold*60),0,90);if(id==='javelin'){g.message=g.angle>=80?'MAX 80° / RELEASE':g.angle>=40&&g.angle<=46?'RELEASE NOW!':'HOLD B / RELEASE';return;}if(id==='pole'){g.x+=g.v*dt;g.message=Math.abs(g.x-25)<=.75?'RELEASE B':'HOLD B';if(g.x>25.75)finish(null,'BAD PLANT')}else if(g.hold>2)finish(null,'TIME OUT');return}
  if(p==='spin'){hammerAdvance(dt);return}
@@ -505,8 +506,9 @@ function fieldFill(y,h,scroll=0){let im=retroArt.field;if(!im.complete||!im.natu
 
 // v1.1.1: video-reference javelin. Shared world projection at takeoff and in flight.
 function javelinFlightProjection(){
- const f=g.path,point=trajectoryAt(f),base=fieldLine('javelin'),r=runwayProjection('javelin'),scale=r.scale,ground=r.ground,ys=r.ys,origin=r.origin;
- const releaseX=r.X(f.x),lead=viewL()+viewW()*.44,goal=releaseX+(lead-releaseX)*cl(f.t/.45,0,1);
+ const f=g.path,point=trajectoryAt(f),base=fieldLine('javelin'),r=runwayProjection('javelin'),scale=r.scale,ground=r.ground,origin=r.origin;
+ const apex=f.h+Math.max(0,f.vy)**2/(2*gravity),ys=Math.min(r.ys,(ground-90)/Math.max(1,apex));
+ const releaseX=r.X(f.x),lead=viewL()+viewW()*.44,u=cl(f.t/.45,0,1),ease=u*u*(3-2*u),goal=releaseX+(lead-releaseX)*ease;
  const cam=Math.max(r.cam,origin+(point.x-base)*scale-goal);
  return {point,base,throwing:true,scale,ys,ground,origin,cam,key:'runway',X:x=>origin+(x-base)*scale-cam,Y:h=>ground-h*ys};
 }
@@ -543,8 +545,8 @@ function javelinVideoView(q){
  else if(q==='run')sprint(x,ground,{distance:g.x,speed:g.v});
  else sprint(x,ground,{distance:g.x,speed:0,ready:true});
  }else{
-  const f=g.path,z=a.point,x=X(z.x),y=Math.max(85,a.Y(z.h)),angle=Math.atan2(-z.vy*a.ys,javelinVX(f)*a.scale),tx=x-23*Math.cos(angle),ty=y-23*Math.sin(angle);
-  if(debug)for(let i=0;i<=18;i++){const p=trajectoryAt(f,f.t*i/18),xx=X(p.x);if(xx>=L&&xx<=R)circle(xx,Math.max(85,a.Y(p.h)),.8,C.gold);}
+  const f=g.path,z=a.point,blend=1-cl(f.t/.18,0,1),releaseAngle=g.angle*D,x=X(z.x)+blend*(4+26*Math.cos(releaseAngle)),y=a.Y(z.h)+blend*(-23-26*Math.sin(releaseAngle)+f.h*a.ys),angle=Math.atan2(-z.vy*a.ys,javelinVX(f)*a.scale),tx=x-23*Math.cos(angle),ty=y-23*Math.sin(angle);
+  if(debug)for(let i=0;i<=18;i++){const p=trajectoryAt(f,f.t*i/18),xx=X(p.x);if(xx>=L&&xx<=R)circle(xx,a.Y(p.h),.8,C.gold);}
   const athlete=X(f.x);if(athlete>=L-28&&athlete<=R+28)pixelAthlete(athlete,ground,29);
   if(g.ufoEligible){const age=g.ufoHit?f.t-g.ufoAt:0,ux=cl(X(g.ufoHit?g.ufoWorldX:z.x+2),L+15,R-15),uy=g.ufoHit?cl(87+age*age*34,87,171):87;
    rect(ux-5,uy-5,10,3,'#a8d6e0');rect(ux-11,uy-2,22,4,'#657b9a');rect(ux-8,uy+2,16,2,'#dce7f0');for(let dx of [-6,0,6])px(ux+dx,uy+1,2,2,C.gold);if(g.ufoHit&&age<.5)for(let i=0;i<8;i++){let v=i*Math.PI/4;px(ux+Math.cos(v)*(6+age*25),uy+Math.sin(v)*(5+age*25),2,2,C.gold);}}
