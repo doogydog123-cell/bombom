@@ -38,7 +38,7 @@ main.playing footer{display:none}
 
 @media(max-width:699px) and (orientation:portrait) and (min-height:700px){main.playing{display:flex;flex-direction:column}main.playing #game:not([hidden]){flex:1;grid-template-rows:auto auto minmax(0,1fr) auto auto;align-content:start}#game .gamehead{grid-row:1}#game .screen{grid-row:2}#game .hint{grid-row:3;align-self:start;padding-top:8px}#game .controls{grid-row:4;align-self:end}.controls .key{min-height:80px}#game .actions{grid-row:5;align-self:end;margin-bottom:env(safe-area-inset-bottom)}}
 @media(min-width:700px) and (min-height:521px){main.playing{padding-bottom:2px}}
-[hidden]{display:none!important}#gateOlympic[hidden]{display:none!important}#rankBoard{background:#23354c;color:#f2f5ff;font:inherit;padding:9px;border:1px solid #647b96;border-radius:5px;max-width:100%}#onlineRows .rankline{gap:12px}#onlineStatus{overflow-wrap:anywhere}#accountOlympic{color:#f7cf63}.tourmenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 14px}.tourmenu button{background:#344859;border-color:#bd9b56;padding:10px 4px;color:#ffdf8b;font-weight:800;font-size:13px}.tourmenu small{display:block;font-size:10px;font-weight:500;color:#e4e8ef}#tourStatus{color:#ffdb80;font-size:11px;font-weight:800;white-space:nowrap}#tourResult{font-size:11px;color:#ffd782}#tourSummary{margin:10px 0;padding:12px;border:1px solid #d5b36b;background:#15283b;border-radius:5px}#tourSummary h2{color:#ffdf82;font-size:20px;margin:0 0 8px}#tourSummary .rankline{font-size:13px;gap:8px}#tourSummary .row{margin-top:10px;flex-wrap:wrap}#tourSummary .row button{flex:1}#tourNext{background:#6b542a;border-color:#e6bd67;color:#fff2c3;font-weight:800}.result .row{flex-wrap:wrap;justify-content:center}.result .row button{font-size:12px;padding:7px}.gamehead{flex-wrap:wrap}@media(max-width:440px){.tourmenu button{font-size:12px;padding:8px 3px}.tourmenu small{font-size:9px}#tourStatus{font-size:10px}}</style></head><body><section id="gateOlympic" style="position:fixed;inset:0;z-index:100;display:grid;place-content:center;background:#10151f;padding:24px;text-align:center"><h1>하이퍼올림픽</h1><p id="gateMessage">봄봄 게임즈 계정 연결 중…</p><form id="nameOlympic" hidden><input id="nickOlympic" required maxlength="8" placeholder="닉네임 1~8자" autocomplete="off" style="padding:12px;font:inherit;max-width:100%"><button type="submit">닉네임 저장 및 시작</button></form><button id="gateRetry" hidden>다시 시도</button><a href="../index.html" style="color:#f7cf63;margin:16px">봄봄 게임즈</a></section><main id="main" inert><header><div><small>BOMBOM GAMES · ARCADE LAB</small><h1>HYPER OLYMPIC</h1><small id="accountOlympic"></small></div><div class="row"><button id="voice" aria-pressed="false">음성 OFF</button><button id="music" aria-pressed="true">BGM ON</button><button id="sound" aria-pressed="true">소리 ON</button></div></header><section id="menu"><nav><button data-vol="1" class="active">I · 1983</button><button data-vol="2">II · 1984</button></nav><div class="summary"><div>개인 종합 점수 <strong id="sum">0</strong><small> / 13,000 (종목별 1,000점)</small></div><button id="rank">기록판</button></div><div class="tourmenu" aria-label="연속 경기"><button id="tour1">1탄 도전<small>6종목 연속</small></button><button id="tour2">2탄 도전<small>7종목 연속</small></button><button id="tourAll">올림픽 도전<small>13종목 연속</small></button></div><section id="tourSummary" hidden aria-live="polite"><h2 id="tourTitle"></h2><div id="tourRows"></div><div class="row"><button id="tourRetry">다시 도전</button><button id="tourClose">기록 닫기</button></div></section><div class="events" id="events"></div><p id="saveNotice" class="muted" role="status" hidden>브라우저 저장소에 접근할 수 없어 기록이 현재 세션에만 유지됩니다.</p><p class="muted">원작 규격 재개발 1차 · 13종목 자유 선택 · 방향키 ◀ A / ▲ B / ▶ C</p></section><section id="game" hidden><div class="gamehead"><button id="back">‹ 종목</button><h2 id="ename"></h2><small id="best"></small><small id="tourStatus" hidden></small></div><div class="screen"><canvas id="cv" width="512" height="448"></canvas><div class="result" id="result" hidden><small id="rlabel"></small><strong id="rvalue"></strong><small id="rbest"></small><small id="rpoints"></small><small id="tourResult" hidden></small><div class="row"><button id="tourNext" hidden>다음 경기</button><button id="again">재도전</button><button id="exit">종목 선택</button></div></div></div><div class="controls"><button class="key" data-k="A">◀ A<small>RUN / LEFT</small></button><button class="key" data-k="B">▲ B<small>ACTION</small></button><button class="key" data-k="C">C ▶<small>RUN / RIGHT</small></button></div><div class="hint" id="hint"></div><div class="actions"><button id="restart">다시 시작</button><button id="pause">일시정지</button><button id="debug">판정 OFF</button><button id="effects" aria-pressed="true">연출 ON</button></div></section><section id="ranking" hidden><div class="gamehead"><h2>온라인 랭킹 · 개인 기록</h2><button id="rankback">‹ 돌아가기</button></div><p id="onlineStatus" role="status" class="muted">계정 연결 중…</p><div class="row"><select id="rankBoard" aria-label="랭킹 종목"></select><button id="rankRefreshOnline">새로고침</button></div><p>내 순위: <strong id="myRank">—</strong></p><div id="onlineRows"></div><p class="muted">상위 50명 · 동점 공동 순위 · 보너스 별도</p><h3>개인 최고 기록</h3><div id="ranks"></div></section><footer>v2.0.0 · BOMBOM GAMES · ORIGINAL FOUNDATION</footer></main><script>'use strict';
+[hidden]{display:none!important}#gateOlympic[hidden]{display:none!important}#rankBoard{background:#23354c;color:#f2f5ff;font:inherit;padding:9px;border:1px solid #647b96;border-radius:5px;max-width:100%}#onlineRows .rankline{gap:12px}#onlineStatus{overflow-wrap:anywhere}#accountOlympic{color:#f7cf63}.tourmenu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 14px}.tourmenu button{background:#344859;border-color:#bd9b56;padding:10px 4px;color:#ffdf8b;font-weight:800;font-size:13px}.tourmenu small{display:block;font-size:10px;font-weight:500;color:#e4e8ef}#tourStatus{color:#ffdb80;font-size:11px;font-weight:800;white-space:nowrap}#tourResult{font-size:11px;color:#ffd782}#tourSummary{margin:10px 0;padding:12px;border:1px solid #d5b36b;background:#15283b;border-radius:5px}#tourSummary h2{color:#ffdf82;font-size:20px;margin:0 0 8px}#tourSummary .rankline{font-size:13px;gap:8px}#tourSummary .row{margin-top:10px;flex-wrap:wrap}#tourSummary .row button{flex:1}#tourNext{background:#6b542a;border-color:#e6bd67;color:#fff2c3;font-weight:800}.result .row{flex-wrap:wrap;justify-content:center}.result .row button{font-size:12px;padding:7px}.gamehead{flex-wrap:wrap}@media(max-width:440px){.tourmenu button{font-size:12px;padding:8px 3px}.tourmenu small{font-size:9px}#tourStatus{font-size:10px}}</style></head><body><section id="gateOlympic" style="position:fixed;inset:0;z-index:100;display:grid;place-content:center;background:#10151f;padding:24px;text-align:center"><h1>하이퍼올림픽</h1><p id="gateMessage">봄봄 게임즈 계정 연결 중…</p><form id="nameOlympic" hidden><input id="nickOlympic" required maxlength="8" placeholder="닉네임 1~8자" autocomplete="off" style="padding:12px;font:inherit;max-width:100%"><button type="submit">닉네임 저장 및 시작</button></form><button id="gateRetry" hidden>다시 시도</button><a href="../index.html" style="color:#f7cf63;margin:16px">봄봄 게임즈</a></section><main id="main" inert><header><div><small>BOMBOM GAMES · ARCADE LAB</small><h1>HYPER OLYMPIC</h1><small id="accountOlympic"></small></div><div class="row"><button id="voice" aria-pressed="false">음성 OFF</button><button id="music" aria-pressed="true">BGM ON</button><button id="sound" aria-pressed="true">소리 ON</button></div></header><section id="menu"><nav><button data-vol="1" class="active">I · 1983</button><button data-vol="2">II · 1984</button></nav><div class="summary"><div>개인 종합 점수 <strong id="sum">0</strong><small> / 13,000 (종목별 1,000점)</small></div><button id="rank">기록판</button></div><div class="tourmenu" aria-label="연속 경기"><button id="tour1">1탄 도전<small>6종목 연속</small></button><button id="tour2">2탄 도전<small>7종목 연속</small></button><button id="tourAll">올림픽 도전<small>13종목 연속</small></button></div><section id="tourSummary" hidden aria-live="polite"><h2 id="tourTitle"></h2><div id="tourRows"></div><div class="row"><button id="tourRetry">다시 도전</button><button id="tourClose">기록 닫기</button></div></section><details id="romPanel" style="margin:10px 0;padding:10px;border:1px solid #536278;border-radius:4px"><summary style="cursor:pointer;color:#ffdc80">원본 그래픽 (선택)</summary><p class="muted">보유한 1983년 Track &amp; Field ROM ZIP을 선택하면 지원되는 달리기 동작에 원본 캐릭터를 적용합니다. 파일은 서버에 전송되지 않습니다.</p><div class="row" style="flex-wrap:wrap"><button id="romChoose">ROM 선택</button><button id="romRemove">기본 그래픽</button><input type="file" id="romFile" accept=".zip,application/zip" hidden></div><small id="romStatus" role="status">기본 그래픽 사용 중</small></details><div class="events" id="events"></div><p id="saveNotice" class="muted" role="status" hidden>브라우저 저장소에 접근할 수 없어 기록이 현재 세션에만 유지됩니다.</p><p class="muted">원작 규격 재개발 2차 · 13종목 자유 선택 · 방향키 ◀ A / ▲ B / ▶ C</p></section><section id="game" hidden><div class="gamehead"><button id="back">‹ 종목</button><h2 id="ename"></h2><small id="best"></small><small id="tourStatus" hidden></small></div><div class="screen"><canvas id="cv" width="512" height="448"></canvas><div class="result" id="result" hidden><small id="rlabel"></small><strong id="rvalue"></strong><small id="rbest"></small><small id="rpoints"></small><small id="tourResult" hidden></small><div class="row"><button id="tourNext" hidden>다음 경기</button><button id="again">재도전</button><button id="exit">종목 선택</button></div></div></div><div class="controls"><button class="key" data-k="A">◀ A<small>RUN / LEFT</small></button><button class="key" data-k="B">▲ B<small>ACTION</small></button><button class="key" data-k="C">C ▶<small>RUN / RIGHT</small></button></div><div class="hint" id="hint"></div><div class="actions"><button id="restart">다시 시작</button><button id="pause">일시정지</button><button id="debug">판정 OFF</button><button id="effects" aria-pressed="true">연출 ON</button></div></section><section id="ranking" hidden><div class="gamehead"><h2>온라인 랭킹 · 개인 기록</h2><button id="rankback">‹ 돌아가기</button></div><p id="onlineStatus" role="status" class="muted">계정 연결 중…</p><div class="row"><select id="rankBoard" aria-label="랭킹 종목"></select><button id="rankRefreshOnline">새로고침</button></div><p>내 순위: <strong id="myRank">—</strong></p><div id="onlineRows"></div><p class="muted">상위 50명 · 동점 공동 순위 · 보너스 별도</p><h3>개인 최고 기록</h3><div id="ranks"></div></section><footer>v2.0.1 · BOMBOM GAMES · FIELD & MOTION</footer></main><script>'use strict';
 const $=id=>document.getElementById(id),cl=(x,a,b)=>Math.min(b,Math.max(a,x)),D=Math.PI/180;
 const events=[
  ['dash',1,'100m 달리기','100M DASH','s',7.65,24,'SET에서는 대기! GO 후 A/C 연타. 3회 부정출발 시 실격.'],
@@ -326,12 +326,12 @@ const raceScale=()=>event?.id==='hurdle'?17:5*60/14.42;
 const runwayIds=['long','javelin','triple','high','pole','horse'];
 // v0.18: pure camera projections; gameplay coordinates are never modified.
 function raceCamera(end){const lead=92,first=22,last=216;return cl(g.x*raceScale()-lead,-first,end*raceScale()-last)}
-function runwayCamera(id){const m=fieldLine(id),scale=runwayScale(id);if(id==='triple')return tripleCamera(g.x);if(id==='javelin'){const start=viewW()*.10,target=viewW()*.34;return Math.max(0,start+g.x*scale-target);}return cl(18+g.x*scale-82,0,Math.max(0,18+m*scale-82))}
+function runwayCamera(id){const m=fieldLine(id),scale=runwayScale(id);if(id==='long')return longCamera(g.x);if(id==='triple')return tripleCamera(g.x);if(id==='javelin'){const start=viewW()*.10,target=viewW()*.34;return Math.max(0,start+g.x*scale-target);}return cl(18+g.x*scale-82,0,Math.max(0,18+m*scale-82))}
 function runwayScale(id){return id==='javelin'?10.4:12;}
-function runwayProjection(id){let m=fieldLine(id),scale=runwayScale(id),cam=runwayCamera(id),start=id==='javelin'?viewL()+viewW()*.10:id==='triple'?viewL()+24:18;return {scale,cam,base:m,origin:start+m*scale,ground:id==='javelin'?176:168,ys:id==='javelin'?4.6:17,key:'runway',X:x=>start+x*scale-cam};}
+function runwayProjection(id){let m=fieldLine(id),scale=runwayScale(id),cam=runwayCamera(id),start=id==='javelin'?viewL()+viewW()*.10:id==='triple'||id==='long'?viewL()+24:18;return {scale,cam,base:m,origin:start+m*scale,ground:id==='javelin'?176:168,ys:id==='javelin'?4.6:17,key:'runway',X:x=>start+x*scale-cam};}
 function tripleCamera(x){const start=viewL()+24,lead=viewL()+viewW()*.35;return Math.max(0,start+x*runwayScale('triple')-lead);}
 function tripleProjection(q){let base=fieldLine('triple'),scale=runwayScale('triple'),origin=viewL()+24+base*scale,ground=168,ys=17;let point=g.path&&['air','hopwait','aim'].includes(q)?trajectoryAt(g.path):{x:g.x,h:0,vy:0};if(g.path&&q!=='air')point={x:g.contactX,h:0,vy:0};let cam=tripleCamera(point.x);return {point,base,scale,ys,ground,origin,cam,key:'runway',throwing:false,X:x=>origin+(x-base)*scale-cam,Y:h=>ground-h*ys};}
-function flightProjection(id,q){if(id==='javelin')return javelinFlightProjection();if(id==='triple')return tripleProjection(q);const f=g.path,point=id==='triple'&&['hopwait','aim'].includes(q)?{...trajectoryAt(f),x:g.contactX,h:0}:trajectoryAt(f),base=id==='hammer'?0:fieldLine(id),throwing=id==='hammer'||id==='javelin';
+function flightProjection(id,q){if(id==='javelin')return javelinFlightProjection();if(id==='triple')return tripleProjection(q);if(id==='long')return longProjection(q);if(id==='hammer')return hammerProjection(q);const f=g.path,point=id==='triple'&&['hopwait','aim'].includes(q)?{...trajectoryAt(f),x:g.contactX,h:0}:trajectoryAt(f),base=id==='hammer'?0:fieldLine(id),throwing=id==='hammer'||id==='javelin';
  const startScale=id==='hammer'?3.8:runwayScale(id),endScale=throwing?3.8:12,zoom=throwing&&id==='javelin'?cl(f.t/.45,0,1):1,u=zoom*zoom*(3-2*zoom),scale=startScale+(endScale-startScale)*u;
  const origin=id==='hammer'?93:18+base*scale,ground=id==='hammer'?161:168,ys=throwing?2.8:17;
  const startX=id==='hammer'?93:id==='javelin'?runwayProjection(id).X(f.x):id==='triple'&&f.x>base+.5?104:18+f.x*startScale-runwayCamera(id),progress=cl(f.t/.42,0,1),ease=progress*progress*(3-2*progress),target=startX+( (throwing?98:104)-startX)*ease;
@@ -363,7 +363,67 @@ function texturedArea(im,x,y,w,h,scroll=0,tw=64,th=16){if(w<=0||h<=0)return;ctx.
 function trackTexture(y,h,scroll){texturedArea(retroArt.track,viewL(),y+1,viewW(),h-2,scroll);px(viewL(),y+1,viewW(),1,'#e0a181');px(viewL(),y+h-2,viewW(),1,'#843f36');for(let j=Math.floor(viewL()/13)-1;j<Math.ceil(viewR()/13)+1;j++){let x=Math.floor(j*13-mod(scroll,13));px(x,y+5,3,1,'#de9272');px(x+7,y+h-7,2,1,'#944939');}}
 function athleteShadow(x,y,w=18,h=3){ctx.save();ctx.globalAlpha=.32;px(x-w/2+2,y,w-4,h,'#17253a');px(x-w/2,y+1,w,Math.max(1,h-2),'#17253a');ctx.restore();}
 
-function pixelAthlete(x,y,frame,cpu=false,roll=0){const im=retroArt.athletes;if(!im.complete||!im.naturalWidth){rect(x-3,y-26,6,26,cpu?C.orange:C.blue);return;}ctx.save();ctx.translate(Math.round(x),Math.round(y));if(roll){ctx.translate(0,-17);ctx.rotate(roll);ctx.translate(0,17);}const size=isRace(event.id)?40:52;ctx.drawImage(im,frame*104,cpu?104:0,104,104,-size/2,-size*47/52,size,size);ctx.restore();}
+// v2.0.1: private, opt-in original sprite decoder. ROM bytes stay on this device.
+const ROM_ART={tiles:null,cache:new Map(),ready:false};
+const ROM_KEY='hyperolympic-local-track-sprites-v1';
+const ROM_PARTS=[[0x82e2185a,8192],[0x800ff1f1,8192],[0xd9faf183,8192],[0x5886c802,8192],[0xd55f30b5,32],[0xd2ba4d32,256]];
+const ROM_CRC_TABLE=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=c&1?(c>>>1)^0xedb88320:c>>>1;return c>>>0;});
+function romCRC(a){let c=0xffffffff;for(let v of a)c=(c>>>8)^ROM_CRC_TABLE[(c^v)&255];return (c^0xffffffff)>>>0;}
+function romJoin(parts){const b=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let o=0;for(let p of parts){b.set(p,o);o+=p.length;}return b;}
+function romValidate(parts){return parts.length===ROM_PARTS.length&&parts.every((p,i)=>p.length===ROM_PARTS[i][1]&&romCRC(p)===ROM_PARTS[i][0]);}
+async function romExtract(buffer){
+ const bytes=new Uint8Array(buffer),d=new DataView(buffer);if(bytes.length>8*1024*1024||bytes.length<22)throw Error('ZIP 크기가 지원 범위를 벗어났습니다.');
+ let e=-1;for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--)if(d.getUint32(i,true)===0x06054b50&&i+22+d.getUint16(i+20,true)===bytes.length){e=i;break;}
+ if(e<0)throw Error('ZIP 끝 정보가 없습니다.');
+ if(d.getUint16(e+4,true)||d.getUint16(e+6,true))throw Error('분할 ZIP은 지원하지 않습니다.');
+ const count=d.getUint16(e+10,true),size=d.getUint32(e+12,true),start=d.getUint32(e+16,true);if(count>1000||start+size>e)throw Error('ZIP 디렉터리가 올바르지 않습니다.');
+ let p=start;const matches=new Map();
+ for(let i=0;i<count;i++){
+  if(p+46>start+size||d.getUint32(p,true)!==0x02014b50)throw Error('ZIP 항목 오류');
+  let flags=d.getUint16(p+8,true),method=d.getUint16(p+10,true),crc=d.getUint32(p+16,true),compressed=d.getUint32(p+20,true),uncompressed=d.getUint32(p+24,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),clen=d.getUint16(p+32,true),local=d.getUint32(p+42,true);
+  p+=46+nl+xl+clen;if(p>start+size)throw Error('ZIP 항목 범위 오류');
+  if(!ROM_PARTS.some(r=>r[0]===crc&&r[1]===uncompressed)||matches.has(crc))continue;
+  if((flags&1)||local+30>start||d.getUint32(local,true)!==0x04034b50||compressed>65536)throw Error('지원하지 않는 ROM 항목입니다.');
+  const off=local+30+d.getUint16(local+26,true)+d.getUint16(local+28,true);if(off+compressed>start)throw Error('ROM 범위 오류');
+  let out;if(method===0)out=bytes.slice(off,off+compressed);else if(method===8){
+   const stream=new Blob([bytes.slice(off,off+compressed)]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+   const reader=stream.getReader(),chunks=[];let len=0;
+   try{while(true){let {value,done}=await reader.read();if(done)break;len+=value.length;if(len>uncompressed)throw Error('ROM 압축 해제 크기 오류');chunks.push(value);}}finally{await reader.cancel().catch(()=>{});}
+   out=romJoin(chunks);
+  }else throw Error('지원하지 않는 ZIP 압축 방식입니다.');
+  if(out.length!==uncompressed||romCRC(out)!==crc)throw Error('ROM 체크섬 불일치');matches.set(crc,out);
+ }
+ const parts=ROM_PARTS.map(r=>matches.get(r[0]));if(parts.some(p=>!p)||!romValidate(parts))throw Error('1983년 Track & Field 원본 그래픽 6개가 필요합니다.');
+ return parts;
+}
+function romInstall(parts){if(!romValidate(parts))throw Error('ROM 데이터 손상');ROM_ART.tiles=romJoin(parts.slice(0,4));ROM_ART.prom=parts[4];ROM_ART.lookup=parts[5];ROM_ART.ready=true;ROM_ART.cache.clear();}
+function romPalette(v){return [33*(v&1)+71*((v>>1)&1)+151*((v>>2)&1),33*((v>>3)&1)+71*((v>>4)&1)+151*((v>>5)&1),71*((v>>6)&1)+151*((v>>7)&1)];}
+function romPixel(n,x,y,group){
+ const b=ROM_ART.tiles,off=n*512+(y%8+(y>=8?32:0))*8+Math.floor(x/4)*64+x%4;let p=0;
+ for(const shift of [b.length*4+4,b.length*4,4,0]){let bit=off+shift;p=(p<<1)|((b[bit>>3]>>(7-(bit&7)))&1);}
+ const c=ROM_ART.lookup[group*16+p]&15;return c?[...romPalette(ROM_ART.prom[c]),255]:[0,0,0,0];
+}
+function romPair(top,bottom,group){
+ const key=top+':'+bottom+':'+group;if(ROM_ART.cache.has(key))return ROM_ART.cache.get(key);
+ const cv=document.createElement('canvas');cv.width=16;cv.height=32;const cc=cv.getContext('2d'),im=cc.createImageData(16,32);
+ for(let y=0;y<32;y++)for(let x=0;x<16;x++)im.data.set(romPixel(y<16?top:bottom,x,y%16,group),(y*16+x)*4);
+ cc.putImageData(im,0,0);ROM_ART.cache.set(key,cv);return cv;
+}
+// ROM pairs 00–07 / 08–0F; ordered by inspected pose sequence. Exact original animation table is not traced.
+const ROM_RUN=[0,1,2,3,4,5,6,7,6,5,4,3];
+function romRunner(x,y,frame,cpu,roll){
+ if(!ROM_ART.ready||event?.vol!==1||!['dash','hurdle','long','high'].includes(event.id)||roll||frame===14||frame===15||frame>13)return false;
+ const n=frame===12||frame===13?0:ROM_RUN[frame%ROM_RUN.length],im=romPair(n,n+8,cpu?3:0);
+ ctx.drawImage(im,Math.round(x)-8,Math.round(y)-32);return true;
+}
+function romStatus(msg){$('romStatus').textContent=msg;}
+function romRestore(){try{let raw=localStorage.getItem(ROM_KEY);if(!raw)return;let a=JSON.parse(raw).map(v=>Uint8Array.from(atob(v),c=>c.charCodeAt(0)));romInstall(a);romStatus('원본 1983 그래픽 적용 · 지원 달리기 동작');}catch{try{localStorage.removeItem(ROM_KEY)}catch{}romStatus('기본 그래픽 사용 중');}}
+$('romChoose').onclick=()=>$('romFile').click();
+$('romFile').onchange=async()=>{const f=$('romFile').files?.[0];if(!f)return;romStatus('ROM 검사 중…');try{if(f.size>8*1024*1024)throw Error('ZIP 크기 제한 8MB');let a=await romExtract(await f.arrayBuffer());romInstall(a);let saved=true;try{localStorage.setItem(ROM_KEY,JSON.stringify(a.map(p=>btoa(String.fromCharCode(...p)))));}catch{saved=false;}romStatus('원본 1983 그래픽 적용 · 지원 달리기 동작'+(saved?'':' · 현재 세션만'));}catch(e){romStatus('적용 실패: '+e.message+(ROM_ART.ready?' (기존 그래픽 유지)':''));}finally{$('romFile').value='';}};
+$('romRemove').onclick=()=>{ROM_ART.ready=false;ROM_ART.tiles=null;ROM_ART.cache.clear();try{localStorage.removeItem(ROM_KEY)}catch{}romStatus('기본 그래픽 사용 중');};
+romRestore();
+
+function pixelAthlete(x,y,frame,cpu=false,roll=0){if(romRunner(x,y,frame,cpu,roll))return;const im=retroArt.athletes;if(!im.complete||!im.naturalWidth){rect(x-3,y-26,6,26,cpu?C.orange:C.blue);return;}ctx.save();ctx.translate(Math.round(x),Math.round(y));if(roll){ctx.translate(0,-17);ctx.rotate(roll);ctx.translate(0,17);}const size=isRace(event.id)?40:52;ctx.drawImage(im,frame*104,cpu?104:0,104,104,-size/2,-size*47/52,size,size);ctx.restore();}
 function sprint(x,y,{distance=0,speed=0,cpu=false,air=0,ready=false}={}){
  const effort=cl(speed/(isRace(event.id)?raceCap(event.id):12.4),0,1),running=speed>.1;
  athleteShadow(x,y+1,air>1?12:20,3);if(air<1){if(running&&effort>.35){for(let i=0;i<3;i++){let dx=Math.round(mod(distance*7+i*5,16));rect(Math.round(x)-8-dx,y-1-(i%2),2+i,1,'#ebbd90');}}}
@@ -492,6 +552,59 @@ function tripleVideoView(q){
  if(q==='hopwait')sceneMark(x,110,'STEP · B');if(q==='aim'){let a=g.angle*D;line(x,ground-6,x+24*Math.cos(a),ground-6-24*Math.sin(a),C.gold,1.4);}
  for(let i=0;i<3;i++){let xx=69+i*40;rect(xx,37,38,15,i===g.stage?'#b58a44':'#243b4d');text(['HOP','STEP','JUMP'][i],xx+19,41,i===g.stage?C.white:'#a3b7ca',7,'center');}
  text('DIST '+Math.max(0,point.x-base).toFixed(2)+'m',L+7,57,C.white,8);if(debug){groundMark(x,ground);box(X(base)-36,126,36,44,C.green);}
+}
+
+// Video-derived field composition. Existing scoring/physics are deliberately unchanged.
+function longCamera(x){return Math.max(0,24+x*runwayScale('long')-82);}
+function longProjection(q){
+ const base=fieldLine('long'),scale=runwayScale('long'),origin=24+base*scale,ground=176,ys=17;
+ const point=g.path&&q==='air'?trajectoryAt(g.path):{x:g.x,h:0,vy:0};const cam=longCamera(point.x);
+ return {point,base,scale,origin,ground,ys,cam,key:'runway',throwing:false,X:x=>24+x*scale-cam,Y:h=>ground-h*ys};
+}
+function fieldVideoHeader(id,cam,title,qualify){
+ const c='#00ffde',y='#ffff00',w='#ffffde',p=(x,yy,ww,hh)=>{rect(x,yy,ww,hh,'#000');box(x,yy,ww,hh,'#ff6060');box(x+2,yy+2,ww-4,hh-4,c);};
+ rect(0,0,256,83,'#000');p(1,1,145,39);p(147,1,108,39);p(1,41,254,41);
+ text('1P',7,6,c,10);text('BEST POINTS',55,6,w,7);text(pts(event,bests[id]),139,16,c,11,'right');
+ text('PERSONAL RECORD',201,6,y,7,'center');text(fmt(event,bests[id]),249,20,y,10,'right');
+ text('1ST  1P',7,46,c,9);text('TRY '+g.round+'/3',7,61,w,8);text('QUALIFY '+qualify,248,46,y,8,'right');text(g.roundBest!=null?fmt(event,g.roundBest):'—',248,61,c,11,'right');
+ const im=retroArt.stadium;rect(0,83,256,17,'#979797');if(im.complete&&im.naturalWidth){let sw=im.naturalWidth,off=mod(cam*.18,256);for(let x=-off;x<256;x+=256)ctx.drawImage(im,0,sw/256*16,sw,sw/256*25,x,83,256,17);}
+ else for(let yy=84;yy<100;yy+=3)for(let xx=0;xx<256;xx+=4)px(xx,yy,3,2,['#00ffde','#ffff00','#ff0000','#0000de','#ffffde'][mod(xx+yy+Math.floor(cam/4),5)]);
+ rect(0,100,256,11,'#979797');text(title,128,102,'#000',8,'center');
+}
+function longVideoView(q){
+ const {point,base,cam,ground,X,Y}=longProjection(q),board=X(base),pit=X(base+1);
+ fieldVideoHeader('long',cam,'LONG JUMP','6.50m');rect(0,111,256,89,'#21de00');
+ raceVideoLane(154,24,cam);
+ if(pit<256){const left=cl(pit,0,256);rect(left,140,256-left,40,'#a8a8a8');px(left,140,256-left,2,'#ffffde');px(left,178,256-left,2,'#ffffde');for(let i=0;i<80;i++){let x=mod(i*23-cam,256),y=143+i*7%33;if(x>=left)px(x,y,1,1,i%2?'#c3c3c3':'#858585');}}
+ if(board>=-4&&board<=256){rect(board-4,154,4,24,'#ffffde');rect(board,154,1,24,'#ff0000');}
+ for(let m=-20;m<=12;m++){if(m%2)continue;let x=X(base+m);if(x>5&&x<251){px(x,179,1,3,'#ffffde');text(Math.abs(m),x,184,'#ffffde',7,'center');}}
+ let x=X(point.x),y=Y(point.h);athleteShadow(x,ground+1,16,2);
+ if(q==='run'||q==='ready'||q==='wait')sprint(x,ground,{distance:g.x,speed:q==='run'?g.v:0,ready:q!=='run'});
+ else if(q==='aim'){pixelAthlete(x,ground,15);let a=g.angle*D;line(x,ground-6,x+22*Math.cos(a),ground-6-22*Math.sin(a),'#ffff00',1.3);}
+ else if(q==='air')jumpPose(x,y,point.h,q,2);
+ if(q==='air'&&g.path.t>=g.path.duration-1e-8){px(x-2,ground-2,5,2,'#ffdf70');text(Math.max(0,point.x-base).toFixed(2)+'m',cl(x,25,231),129,'#ffffde',9,'center');}
+ if(debug){box(X(base-APPROACH_WINDOW),154,APPROACH_WINDOW*runwayScale('long'),24,C.green);groundMark(x,ground);}
+}
+function hammerProjection(q){
+ const point=g.path&&q==='air'?trajectoryAt(g.path):{x:0,h:0,vy:0},scale=3.8,origin=92,ground=148,ys=.65,cam=Math.max(0,origin+point.x*scale-132);
+ return {point,base:0,scale,origin,ground,ys,cam,key:'hammer-flight',throwing:true,X:x=>origin+x*scale-cam,Y:h=>ground-h*ys};
+}
+function hammerVideoView(q){
+ const a=hammerProjection(q),{point,cam,X,Y}=a,center=X(0),cy=148;fieldVideoHeader('hammer',cam,'HAMMER THROW','75.00m');rect(0,111,256,89,'#21de00');
+ // Sector and circle occupy a fixed world position, even while the throw is tracked.
+ ctx.save();ctx.beginPath();ctx.rect(0,111,256,89);ctx.clip();
+ for(let m=10;m<=100;m+=10){let xx=X(m);if(xx>0&&xx<256){line(xx,119,xx,192,'#bbf6a1',.6);text(m,xx,113,'#ffffde',7,'center');}}
+ line(center,cy,center+420,cy-71,'#ffffde',1);line(center,cy,center+420,cy+71,'#ffffde',1);
+ if(center>-40&&center<290){circle(center,cy,27,'#ffffde');circle(center,cy,25,'#b9b9b9');line(center-39,cy-35,center+13,cy-35,'#0000de',1);line(center-39,cy-35,center-39,cy+35,'#0000de',1);line(center-39,cy+35,center+13,cy+35,'#0000de',1);}
+ if(q==='air'&&g.path){let x=X(point.x),y=Y(point.h);px(x-1,cy-1,2,2,'#006000');circle(x,y,2,'#0000de');if(debug)line(x,y,x,cy,'#ffffde',.5);if(g.path.t>=g.path.duration-1e-8)text(point.x.toFixed(2)+'m',cl(x,25,231),176,'#ffffde',9,'center');}
+ else{
+  let a=g.spin,hx=center+Math.cos(a)*23,hy=cy+Math.sin(a)*23,dx=Math.cos(a),dy=Math.sin(a);
+  // Top-down athlete and hands rotate about the fixed ring center.
+  ctx.save();ctx.translate(center,cy);ctx.rotate(a);rect(-5,-4,8,8,'#ffffde');rect(-4,-3,5,6,'#bf7652');rect(-6,-3,3,6,'#1835b9');circle(3,0,3,'#f4c09a');pixelStroke(1,-3,9,0,2,'#f4c09a');pixelStroke(1,3,9,0,2,'#f4c09a');px(-7,-4,2,2,'#ffffde');px(-7,3,2,2,'#ffffde');ctx.restore();
+  pixelStroke(center+dx*9,cy+dy*9,hx,hy,1,'#ffffde');circle(hx,hy,2,'#0000de');
+  if(q==='aim')text(g.angle.toFixed(0)+'°',128,187,'#ffffde',9,'center');
+ }
+ ctx.restore();if(debug)text('TURN '+Math.min(9,Math.floor(g.hammerTurns||0)+1)+'/9',5,192,C.white,7);
 }
 
 function physicsView(id,q){
@@ -728,7 +841,9 @@ function render(){if(!g||!event)return;ctx.setTransform(2,0,0,2,-viewL()*2,0);if
  if(active&&g.v>4){let strength=cl((g.v-4)/9,0,1);ctx.globalAlpha=.12+.2*strength;for(let i=0;i<7;i++){let sx=id==='hurdle'?viewL()+mod(i*47-g.x*28,viewW()+14)-7:mod(i*47-g.x*18,270)-7,sy=98+(i%2)*94;line(sx,sy,sx+5+strength*(id==='hurdle'?23:15),sy,C.white,.7);}ctx.globalAlpha=1;}
  ctx.restore();if(debug)raceProgress(end,cpuM);if(id==='hurdle'&&g.raceRecovery>0)sceneMark(128,94,'RECOVER · RUN!');
  if(id==='hurdle'&&g.misses<10&&q==='run'){let next=hurdleMark(g.misses)-g.x;if(debug){text('NEXT '+Math.max(0,next).toFixed(1)+'m',8,94,C.white,7);if(g.jump>0)text(hurdleClear()?'CLEAR WINDOW':'JUMP',248,94,hurdleClear()?C.green:C.gold,7,'right');}else{let hx=X(hurdleMark(g.misses));if(hx>viewR()-12)text('›',viewR()-9,157,C.gold,13,'right');}}
- }else if(id==='javelin'){javelinVideoView(q);
+ }else if(id==='long'){longVideoView(q);
+  }else if(id==='hammer'){hammerVideoView(q);
+  }else if(id==='javelin'){javelinVideoView(q);
  }else if(id==='high'){highVideoView(q);highVideoHUD(q);
   }else if(id==='triple'){tripleVideoView(q);
  }else if(['pole','horse'].includes(id)){apparatusView(id,q);
@@ -747,11 +862,11 @@ function render(){if(!g||!event)return;ctx.setTransform(2,0,0,2,-viewL()*2,0);if
 
 
  fxDrawScene();
- if(p==='aim'&&!['javelin','archery'].includes(id)){rect(178,35,74,24,C.navy);let target=ballisticIds.includes(id)?approachAngle(id):null;let good=target!==null&&Math.abs(g.angle-target)<=3;text(target!==null?'TARGET '+target+'°':'ANGLE',182,37,C.white,7);text(g.angle.toFixed(id==='archery'?1:0)+'°',247,44,good?C.green:C.gold,10,'right');rect(182,55,66,2,'#34455d');let max=id==='archery'?10:90;rect(182,55,66*cl(g.angle/max,0,1),2,good?C.green:C.gold);if(target!==null)rect(182+66*target/max,54,1,4,C.white);}
- let displayMessage=(id==='swim'&&['BREATH','BAD BREATH','RECOVER'].includes(g.message)?'':g.message)||(p==='run'&&g.t<.55?'GO!':'');if(displayMessage&&!['ready','between','done','spring','handstand'].includes(p)&&!(FX.enabled&&FX.banner&&FX.banner.life>0)){let yy=['high','javelin'].includes(id)?84:62;rect(73,yy,110,15,'#13243ae8');text(displayMessage,128,yy+2,C.gold,9,'center')}
+ if(p==='aim'&&!['javelin','archery','long','hammer'].includes(id)){rect(178,35,74,24,C.navy);let target=ballisticIds.includes(id)?approachAngle(id):null;let good=target!==null&&Math.abs(g.angle-target)<=3;text(target!==null?'TARGET '+target+'°':'ANGLE',182,37,C.white,7);text(g.angle.toFixed(id==='archery'?1:0)+'°',247,44,good?C.green:C.gold,10,'right');rect(182,55,66,2,'#34455d');let max=id==='archery'?10:90;rect(182,55,66*cl(g.angle/max,0,1),2,good?C.green:C.gold);if(target!==null)rect(182+66*target/max,54,1,4,C.white);}
+ let displayMessage=(id==='swim'&&['BREATH','BAD BREATH','RECOVER'].includes(g.message)?'':g.message)||(p==='run'&&g.t<.55?'GO!':'');if(displayMessage&&!['ready','between','done','spring','handstand'].includes(p)&&!(FX.enabled&&FX.banner&&FX.banner.life>0)){let yy=['high','javelin','long','hammer'].includes(id)?84:62;rect(73,yy,110,15,'#13243ae8');text(displayMessage,128,yy+2,C.gold,9,'center')}
  if(id==='javelin'&&(p==='between'||p==='ready')){rect(58,91,140,26,'#101e32f2');box(58,91,140,26,'#79d9e3');text(p==='ready'?'PLAYER 1 · READY':'TRY '+g.round+'/3',128,94,C.gold,8,'center');text(p==='ready'?(g.ready>1?Math.ceil(g.ready):'SET'):g.lastResult+' · '+Math.ceil(2.5-g.phaseT)+'s',128,105,C.white,9,'center');}else if(id==='high'&&(p==='between'||p==='ready')){rect(58,91,140,26,'#101e32f2');box(58,91,140,26,'#79d9e3');text(p==='ready'?'PLAYER 1 · READY':'NEXT '+barHeights.high[g.nextRound-1].toFixed(2)+'m',128,94,C.gold,8,'center');text(p==='ready'?(g.ready>1?Math.ceil(g.ready):'SET'):g.lastResult+' · '+Math.ceil(2.5-g.phaseT)+'s',128,105,C.white,9,'center');}else if(p==='between'||p==='ready'){rect(58,69,140,43,'#13243af2');px(58,69,140,2,'#d3b36a');px(58,110,140,2,'#667e8c');px(58,72,2,38,'#648197');px(196,72,2,38,'#648197');text(p==='ready'?(isRace(id)&&g.raceFalseFlash>0?'FALSE START '+g.falseStarts+'/3':'READY'):clearanceIds.includes(id)?'NEXT '+barHeights[id][g.nextRound-1].toFixed(2)+'m':'TRY '+g.round+'/'+trials[id],128,73,isRace(id)&&g.raceFalseFlash>0?C.red:C.gold,10,'center');text(p==='ready'?(g.ready>1?Math.ceil(g.ready):'SET'):g.lastResult+' · '+Math.ceil(2.5-g.phaseT)+'s',128,91,C.white,12,'center')}
  fxDrawBanner();drawSecret();
- rect(viewL(),200,viewW(),24,C.navy);px(viewL(),200,viewW(),1,'#8ca1a7');px(viewL(),223,viewW(),1,'#435975');if(id==='javelin')javelinVideoFooter(q);else if(isRace(id)){raceSpeedLine(200,'1UP',g.v);text(id==='hurdle'?'CLEAR '+(g.cleared||0)+'/10':'100M',4,214,C.white,7);text(g.x.toFixed(1)+'m',251,214,C.white,7,'right');}else eventFooter(id,q);if(wideView&&id!=='javelin'){text('1P',viewL()+9,205,C.gold,9);text('ARCADE',viewL()+9,216,'#afc5d6',6);text('A · B · C',viewR()-9,205,C.gold,8,'right');text('WIDE VIEW',viewR()-9,216,'#afc5d6',6,'right');}if(paused){rect(48,82,160,60,C.navy);text('PAUSED',128,102,C.gold,17,'center')}
+ rect(viewL(),200,viewW(),24,C.navy);px(viewL(),200,viewW(),1,'#8ca1a7');px(viewL(),223,viewW(),1,'#435975');if(id==='javelin')javelinVideoFooter(q);else if(id==='long'||id==='hammer'){raceSpeedLine(200,'SPEED',g.v);text(q==='aim'?'ANGLE '+g.angle.toFixed(0)+'°':id==='hammer'?'A/C · SPIN':'A/C · RUN',4,214,C.white,7);text(q==='aim'?'B · RELEASE':id==='hammer'?'B · THROW':'B · JUMP',251,214,C.white,7,'right');}else if(isRace(id)){raceSpeedLine(200,'1UP',g.v);text(id==='hurdle'?'CLEAR '+(g.cleared||0)+'/10':'100M',4,214,C.white,7);text(g.x.toFixed(1)+'m',251,214,C.white,7,'right');}else eventFooter(id,q);if(wideView&&id!=='javelin'){text('1P',viewL()+9,205,C.gold,9);text('ARCADE',viewL()+9,216,'#afc5d6',6);text('A · B · C',viewR()-9,205,C.gold,8,'right');text('WIDE VIEW',viewR()-9,216,'#afc5d6',6,'right');}if(paused){rect(48,82,160,60,C.navy);text('PAUSED',128,102,C.gold,17,'center')}
 }
 
 // v0.13: purely visual feedback. No writes to game state, no game RNG, no audio changes.
@@ -767,7 +882,7 @@ function fxLocation(id,phase=fxPhase(),which='body'){
  if(id==='weight')return {x:128,y:which==='ground'?171:liftBarY()};
  if(ballisticIds.includes(id)&&g.path&&['air','hopwait','aim'].includes(phase)){let a=flightProjection(id,phase);return {x:a.X(a.point.x),y:which==='ground'?a.ground:a.Y(a.point.h),projection:a};}
  if(['high','pole','horse'].includes(id)){let a=apparatusProjection(id,phase),wx=which==='bar'?barX(id):which==='hand'?(g.handContact?.x??HORSE_X):which==='plant'?25:a.z.x,h=which==='bar'?barHeight(id):which==='hand'?(g.handContact?.h??HORSE_TOP):which==='ground'||which==='plant'?0:a.z.h;return {x:a.X(wx),y:a.Y(h),projection:{...a,scale:a.sx,base:a.m,ys:a.sy}};}
- if(id==='hammer')return {x:93+Math.cos(g.spin)*30,y:135+Math.sin(g.spin)*18};
+ if(id==='hammer')return {x:92+Math.cos(g.spin)*23,y:148+Math.sin(g.spin)*23};
  let a=runwayProjection(id);return {x:a.X(g.x),y:168,projection:a};
 }
 const fxStyles={dust:['#f6d4a0','#d0a16a','#9b624b'],water:['#f4ffff','#9ce9fa','#55b9e3'],gold:['#fff5cf','#ffd76a','#f4a744'],hit:['#fff6dc','#ffc66a','#df7146'],fail:['#ffd6ae','#ee765e','#a63c4e'],metal:['#e8f2ef','#aac7df','#758da6']};
