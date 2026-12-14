@@ -24,7 +24,7 @@ match /arrowMasterRankings/{uid} {
   allow delete: if false;
 }
 
-// v0.11.1 — ADD the following match block as well. Keep all existing game rules.
+// v0.12.0 — ADD or replace only this unified match block. Keep all other game rules.
 // Enables unified world ranking while preserving legacy 1-world records.
 match /arrowMasterWorldRankings/{uid} {
   allow read: if request.auth != null;
@@ -32,10 +32,10 @@ match /arrowMasterWorldRankings/{uid} {
     let d = request.resource.data;
     let p = get(/databases/$(database)/documents/users/$(uid)).data;
     let s = get(/databases/$(database)/documents/users/$(uid)/saves/arrowmaster).data;
-    let maxLevels = d.world == 2 ? [5,7,6,5,5,5,4,4,4,4,4,3,3] : [10,10,10,10,4,7,3,4,4,2,10,5,2];
+    let maxLevels = d.world == 5 ? [5,5,5,4,4,4,4,3,3,3,3,3,3] : d.world == 4 ? [4,5,5,5,4,4,4,4,4,3,3,3,3] : d.world == 3 ? [5,6,5,5,5,4,4,4,4,4,3,3,3] : d.world == 2 ? [5,7,6,5,5,5,4,4,4,4,4,3,3] : [10,10,10,10,4,7,3,4,4,2,10,5,2];
     return d.keys().hasAll(['world','stage','level','cleared','rankKey','nickname','updatedAt'])
       && d.keys().hasOnly(['world','stage','level','cleared','rankKey','nickname','updatedAt'])
-      && d.world is int && d.world >= 1 && d.world <= 2
+      && d.world is int && d.world >= 1 && d.world <= 5
       && d.stage is int && d.stage >= 1 && d.stage <= 13
       && d.level is int && d.level >= 1 && d.level <= maxLevels[d.stage - 1]
       && d.cleared is bool && (!d.cleared || d.stage == 13)
@@ -44,6 +44,7 @@ match /arrowMasterWorldRankings/{uid} {
       && d.nickname == p.nickname
       && d.world == s.world && d.stage == s.worldStage && d.level == s.worldLevel
       && d.cleared == s.worldCleared && d.rankKey == s.worldRankKey
+      && s.completedWorlds is int && s.completedWorlds == d.world - 1 + (d.cleared ? 1 : 0)
       && (d.world == 1 || (s.stage == 13 && s.cleared == true))
       && d.updatedAt == request.time;
   }
