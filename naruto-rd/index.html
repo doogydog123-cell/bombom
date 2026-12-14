@@ -58,7 +58,7 @@ else{const [w,p,gold,c]=SECOND[e.g-1];s.wood+=w;s.tokens+=p;s.gold+=gold;s.chakr
 }
 function startRound(s){s.round++;if(s.round>1)s.tokens+=2;s.status='running';const rules=roundRules(s.round);s.next+=rules.seconds;s.spawnAt=s.time+1;s.spawned=0;s.limit=LIMITS[s.difficulty]?.[s.round]??s.limit;startBosses(s);if([10,20,30,70,80,85].includes(s.round))log(s,s.round+'라운드 · '+rules.count+'마리 / '+rules.seconds+'초')}
 function tick(s,dt){if(['failed','done'].includes(s.status))return;s.time+=dt;
-if(s.phase==='line'&&s.time+1e-7>=s.next){if(s.round===85){s.phase='final';s.spawnAt=Infinity;s.next=Infinity;log(s,'85라운드 종료 · 최종 보스 제한시간 진행')}else startRound(s)}
+if(s.phase==='line'&&s.time+1e-7>=s.next){while(s.round>0&&s.spawned<roundRules(s.round).count&&s.spawnAt<=s.next+1e-7){spawn(s);s.spawnAt+=1}if(s.round===85){s.phase='final';s.spawnAt=Infinity;s.next=Infinity;log(s,'85라운드 종료 · 최종 보스 제한시간 진행')}else startRound(s)}
 while(s.round>0&&s.spawned<roundRules(s.round).count&&s.time+1e-7>=s.spawnAt){spawn(s);s.spawnAt+=1}
 for(const e of s.enemies)advance(e,e.speed*dt);
 const targets=[...s.enemies,...s.bosses];
