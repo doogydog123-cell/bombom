@@ -2,7 +2,7 @@
 <html lang="ko" data-bombom-game="suika">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>수박 게임 - Suika Orchard</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
@@ -78,14 +78,98 @@
         .animate-pop {
             animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
+    #nextPreview{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+    #mobileActions{display:flex;flex-direction:column;width:100%}
+    #mobileGuide{display:none}
+    #fruitGuide .guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}
+    #fruitGuide .guide-grid>div{display:flex;align-items:center;gap:6px;padding:6px;background:#fff2d9;border:1px solid #e6c395;border-radius:9px}
+    #fruitGuide .guide-grid canvas{width:26px;height:26px;flex-shrink:0}
+    #fruitGuide .guide-grid canvas+div{display:flex;flex-direction:column}
+    #fruitGuide .guide-grid canvas+div span{font-size:12px}
+    @media(max-width:1023px){
+      html{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+      body{width:100%;height:100dvh;min-height:0!important;max-height:100dvh;overflow:hidden!important;overscroll-behavior:none;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start!important;gap:5px;padding:calc(5px + env(safe-area-inset-top,0px)) calc(6px + env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) calc(6px + env(safe-area-inset-left,0px))!important}
+      #orchardHeader{width:100%;max-width:520px;flex:0 0 auto;display:flex;flex-direction:column;gap:3px;margin:0!important}
+      #headerGrid{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand tools" "modes modes";align-items:center;gap:5px!important}
+      #gameBrand{grid-area:brand;display:flex;align-items:center;gap:3px;min-width:0;white-space:nowrap}
+      #gameBrand>span{font-size:19px!important}
+      #gameBrand h1{font-size:20px!important;line-height:1.1;margin:0}
+      #gameBrand h1 span{display:none}
+      #headerTools{grid-area:tools;display:flex!important;align-items:center;flex-wrap:nowrap!important;gap:4px!important}
+      #headerTools>a,#headerTools>button{display:flex;align-items:center;justify-content:center;min-width:34px;height:35px;white-space:nowrap;padding:3px 6px!important;border-width:1px!important;border-radius:9px!important;box-shadow:0 2px 0 #bd884d!important;font-size:12px!important}
+      #headerTools .desktopToolLabel,#headerTools .hidden.sm\\:inline{display:none!important}
+      #modeTabs{grid-area:modes;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important;padding:3px!important;border-width:1px;border-radius:12px}
+      #modeTabs>button{min-width:0;min-height:32px;padding:3px 2px!important;font-size:12px!important;white-space:nowrap;box-shadow:none;border-radius:8px}
+      #orchardNotice{font-size:11px!important;line-height:14px!important;min-height:14px;max-height:28px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin:0}
+      #orchardStatus{font-size:10px!important;line-height:11px!important;min-height:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #orchardMain{width:100%;max-width:520px;flex:1 1 0;min-height:0;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) minmax(0,.64fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:6px!important;align-items:stretch!important;justify-items:stretch}
+      #orchardDash,#nextCard{display:contents!important}
+      #scoreCard,#modeInfoCard,#nextPreview{min-width:0;min-height:60px;height:66px;display:flex;flex-direction:column;justify-content:space-between;gap:2px;padding:5px 6px!important;border:1px solid #d49a5a!important;border-radius:11px!important;background:linear-gradient(#fffdf9,#fff4e0);box-shadow:0 2px 0 #b87b3d!important;overflow:hidden}
+      #scoreCard{grid-column:1;grid-row:1}
+      #modeInfoCard{grid-column:2;grid-row:1}
+      #nextPreview{grid-column:3;grid-row:1;align-items:center;justify-content:center}
+      #scoreCard>div:first-child,#modeInfoCard>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:2px;white-space:nowrap}
+      #scoreCard>div:first-child>span,#modeInfoTitle,#watermelonCountBadge,#nextPreview>span{font-size:10px!important;line-height:12px!important;margin:0!important}
+      #comboBadge{font-size:9px!important;padding:1px 3px!important;max-width:70px;overflow:hidden;text-overflow:ellipsis}
+      #watermelonCountBadge{padding:1px 3px!important}
+      #scoreDisplay{font-size:25px!important;line-height:27px!important;margin:0!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+      #modeInfoMain{font-size:17px!important;line-height:21px!important;margin:0!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+      #scoreCard>div:last-child,#modeInfoCard>div:last-child{display:flex;justify-content:space-between;align-items:center;gap:3px;margin:0!important;padding:2px 0 0!important;border-top:1px solid #ebd0ad;font-size:10px!important;line-height:12px!important;white-space:nowrap}
+      #nextPreview>div{width:39px!important;height:39px!important;flex:0 0 39px;border-radius:50%;overflow:hidden}
+      #nextCanvas{display:block;width:100%!important;height:100%!important}
+      #boardArea{grid-column:1/-1;grid-row:2;min-height:0;min-width:0;display:flex!important;align-items:center;justify-content:center;overflow:hidden;padding:2px 0 4px;position:relative}
+      #canvasWrapper{display:block;flex:none;border-width:3px!important;border-top-width:2px!important;border-radius:10px 10px 18px 18px!important;box-shadow:0 3px 0 #8d5524,inset 0 0 16px #fff9!important}
+      #gameCanvas{display:block;touch-action:none;max-width:none}
+      #boardHint,#desktopGuide{display:none!important}
+      #mobileActions{grid-column:1/-1;grid-row:3;display:grid!important;grid-template-columns:1fr 1fr;gap:7px;align-items:center}
+      #btnSwap,#btnUndo{margin:0!important;width:100%;min-height:40px;padding:6px 4px!important;font-size:13px!important;line-height:16px;border-radius:10px;white-space:nowrap}
+      #mobileGuide{grid-column:1/-1;grid-row:4;display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;min-height:32px;padding:3px 6px;border:1px solid #d49a5a;border-radius:10px;background:#fff8eb;color:#7c4d25;font-weight:700;font-size:11px;white-space:nowrap}
+      #mobileFruitStrip{display:flex;align-items:center;justify-content:space-between;gap:1px;flex:1;min-width:0}
+      #mobileFruitStrip canvas{display:block;width:min(5.7vw,22px);height:min(5.7vw,22px);flex:0 1 auto}
+      #clearBanner{top:9px!important;width:94%!important}
+      #clearBanner>div{padding:6px!important;border-width:2px!important;border-radius:11px!important}
+      #clearBanner>div>div:first-child{font-size:14px!important}
+      #clearBannerSub{font-size:11px!important}
+      #gameOverModal{padding:5px!important}
+      #gameOverModal>div{max-width:260px!important;width:100%;padding:10px!important;border-radius:16px!important;box-shadow:0 3px 0 #b87b3d!important}
+      #modalEmoji{font-size:24px!important;line-height:28px!important;margin:0!important}
+      #modalTitle{font-size:21px!important;line-height:25px!important;margin:0!important}
+      #modalSubtitle{font-size:11px!important;line-height:14px!important;margin:3px 0 6px!important}
+      #gameOverModal>div>div:nth-of-type(2){padding:6px!important;margin:0 0 7px!important;border-radius:10px!important}
+      #gameOverModal>div>div:nth-of-type(2)>div{margin:2px 0!important;line-height:15px!important}
+      #finalScoreText{font-size:20px!important}
+      #gameOverModal>div>button{font-size:17px!important;padding:6px!important;border-radius:10px!important}
+      dialog.orchard{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;padding:12px!important}
+    }
+    @media(max-width:360px){
+      #gameBrand h1{font-size:18px!important}
+      #headerTools{gap:3px!important}
+      #headerTools>a,#headerTools>button{min-width:30px;padding:3px 4px!important}
+      #modeTabs>button{font-size:11px!important}
+      #modeInfoMain{font-size:15px!important}
+      #modeInfoTitle,#watermelonCountBadge,#scoreCard>div:last-child,#modeInfoCard>div:last-child{font-size:9px!important}
+    }
+    @media(max-width:1023px) and (max-height:500px) and (min-width:600px){
+      #orchardHeader,#orchardMain{max-width:920px}
+      #headerGrid{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"brand modes tools"}
+      #orchardNotice,#orchardStatus{line-height:11px!important;min-height:11px;max-height:11px}
+      #orchardMain{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.65fr) minmax(0,2fr);grid-template-rows:66px 42px minmax(0,1fr);align-items:start!important}
+      #boardArea{grid-column:4;grid-row:1/4;align-self:stretch;overflow:visible}
+      #mobileActions{grid-column:1/4;grid-row:2}
+      #mobileGuide{grid-column:1/4;grid-row:3;align-self:start}
+    }
+    @media(max-width:1023px) and (max-height:400px){
+      #gameOverModal{position:fixed!important;inset:0!important;z-index:1000!important;backdrop-filter:none!important}
+      #gameOverModal>div{max-height:95dvh;overflow:auto}
+    }
     #btnUndo:not(:disabled){background:linear-gradient(#fde68a,#f59e0b);color:#63370b;box-shadow:0 3px 0 #b45309} #btnUndo:disabled{opacity:.45} .mode-locked{opacity:.55;filter:saturate(.45)} #orchardNotice{min-height:1.2em} #orchardGate{position:fixed;inset:0;background:#fff5df;z-index:99999;display:grid;place-items:center;text-align:center;padding:20px} #orchardGate[hidden]{display:none} dialog.orchard{margin:auto;width:min(94vw,480px);max-height:85dvh;overflow:auto;border:3px solid #d49a5a;border-radius:20px;background:#fff8eb;color:#4a2c11;padding:18px;box-shadow:0 12px 40px #0005} dialog.orchard::backdrop{background:#2d180799} .rank-row{padding:8px;border-bottom:1px solid #e5be8a} .rank-me{background:#dcfce7} @media(max-width:640px){header .wood-panel{box-shadow:0 3px 0 #b87b3d} #evolutionChart{grid-template-columns:repeat(4,minmax(0,1fr))}} </style>
 </head>
 <body class="flex flex-col items-center justify-between py-2 px-2 sm:py-4 sm:px-4">
 
     <!-- 상단 헤더 & 모드 선택 -->
-    <header class="w-full max-w-[920px] flex flex-col gap-2 mb-2">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
+    <header id="orchardHeader" class="w-full max-w-[920px] flex flex-col gap-2 mb-2">
+        <div id="headerGrid" class="flex flex-wrap items-center justify-between gap-2">
+            <div id="gameBrand" class="flex items-center gap-2">
                 <span class="text-2xl sm:text-3xl">🍉</span>
                 <h1 class="font-jua text-2xl sm:text-3xl text-[#5c3310] tracking-wide drop-shadow-sm">
                     수박 게임 <span class="text-sm sm:text-base text-[#d97724] font-bold">ORCHARD</span>
@@ -93,7 +177,7 @@
             </div>
 
             <!-- 모드 선택 탭 -->
-            <div class="flex items-center gap-1.5 bg-[#f3d9b5] p-1 rounded-2xl border-2 border-[#d49a5a]">
+            <div id="modeTabs" class="flex items-center gap-1.5 bg-[#f3d9b5] p-1 rounded-2xl border-2 border-[#d49a5a]">
                 <button id="btnModeClassic" onclick="switchMode('classic')"
                     class="btn-bounce px-2.5 sm:px-3.5 py-1 rounded-xl text-xs sm:text-sm font-bold border transition-all mode-pill-active">
                     🏆 클래식
@@ -109,8 +193,8 @@
             </div>
 
             <!-- 사운드 / BGM / 리스타트 컨트롤 -->
-            <div class="flex items-center gap-1.5 flex-wrap">
-                <a href="../" class="wood-panel rounded-xl px-2 py-1 text-xs font-bold">⌂ 홈</a>
+            <div id="headerTools" class="flex items-center gap-1.5 flex-wrap">
+                <a href="../" aria-label="봄봄 게임즈 홈" title="홈" class="wood-panel rounded-xl px-2 py-1 text-xs font-bold">⌂<span class="desktopToolLabel"> 홈</span></a>
                 <button id="orchardRank" class="wood-panel rounded-xl px-2 py-1 text-xs font-bold">🏆 랭킹</button>
                 <button id="btnSfxToggle" onclick="toggleSfx()" title="효과음 켜기/끄기"
                     class="btn-bounce wood-panel px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1">
@@ -122,19 +206,19 @@
                 </button>
                 <button onclick="resetGame()" title="새 게임"
                     class="btn-bounce bg-[#ff6b35] hover:bg-[#f25c24] text-white border-2 border-[#c94514] shadow-[0_3px_0_#9e320b] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
-                    🔄 다시하기
+                    🔄<span class="desktopToolLabel"> 다시하기</span>
                 </button>
             </div>
         </div>
-    <div id="orchardNotice" class="text-center text-xs font-bold text-[#8a5624]" aria-live="polite">클래식에서 수박을 만들면 다른 모드가 해금됩니다.</div><div id="orchardStatus" class="text-center text-[11px] text-[#8a5624]">계정 연결 중 · v1.1.1</div></header>
+    <div id="orchardNotice" class="text-center text-xs font-bold text-[#8a5624]" aria-live="polite">클래식에서 수박을 만들면 다른 모드가 해금됩니다.</div><div id="orchardStatus" class="text-center text-[11px] text-[#8a5624]">계정 연결 중 · v1.2.0</div></header>
 
     <!-- 메인 게임 스테이지 (반응형 3단 구조) -->
-    <main class="w-full max-w-[920px] flex-1 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-3 sm:gap-5">
+    <main id="orchardMain" class="w-full max-w-[920px] flex-1 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-3 sm:gap-5">
 
         <!-- 좌측/상단 대시보드: 점수, 타이머, NEXT, 체인지 스킬 -->
-        <aside class="w-full max-w-[420px] lg:w-[220px] flex flex-row lg:flex-col gap-2 sm:gap-3">
+        <aside id="orchardDash" class="w-full max-w-[420px] lg:w-[220px] flex flex-row lg:flex-col gap-2 sm:gap-3">
             <!-- 점수 카드 -->
-            <div class="wood-panel rounded-2xl p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between">
+            <div id="scoreCard" class="wood-panel rounded-2xl p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between">
                 <div class="flex items-center justify-between">
                     <span class="text-xs font-bold text-[#9c622b] uppercase tracking-wider">SCORE</span>
                     <span id="comboBadge" class="hidden bg-gradient-to-r from-amber-500 to-rose-500 text-white text-[11px] font-black px-2 py-0.5 rounded-full shadow">
@@ -166,21 +250,21 @@
             </div>
 
             <!-- NEXT 과일 & 체인지(Swap) 버튼 -->
-            <div class="wood-panel rounded-2xl p-2.5 sm:p-3.5 flex flex-col items-center justify-between min-w-[105px] sm:min-w-[125px] lg:w-full">
+            <div id="nextCard" class="wood-panel rounded-2xl p-2.5 sm:p-3.5 flex flex-col items-center justify-between min-w-[105px] sm:min-w-[125px] lg:w-full"><div id="nextPreview">
                 <span class="text-xs font-bold text-[#9c622b] tracking-wider mb-1">NEXT</span>
                 <div class="relative w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-[#fff3db] border-2 border-dashed border-[#d49a5a] flex items-center justify-center shadow-inner">
                     <canvas id="nextCanvas" width="80" height="80" class="w-full h-full"></canvas>
                 </div>
-                <button id="btnSwap" onclick="swapFruits()"
+                </div><div id="mobileActions"><button id="btnSwap" onclick="swapFruits()"
                     class="btn-bounce mt-2 w-full bg-gradient-to-b from-[#38bdf8] to-[#0284c7] text-white font-bold text-xs sm:text-sm py-1.5 px-2 rounded-xl border border-[#7dd3fc] shadow-[0_3px_0_#0369a1] flex items-center justify-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed">
                     <span>🔁 체인지</span>
                     <span id="swapCooldownText" class="text-[11px] bg-white/25 px-1.5 rounded-md">OK</span>
-                </button><button id="btnUndo" disabled onclick="undoDrop()" class="btn-bounce mt-2 w-full font-bold text-xs py-1.5 rounded-xl border border-amber-500">↶ 되돌리기 1회</button>
+                </button><button id="btnUndo" disabled onclick="undoDrop()" class="btn-bounce mt-2 w-full font-bold text-xs py-1.5 rounded-xl border border-amber-500">↶ 되돌리기 1회</button></div>
             </div>
         </aside>
 
         <!-- 중앙 메인 게임 캔버스 컨테이너 (논리 해상도 420 x 620) -->
-        <section class="relative flex flex-col items-center justify-center">
+        <section id="boardArea" class="relative flex flex-col items-center justify-center">
             <div id="canvasWrapper" class="game-frame rounded-b-[28px] rounded-t-xl overflow-hidden relative">
                 <canvas id="gameCanvas"></canvas>
 
@@ -229,13 +313,13 @@
                     </div>
                 </div>
             </div>
-            <p class="text-[11px] sm:text-xs text-[#7c4d25] font-bold mt-1.5 text-center">
+            <p id="boardHint" class="text-[11px] sm:text-xs text-[#7c4d25] font-bold mt-1.5 text-center">
                 마우스 이동 / 터치 드래그로 조준 후 클릭(손 떼기)하여 과일을 떨어뜨리세요!
             </p>
         </section>
 
         <!-- 우측/하단: 11단계 과일 진화 도감 & 규칙 안내 -->
-        <aside class="w-full max-w-[420px] lg:w-[220px] wood-panel rounded-2xl p-3 flex flex-col gap-2">
+        <aside id="desktopGuide" class="w-full max-w-[420px] lg:w-[220px] wood-panel rounded-2xl p-3 flex flex-col gap-2">
             <div class="flex items-center justify-between border-b border-[#ebd0ad] pb-1.5">
                 <h3 class="font-jua text-base sm:text-lg text-[#5c3310]">🍓 과일 진화 순서</h3>
                 <span class="text-[11px] font-bold text-[#9c622b]">11단계</span>
@@ -253,7 +337,8 @@
                 <p>• 되돌리기는 한 판에 한 번, 마지막 투하 직전으로 복원합니다. RTA 시간은 계속 흐릅니다.</p><p>• <span class="font-bold text-emerald-700">수박 + 수박</span> 합체 시 <span class="font-bold">+200점</span> 보너스와 함께 대폭발하며 공간이 확보됩니다!</p>
             </div>
         </aside>
-    </main>
+    <button id="mobileGuide" type="button" aria-label="과일 진화 도감과 게임 규칙" onclick="openFruitGuide()"><span>진화</span><span id="mobileFruitStrip" aria-hidden="true"></span><span>도감 ›</span></button></main>
+    <dialog id="fruitGuide" class="orchard" aria-label="과일 진화 도감"><div style="display:flex;align-items:center;justify-content:space-between"><h2 class="font-jua text-xl">🍓 과일 진화 도감</h2><button type="button" onclick="document.getElementById('fruitGuide').close()" style="min-height:40px;padding:6px 12px">✕ 닫기</button></div><div id="evolutionChartMobile" class="guide-grid"></div><div id="mobileRules" style="font-size:12px;line-height:1.5"></div></dialog>
 
     <div id="orchardGate"><div><h2 class="font-jua text-3xl">🍉 BOMBOM GAMES</h2><p id="gateText">계정 기록 확인 중…</p><a href="../" class="underline">메인으로 돌아가기</a><p><button onclick="location.reload()" class="wood-panel rounded-lg p-2 mt-3">다시 시도</button></p></div></div>
     <script type="application/x-bombom-game">
@@ -567,24 +652,33 @@
         let canvasScale = 1;
 
         function resizeCanvas() {
-            const maxH = Math.min(window.innerHeight - 230, 620);
-            const maxW = Math.min(window.innerWidth - 24, 420);
-            const scaleW = maxW / LOGICAL_WIDTH;
-            const scaleH = Math.max(maxH, 380) / LOGICAL_HEIGHT;
-            canvasScale = Math.min(scaleW, scaleH, 1);
-
-            const displayW = Math.round(LOGICAL_WIDTH * canvasScale);
-            const displayH = Math.round(LOGICAL_HEIGHT * canvasScale);
-
-            const dpr = window.devicePixelRatio || 1;
-            canvas.style.width = `${displayW}px`;
-            canvas.style.height = `${displayH}px`;
-            canvas.width = LOGICAL_WIDTH * dpr;
-            canvas.height = LOGICAL_HEIGHT * dpr;
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const mobile=window.matchMedia('(max-width:1023px)').matches;
+            let maxW,maxH;
+            if(mobile){
+                const board=document.getElementById('boardArea'),frame=document.getElementById('canvasWrapper');
+                const b=getComputedStyle(board),f=getComputedStyle(frame);
+                const px=(s,k)=>parseFloat(s[k])||0;
+                maxW=board.clientWidth-px(b,'paddingLeft')-px(b,'paddingRight')-px(f,'borderLeftWidth')-px(f,'borderRightWidth')-2;
+                maxH=board.clientHeight-px(b,'paddingTop')-px(b,'paddingBottom')-px(f,'borderTopWidth')-px(f,'borderBottomWidth')-2;
+            }else{
+                maxW=Math.min(window.innerWidth-24,420);
+                maxH=Math.max(Math.min(window.innerHeight-230,620),380);
+            }
+            canvasScale=Math.max(.05,Math.min(maxW/LOGICAL_WIDTH,maxH/LOGICAL_HEIGHT,1));
+            const displayW=Math.floor(LOGICAL_WIDTH*canvasScale),displayH=Math.floor(LOGICAL_HEIGHT*canvasScale);
+            const dpr=Math.min(window.devicePixelRatio||1,2);
+            canvas.style.width=displayW+'px';canvas.style.height=displayH+'px';
+            const w=LOGICAL_WIDTH*dpr,h=LOGICAL_HEIGHT*dpr;
+            if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+            ctx.setTransform(dpr,0,0,dpr,0,0);
         }
 
-        window.addEventListener('resize', resizeCanvas);
+        let resizeFrame=0;
+        function queueResize(){cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(resizeCanvas);}
+        window.addEventListener('resize',queueResize);
+        window.visualViewport?.addEventListener('resize',queueResize);
+        if(window.ResizeObserver)new ResizeObserver(queueResize).observe(document.getElementById('boardArea'));
+        document.fonts?.ready.then(queueResize);
 
         /**
          * ============================================================================
@@ -989,7 +1083,7 @@
 
         function updateAimFromClientX(clientX) {
             const rect = canvas.getBoundingClientRect();
-            const relX = (clientX - rect.left) / canvasScale;
+            const relX = (clientX - rect.left) * LOGICAL_WIDTH / Math.max(1,rect.width);
             const r = FRUITS[currentTier].radius;
             aimX = Math.max(r + 8, Math.min(LOGICAL_WIDTH - r - 8, relX));
         }
@@ -1337,8 +1431,7 @@
             drawFruitVector(nextCtx, nextTier, 40, 40, previewRadius, 0);
         }
 
-        function renderEvolutionChart() {
-            const container = document.getElementById('evolutionChart');
+        function renderEvolutionChart(container = document.getElementById('evolutionChart')) {
             container.innerHTML = '';
             FRUITS.forEach((f, idx) => {
                 const item = document.createElement('div');
@@ -1362,6 +1455,17 @@
             });
         }
 
+        function openFruitGuide(){
+            const dialog=document.getElementById('fruitGuide');
+            if(dialog.open)return;
+            renderEvolutionChart(document.getElementById('evolutionChartMobile'));
+            document.getElementById('mobileRules').innerHTML=document.getElementById('desktopGuide').lastElementChild.innerHTML;
+            dialog.showModal();
+        }
+        function renderMobileStrip(){
+            const strip=document.getElementById('mobileFruitStrip');strip.replaceChildren();
+            FRUITS.forEach((f,i)=>{const c=document.createElement('canvas');c.width=44;c.height=44;drawFruitVector(c.getContext('2d'),i,22,22,18);strip.appendChild(c);});
+        }
         function updateHud() {
             document.getElementById('scoreDisplay').textContent = score.toLocaleString();
             document.getElementById('bestScoreDisplay').textContent = gameMode==='rta'?(bestRtaMs?formatTime(bestRtaMs):'--:--.--'):Math.max(score,bestScores[gameMode]).toLocaleString();
@@ -1460,12 +1564,14 @@
 
         // 초기 실행
         window.startOrchard = () => {
-            resizeCanvas();
             renderEvolutionChart();
+            renderMobileStrip();
             resetGame(false);
+            resizeCanvas();
+            queueResize();
             requestAnimationFrame(gameLoop);
         };
     </script>
-<script type="module" src="./account.js?v=1.1.1"></script>
+<script type="module" src="./account.js?v=1.2.0"></script>
 </body>
 </html>
