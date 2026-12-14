@@ -1,0 +1,72 @@
+{
+  "format": 1,
+  "total": 212370433,
+  "sha256": "40b5bcddaca848d76922cdeb2b12a9f18b3de53f675a4954675af854c460c202",
+  "parts": [
+    {
+      "file": "part-01.bin",
+      "size": 16777216,
+      "sha256": "9d15f4f62a3b9396c259abefdff93bcbf4afe936cb72641766dce2621481df53"
+    },
+    {
+      "file": "part-02.bin",
+      "size": 16777216,
+      "sha256": "df179f24f28701102e33d6eaf62208dc50073f29f3eb2bd636ba8c26e3f6a972"
+    },
+    {
+      "file": "part-03.bin",
+      "size": 16777216,
+      "sha256": "27d524fde1619262a96592152e5379476bd7184815fbe2f975c423b47dab61e4"
+    },
+    {
+      "file": "part-04.bin",
+      "size": 16777216,
+      "sha256": "0f8cba8f71f02ec76213a8101dce67254c2be5f10d66a059d78524fc0036c2fc"
+    },
+    {
+      "file": "part-05.bin",
+      "size": 16777216,
+      "sha256": "92d5d5cd613b8a5f4fb550381f62ee02108acdf9d05848940b1a1a8f9fabd859"
+    },
+    {
+      "file": "part-06.bin",
+      "size": 16777216,
+      "sha256": "828b4d438021aa67053f12797a8f8306f5fde13fb6f328f1aebf7e5922372a9a"
+    },
+    {
+      "file": "part-07.bin",
+      "size": 16777216,
+      "sha256": "75880569cabf9a78f5f4ccc866726b0595650729db0a436ee43b2fe3ff7b410f"
+    },
+    {
+      "file": "part-08.bin",
+      "size": 16777216,
+      "sha256": "2484dd714c67926216b5c56e8258c172d2340410fe505fc3de141f4175bf66e9"
+    },
+    {
+      "file": "part-09.bin",
+      "size": 16777216,
+      "sha256": "b51b4e269b979f8bddfec6594f3f7aa6515d96e836cf65028730cf349fc29bca"
+    },
+    {
+      "file": "part-10.bin",
+      "size": 16777216,
+      "sha256": "d9f4a90077641545e91836a982e7fefcdd133b787a7332c9bdcc7801e1b0a023"
+    },
+    {
+      "file": "part-11.bin",
+      "size": 16777216,
+      "sha256": "b886d4bf33ca7b6b54cac2d40f1232d659f9ec35eec957abcc4f1f7f7b032db7"
+    },
+    {
+      "file": "part-12.bin",
+      "size": 16777216,
+      "sha256": "619dae2e440d73592fb693ff8f20410f5ab076e0fb619bf6df9df99b92cbc752"
+    },
+    {
+      "file": "part-13.bin",
+      "size": 11043841,
+      "sha256": "6924f39d98ab9b3e47e3f65e9b2062cd3fc2066b508b31ea0a62be653a4d108a"
+    }
+  ]
+}
