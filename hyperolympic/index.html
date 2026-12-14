@@ -130,7 +130,8 @@ function clearancePoint(f,t=f.t){if(event.id==='high'&&g.highMotion)return {...g
 function resetClearance(){g.tuck=0;g.barTouched=false;g.barPassed=false;g.minClearance=Infinity;}
 function launchClearance(id){resetClearance();if(id==='pole'){let error=25-g.x;if(error<0||error>POLE_WINDOW){finish(null,'BAD PLANT');return;}g.plantX=25;g.plantError=error;g.plantQuality=cl(1-Math.abs(error-.35)/1.5,.32,1);g.springT=0;g.springDuration=1.02;g.springH=3.7+.65*g.plantQuality;g.springX=g.x;g.springEndX=25.55;g.v*=.44;setPhase('spring','HOLD B');tone(280,.12);return;}
  g.angle=90;g.highMotion={x:g.x,h:0,vx:2.15,vy:7.15};g.highBoosts=0;g.highAngleChanges=0;g.path={x:g.x,vx:2.15,vy:7.15,h:0,t:0,duration:1.58};g.flight=1.58;setPhase('air','B · ANGLE');tone(700,.1);}
-function highInput(run){if(run){if(g.highMotion.vy>0&&g.highBoosts<14){g.highMotion.vy+=.075;g.highBoosts++;g.tuck=g.highBoosts/14;}return;}g.highAngleChanges++;g.angle=Math.max(47,g.angle-4);}
+// v0.34: frame-safe high jump input and world-anchored landing.
+function highInput(run){if(run){if(g.highMotion.vy>0&&g.highBoosts<14&&acceptRunFrame('highBoost')){g.highMotion.vy+=.075;g.highBoosts++;g.tuck=g.highBoosts/14;}return;}if(!acceptRunFrame('highAngle'))return;g.highAngleChanges++;g.angle=Math.max(47,g.angle-4);}
 function checkClearance(a,b,id){let bx=barX(id),half=BODY_HALF+BAR_HALF,h=barHeight(id);if(b.x>=bx-half&&a.x<=bx+half&&b.x>a.x){let u=cl((bx-half-a.x)/(b.x-a.x),0,1),v=cl((bx+half-a.x)/(b.x-a.x),0,1),low=Math.min(a.h+(b.h-a.h)*u,a.h+(b.h-a.h)*v);g.minClearance=Math.min(g.minClearance,low-h);if(low<h&&!g.barTouched){g.barTouched=true;g.message='BAR HIT';tone(110,.13);}}if(b.x>=bx+half&&a.x<=bx+half)g.barPassed=true;}
 function advanceClearance(dt,id){let f=g.path,a=clearancePoint(f);if(id==='high'){let z=g.highMotion;dt*=HIGH_AIR_RATE;if(held.has('B'))g.angle=cl(g.angle-24*dt,47,90);let target=1.5+(115-g.angle)*.035;z.vx+=(target-z.vx)*Math.min(1,dt*9);z.x+=z.vx*dt;z.h=Math.max(0,z.h+z.vy*dt-.5*gravity*dt*dt);z.vy-=gravity*dt;f.t+=dt;f.duration=Math.max(f.t+.001,f.t+Math.max(0,(z.vy+Math.sqrt(z.vy*z.vy+2*gravity*z.h))/gravity));g.flight=f.duration-f.t;}else{f.t=Math.min(f.duration,f.t+dt);g.flight=f.duration-f.t;}let b=clearancePoint(f);checkClearance(a,b,id);if((id==='high'?b.h<=0&&b.vy<0:f.t>=f.duration-1e-9)){g.contactX=b.x;finish(g.barPassed&&!g.barTouched?barHeight(id):null,g.barTouched?'BAR HIT':g.barPassed?'FINISH':'SHORT / FOUL');}}
 function springPoint(){let u=cl(g.springT/g.springDuration,0,1);return {x:g.springX+(g.springEndX-g.springX)*u,h:g.springH*Math.sin(u*Math.PI/2)};}
@@ -680,8 +681,8 @@ function highVideoPose(x,y,z,ground){
  const u=cl((z.h-.7)/1.6,0,1)*cl(Math.max(lean*.95,(z.x-(bar-.9))/.8),0,1),fold=cl(descent*.85+(z.x-bar)*.25,0,1);
  let pose=poseBlend(poseBlend(rising,arch,u),tuck,fold);
  if(z.x>bar+.4){let k=cl((1.0-z.h)/1.0,0,1);pose=poseBlend(pose,back,k);}
- if(land){pose=back;y=ground-15;x=Math.max(x,highProjection('air').X(bar)+18);}
- else if(z.x>bar+.4&&z.vy<0)y=Math.min(y,ground-15);
+ if(land){pose=z.x>=bar+5/18?back:poseBlend(rising,tuck,.75);}
+ if(z.x>=bar+5/18&&z.x<=bar+91/18&&z.vy<0)y=Math.min(y,ground-14);
  drawPose(x,y,pose);
 }
 function highVideoView(q){
@@ -694,7 +695,7 @@ function highVideoView(q){
  rect(L,122,W,62,'#9699aa');px(L,122,W,2,'#c0c0c9');px(L,180,W,4,'#adaab0');
  for(let i=-3;i<16;i++){let xx=L+i*88-mod(cam,88);if(xx<L-70||xx>R+10)continue;text(i%2?'HIGH JUMP':'ATHLETICS',xx+12,135,'#313341',8);rect(xx+2,132,10,6,'#f1f2ef');rect(xx+2,132,3,6,i%2?'#4087b5':'#c64c4c');rect(xx+9,132,3,6,i%2?'#c64c4c':'#529765');}
  rect(L,184,W,16,'#c13e36');for(let yy=184;yy<200;yy+=4)line(L,yy,R,yy,yy===184?'#ffe2c6':'#ec8873',.8);
- if(board>=L&&board<R){line(board,184,board,200,'#fff1da',1);let a=X(m-HIGH_WINDOW);if(debug)box(a,181,board-a,19,C.green);}
+ if(board>=L&&board<R){line(board,184,board,200,'#fff1da',1);let a=X(m-HIGH_WINDOW);if(q==='run'){px(Math.max(L,a),184,board-Math.max(L,a),2,g.x>=m-HIGH_WINDOW?C.green:C.gold);}if(debug)box(a,181,board-a,19,C.green);}
  if(bx>=L-140&&bx<R+6){
   const mw=86;rect(matX,ground-14,mw,14,'#1c8b80');rect(matX,ground-14,mw,3,'#56d1b8');rect(matX+mw-8,ground-13,8,13,'#7aaf42');rect(matX,ground-2,mw,2,'#146d68');
   for(let k of [0,3]){rect(bx+k,by-3,1.6,ground-by+3,'#f3f0d4');rect(bx+k+1.5,by-3,.6,ground-by+3,'#979d92');}
@@ -706,7 +707,7 @@ function highVideoView(q){
  let x=X(z.x);if(q==='air')highVideoPose(x,Y(z.h),z,ground);else if(['run','ready','wait'].includes(q)){sprint(x,ground,{distance:g.x,speed:q==='run'?g.v:0,ready:q!=='run'});}
  else sprint(x,ground,{distance:g.x,speed:0});
  // Preserve visible flight after a result; angle is shown near the jump area.
- if(q==='air'){const ax=cl(bx-42,L+4,R-45);rect(ax,188,42,10,'#071d37');box(ax,188,42,10,'#72d8ed');text(Math.round(g.angle)+'°',ax+21,189,C.white,8,'center');}
+ if(q==='air'){const ax=cl(bx-42,L+4,R-45);rect(ax,188,42,10,'#071d37');box(ax,188,42,10,'#72d8ed');text(Math.round(g.angle)+'°',ax+21,189,C.white,8,'center');if(g.barPassed||g.barTouched)sceneMark(cl(bx+32,L+30,R-30),105,g.barTouched?'BAR HIT':'CLEAR');}
  if(debug&&q==='air'){groundMark(x,Y(z.h));box(bx-(BODY_HALF+BAR_HALF)*sx,by,(BODY_HALF+BAR_HALF)*2*sx,ground-by,g.barTouched?C.red:C.green);}
 }
 function highVideoHUD(q){
