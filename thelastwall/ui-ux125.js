@@ -57,7 +57,7 @@
 @media(max-height:500px){#featureView.ux125 .ux125fixed{max-height:55%;overflow-y:auto;overscroll-behavior:contain}.ux125 .ux125scroll{min-height:45px}}
 `;
   document.head.append(style);
-  const originalHeader=featureHeader9, originalShow=showFeatures, originalHome=home88, originalHero=hero88;
+  const originalHeader=featureHeader9, originalShow=showFeatures, originalHome=home88;
   function remember(){const sc=root.querySelector('.ux125scroll');if(active&&sc)positions.set(active,sc.scrollTop)}
   featureHeader9=function(k,t){remember();active='';viewEl.classList.remove('ux125');return originalHeader(k,t)};
   function frame(k,title){
@@ -78,7 +78,7 @@
   function gear(){
     const {fixed,sc}=frame('gear','장비');
     if(!unlocked6(2)){fixed.append(el('div','ux125banner','장비 시스템'),el('p','ux125empty','메인 챕터 2 클리어 후 해금됩니다.'));return}
-    const rows=gearRows(),ranked=new Map(slots.map(k=>[k,choices(k,rows)])),recommend=plan(rows),s=stats6();
+    const rows=gearRows(),ranked=new Map(slots.map(k=>[k,choices(k,rows)])),recommend=slots.map(k=>{const r=ranked.get(k)[0];return r&&r.id!==+account.equipment[k]&&(!account.equipment[k]||r.score>1.000001)?r:null}).filter(Boolean),s=stats6();
     const head=el('div','ux125gearhead'),art=el('div','ux125art'),slotGrid=el('div','ux125slots');
     art.append(el('strong','','장착 '+equipped69()+'/6'),el('small','','공격 '+number51(s[3]||0)),el('small','','HP '+number51(s[2]||0)),el('small','','방어 '+number51(s[4]||0)));
     for(const k of slots){
