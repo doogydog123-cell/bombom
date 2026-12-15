@@ -28,7 +28,8 @@ try{
  async function sync(){
    if(!started||blocked||writing||auth.currentUser?.uid!==uid)return;
    let raw;try{raw=read(key)}catch(e){label('기기 저장 오류');return}
-   if(!raw||raw===remoteRaw)return;
+   if(!raw)return;
+   if(raw===remoteRaw){label('구글 저장 완료');return;}
    if(!valid(raw)){label('저장 데이터 점검 필요');return}
    writing=true;label('구글 저장 중…');
    try{
