@@ -1,0 +1,68 @@
+const gate=document.getElementById('lastwallCloudGate'), msg=document.getElementById('lastwallCloudMessage'), login=document.getElementById('lastwallCloudLogin'), reload=document.getElementById('lastwallCloudReload');
+const status=document.getElementById('lastwallCloudStatus');
+const cfg={apiKey:'AIzaSyCZt_8RUuoGWoZ0oB7wXxGAZIb5M5N_aKw',authDomain:'bombom-games.firebaseapp.com',projectId:'bombom-games',storageBucket:'bombom-games.firebasestorage.app',messagingSenderId:'906260317001',appId:'1:906260317001:web:e289435785ec4ec0c55098'};
+const sdk='https://www.gstatic.com/firebasejs/11.10.0/';
+const limit=900000;
+function valid(raw){try{const a=JSON.parse(raw);return a?.version===3&&a.bag&&a.cleared&&a.attempted&&Array.isArray(a.unlocked)&&Number.isInteger(a.level)&&Number.isFinite(a.exp)&&Number.isFinite(a.updated)&&Object.values(a.bag).every(n=>Number.isSafeInteger(n)&&n>=0)&&new TextEncoder().encode(raw).length<limit}catch{return false}}
+function fail(t){msg.textContent=t;gate.hidden=false;reload.hidden=false;login.hidden=true;document.body.classList.add('lastwall-cloud-locked')}
+function read(k){return localStorage.getItem(k)}
+function put(k,v){localStorage.setItem(k,v);if(read(k)!==v)throw Error('기기 저장 확인 실패')}
+reload.onclick=()=>location.reload();
+try{
+ const [app,a,f]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(n=>import(sdk+n)));
+ const instance=app.initializeApp(cfg),auth=a.getAuth(instance),db=f.getFirestore(instance);
+ await a.setPersistence(auth,a.browserLocalPersistence);
+ login.onclick=async()=>{login.disabled=true;try{await a.signInWithPopup(auth,new a.GoogleAuthProvider())}catch(e){msg.textContent='로그인 실패: '+e.message;login.disabled=false}};
+ let uid=null,started=false,starting=false,blocked=false,writing=false,ref,key,meta,remoteRaw=null,revision=0;
+ const label=t=>status.textContent=t;
+ async function sync(){
+   if(!started||blocked||writing||auth.currentUser?.uid!==uid)return;
+   let raw;try{raw=read(key)}catch(e){label('기기 저장 오류');return}
+   if(!raw||raw===remoteRaw)return;
+   if(!valid(raw)){label('저장 데이터 점검 필요');return}
+   writing=true;label('구글 저장 중…');
+   try{
+     const next=await f.runTransaction(db,async tx=>{
+       const snap=await tx.get(ref),d=snap.exists()?snap.data():null;
+       if((d?.revision??0)!==revision||(d?.raw??null)!==remoteRaw)throw Error('LASTWALL_CONFLICT');
+       tx.set(ref,{schema:1,raw,revision:revision+1,updatedAt:f.serverTimestamp()});return revision+1;
+     });
+     revision=next;remoteRaw=raw;put(meta,String(revision));label('구글 저장 완료');
+   }catch(e){if(e.message.includes('LASTWALL_CONFLICT')){blocked=true;label('다른 기기 기록 변경 · 새로고침 필요');}else label('구글 저장 실패 · 기기 기록 보존');}
+   finally{writing=false}
+ }
+ async function start(user){
+   uid=user.uid; key='wasteland03:'+uid;meta=key+'.cloudRevision';ref=f.doc(db,'users',uid,'saves','thelastwall');
+   const snap=await f.getDocFromServer(ref),d=snap.exists()?snap.data():null;
+   if(auth.currentUser?.uid!==uid)throw Error('계정이 변경되었습니다');
+   if(d&&(!valid(d.raw)||!Number.isSafeInteger(d.revision)||d.revision<1||d.schema!==1))throw Error('클라우드 기록을 확인할 수 없습니다. 기존 기록을 보호합니다.');
+   remoteRaw=d?.raw??null;revision=d?.revision??0;
+   let local=read(key),mirror=read(key+'.mirror96');
+   if(!valid(local)&&valid(mirror))local=mirror;
+   if(local!==null&&!valid(local))throw Error('기기 기록이 손상되어 있습니다. 기존 기록을 보호합니다.');
+   if(remoteRaw!==null){
+      if(local===null||local===remoteRaw){local=remoteRaw;}
+      else if(read(meta)!==String(revision)){
+        if(confirm('이 기기와 구글 계정의 기록이 다릅니다.\n구글 기록을 사용하시겠습니까? 기존 기기 기록은 복구용으로 보관합니다.')){put(key+'.beforeCloud',local);local=remoteRaw;}else if(!confirm('이 기기의 기록으로 구글 기록을 덮어쓰시겠습니까?\n취소하면 양쪽 기록을 그대로 유지하고 게임 시작을 중단합니다.')){throw Error('기록 선택이 취소되었습니다');}else{put(key+'.beforeOverwriteCloud',remoteRaw);}
+      }
+   }else if(local===null&&!read('wasteland03.cloudClaim')){
+      let legacy=read('wasteland03');if(!valid(legacy))legacy=read('wasteland03.mirror96');
+      if(valid(legacy)&&confirm('이 브라우저의 기존 최후의 방벽 기록을 현재 Google 계정으로 옮길까요?')){local=legacy;put(key,local);put('wasteland03.cloudClaim',uid);}
+   }
+   if(local!==null){put(key,local);put(key+'.mirror96',local)}
+   put(meta,String(revision));window.__lastwallStorageKey=key;
+   // Run original classic scripts in source order only after auth and hydration.
+   let bootError=null;const onError=e=>{bootError=e.error||Error(e.message)};window.addEventListener('error',onError);
+   try{for(const old of document.querySelectorAll('script[data-lastwall-game]')){const script=document.createElement('script');if(old.id){script.id=old.id;old.removeAttribute('id')}script.textContent=old.textContent;old.replaceWith(script);if(bootError)throw bootError;}}finally{window.removeEventListener('error',onError)}
+   if(typeof saveAccount!=='function'||typeof validSave96!=='function'||!account||saveBlocked96)throw Error('게임 저장 초기화 실패');
+   started=true;const original=saveAccount;saveAccount=function(){const r=original.apply(this,arguments);if(r!==false)label('기기 저장 완료 · 구글 동기화 대기');return r};
+   if(saveAccount()===false)throw Error('기기 저장 실패');
+   gate.hidden=true;document.body.classList.remove('lastwall-cloud-locked');status.hidden=false;label('구글 계정 연결 완료');
+   setInterval(()=>{void sync()},8000);document.addEventListener('visibilitychange',()=>{if(document.hidden)void sync()});void sync();
+ }
+ a.onAuthStateChanged(auth,user=>{
+   if(uid&&user?.uid!==uid){blocked=true;fail('로그인 계정이 변경되었습니다. 새로고침해 주세요.');return}
+   if(!user){msg.textContent='봄봄게임즈 Google 계정으로 로그인해 주세요.';login.hidden=false;return}
+   if(starting||started)return;starting=true;msg.textContent='구글 저장 기록 확인 중…';login.hidden=true;start(user).catch(e=>{blocked=true;fail('게임 시작 실패: '+e.message)});
+ },e=>fail('인증 실패: '+e.message));
+}catch(e){fail('Google 연결 실패: '+e.message)}
