@@ -650,17 +650,17 @@
   }
   function detailText936(parent,key,value){const d=el('div','challengeMetric936');d.append(el('small','',key),el('strong','',value));parent.append(d)}
   function tower936(){
-    const {fixed,sc}=frame('tower70','도전의 탑');challengeTabs936('tower70',fixed);
+    const {fixed,sc}=frame('tower70','도전의 탑');fixed.classList.add('challengeFixed936');challengeTabs936('tower70',fixed);
     const p=account.tower70,front=Math.min(TOWER70_MAX,p.best+1);
     if(!floor70(towerPick936))towerPick936=front;
     const n=towerPick936,open=towerOpen70(),gate=towerGate74(n),allowed=canEnter70(n)&&!saveBlocked96;
     const section=el('div','challengePage936'),record=el('div','challengeLine936'),stats=stats6();
     record.append(el('strong','','최고 기록 '+p.best+' / '+TOWER70_MAX+'층'),button('안내',()=>alert('체력 무료 · 실패/포기 보상 없음\n층별 최초 보상 즉시 지급 · 5층마다 보스\n층마다 방어선·전투 스킬 초기화')));
-    section.append(record);
+    fixed.append(record);
     const art=challengeArt936('menus095/tower.webp',null,''),chip=rewardChip936(n<=p.best?'최초 보상 수령 완료':'최초 클리어 보상',reward70(n));
-    art.append(chip);const label=el('div','challengeTitle936');label.append(el('strong','',n+'층 · '+TOWER70_NAMES[(n-1)%5]),el('small','',n<=p.best?'클리어 완료':!open?'챕터 2 클리어 후 해금':!gate?'챕터 '+(n<=40?9:11)+' 클리어 필요':n===front?'도전 가능':'이전 층 클리어 필요'));art.append(label);section.append(art);
+    art.append(chip);const label=el('div','challengeTitle936');label.append(el('strong','',n+'층 · '+TOWER70_NAMES[(n-1)%5]),el('small','',n<=p.best?'클리어 완료':!open?'챕터 2 클리어 후 해금':!gate?'챕터 '+(n<=40?9:11)+' 클리어 필요':n===front?'도전 가능':'이전 층 클리어 필요'));art.append(label);fixed.append(art);
     const nav=el('div','challengeActions936');
-    nav.append(button('‹ '+(n>1?(n-1)+'층':'이전'),()=>{towerPick936=n-1;tower936()},n===1),button(allowed?(n<=p.best?n+'층 재도전':n+'층 도전'):'잠금',()=>{if(canEnter70(n)&&!saveBlocked96)enterTower70(n)},!allowed,'rwGold'),button((n<TOWER70_MAX?(n+1)+'층':'다음')+' ›',()=>{towerPick936=n+1;tower936()},n===TOWER70_MAX));section.append(nav);
+    nav.append(button('‹ '+(n>1?(n-1)+'층':'이전'),()=>{towerPick936=n-1;tower936()},n===1),button(allowed?(n<=p.best?n+'층 재도전':n+'층 도전'):'잠금',()=>{if(canEnter70(n)&&!saveBlocked96)enterTower70(n)},!allowed,'rwGold'),button((n<TOWER70_MAX?(n+1)+'층':'다음')+' ›',()=>{towerPick936=n+1;tower936()},n===TOWER70_MAX));fixed.append(nav);
     const metrics=el('div','challengeMetrics936');detailText936(metrics,'공격력',number51(stats[3]));detailText936(metrics,'HP',number51(stats[2]));section.append(metrics);
     const floors=el('div','floorGrid936'),base=Math.floor((n-1)/10)*10+1;
     for(let i=base;i<=Math.min(base+9,TOWER70_MAX);i++){const b=button(i+'층 '+(i<=p.best?'✓':i===front&&open&&towerGate74(i)?'●':'🔒'),()=>{towerPick936=i;tower936()},false,i===n?'on':'');b.setAttribute('aria-pressed',String(i===n));floors.append(b)}section.append(floors);
@@ -669,16 +669,16 @@
     section.append(button('장비 보급소',()=>showFeatures('gear68')));sc.append(section);restore('tower70',sc);
   }
   function raid936(){
-    const {fixed,sc}=frame('raid71','보스 레이드');challengeTabs936('raid71',fixed);
+    const {fixed,sc}=frame('raid71','보스 레이드');fixed.classList.add('challengeFixed936');challengeTabs936('raid71',fixed);
     const l=ledger71(),d=RAID71.find(x=>x.id===raidPick936)||RAID71.find(raidOpen71)||RAID71[0];raidPick936=d.id;
     const idx=RAID71.indexOf(d),r=l.records[d.id],pct=Math.floor(r.best*100/d.hp),allowed=canRaid71(d.id)&&!saveBlocked96;
     const section=el('div','challengePage936'),record=el('div','challengeLine936');
-    record.append(el('strong','','오늘 반복 보상 '+l.used+' / '+RAID71_DAILY),button('안내',()=>alert('무료 입장 · 100초 · 10% 이상 피해 시 반복 보상\n25/50/75/100% 최초 기록 보상\n도전 횟수 무제한 · 포기 시 보상 없음\n자정(KST) 반복 보상 초기화')));section.append(record);
+    record.append(el('strong','','오늘 반복 보상 '+l.used+' / '+RAID71_DAILY),button('안내',()=>alert('무료 입장 · 100초 · 10% 이상 피해 시 반복 보상\n25/50/75/100% 최초 기록 보상\n도전 횟수 무제한 · 포기 시 보상 없음\n자정(KST) 반복 보상 초기화')));fixed.append(record);
     const art=challengeArt936('menus095/tower.webp','enemies/'+(15+Math.abs(d.mon)%5)+'.webp',d.name),chip=rewardChip936('최초 보상 최대',d.bonus*5);
     chip.append(el('small','','반복 최대 '+number51(Math.floor(d.daily*1.5))+' / 회'));art.append(chip);
-    const label=el('div','challengeTitle936');label.append(el('strong','',d.name),el('small','',raidOpen71(d)?'도전 가능':'챕터 '+d.gate+' 클리어 후 해금'));art.append(label);section.append(art);
+    const label=el('div','challengeTitle936');label.append(el('strong','',d.name),el('small','',raidOpen71(d)?'도전 가능':'챕터 '+d.gate+' 클리어 후 해금'));art.append(label);fixed.append(art);
     const nav=el('div','challengeActions936'),select=id=>{raidPick936=id;pref936('raid',id);raid936()};
-    nav.append(button('‹ 이전',()=>select(RAID71[idx-1].id),idx===0),button(allowed?'레이드 도전':'잠금',()=>{if(canRaid71(d.id)&&!saveBlocked96)enterRaid71(d.id)},!allowed,'rwGold'),button('다음 ›',()=>select(RAID71[idx+1].id),idx===RAID71.length-1));section.append(nav);
+    nav.append(button('‹ 이전',()=>select(RAID71[idx-1].id),idx===0),button(allowed?'레이드 도전':'잠금',()=>{if(canRaid71(d.id)&&!saveBlocked96)enterRaid71(d.id)},!allowed,'rwGold'),button('다음 ›',()=>select(RAID71[idx+1].id),idx===RAID71.length-1));fixed.append(nav);
     const metrics=el('div','challengeMetrics936');detailText936(metrics,'보스 HP',number51(d.hp));detailText936(metrics,'최고 피해',pct+'%');section.append(metrics);
     const progress=el('div','raidProgress936'),bar=el('div','rwProgress'),fill=el('i');fill.style.width=Math.min(100,Math.max(0,pct))+'%';bar.append(fill);progress.append(bar,el('small','','기록 보상 '+r.claimed.length+'/4 · 25% / 50% / 75% / 100%'));section.append(progress);
     const list=el('div','raidGrid936');for(const x of RAID71){const b=button('',()=>select(x.id),false,'raidTile936'+(x.id===d.id?' on':''));b.setAttribute('aria-pressed',String(x.id===d.id));b.append(img('assets/enemies/'+(15+Math.abs(x.mon)%5)+'.webp','',''),el('strong','',x.name),el('small','',raidOpen71(x)?'도전 가능':'잠금'));list.append(b)}section.append(list);
@@ -691,12 +691,14 @@
     if(k==='uxquests125')k=rewardLast936;
     if(rewardCats936.some(r=>r[0]===k)){
       rewardLast936=k;pref936('reward',k);markGroup936(2);
-      return k==='box11'?safe936(boxes936,()=>before936(k)):safe936(()=>detail(k),()=>before936(k));
+      const fallback={mission34:oldMission,tutorial69:oldTutorial,economy72:oldEconomy,unlock36:oldUnlock}[k]||(()=>originalShow(k));
+      return safe936(k==='box11'?boxes936:()=>detail(k),fallback);
     }
     if(k==='tower70'||k==='raid71'){challengeLast936=k;pref936('challenge',k);markGroup936(3);return safe936(k==='tower70'?tower936:raid936,k==='tower70'?oldTower936:oldRaid936)}
     return before936(k);
   };
   menu70=()=>showFeatures('tower70');menu71=()=>showFeatures('raid71');
+  missionMenu34=()=>showFeatures('mission34');menu69=()=>showFeatures('tutorial69');menu72=()=>showFeatures('economy72');rewardMenu36=()=>showFeatures('unlock36');
   for(const [id,key] of [['navMission34','mission34'],['navTutorial69','tutorial69'],['navEconomy72','economy72'],['navEarly25','early25'],['navTasks10','tasks10'],['navBeginner30','beginner30'],['navDaily26','daily26'],['navBox11','box11'],['navTower70','tower70'],['navRaid71','raid71'],['navEnding77','ending77'],['navPatrol','patrol']]){const b=$(id);if(b)b.onclick=()=>showFeatures(key)}
   if(typeof tabs86!=='undefined'&&tabs86[2])tabs86[2].onclick=()=>showFeatures(rewardLast936);
   const css936=el('style');css936.id='lastwall936';css936.textContent=
@@ -721,6 +723,7 @@
   '#featureBody .raidProgress936{display:grid;gap:4px}#featureBody .raidProgress936 small{font-size:11px;text-align:center}#featureBody .challengeHistory936{border:1px solid #50616a;border-radius:6px;padding:5px 7px;font-size:12px}'+
   '@media(max-height:650px){#featureBody .rewardTile936{min-height:32px;flex-direction:row;font-size:10px}#featureBody .rewardTile936 img{width:17px;height:17px}#featureBody .challengeArt936{min-height:130px}#featureBody .challengeActions936 button{min-height:36px}#featureBody .rewardHead936{min-height:44px}}'+
   '@media(max-width:360px){#featureBody>.rewardNav936{grid-template-columns:repeat(4,minmax(0,1fr))}#featureBody .rewardTile936{font-size:10px}#featureBody .boxGrid936{grid-template-columns:repeat(2,minmax(0,1fr))}}';
+  css936.textContent+=' #lobby #featureBody>.challengeFixed936{max-height:none;overflow:visible;flex:none}#featureBody .challengeFixed936 .challengeArt936{height:clamp(132px,25dvh,248px);min-height:0}#featureBody>.rewardNav936{max-height:none;overflow:visible} @media(max-height:650px){#featureBody .challengeFixed936 .challengeArt936{height:clamp(82px,20dvh,140px)}#featureBody .challengeFixed936{gap:3px}} @media(max-height:430px){#featureBody .challengeFixed936 .challengeArt936{height:65px}#featureBody .challengeTitle936 strong{font-size:15px}#featureBody .challengeReward936{padding:3px}#featureBody .challengeFixed936 .ux125tabs button{min-height:26px}#featureBody .rewardTile936{min-height:26px}#featureBody .rewardTile936 img{display:none}}';
   document.head.append(css936);
 
   for(const title of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))title.textContent='v0.93.6 UX';
