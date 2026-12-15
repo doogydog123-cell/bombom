@@ -1,10 +1,20 @@
 const gate=document.getElementById('lastwallCloudGate'), msg=document.getElementById('lastwallCloudMessage'), login=document.getElementById('lastwallCloudLogin'), reload=document.getElementById('lastwallCloudReload');
 const status=document.getElementById('lastwallCloudStatus');
+// Identify the deployed package separately from the actually initialized UX.
+const build='0.93.7',diagnostic={build,phase:'auth-loading',ui:null};
+window.__LASTWALL_BUILD__=diagnostic;
+document.title='최후의 방벽 | THE LAST WALL · v'+build;
+const gateBuild=document.createElement('p');gateBuild.id='lastwallBuildGate';gateBuild.textContent='빌드 v'+build+' · 로그인 후 게임 초기화';
+gate.querySelector('h2')?.after(gateBuild);
+for(const e of document.querySelectorAll('#battle > .foot,#lobby > .foot')){
+ if(e.textContent.includes('가설 또는 프로토타입 설정입니다. 로컬 저장만 사용합니다.'))e.textContent=e.textContent.replace('원본과 동일한 스폰 데이터, 능력치 원값 및 배율을 사용하되 실제 런타임 공식·좌표·경제/AI는 가설 또는 프로토타입 설정입니다. 로컬 저장만 사용합니다.','Google 계정 저장 상태는 동기화 안내에서 확인할 수 있습니다.');
+ if(e.textContent.includes('일부 판정은 임시 구현'))e.textContent='메인 챕터 · 극한 도전 · 상점 · 영웅 보급 · 순찰';
+}
 const cfg={apiKey:'AIzaSyCZt_8RUuoGWoZ0oB7wXxGAZIb5M5N_aKw',authDomain:'bombom-games.firebaseapp.com',projectId:'bombom-games',storageBucket:'bombom-games.firebasestorage.app',messagingSenderId:'906260317001',appId:'1:906260317001:web:e289435785ec4ec0c55098'};
 const sdk='https://www.gstatic.com/firebasejs/11.10.0/';
 const limit=900000;
 function valid(raw){try{const a=JSON.parse(raw);return a?.version===3&&a.bag&&a.cleared&&a.attempted&&Array.isArray(a.unlocked)&&Number.isInteger(a.level)&&Number.isFinite(a.exp)&&Number.isFinite(a.updated)&&Object.values(a.bag).every(n=>Number.isSafeInteger(n)&&n>=0)&&new TextEncoder().encode(raw).length<limit}catch{return false}}
-function fail(t){msg.textContent=t;gate.hidden=false;reload.hidden=false;login.hidden=true;document.body.classList.add('lastwall-cloud-locked')}
+function fail(t){diagnostic.phase='error';msg.textContent=t;gate.hidden=false;reload.hidden=false;login.hidden=true;document.body.classList.add('lastwall-cloud-locked')}
 function read(k){return localStorage.getItem(k)}
 function put(k,v){localStorage.setItem(k,v);if(read(k)!==v)throw Error('기기 저장 확인 실패')}
 reload.onclick=()=>location.reload();
@@ -32,7 +42,7 @@ try{
    finally{writing=false}
  }
  async function start(user){
-   uid=user.uid; key='wasteland03:'+uid;meta=key+'.cloudRevision';ref=f.doc(db,'users',uid,'saves','thelastwall');
+   diagnostic.phase='save-loading';uid=user.uid; key='wasteland03:'+uid;meta=key+'.cloudRevision';ref=f.doc(db,'users',uid,'saves','thelastwall');
    const snap=await f.getDocFromServer(ref),d=snap.exists()?snap.data():null;
    if(auth.currentUser?.uid!==uid)throw Error('계정이 변경되었습니다');
    if(d&&(!valid(d.raw)||!Number.isSafeInteger(d.revision)||d.revision<1||d.schema!==1))throw Error('클라우드 기록을 확인할 수 없습니다. 기존 기록을 보호합니다.');
@@ -73,16 +83,24 @@ try{
      refreshHelp();
    }
    // Optional UX enhancement: keep the existing game bootable if the UI module cannot load.
-   try{await import('./ui-ux125.js?v=0937')}catch(e){console.warn('Lastwall UX unavailable; using existing interface',e)}
+   diagnostic.phase='ui-loading';
+   try{
+     await import('./ui-ux125.js?v=0937');
+     if(document.querySelector('#lobby h1 small')?.textContent!=='v0.93.7 UX')throw Error('UI version marker missing');
+     diagnostic.ui='0.93.7';
+   }catch(e){
+     diagnostic.ui='fallback';console.warn('Lastwall UX unavailable; using existing interface',e);
+     for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent='v0.93.7 · UI 로딩 실패';
+   }
    if(blocked||auth.currentUser?.uid!==uid)throw Error('계정이 변경되었습니다');
    started=true;const original=saveAccount;saveAccount=function(){const r=original.apply(this,arguments);if(r!==false)label('기기 저장 완료 · 구글 동기화 대기');return r};
    if(saveAccount()===false)throw Error('기기 저장 실패');
-   gate.hidden=true;document.body.classList.remove('lastwall-cloud-locked');status.hidden=false;label('구글 계정 연결 완료');
+   diagnostic.phase=diagnostic.ui==='fallback'?'ready-fallback':'ready';gate.hidden=true;document.body.classList.remove('lastwall-cloud-locked');status.hidden=false;label('구글 계정 연결 완료');
    setInterval(()=>{void sync()},8000);document.addEventListener('visibilitychange',()=>{if(document.hidden)void sync()});void sync();
  }
  a.onAuthStateChanged(auth,user=>{
    if(uid&&user?.uid!==uid){blocked=true;fail('로그인 계정이 변경되었습니다. 새로고침해 주세요.');return}
-   if(!user){msg.textContent='봄봄게임즈 Google 계정으로 로그인해 주세요.';login.hidden=false;return}
+   if(!user){diagnostic.phase='login-required';msg.textContent='봄봄게임즈 Google 계정으로 로그인해 주세요.';login.hidden=false;return}
    if(starting||started)return;starting=true;msg.textContent='구글 저장 기록 확인 중…';login.hidden=true;start(user).catch(e=>{blocked=true;fail('게임 시작 실패: '+e.message)});
  },e=>fail('인증 실패: '+e.message));
 }catch(e){fail('Google 연결 실패: '+e.message)}
