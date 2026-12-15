@@ -1,4 +1,4 @@
-const BUILD_VERSION931='0.9.86';
+const BUILD_VERSION931='1.0.0';
 const $=id=>document.getElementById(id),gl=$('gl').getContext('webgl2',{alpha:false,antialias:true}),c=$('overlay'),ctx=c.getContext('2d');// CPU renderer for environments without WebGL2. Uses source meshes, textures and sampled bones.
 const fallback=!gl,soft=fallback?$('gl').getContext('2d'):null,cpuCache=new Map();let textureRevision=0;
 function softTexture(src){let t={w:1,h:1,px:new Uint8ClampedArray([255,255,255,255])};if(src){let im=new Image();im.onload=()=>{let cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;let g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);t.w=im.width;t.h=im.height;t.px=g.getImageData(0,0,im.width,im.height).data;textureRevision++;cpuCache.clear()};im.src=src}return t}
