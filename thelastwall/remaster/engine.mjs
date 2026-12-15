@@ -9,25 +9,50 @@ const assetURL=id=>new URL('./assets/'+id+'.glb',import.meta.url).href;
 const living=(id)=>id==='survivor'||id==='hero-lis';
 import {clipFor,motionKey,oneShot} from './animation.mjs?v=0941';
 // Shared, rigid armor modules attached to the original animated bones.
-const armorStyles={light:[0x626b52,0x303d36],heavy:[0x56616a,0x26323b]};
+const armorStyles={light:[0x626e52,0x303d36,0x9a997f],heavy:[0x64727c,0x29343b,0xa6b0ad]};
 const armorSlots=[
- ['Head','helmet',[.30,.19,.30],[0,.10,0]],
- ['Torso','vest',[.37,.20,.24],[0,.07,0]],
- ['UpperArmL','shoulder',[.16,.15,.17],[0,.04,0]],
- ['UpperArmR','shoulder',[.16,.15,.17],[0,.04,0]],
- ['LowerLegL','shin',[.14,.20,.15],[0,.12,0]],
- ['LowerLegR','shin',[.14,.20,.15],[0,.12,0]]
+ ['Head','helmet',[0,.10,0]],
+ ['Torso','vest',[0,.07,0]],
+ ['UpperArmL','shoulder',[0,.04,0]],
+ ['UpperArmR','shoulder',[0,.04,0]],
+ ['LowerLegL','shin',[0,.12,0]],
+ ['LowerLegR','shin',[0,.12,0]]
 ];
 function previousLoop(item,chosen,s){return item.action&&item.clip===chosen&&!oneShot(s,chosen)&&item.action.isRunning()}
+// Low-poly layered armor with reusable meshes, not a single primitive per slot.
+function armorTemplate(style,slot,cache){
+ const key=style+':'+slot;if(cache.has(key))return cache.get(key);
+ const heavy=style==='heavy',colors=armorStyles[style],group=new THREE.Group();
+ const mats=colors.map((color,i)=>new THREE.MeshStandardMaterial({color,roughness:i===2?.55:.86,metalness:heavy&&i!==1?.22:.02}));
+ const add=(geo,c,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mats[c]);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);group.add(m);return m};
+ const plate=(w,h,d,c,x,y,z)=>{const shape=new THREE.Shape(),b=Math.min(w,h)*.16;shape.moveTo(-w/2+b,-h/2);shape.lineTo(w/2-b,-h/2);shape.lineTo(w/2,-h/2+b);shape.lineTo(w/2,h/2-b);shape.lineTo(w/2-b,h/2);shape.lineTo(-w/2+b,h/2);shape.lineTo(-w/2,h/2-b);shape.lineTo(-w/2,-h/2+b);shape.closePath();const geo=new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false,steps:1});geo.translate(0,0,-d/2);return add(geo,c,x,y,z)};
+ if(slot==='helmet'){
+  const shell=add(new THREE.SphereGeometry(heavy?.175:.158,10,6,0,Math.PI*2,0,Math.PI*.59),0,0,.015,0);shell.scale.set(1,.84,1.08);
+  add(new THREE.BoxGeometry(.25,.035,.055),1,0,-.045,.135);
+  if(heavy){for(const x of [-.14,.14])plate(.055,.12,.07,0,x,-.025,0);plate(.16,.05,.025,2,0,.015,.16)}
+ }else if(slot==='vest'){
+  const w=heavy?.39:.35;plate(w,.24,.25,1,0,0,0);
+  for(const z of [-.137,.137]){plate(w*.87,.19,.035,0,0,.015,z);for(const x of [-.10,0,.10])plate(.075,.062,.03,heavy?2:0,x,-.056,z*1.12)}
+  for(const x of [-.13,.13])add(new THREE.BoxGeometry(.048,.25,.27),1,x,0,0);
+ }else if(slot==='shoulder'){
+  const shell=add(new THREE.SphereGeometry(heavy?.112:.092,8,5,0,Math.PI*2,0,Math.PI*.72),0,0,.02,0);shell.scale.set(1,.78,1);
+  add(new THREE.BoxGeometry(.17,.045,.14),1,0,-.035,0);
+  if(heavy)plate(.14,.085,.035,2,0,.015,.093);
+ }else{
+  const band=add(new THREE.CylinderGeometry(heavy?.088:.074,heavy?.071:.06,.20,8),1,0,0,0);
+  for(const z of [-.062,.062])plate(heavy?.13:.105,.17,.035,0,0,0,z);
+  if(heavy)plate(.095,.055,.035,2,0,.065,.082);
+ }
+ cache.set(key,group);return group;
+}
 function buildArmor(model,cache){
  const nodes=new Map();model.traverse(o=>{if(o.isBone)nodes.set(o.name.replace(/[^a-z0-9]/gi,''),o)});
  const modules=[];
- for(const [bone,slot,size,pos] of armorSlots){
+ for(const [bone,slot,pos] of armorSlots){
   const joint=nodes.get(bone);if(!joint)continue;
-  for(const [style,colors] of Object.entries(armorStyles)){
-   const key=style+slot;let part=cache.get(key);
-   if(!part){const dimensions=size.map(v=>v*(style==='heavy'?1.12:1));part={geometry:slot==='helmet'?new THREE.SphereGeometry(dimensions[0]/2,8,5,0,Math.PI*2,0,Math.PI*.65):new THREE.BoxGeometry(...dimensions),material:new THREE.MeshStandardMaterial({color:colors[slot==='vest'?0:1],roughness:.85})};cache.set(key,part)}
-   const mesh=new THREE.Mesh(part.geometry,part.material);mesh.name='armor_'+style+'_'+bone;mesh.position.set(...pos);mesh.visible=false;joint.add(mesh);modules.push({style,mesh});
+  for(const style of Object.keys(armorStyles)){
+   const mesh=armorTemplate(style,slot,cache).clone(true);
+   mesh.name='armor_'+style+'_'+bone;mesh.position.set(...pos);mesh.visible=false;joint.add(mesh);modules.push({style,slot,bone,mesh});
   }
  }
  return modules;
@@ -91,12 +116,17 @@ export class BattleRenderer {
    const objects=new Map();model.traverse(o=>{if(weapons.includes(o.name))objects.set(o.name,o)});
    const scale=s.model==='brute'?1.2:1;model.scale.multiplyScalar(scale);
    const armorModules=living(s.model)?buildArmor(model,this.armorCache):[];
+   if(living(s.model)&&(objects.size!==weapons.length||armorModules.length!==12))throw Error(s.model+': equipment rig incomplete');
    item={root,model,mixer,clips,objects,armorModules,armor:null,kind:s.model,action:null,clip:null,life:null,weapon:null,acc:0};
   }
   item.root.visible=true;item.life=null;item.weapon=null;item.armor=null;item.clip=null;item.key=null;item.action=null;item.acc=0;item.event=null;item.kick=0;item.fade=null;item.model.position.z=0;item.mixer.stopAllAction();this.live.set(s.id,item);return item;
  }
  release(id,item){this.live.delete(id);item.root.visible=false;item.mixer.stopAllAction();const cache=this.pool.get(item.kind)||[];cache.push(item);this.pool.set(item.kind,cache)}
  clear(){for(const [id,item] of this.live)this.release(id,item);this.effectLife=0;this.effects.visible=false;this.fxTime=0;this.shake=0;this.flash.visible=false;this.impact.visible=false;this.focus.set(0,0,0);this.warningRing.visible=false;this.slashTime=0;this.blastTime=0;this.slash.visible=false;this.blast.visible=false;for(const p of this.particles)p.t=0;this.sparks.geometry.setDrawRange(0,0)}
+ equipmentReport(){
+  const item=this.live.get('hero');if(!item)return null;
+  return {hero:item.kind,weapon:item.weapon,weaponCount:item.objects.size,visibleWeapons:[...item.objects].filter(([,o])=>o.visible).map(([name])=>name),armor:item.armor,slots:item.armorModules.filter(p=>p.mesh.visible).map(p=>p.bone),clip:item.clip};
+ }
  setMotion(item,s){
   const newLife=item.life!==s.life;const weapon=living(s.model)?(s.weapon||'Rifle'):null;
   if(item.weapon!==weapon||newLife){for(const [name,obj] of item.objects)obj.visible=name===weapon;item.weapon=weapon}
