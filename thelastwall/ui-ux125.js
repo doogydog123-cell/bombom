@@ -1,4 +1,4 @@
-// v0.93.4: illustrated UX, existing game actions and account schema retained.
+// v0.93.5: illustrated UX, existing game actions and account schema retained.
 (function installLastwallUX(){
   'use strict';
   const root=$('featureBody'), viewEl=$('featureView'), home=$('homeView');
@@ -61,9 +61,9 @@
   function remember(){const sc=root.querySelector('.ux125scroll');if(active&&sc)positions.set(active,sc.scrollTop)}
   featureHeader9=function(k,t){remember();active='';viewEl.classList.remove('ux125');return originalHeader(k,t)};
   function frame(k,title){
-    remember();originalHeader(k,title);active=k;viewEl.classList.add('ux125');
+    saveScroll933();remember();originalHeader(k,title);active=k;viewEl.classList.add('ux125');
     const tabs=el('div','ux125tabs');
-    for(const [key,label] of [['gear','장비'],['heroes','영웅'],['uxquests125','임무·보상']])tabs.append(button(label,()=>showFeatures(key),false,key===k?'on':''));
+    for(const [key,label] of [['gear','장비'],['heroes','영웅'],['uxquests125','보상']]){const on=key===k||(key==='uxquests125'&&rewardDetails.has(k));const b=button(label,()=>showFeatures(key),false,on?'on':'');b.setAttribute('aria-pressed',String(on));tabs.append(b)}
     root.append(tabs);
     const fixed=el('div','ux125fixed'),sc=el('div','ux125scroll');sc.tabIndex=0;sc.setAttribute('aria-label','목록 스크롤 영역');root.append(fixed,sc);
     return {fixed,sc};
@@ -134,6 +134,15 @@
       fixed.append(head);
       const actions=el('div','ux125actions');actions.append(button('능력치 상세',()=>alert(h.name+'\n'+(attrs8(q)||'능력치 없음'))),button('각성 관리',()=>showFeatures('awake17'),!heroOpen8()),button('영웅 보급',()=>showFeatures('shop'),!heroOpen8()));fixed.append(actions);
     }
+    if(heroOpen8()){
+      const free=freeHeroTickets91(),gift=!account.early25.hero,bar=el('div','ux125actions');
+      if(gift)bar.append(button('첫 보급권 받기',()=>act(()=>heroGift25(),heroes),saveBlocked96));
+      if(free>0)bar.append(button('무료권 '+Math.min(30,free)+'회 사용',()=>{
+        if(!inLobby9()||saveBlocked96)return;
+        if(confirm('무료 영웅 보급권 '+Math.min(30,freeHeroTickets91())+'회를 사용할까요?'))takeRewards(()=>freeHeroDraw91(),heroes)
+      },saveBlocked96));
+      if(bar.children.length)fixed.append(bar);
+    }
     const tabs=el('div','ux125tabs');for(const [v,t] of [['all','전체'],['owned','보유'],['ready','강화 가능']])tabs.append(button(t,()=>{filter=v;sc.scrollTop=0;heroes()},false,filter===v?'on':''));fixed.append(tabs);
     const list=all.filter(x=>filter==='all'||(filter==='owned'?owned(x):ready(x))).sort((a,b)=>Number(b.id===account.deployedHero)-Number(a.id===account.deployedHero)||Number(ready(b))-Number(ready(a))||Number(owned(b))-Number(owned(a)));
     const grid=el('div','ux125grid');for(const x of list){
@@ -147,10 +156,16 @@
   const rewardCss=el('style');rewardCss.textContent=
   '.ux125 .rwHero{flex:none;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:9px 12px;min-height:65px;border:1px solid #a78a58;border-radius:9px;background:linear-gradient(90deg,#17242ef5,#17242e55),url("assets/menus095/reward.webp") center/cover;color:#ffe1ac}.rwHero strong{font-size:18px}.rwHero small{display:block;font-size:11px;color:#ddd0b9}.rwCount{text-align:center;font-size:23px;font-weight:800;min-width:54px}.rwCount small{font-size:10px;font-weight:400}.ux125 .rwCard{display:grid;grid-template-columns:76px minmax(0,1fr);gap:7px;padding:7px;margin-bottom:6px;border:1px solid #5b6970;border-radius:9px;background:#20313b;overflow:hidden}.ux125 .rwCard.ready{border-color:#c4a069;background:#303a37}.rwArt{width:76px;height:78px;object-fit:cover;border-radius:5px;align-self:center}.rwInfo{min-width:0;display:grid;gap:4px;align-content:center}.rwInfo strong{font-size:13px;color:#ffe0aa;overflow-wrap:anywhere}.rwInfo small{font-size:11px;color:#c1cbd1;line-height:1.3;overflow-wrap:anywhere}.rwStatus{font-size:10px;color:#a9b8be}.ready .rwStatus{color:#b6e9a4}.ux125 .rwButtons{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.ux125 .rwButtons button,.ux125 .rwAll{min-height:38px;font-size:12px;white-space:normal;padding:5px}.ux125 .rwGold{background:linear-gradient(#ead098,#b78b4b);color:#241d14;border-color:#e2be7e;font-weight:800}.ux125 .rwGold:disabled{opacity:.45}.rwLoot{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap}.rwItem{display:flex;align-items:center;gap:3px;padding:3px 5px;border:1px solid #66736d;border-radius:5px;background:#152630;font-size:10px;color:#f4e6c5;min-width:0;max-width:100%}.rwItem img{width:26px;height:26px;object-fit:contain}.rwItem span{overflow-wrap:anywhere}.rwProgress{height:7px;border-radius:5px;background:#111e27;overflow:hidden}.rwProgress i{display:block;height:100%;background:#c6a361}.rwBack{min-height:32px;font-size:11px}.rwModal{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#07121bce;padding:16px}.rwModalBox{width:min(420px,100%);max-height:85dvh;display:flex;flex-direction:column;gap:9px;background:#23333d;border:2px solid #c2a06c;border-radius:13px;padding:15px;color:#fff;box-shadow:0 10px 30px #0009}.rwModalBox>strong{font-size:21px;color:#ffe1a7;text-align:center}.rwModalLoot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow-y:auto;min-height:0;overscroll-behavior:contain}.rwModalLoot .rwItem{flex-direction:column;text-align:center;min-height:75px;padding:6px}.rwModalLoot img{width:38px;height:38px}.rwModalBox button{min-height:40px}.rwDoneToggle{width:100%;min-height:34px;font-size:12px}.rwEmpty{text-align:center;color:#b2c3ca;padding:15px;font-size:12px}@media(max-width:380px){.ux125 .rwCard{grid-template-columns:60px minmax(0,1fr)}.rwArt{width:60px;height:65px}}';
   document.head.append(rewardCss);
-  const rwArt={mission34:'command',tutorial69:'shop',economy72:'command',unlock36:'reward',tasks10:'tower',beginner30:'reward',daily26:'command',patrol:'tower'};
-  const rwNames={mission34:'메인 임무',tutorial69:'신규 생존자 성장 지원',economy72:'생존자 의뢰 · 업적',unlock36:'콘텐츠 해금 보상',tasks10:'챕터 생존 보상',beginner30:'7일 이벤트',daily26:'일일 미션',patrol:'순찰'};
+  const rwArt={mission34:'command',tutorial69:'shop',economy72:'command',unlock36:'reward',tasks10:'tower',beginner30:'reward',daily26:'command',patrol:'tower',early25:'shop',ending77:'tower',box11:'reward'};
+  const rwNames={mission34:'메인 임무',tutorial69:'신규 생존자 성장 지원',economy72:'생존자 의뢰 · 업적',unlock36:'콘텐츠 해금 보상',tasks10:'챕터 생존 보상',beginner30:'7일 이벤트',daily26:'일일 미션',patrol:'순찰',early25:'출석 · 무료 보상',ending77:'최종 도전 보상',box11:'보상 상자'};
+  function rewardArt935(id){
+    const resource={10001:'money',10002:'diamond',10003:'energy',10004:'growth'}[id];
+    if(resource)return 'assets/'+resource+'.webp';
+    const slot=({1:16,2:19,3:14,4:12,5:13,6:15})[SOURCE6.equip[id]?.type];
+    return slot!==undefined?'assets/icons094/'+String(slot).padStart(2,'0')+'.webp':null;
+  }
   function rewardIcon(id,n){
-    const item=el('div','rwItem'),path=typeof itemArt==='function'?itemArt(+id):null;
+    const item=el('div','rwItem'),path=rewardArt935(+id);
     if(path){const picture=img(path,'',nameItem(+id));picture.loading='lazy';picture.onerror=()=>picture.remove();item.append(picture)}
     item.append(el('span','',nameItem(+id)+' ×'+number51(n)));return item;
   }
@@ -189,9 +204,24 @@
     patrolTick9();const loot=patrolPreview9();
     return [{title:'누적 순찰 보상',p:Math.floor(account.patrol9.elapsed/60000),g:SOURCE9.afk.MaxMinutes,ready:loot.length>0,loot,claim:()=>claimPatrol9(),desc:'최대 클리어 챕터 '+patrolChapter9()}];
   }
+  function earlyRows935(){
+    const e=account.early25,signIndex=(e.signIndex||0)%SOURCE25.sign.length;
+    const rows=[
+      {title:'무료 상점 선물',done:!!e.free,ready:unlocked6(4)&&!e.free,desc:unlocked6(4)?'1회 한정':'챕터 1 클리어 후 해금',loot:SOURCE25.free,claim:()=>freeShop25()},
+      {title:'출석 · '+(signReady25()?signIndex+1:Math.max(1,e.signIndex||1))+'일차',done:!signReady25()&&unlocked6(4),ready:signReady25(),desc:'하루 1회',loot:SOURCE25.sign[signIndex],claim:()=>sign25()}
+    ];
+    if(heroOpen8()&&!e.hero)rows.push({title:'첫 영웅 보급 선물',ready:true,loot:SOURCE25.heroGift,claim:()=>heroGift25()});
+    for(const q of SOURCE25.event.filter(q=>q.type===179&&playable.has(q.params[0])))rows.push({title:'챕터 '+q.params[0]+' 돌파',done:!!e.event[q.id],ready:eventReady25(q),desc:'28일 성장 이벤트',loot:q.reward,claim:()=>claimEvent25(q.id)});
+    return rows;
+  }
+  function claimEarly935(){for(const r of earlyRows935())if(r.ready)r.claim()}
+  function endingRows935(){
+    return goals77().map(g=>({title:g.name,p:g.value,g:g.max,done:!!account.ending77.claims[g.id],ready:ready77(g.id),desc:g.desc,loot:[[10002,END_REWARDS77[g.id]]],claim:()=>claim77(g.id)}));
+  }
   function questRows(){
     const m=nextMission34();sync69();
     return [
+      {k:'early25',n:earlyRows935().filter(r=>r.ready).length,desc:'출석 · 무료 선물 · 챕터 돌파',claim:claimEarly935},
       {k:'mission34',n:readyMission34(m)?1:0,desc:m?.name||'모든 메인 임무 완료',claim:()=>claimMissions34(),loot:m?.reward},
       {k:'tutorial69',n:readyCount69(),desc:'수령 완료 '+count69()+' / '+TUTORIAL69.length,claim:()=>claimAll69()},
       {k:'economy72',n:open72()?readyTotal72():0,desc:open72()?'일일 · 주간 · 영구 업적':'챕터 2 클리어 후 해금',claim:()=>{if(open72())claimAll72()}},
@@ -199,7 +229,9 @@
       {k:'tasks10',n:SOURCE10.tasks.filter(taskReady10).length,desc:'전투 단계 클리어 보상',claim:()=>claimAll25()},
       {k:'beginner30',n:eventRows931().filter(r=>r.ready).length,desc:beginnerOpen30()?'계정 생성 '+age30()+'일차':age30()>7?'이벤트 기간 종료':'챕터 5 첫 도전 후 해금',claim:()=>claimBeginnerAll30()},
       {k:'daily26',n:dailyRows931().filter(r=>r.ready).length,desc:'활약도 '+daily26().points+' / '+SOURCE26.active.Limit,claim:claimDaily931},
-      {k:'patrol',n:patrolRows931().filter(r=>r.ready).length,desc:patrolOpen9()?'누적 '+Math.floor(account.patrol9.elapsed/60000)+'분':'순찰 해금 후 이용 가능',claim:()=>claimPatrol9(),loot:patrolOpen9()?patrolPreview9():[]}
+      {k:'patrol',n:patrolRows931().filter(r=>r.ready).length,desc:patrolOpen9()?'누적 '+Math.floor(account.patrol9.elapsed/60000)+'분':'순찰 해금 후 이용 가능',claim:()=>claimPatrol9(),loot:patrolOpen9()?patrolPreview9():[]},
+      {k:'ending77',n:countReady77(),desc:'챕터 '+count77()+' / 15 · 최종 도전',claim:()=>claimAll77()},
+      {k:'box11',n:null,desc:'보유 상자는 직접 개봉'}
     ];
   }
   function rewardHead(fixed,title,subtitle,n,claim,render){
@@ -208,10 +240,10 @@
   }
   function quests(){
     const {fixed,sc}=frame('uxquests125','보상 센터'),rows=questRows(),n=rows.reduce((a,r)=>a+(r.n||0),0);
-    rewardHead(fixed,'보상 센터','8개 보상 종류 · 현재 수령 가능 기준',n,()=>{for(const r of questRows())if(r.n>0&&r.claim)r.claim()},quests);
+    rewardHead(fixed,'보상 센터','출석부터 최종 도전까지 · 상자는 별도 개봉',n,()=>{for(const r of questRows())if(r.n>0&&r.claim)r.claim()},quests);
     const filters=el('div','ux125tabs');
-    for(const [v,t] of [['all','전체'],['ready','수령 가능'],['other','대기 중']])filters.append(button(t,()=>{rewardFilter=v;sc.scrollTop=0;quests()},false,v===rewardFilter?'on':''));fixed.append(filters);
-    const list=rows.filter(r=>rewardFilter==='all'||(rewardFilter==='ready'?r.n>0:r.n===0)).sort((a,b)=>Number(b.n>0)-Number(a.n>0));
+    for(const [v,t] of [['all','전체'],['ready','수령 가능'],['other','대기 · 상자']])filters.append(button(t,()=>{rewardFilter=v;sc.scrollTop=0;quests()},false,v===rewardFilter?'on':''));fixed.append(filters);
+    const list=rows.filter(r=>rewardFilter==='all'||(rewardFilter==='ready'?r.n>0:!(r.n>0)));
     for(const r of list){
       const row=el('div','rwCard'+(r.n>0?' ready':'')),info=el('div','rwInfo'),actions=el('div','rwButtons');
       const art=img('assets/menus095/'+rwArt[r.k]+'.webp','rwArt');art.loading='lazy';
@@ -234,6 +266,8 @@
       if(p==='achievement')return ACH72.map(q=>({title:q.title,p:q.value(),g:q.goal,done:!!e.ach[q.id],ready:ready72(p,q.id),loot:[[10002,q.reward]],claim:()=>claim72(p,q.id)}));
       return (p==='daily'?[...DAILY72,task72('daily','bonus')]:WEEK72).map(q=>({title:q[1],p:taskProgress72(p,q[0]),g:q[2],done:!!e[p].claims[q[0]],ready:ready72(p,q[0]),desc:unlockedTask72(q[0])?'':'콘텐츠 잠금',loot:[[10002,q[3]]],claim:()=>claim72(p,q[0]),go:unlockedTask72(q[0])?({main:()=>{view('home');renderHome()},tower:()=>menu70(),raid:()=>menu71()})[q[0]]:null}))
     }
+    if(k==='early25')return earlyRows935();
+    if(k==='ending77')return endingRows935();
     if(k==='daily26')return dailyRows931();
     if(k==='beginner30')return eventRows931();
     if(k==='patrol')return patrolRows931();
@@ -245,18 +279,21 @@
     if(k==='beginner30'){logDay30();saveAccount()}
     const render=()=>detail(k),{fixed,sc}=frame(k,rwNames[k]),rows=detailRows(k),group=questRows().find(r=>r.k===k),n=rows.filter(r=>r.ready).length;
     fixed.append(button('‹ 보상 센터',()=>quests(),false,'rwBack'));
+    sc.classList.add('rwDetail935');
     rewardHead(fixed,rwNames[k],k==='economy72'?(rewardPeriod==='daily'?'매일 00:00 KST 초기화':rewardPeriod==='weekly'?'월요일 00:00 KST 초기화':'영구 업적'):group.desc,n,()=>{if(k==='economy72'){for(const r of detailRows(k))if(r.ready)r.claim()}else group.claim()},render);
     if(k==='economy72'){const tabs=el('div','ux125tabs');for(const [v,t] of [['daily','일일'],['weekly','주간'],['achievement','업적']])tabs.append(button(t,()=>{rewardPeriod=v;sc.scrollTop=0;render()},false,v===rewardPeriod?'on':''));fixed.append(tabs)}
     if(k==='tutorial69'&&account.tutorial69.claims.unlock)fixed.append(button('빈 칸에 지원 장비 착용',()=>act(()=>fill69(),render),equipped69()===6||saveBlocked96));
     const list=rows.filter(r=>!r.done||rewardDone).sort((a,b)=>Number(b.ready)-Number(a.ready)||Number(a.done)-Number(b.done));
     for(const r of list){
       const row=el('div','rwCard'+(r.ready?' ready':'')),info=el('div','rwInfo'),actions=el('div','rwButtons');
-      const art=img('assets/menus095/'+rwArt[k]+'.webp','rwArt');art.loading='lazy';info.append(el('strong','',r.title),el('span','rwStatus',r.done?'✓ 수령 완료':r.ready?'● 수령 가능':r.desc||'진행 중'));
+      info.append(el('strong','',r.title),el('span','rwStatus',r.done?'✓ 수령 완료':r.ready?'● 수령 가능':r.desc||'진행 중'));
       if(Number.isFinite(r.p)&&r.g>0){const bar=el('div','rwProgress'),fill=el('i');fill.style.width=Math.max(0,Math.min(100,100*r.p/r.g))+'%';bar.append(fill);info.append(bar,el('small','',number51(Math.min(r.p,r.g))+' / '+number51(r.g)))}
       else if(r.desc&&r.ready)info.append(el('small','',r.desc));
-      row.append(art,info,rewardLoot(r.loot));
-      actions.append(button(r.done?'수령 완료':r.ready?'보상 받기':'진행 중',()=>takeRewards(r.claim,render),!r.ready||saveBlocked96,'rwGold'));
-      if(r.go&&!r.done&&!r.ready)actions.append(button('바로 이동',r.go));else actions.style.gridTemplateColumns='1fr';
+      row.append(info,rewardLoot(r.loot));
+      if(r.ready)actions.append(button('받기',()=>takeRewards(r.claim,render),saveBlocked96,'rwGold'));
+      else if(r.go&&!r.done)actions.append(button('바로 이동',r.go));
+      else actions.append(el('span','rwDetailState935',r.done?'✓ 완료':'진행 중'));
+      actions.style.gridTemplateColumns='1fr';
       row.append(actions);sc.append(row);
     }
     if(!list.length)sc.append(el('div','rwEmpty',k==='economy72'&&!open72()?'챕터 2 클리어 후 해금됩니다.':group.desc||'표시할 임무가 없습니다.'));
@@ -264,7 +301,7 @@
     restore(k,sc);
   }
   function open(k,render){try{return render()}catch(e){console.error('Lastwall UX',k,e);viewEl.classList.remove('ux125');active='';return k==='uxquests125'?originalShow('mission34'):originalShow(k)}}
-  const rewardDetails=new Set(['mission34','tutorial69','economy72','unlock36','tasks10','beginner30','daily26','patrol']);
+  const rewardDetails=new Set(['mission34','tutorial69','economy72','unlock36','tasks10','beginner30','daily26','patrol','early25','ending77']);
   showFeatures=function(k){if(k==='gear')return open(k,gear);if(k==='heroes')return open(k,heroes);if(k==='uxquests125')return open(k,quests);if(rewardDetails.has(k))return open(k,()=>detail(k));return originalShow(k)};
   // Existing buttons that reference these named menus at click time also use the new view.
   const oldMission=missionMenu34,oldTutorial=menu69,oldEconomy=menu72,oldUnlock=rewardMenu36;
@@ -287,7 +324,7 @@
   home88=function(){const r=originalHome();homeLinks();return r};homeLinks();
 
 
-  // v0.93.4: true independent scrolling, compact cards and progressive disclosure.
+  // v0.93.5: true independent scrolling, compact cards and progressive disclosure.
   const stableCss=el('style');stableCss.id='lastwallStable933';stableCss.textContent=
     '#lobby #featureView:not([hidden]),#lobby #listView:not([hidden]){display:flex!important;flex-direction:column;min-height:0;overflow:hidden!important;gap:4px}'+
     '#lobby #featureView[hidden],#lobby #listView[hidden]{display:none!important}'+
@@ -525,6 +562,21 @@
   const queue934=()=>{if(normQueued934)return;normQueued934=true;queueMicrotask(()=>{normQueued934=false;normalize934()})};
   new MutationObserver(queue934).observe(root,{childList:true,subtree:true,characterData:true});
   queue934();
+  const polish935=el('style');polish935.textContent=`
+#lobby #featureBody .rwDetail935 .rwCard{grid-template-columns:minmax(0,1fr) 76px;gap:4px 7px;align-items:center;padding:8px}
+#lobby #featureBody .rwDetail935 .rwInfo{grid-column:1}
+#lobby #featureBody .rwDetail935 .rwLoot{grid-column:1;grid-row:2}
+#lobby #featureBody .rwDetail935 .rwButtons{grid-column:2;grid-row:1/3;align-self:stretch;align-content:center}
+#lobby #featureBody .rwDetail935 .rwItem{font-size:11px;padding:3px 5px;max-width:100%}
+#lobby #featureBody .rwDetail935 .rwItem img{width:23px;height:23px}
+#lobby #featureBody .rwDetail935 .rwStatus{font-size:11px;line-height:1.35}
+#lobby #featureBody .rwDetailState935{font-size:11px;text-align:center;color:#aebdc6}
+#lobby #featureBody .rwDetail935 .rwCard .rwInfo strong{font-size:13px}
+#lobby #featureBody .rwDetail935 .rwButtons button{min-height:38px;padding:4px}
+#lobby #featureBody .rwDetail935 .rwProgress{height:6px;max-width:210px}
+#lobby #featureBody .rwDetail935 .rwLoot:empty{display:none}
+@media(min-width:560px){#lobby #featureBody .rwDetail935 .rwCard{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 82px}#lobby #featureBody .rwDetail935 .rwLoot{grid-column:2;grid-row:1}#lobby #featureBody .rwDetail935 .rwButtons{grid-column:3;grid-row:1}}
+`;document.head.append(polish935);
 
-  for(const title of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))title.textContent='v0.93.4 UX';
+  for(const title of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))title.textContent='v0.93.5 UX';
 })();
