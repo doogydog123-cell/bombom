@@ -1,4 +1,4 @@
-// v0.93.1: illustrated UX, existing game actions and account schema retained.
+// v0.93.2: illustrated UX, existing game actions and account schema retained.
 (function installLastwallUX(){
   'use strict';
   const root=$('featureBody'), viewEl=$('featureView'), home=$('homeView');
@@ -274,5 +274,95 @@
   hero88=function(){return open('heroes',heroes)};
   function homeLinks(){const box=$('homeActions88');if(!box)return;const old=box.querySelector('.ux125shortcut');if(old)return;box.prepend(button('장비 관리',()=>showFeatures('gear'),false,'ux125shortcut'),button('영웅 관리',()=>showFeatures('heroes'),false,'ux125shortcut'),button('보상 센터',()=>showFeatures('uxquests125'),false,'ux125shortcut'))}
   home88=function(){const r=originalHome();homeLinks();return r};homeLinks();
-  for(const title of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))title.textContent='v0.93.1 UX';
+
+  // v0.93.2: shared menu layout, preserve legacy DOM ownership and click handlers.
+  const stableCss=el('style');stableCss.id='lastwallStable932';stableCss.textContent=
+    '#lobby #featureView:not([hidden]),#lobby #listView:not([hidden]){display:flex!important;flex-direction:column;min-height:0;overflow:hidden!important;gap:4px}'+
+    '#lobby #featureView[hidden],#lobby #listView[hidden]{display:none!important}'+
+    '#lobby #featureView>.row:first-child,#lobby #listView>.row:first-child{position:relative!important;top:auto!important;flex:0 0 auto;min-height:40px;margin:0!important;padding:4px 5px!important;z-index:6;gap:5px}'+
+    '#lobby #featureView>.row:first-child{background-image:linear-gradient(90deg,#17232cf5 20%,#17232cb0 65%,#17232c80),var(--menuArt,url("assets/workshop.webp"))!important;background-size:cover!important;background-position:center 40%!important}'+
+    '#lobby #featureView>.row:first-child h3{margin:0!important;overflow-wrap:anywhere}'+
+    '#lobby #featureView:not(.ux125) #featureBody{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-padding-top:var(--pin932-top,0px);scroll-padding-bottom:var(--pin932-bottom,0px);padding:0 3px 5px 0}'+
+    '#lobby #featureView:not(.ux125) #featureBody>.menuBanner095{display:none!important}'+
+    '#lobby #featureView:not(.ux125) #featureBody>[data-pin932]{position:sticky!important;top:var(--pin932-offset,0px)!important;bottom:auto;z-index:4;margin:0 0 4px!important;background-color:#1b2934;box-shadow:0 3px 6px #0b131b99}'+
+    '#lobby #featureView:not(.ux125) #featureBody>[data-pin932="bottom"]{top:auto!important;bottom:0!important;z-index:4;padding:4px;background:#1b2934}'+
+    '#lobby #featureView:not(.ux125) #featureBody>#taskFilter98{position:relative;top:auto;z-index:1}'+
+    '#lobby #featureView:not(.ux125) #featureBody>[data-pin932="tabs"]{padding:4px!important;gap:4px;display:flex;flex-wrap:wrap;align-items:center;border:1px solid #566775;border-radius:7px}'+
+    '#lobby #featureBody>[data-pin932="tabs"] button{min-height:33px;padding:4px 7px;font-size:12px;margin:0!important}'+
+    '#lobby #featureBody>[data-pin932="summary"]{padding:6px 7px!important;min-height:0!important}'+
+    '#lobby #featureBody>[data-pin932="summary"]>img{width:29px;height:29px;margin:0 7px 0 0}'+
+    '#lobby #featureBody>[data-pin932="summary"]>small{font-size:11px;line-height:1.3}'+
+    '#lobby #featureBody>[data-pin932="action"]{width:100%;min-height:35px;padding:5px 7px}'+
+    '#lobby #featureBody[data-kind124="eng11"]>[data-pin932] > button{min-height:34px!important;margin:3px 3px 0 0!important;padding:4px 7px;font-size:12px}'+
+    '#lobby #listView>.row,#lobby #listView>#chapterJump96{flex:0 0 auto;position:relative!important;top:auto!important}'+
+    '#lobby #listView>#catalog{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}'+
+    '@media(max-height:720px){#lobby #featureView>.row:first-child,#lobby #listView>.row:first-child{min-height:36px;padding:2px 4px!important}#lobby #featureView>.row:first-child button,#lobby #listView>.row:first-child button{min-height:34px}#lobby #featureView.ux125 #featureBody>.ux125fixed{max-height:64%;overflow-y:auto;overscroll-behavior:contain}#lobby #featureView.ux125 .ux125scroll{min-height:64px}}'+
+    '@media(max-height:490px){#lobby #featureView.ux125 #featureBody>.ux125fixed{max-height:52%}#lobby #featureView.ux125 .ux125scroll{min-height:40px}}';
+  document.head.append(stableCss);
+  const legacyPositions932=new Map();
+  let legacyKey932='',pendingRestore932=null,queued932=false;
+  const directTitle932=e=>e.querySelector(':scope > b,:scope > strong')?.textContent?.trim()||'';
+  function selectPins932(kind,nodes){
+    const chosen=new Map(),put=(e,t,priority=1)=>{if(e&&!chosen.has(e))chosen.set(e,{e,t,priority})};
+    for(const e of nodes){
+      if(e.matches('#taskFilter98,.bagFilters91,.bagGrade91,.filter88'))put(e,'tabs',0);
+      if(kind==='bag'&&e.matches('.page88'))put(e,'bottom',0);
+    }
+    const summary=(pattern,priority=2)=>put(nodes.find(e=>e.matches('.feature')&&pattern.test(directTitle932(e))),'summary',priority);
+    if(kind==='eng11')summary(/^건물 영구 성장/,0);
+    if(kind==='skill11')summary(/^스킬 조각으로 영구 강화/,1);
+    if(kind==='tower70'){
+      summary(/^최고 기록/,1);
+      summary(/^현재 전투 능력/,3);
+      put(nodes.find(e=>e.matches('button')&&/^(최고 기록 다음|최종층 다시 도전)/.test(e.textContent.trim())),'action',0);
+      put(nodes.find(e=>e.matches('.row')&&[...e.querySelectorAll('button')].some(b=>b.textContent.trim()==='이전')&&[...e.querySelectorAll('button')].some(b=>b.textContent.trim()==='다음')),'tabs',0);
+    }
+    if(kind==='raid71')summary(/^오늘 반복 보상/,0);
+    if(kind==='box11')summary(/^보유 보상 개봉/,1);
+    if(kind==='gear68')summary(/^보유 다이아/,2);
+    if(kind==='break')summary(/^장비 분해/,2);
+    if(kind==='shop')summary(/^체력 보급/,2);
+    return [...chosen.values()];
+  }
+  function measurePins932(){
+    if(viewEl.hidden||viewEl.classList.contains('ux125'))return;
+    const kind=root.dataset.kind124||legacyKey932||featureKind6,nodes=[...root.children];
+    const pins=selectPins932(kind,nodes),wanted=new Map(pins.map(p=>[p.e,p]));
+    for(const e of nodes)if(e.hasAttribute('data-pin932')&&!wanted.has(e))e.removeAttribute('data-pin932');
+    // Classify before measuring; keep at least 44% of the menu height for the list.
+    for(const p of pins)p.e.dataset.pin932=p.t;
+    const budget=Math.max(0,Math.min(root.clientHeight-72,root.clientHeight*.56));
+    let used=0;
+    const accepted=new Set();
+    const heights=new Map();
+    for(const p of pins.slice().sort((a,b)=>a.priority-b.priority)){
+      const h=p.e.getBoundingClientRect().height+4;heights.set(p.e,h);
+      if(h>4&&used+h<=budget){accepted.add(p.e);used+=h}
+    }
+    let top=0,bottom=0;
+    for(const e of nodes){
+      const p=wanted.get(e);if(!p)continue;
+      if(!accepted.has(e)){e.removeAttribute('data-pin932');e.style.removeProperty('--pin932-offset');continue}
+      if(p.t==='bottom'){bottom+=heights.get(e);continue}
+      e.style.setProperty('--pin932-offset',top+'px');top+=heights.get(e);
+    }
+    root.style.setProperty('--pin932-top',top+'px');root.style.setProperty('--pin932-bottom',bottom+'px');
+    if(pendingRestore932!==null){const pos=pendingRestore932;pendingRestore932=null;root.scrollTop=pos}
+  }
+  function schedule932(){
+    if(queued932)return;queued932=true;
+    queueMicrotask(()=>{queued932=false;measurePins932()});
+  }
+  const priorHeader932=featureHeader9;
+  featureHeader9=function(k,t){
+    if(!viewEl.hidden&&!viewEl.classList.contains('ux125')&&legacyKey932)legacyPositions932.set(legacyKey932,root.scrollTop);
+    const next=priorHeader932(k,t);legacyKey932=k;pendingRestore932=legacyPositions932.get(k)||0;schedule932();return next;
+  };
+  root.addEventListener('scroll',()=>{if(!viewEl.hidden&&!viewEl.classList.contains('ux125')&&legacyKey932&&pendingRestore932===null)legacyPositions932.set(legacyKey932,root.scrollTop)},{passive:true});
+  new MutationObserver(schedule932).observe(root,{childList:true,subtree:true});
+  if(typeof ResizeObserver==='function')new ResizeObserver(schedule932).observe(root);
+  window.addEventListener('resize',schedule932,{passive:true});
+  schedule932();
+
+  for(const title of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))title.textContent='v0.93.2 UX';
 })();
