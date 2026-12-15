@@ -84,3 +84,22 @@ console.log('ORDR '+version+': '+checks+' regression checks passed (round transi
  assert.equal(run("units[0].x===3&&units[0].y===4&&units[0].goal===null"),true);integration++;
  assert.equal(run("paused=true;let before=sim;tick(.05);sim===before"),true);integration++;
  console.log('ORDR fixed-step integration: '+integration+' checks passed (synthetic guaranteed-clear attacker, not a balance test).');
+
+ // Content integrity: verify source data references and basic crafting graph.
+ let contentChecks=0;
+ for(const [id,u] of Object.entries(data.units)){
+  assert.equal(u.id,id);assert.ok(u.name&&Array.isArray(u.abilities));
+  if(u.attack_base!=null)assert.ok(Number.isFinite(u.attack_base)&&u.attack_base>=0);
+  for(const aid of u.abilities){assert.ok(data.abilities[aid],id+': missing '+aid);contentChecks++}
+  contentChecks++;
+ }
+ for(const recipe of data.allRecipes){
+  assert.ok(data.units[recipe.id]);assert.ok(Array.isArray(recipe.req));
+  for(const [id,n] of recipe.req){assert.ok(data.units[id]);assert.ok(Number.isInteger(n)&&n>0)}
+  contentChecks++;
+ }
+ for(const id of [...data.pool,...Object.values(data.specialPools).flat()]){assert.ok(data.units[id]);contentChecks++}
+ const reachable=new Set(data.pool);
+ for(let before=-1;before!==reachable.size;){before=reachable.size;for(const r of data.recipes)if(r.req.every(([id])=>reachable.has(id)))reachable.add(r.id)}
+ assert.ok(reachable.size>data.pool.length);
+ console.log('ORDR content: '+contentChecks+' checks passed; '+reachable.size+' material-graph reachable IDs (ignores costs and special gates).');
