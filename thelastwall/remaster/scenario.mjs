@@ -23,7 +23,7 @@ export class Scenario {
   }
   const gun=['Pistol','Rifle','Shotgun','SMG'].includes(h.weapon);
   if(gun&&closest){h.yaw=Math.atan2(closest.x-h.x,closest.z-h.z);h.targetId=closest.id}else h.targetId=null;
-  if(closest&&dist<(gun?10:2.1)&&this.shot<=0){this.shot=gun?.32:.75;this.attackHold=gun?.18:.60;h.yaw=Math.atan2(closest.x-h.x,closest.z-h.z);h.state='attack';h.event=++this.serial;closest.hp--;closest.event=this.serial;closest.wait=closest.hp>0?.24:2;if(closest.hp<=0){closest.state='death';this.kills++}else closest.state='hit';if(gun)this.events.push({x:h.x,z:h.z,tx:closest.x,tz:closest.z});}
+  if(closest&&dist<(gun?10:2.1)&&this.shot<=0){this.shot=gun?.32:.75;this.attackHold=gun?.18:.60;h.yaw=Math.atan2(closest.x-h.x,closest.z-h.z);h.state='attack';h.event=++this.serial;closest.hp--;closest.event=this.serial;closest.wait=closest.hp>0?.24:2;if(closest.hp<=0){closest.state='death';this.kills++}else closest.state='hit';this.events.push({x:h.x,z:h.z,tx:closest.x,tz:closest.z,weapon:h.weapon,gun,killed:closest.hp<=0,boss:closest.variant==='boss'});}
  }
  snapshot(){return [this.hero,...this.enemies]}
  drain(){return this.events.splice(0)}
