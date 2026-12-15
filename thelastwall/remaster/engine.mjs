@@ -73,7 +73,7 @@ export class BattleRenderer {
  setMotion(item,s){
   const newLife=item.life!==s.life;const weapon=living(s.model)?(s.weapon||'Rifle'):null;
   if(item.weapon!==weapon||newLife){for(const [name,obj] of item.objects)obj.visible=name===weapon;item.weapon=weapon}
-  const armor=living(s.model)?(s.armor||'none'):'none';
+  const armor=living(s.model)?(s.armor||'none'):(s.variant==='boss'||s.variant==='tank')?'heavy':'none';
   if(item.armor!==armor||newLife){for(const part of item.armorModules)part.mesh.visible=part.style===armor;item.armor=armor}
   const chosen=clipFor(s,item.clips);if(!chosen)return;
   if(newLife){item.mixer.stopAllAction();item.action=null;item.clip=null;item.key=null;item.life=s.life;item.acc=0;item.event=null;item.kick=0;item.fade=null}
@@ -92,7 +92,7 @@ export class BattleRenderer {
  sync(snapshot,dt){
   this.tick++;const wanted=new Set(),h=snapshot.find(s=>s.id==='hero')||{x:0,z:0};
   for(const s of snapshot){wanted.add(s.id);let item=this.live.get(s.id);if(item&&item.kind!==s.model){this.release(s.id,item);item=null}if(!item)item=this.acquire(s);
-   item.root.position.set(s.x,0,s.z);item.root.rotation.y=s.yaw||0;this.setMotion(item,s);
+   const variant=s.variant||'normal';const scale=variant==='boss'?1.75:variant==='tank'?1.18:variant==='runner'?.88:1;item.root.scale.setScalar(scale);if(item.armorModules.length===0&&(variant==='boss'||variant==='tank'))item.armorModules=buildArmor(item.model,this.armorCache);item.root.position.set(s.x,0,s.z);item.root.rotation.y=s.yaw||0;this.setMotion(item,s);
    item.kick=Math.max(0,item.kick-dt);item.model.position.z=-.075*(item.kick/.11);item.acc+=dt;const d=Math.hypot(s.x-h.x,s.z-h.z),rate=s.id==='hero'||s.state==='death'||s.state==='hit'||d<5?1:d<9?2:4;
    if(this.tick%rate===0&&item.acc>0){item.mixer.update(item.acc);item.acc=0}
   }
