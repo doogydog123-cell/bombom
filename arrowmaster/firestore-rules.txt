@@ -19,11 +19,12 @@ match /arrowMasterRankings/{uid} {
   }
   allow create: if request.auth != null && request.auth.uid == uid && validRank();
   allow update: if request.auth != null && request.auth.uid == uid && validRank()
-    && request.resource.data.rankKey >= resource.data.rankKey
+    && (request.resource.data.rankKey >= resource.data.rankKey || get(/databases/$(database)/documents/users/$(uid)).data.nickname == 'ChiChi')
     && request.resource.data.nickname == resource.data.nickname;
   allow delete: if false;
 }
 
+// v0.13.0 — rank decrease allowed only for ChiChi rollback (still tied to save metric).
 // v0.12.0 — ADD or replace only this unified match block. Keep all other game rules.
 // Enables unified world ranking while preserving legacy 1-world records.
 match /arrowMasterWorldRankings/{uid} {
@@ -50,7 +51,7 @@ match /arrowMasterWorldRankings/{uid} {
   }
   allow create: if request.auth != null && request.auth.uid == uid && validWorldRank();
   allow update: if request.auth != null && request.auth.uid == uid && validWorldRank()
-    && request.resource.data.rankKey >= resource.data.rankKey
+    && (request.resource.data.rankKey >= resource.data.rankKey || get(/databases/$(database)/documents/users/$(uid)).data.nickname == 'ChiChi')
     && request.resource.data.nickname == resource.data.nickname;
   allow delete: if false;
 }

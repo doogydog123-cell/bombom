@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko" data-bombom-game="arrowmaster"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>신궁 키우기 · v0.12.2</title><style>
+<!doctype html><html lang="ko" data-bombom-game="arrowmaster"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>신궁 키우기 · v0.13.0</title><style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#18222c;color:white;font:15px system-ui,sans-serif;overscroll-behavior:none}button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation}button:disabled{opacity:.45;cursor:default}#game{position:relative;width:min(100vw,calc(100dvh * .67),520px);height:100dvh;margin:auto;overflow:hidden;background:#6b9145;display:flex;flex-direction:column;box-shadow:0 0 50px #0008}#scene{position:absolute;inset:0;pointer-events:none}#world{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}#art{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:fill;transform-origin:50% 50%}#art img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}#hud{position:relative;z-index:3;padding:9px 12px 0;text-shadow:0 1px 3px #000;pointer-events:none}.top{display:flex;align-items:center;gap:8px}.money{display:flex;align-items:center;gap:4px;background:#17222bdc;border:1px solid #ffffff50;border-radius:7px;padding:5px 8px;font-weight:800;flex:1;min-width:0}.money img{width:22px;height:22px;object-fit:contain}.money span{overflow:hidden;text-overflow:ellipsis}.gear{pointer-events:auto;background:#263744e8;border:1px solid #fff5;border-radius:7px;padding:6px 10px}.titleline{display:flex;justify-content:space-between;align-items:center;margin:8px 0 5px;font-size:12px;font-weight:bold}.meter{height:14px;background:#242d32bb;border:1px solid #ffffff9c;border-radius:7px;overflow:hidden;position:relative}.meter i{display:block;height:100%;background:linear-gradient(#ffcf63,#ec8325);transition:width .09s}.meter.hand i{background:linear-gradient(#a6ec69,#4a9d3c)}.meter small{position:absolute;inset:0;text-align:center;font-size:10px;line-height:12px;font-weight:900;color:white}.meters{width:75%;margin:auto}.label{font-size:11px;margin:4px 0 2px;font-weight:800}.targettitle{text-align:center;font-size:17px;font-weight:900;margin:4px 0}.zone{position:relative;z-index:2;flex:1;border:0;background:transparent;width:100%;touch-action:none;padding:0;display:flex;align-items:flex-end;justify-content:center;min-height:0}.hint{margin-bottom:5px;background:#18251ec9;padding:5px 10px;border-radius:20px;font-size:11px;pointer-events:none}.float{position:absolute;z-index:4;font-weight:1000;text-shadow:1px 2px #342516,-1px -1px #342516;font-size:23px;pointer-events:none;animation:rise .72s ease-out forwards}.float.gold{color:#ffdf67}.float.crit{color:#ff766a}@keyframes rise{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-64px);opacity:0}}.shake{animation:shake .21s linear}@keyframes shake{25%{transform:translateX(-3px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}#bottom{position:relative;z-index:5;background:#2d302ded;border-top:2px solid #d1bc75;box-shadow:0 -4px 16px #0004;height:42%;min-height:222px;display:flex;flex-direction:column}.actions{display:flex;gap:6px;padding:7px 8px;background:#393a30}.actions button{flex:1;background:linear-gradient(#bd7940,#7c4322);border:1px solid #e2a96b;border-radius:6px;padding:7px 3px;font-weight:900;font-size:12px}.actions button:first-child{background:linear-gradient(#679b43,#3b632c);border-color:#a4c77b}.tabs{display:flex;gap:1px;background:#1d211e}.tabs button{flex:1;background:#353b34;border:0;padding:9px 0;font-size:12px;font-weight:800;border-bottom:3px solid transparent}.tabs .active{background:#4b5140;color:#ffde83;border-color:#ffcd64}#panel{flex:1;min-height:0;overflow:auto;padding:7px 8px;scrollbar-width:thin}.item{display:flex;align-items:center;gap:8px;background:#45453a;border:1px solid #a79b6655;border-radius:6px;margin-bottom:5px;padding:6px;min-height:49px}.item .ico{width:34px;height:34px;flex:none;object-fit:contain}.item .desc{flex:1;min-width:0}.item b{display:block;font-size:13px}.item small{display:block;font-size:11px;color:#cdd3b9;margin-top:2px}.item button{background:linear-gradient(#739b48,#46652f);border:1px solid #a8c477;border-radius:5px;min-width:87px;padding:6px 5px;font-size:11px;font-weight:bold}.item button.alt{background:#55554c;border-color:#999477}.note{font-size:12px;color:#dbd6bf;line-height:1.5;padding:6px}.foot{font-size:10px;text-align:center;padding:3px;background:#282c27;color:#bcbca9}#toast{position:absolute;z-index:10;bottom:45%;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;background:#182020ed;padding:9px 14px;border-radius:8px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .15s}#toast.show{opacity:1}dialog{width:min(88%,400px);border:1px solid #b6a670;border-radius:10px;background:#292f29;color:#fff;padding:18px;box-shadow:0 8px 40px #0008}dialog::backdrop{background:#0009}dialog h2{font-size:20px;margin:0 0 12px}dialog p{font-size:13px;line-height:1.5;color:#e1e3d7}dialog button{background:#4f713b;border:1px solid #9daf7e;border-radius:5px;padding:9px 14px;margin:3px}#countdown{position:absolute;z-index:6;left:0;right:0;top:33%;text-align:center;font-size:56px;font-weight:1000;color:#ffe298;text-shadow:3px 3px #553d20;pointer-events:none}.ready{color:#ffe58c!important}.badge{font-size:11px;color:#ffeead} @media(max-width:550px){#game{width:100vw;max-width:520px}} @media(max-height:570px){#game{width:min(100vw,490px)}#bottom{height:45%;min-height:170px}.item{min-height:38px}.item .ico{width:24px;height:24px}.hint{display:none}.titleline{margin:2px 0}.targettitle{font-size:13px}}
 html,body{background:#0e171f;color:#f5f0dc;font-family:system-ui,sans-serif}#game{width:min(100vw,540px);background:linear-gradient(#243c43,#647b60);box-shadow:0 0 60px #0008}#hud{padding:12px 15px 5px;background:linear-gradient(#172d38,#253f46);text-shadow:none}.top{gap:8px}.money{background:#101e28;border:1px solid #79939755;border-radius:10px;height:36px;color:#fff4ce}.coin-symbol{border-radius:50%;background:#e8b54a;color:#57411a;width:22px;height:22px;text-align:center;line-height:22px;flex:none}.gem-symbol{color:#8dddf2;font-size:21px;flex:none}.titleline{color:#d2e6da;margin:9px 0 4px}.meters{width:100%;display:grid;grid-template-columns:1fr 1fr;column-gap:12px;align-items:center}.meters .label{grid-column:1;grid-row:1;margin:0;font-size:11px}.meters .hand{grid-column:1;grid-row:2}.targettitle{grid-column:2;grid-row:1;text-align:left;margin:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meters .meter:not(.hand){grid-column:2;grid-row:2}.meter{height:15px;border-color:#c3d7cd55}.meter small{line-height:13px}.zone{overflow:hidden;background:#8da48b;isolation:isolate}.zone canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.hint{background:#172b31e8;color:#f5ebd1;margin-bottom:10px;border:1px solid #c4dcbd55}.zone:focus-visible{outline:3px solid #ffde7f;outline-offset:-3px}#bottom{height:42%;min-height:235px;background:#182932;border:0;box-shadow:0 -4px 20px #07171f55}.actions{padding:9px 10px;background:#203640;gap:8px}.actions button{background:linear-gradient(#435d6c,#2d4554);border-color:#7c9ca2;border-radius:8px;font-size:13px;padding:9px 2px}.actions button:first-child{background:linear-gradient(#d2a861,#9c6b32);border-color:#e7c98e;color:#172630}.tabs{background:#14242d;gap:0}.tabs button{background:transparent;color:#a9c1c3;font-size:13px;padding:10px}.tabs .active{background:#253b45;color:#f3d794;border-color:#e8bb6c}#panel{padding:8px 10px}.item{background:#243b45;border:1px solid #56737c66;border-radius:9px;padding:8px 10px;min-height:51px}.item b{font-size:13px}.item small{color:#aec4c5}.item button{background:linear-gradient(#557d69,#315648);border:1px solid #7ca18a;min-width:92px;font-size:12px;border-radius:7px}.foot{background:#14242d;color:#849eaa;padding:5px}.gear{background:#314952;border-radius:9px}.note{color:#c6dadb}dialog{background:#223a43;border-color:#88a3a0}#countdown{top:34%}#toast{background:#142630} @media(max-height:570px){#bottom{min-height:158px;height:48%}.item{min-height:38px;padding:3px 8px}.actions{padding:4px}.actions button,.tabs button{padding:4px}.hint{display:none}#hud{padding:5px 8px}.money{height:28px}.titleline{margin:3px 0}.foot{padding:2px}}
 #rangeLine{display:flex;justify-content:space-between;gap:5px;font-size:11px;color:#b9d6ce;padding-top:6px;font-weight:700}#skillbar{display:flex;gap:7px;padding:0 10px 7px;background:#203640}#skillbar button{position:relative;flex:1;min-width:0;overflow:hidden;border-radius:7px;border:1px solid #64868b;background:#152a36;padding:6px 3px;font-size:11px;font-weight:800;touch-action:none}#skillbar button i{position:absolute;left:0;bottom:0;height:3px;background:#e9bd71;width:0;pointer-events:none}#skillbar button.ready{border-color:#e9bd71;box-shadow:inset 0 0 10px #e8bb6c45}#skillbar button span{pointer-events:none}#bottom{height:43%}.item .desc small{line-height:1.35}.item button.equipped{background:#374e55}.tabs button{padding:9px 3px} @media(max-height:570px){#skillbar{padding-bottom:3px}#skillbar button{padding:3px}#rangeLine{padding-top:2px}#bottom{height:48%}}#autoLine{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 10px;background:#203640;font-size:11px;color:#b9d6ce}#autoShot{padding:6px 10px;border:1px solid #64868b;border-radius:7px;background:#152a36;font-weight:700;white-space:nowrap}#autoShot.on{background:#315e47;border-color:#8ee1a4;color:#e2ffdc}.soundrow{display:flex;align-items:center;gap:10px;margin:12px 0}.soundrow input{flex:1;min-width:0;accent-color:#8bd2a0}.gearTabs{display:flex;gap:5px;padding:5px 0;position:sticky;top:0;background:#172d38;z-index:2}.gearTabs button{flex:1;padding:8px 3px;font-size:12px;border:1px solid #64868b;background:#253f46;border-radius:6px}.gearTabs button.active{background:#446957;color:#fff}.item .desc small{white-space:normal}#trialTime{position:absolute;z-index:4;top:26%;left:50%;transform:translateX(-50%);color:#fff3ca;background:#172b31c9;padding:3px 10px;border-radius:7px;font-size:13px;font-weight:800;pointer-events:none}#trialTime[hidden]{display:none}#fever:disabled{opacity:1;cursor:default}#fever.active{border-color:#ffcb69;background:#614424;color:#fff1ae}#focus.locked{border-color:#857b59} .meter.hand.exhausted{background:#4b2327;box-shadow:inset 0 0 0 1px #f29a81}.meter.hand.exhausted small{color:#ffdfc9;font-weight:900}.meter.hand.low i{background:#df8052!important}
@@ -108,7 +108,7 @@ let BOWS=[{name:'수련용 활',stage:1,cost:0,range:0,atk:1,color:'#c18c50'},{n
 let GEAR=[
  {name:'화살',items:[['수련 화살',0,1,0],['강철 화살',5000,2,.20],['정밀 화살',60000,4,.50],['정령 화살',750000,7,1.0]]},
  {name:'화살통',items:[['수련 화살통',0,1,0],['가죽 화살통',5000,2,.10],['경량 화살통',60000,4,.18],['정령 화살통',750000,7,.28]]},
- {name:'방어구',items:[['수련복',0,1,0],['가죽 갑옷',6000,2,.25],['경량 갑옷',70000,4,.60],['정령 갑옷',900000,7,1.2]]},
+ {name:'방어구',items:[['수련복',0,1,0],['가죽 갑옷',6000,2,.25],['경량 갑옷',70000,4,.60],['정령 갑옷',42800000,7,1.2]]},
  {name:'교관',items:[['초급 교관',0,1,0],['숙련 교관',5000,2,.25],['왕실 교관',65000,4,.60],['정령 사범',800000,7,1.2]]}
 ];let gearTab=-1;
 const GRADES=['G','F','E','D','C','B','A','S','전설'], GRADE_COLORS=['#c3d0c3','#a4ce9c','#8bcbcb','#80b5f2','#ac9cf1','#e0a4f7','#ffd279','#ffa66e','#ff7777'], GRADE_BONUS=[.05,.08,.16,.25,.38,.55,.8,1.1,1.5];
@@ -166,7 +166,7 @@ let eventUntil=0,eventTitle='',eventDetail='',eventKind='',chestMusicUntil=0,las
 function rewardEvent(kind,title,detail,t=performance.now()){if(quietSim||document.hidden)return;eventKind=kind;eventTitle=title;eventDetail=detail;eventUntil=t+(kind==='chest'?2600:2000);if(kind==='chest')chestMusicUntil=t+4200;if(kind==='claim'||kind==='win')mentorCheerAt=t;sound(kind==='chest'?'chest':kind==='claim'||kind==='win'?'victory':'goldStart');}
 function updateEvent(t){let b=$('eventBanner'),n=s.boxQueue.length;if(n>lastBoxCount&&t>=eventUntil&&!goldMode)rewardEvent('chest','황금 보상 상자 등장!','우측 상자 버튼으로 보상 받기',t);lastBoxCount=n;let remain=goldMode?Math.max(0,(goldMode.end-t)/1000):0,urgent=!!goldMode&&remain<=3;let title=goldMode?'황금 과녁 도전!':eventTitle,detail=goldMode?remain.toFixed(1)+'초 · '+fmt(goldMode.row.gold)+' G + ◆ '+goldMode.gems:eventDetail;b.hidden=!goldMode&&t>=eventUntil;b.classList.toggle('urgent',urgent);$('battlefield').classList.toggle('goldEvent',!!goldMode);if(!b.hidden){if(b.firstElementChild.textContent!==title)b.firstElementChild.textContent=title;if(b.lastElementChild.textContent!==detail)b.lastElementChild.textContent=detail;}if(goldMode&&urgent){let sec=Math.ceil(remain);if(sec!==lastUrgentSecond){lastUrgentSecond=sec;sound('warning')}}else lastUrgentSecond=-1;}
 
-const epochAt=t=>Date.now()-(performance.now()-t), autoActive=t=>s.auto&&autoUnlocked(), buffAt=t=>s.buffUntil>epochAt(t)?s.buffMult:1, exchangeBase=()=>EXCHANGE[s.stage-1];
+const epochAt=t=>Date.now()-(performance.now()-t), autoActive=t=>s.auto&&autoUnlocked(), buffAt=t=>s.buffUntil>epochAt(t)?s.buffMult:1, exchangeBase=()=>Math.floor(Number(T[s.stage-1].levels[0].gold)*15);
 if(!Array.isArray(s.boxQueue))s.boxQueue=[];else s.boxQueue=s.boxQueue.filter(id=>Number.isInteger(id)&&id>=1&&id<=T.length).slice(0,99);s.goldCharge=Math.max(0,Math.min(GOLD_CHARGE,Number(s.goldCharge)||0));
 const targetName=(t,l)=>t.name_ko+' +'+l;
 const target=()=>T[(challenge?.id??s.target)-1], level=()=>challenge?.level??s.levels[s.target-1], row=()=>goldMode?goldMode.row:target().levels[level()-1], hp=()=>Number(row().hp), reward=()=>Number(row().gold)+(challenge?0:s.bonus[s.target-1]), progress=()=>challenge?challenge.progress:s.progress;
@@ -209,7 +209,7 @@ const ATTACK_SOFT_LEVEL=25,ATTACK_LATE_STEP=120,ATTACK_DEEP_LEVEL=1000,ATTACK_DE
 let FARM_BONUS=[1.2,2.25,2.5,2.5,3,4,5,6,7,8,10,12,15];
 const farmBonus=id=>FARM_BONUS[id-1]||1;
 // Event rewards follow late-game farming without multiplying the already large exchange payout by 15.
-const goldenReward=id=>Math.floor(Number(T[id-1].levels[0].gold)*Math.min(30,20+id));
+const goldenReward=id=>Math.floor(Number(T[id-1].levels[0].gold)*15);
 const goldenGems=id=>1+Math.floor((id-1)/4);
 const chestGemReward=id=>2+Math.floor((id-1)/6);
 const chestGoldBase=id=>Number(T[id-1].levels[0].gold)*farmBonus(id);
@@ -244,7 +244,9 @@ function runAutoGrowth(t){if(!s.autoGrowth||!autoActive(t)||challenge||goldMode|
 function refreshGrowthAssist(){let el=$('growthAssist');if(!el)return;let i=growthChoice(),e=farmEstimate();el.querySelector('#growthRecommend').textContent=i<0?'강화 권장 없음':'추천: '+names[i]+' · '+fmt(cost(i))+' G';el.querySelector('#growthEstimate').textContent='현재 과녁 기준 예상 '+fmt(e.gold)+' G/분 · 실제 보상은 달라질 수 있음';let b=el.querySelector('#autoGrowthToggle');b.textContent=s.autoGrowth?'자동 성장 ON':'자동 성장 OFF';b.classList.toggle('active',s.autoGrowth);el.querySelector('#growthStatus').textContent=!s.autoGrowth?'직접 강화만 진행':!s.auto?'자동 사격 ON 시 시작':challenge||goldMode?'특수 도전 중 일시 정지':growthLast?'최근 강화: '+growthLast:'재화 확보 시 자동 강화';}
 function renderGrowthAssist(p){let el=document.createElement('section');el.id='growthAssist';el.className='qolBar growthAssist';el.innerHTML='<div class="qolLabel">스마트 성장 <button id="autoGrowthToggle" type="button"></button></div><b id="growthRecommend"></b><small id="growthEstimate"></small><label>보유 골드 남기기 <input id="growthReserve" type="number" min="0" max="9007199254740991" step="1" inputmode="numeric" aria-label="자동 성장 보존 골드" placeholder="0 (제한 없음)"></label><small id="growthStatus"></small><small>공격력·스태미나·회복력만 효율 비교 후 다중 강화 · 보석 및 장비 구매 제외</small>';p.append(el);el.querySelector('#autoGrowthToggle').onclick=()=>{s.autoGrowth=!s.autoGrowth;nextGrowth=performance.now();save();refreshGrowthAssist()};let select=el.querySelector('#growthReserve');select.value=String(s.growthReserve);select.onchange=()=>{s.growthReserve=normalizeReserve(select.value);select.value=String(s.growthReserve);save();refreshGrowthAssist()};refreshGrowthAssist();}
 
-function batchCost(i,k){if(i===5)return 10*k;let n=s.up[i]-1,step=DATA.upgrade_rules[keys[i]].increment_step;const original=m=>1000*m+step/2*(m*n*(n+1)+n*m*(m-1)+m*(m-1)*(m+1)/3);if(i!==0)return original(k);let early=Math.min(k,Math.max(0,ATTACK_SOFT_LEVEL-s.up[0]+1)),late=k-early;if(!late)return original(early);let start=s.up[0]+early,mid=Math.min(late,Math.max(0,ATTACK_DEEP_LEVEL-start+1)),deep=late-mid,offset=start-ATTACK_SOFT_LEVEL,midCost=mid*ATTACK_ANCHOR+ATTACK_LATE_STEP*(mid*offset+mid*(mid-1)/2),deepAnchor=ATTACK_ANCHOR+ATTACK_LATE_STEP*(ATTACK_DEEP_LEVEL-ATTACK_SOFT_LEVEL),deepOffset=start+mid-ATTACK_DEEP_LEVEL;return original(early)+midCost+deep*deepAnchor+ATTACK_DEEP_STEP*(deep*deepOffset+deep*(deep-1)/2)}
+function costTier(){try{for(let w=5;w>=2;w--)if(worldUnlocked(w))return w;}catch(e){}return 1}
+const COST_A=[0,0,44800,76000,125000,209000],COST_COEF=[1,.7,.7,1.2,1.2];
+function batchCost(i,k){if(i===5)return 10*k;let tier=costTier();if(tier>=2){let A=COST_A[tier]*COST_COEF[i],n0=s.up[i];return Math.ceil(A/1.35*(Math.pow(n0+k,1.35)-Math.pow(n0,1.35)));}let n=s.up[i]-1,step=DATA.upgrade_rules[keys[i]].increment_step;const original=m=>1000*m+step/2*(m*n*(n+1)+n*m*(m-1)+m*(m-1)*(m+1)/3);if(i!==0)return original(k);let early=Math.min(k,Math.max(0,ATTACK_SOFT_LEVEL-s.up[0]+1)),late=k-early;if(!late)return original(early);let start=s.up[0]+early,mid=Math.min(late,Math.max(0,ATTACK_DEEP_LEVEL-start+1)),deep=late-mid,offset=start-ATTACK_SOFT_LEVEL,midCost=mid*ATTACK_ANCHOR+ATTACK_LATE_STEP*(mid*offset+mid*(mid-1)/2),deepAnchor=ATTACK_ANCHOR+ATTACK_LATE_STEP*(ATTACK_DEEP_LEVEL-ATTACK_SOFT_LEVEL),deepOffset=start+mid-ATTACK_DEEP_LEVEL;return original(early)+midCost+deep*deepAnchor+ATTACK_DEEP_STEP*(deep*deepOffset+deep*(deep-1)/2)}
 function upgradeLimit(i){return i===5?Math.max(0,10-s.up[i]):i===4?Math.max(0,1000-critThreshold()):Math.max(0,Number.MAX_SAFE_INTEGER-s.up[i])}
 function upgradePlan(i,mode=1){let money=i===5?s.gem:s.gold,limit=upgradeLimit(i);if(challenge)return {n:0,c:0};if(mode!=='max'){let n=Number(mode);if(![1,10].includes(n)||limit<n||money<batchCost(i,n))return {n:0,c:0};return {n,c:batchCost(i,n)}}let hi=Math.min(limit,Math.floor(money/(i===5?10:1000))),lo=0;if(!Number.isFinite(hi)||hi<1)return {n:0,c:0};while(lo<hi){let m=lo+Math.ceil((hi-lo)/2);if(batchCost(i,m)<=money)lo=m;else hi=m-1}return {n:lo,c:batchCost(i,lo)}}
 function canUpgrade(i){return upgradePlan(i,1).n>0}
@@ -264,7 +266,7 @@ function settleShots(){let t=performance.now();simulate(t,false);while(arrows.le
 let arrows=[],particles=[],labels=[],motionAt=-1000,impactAt=-1000,impactStrength=0,respawnAt=-1000,serial=0;
 function cancelShots(){arrows.length=0;focusAt=null;serial++;}
 function hit(t=performance.now(),random=Math.random,focus=1){if(focusAt!==null||$('modal').open||t<lockUntil||t<brokenUntil||t<hurtUntil||challenge&&t<challenge.start)return false;if(challenge&&t>=challenge.end){endChallenge(false);return false}if(arrows.reduce((sum,a)=>sum+a.d,0)>=hp()-progress())return false;lockUntil=t+effectiveDelay(t)*1000;let r=row(),critical=random()<critThreshold()/1000,d=power()*buffAt(t)*(critical?critPower():1)*focus*(t<feverUntil?2:1);if(t>=feverUntil){s.feverGauge=Math.min(100,s.feverGauge+FEVER_CHARGE);if(t>=feverUntil){s.hand=Math.max(0,s.hand-Number(r.hand_damage));if(s.hand===0)exhaust(t)}}s.hits++;if(!goldMode)s.goldCharge=Math.min(GOLD_CHARGE,s.goldCharge+1);motionAt=t;arrows.push({start:t,end:t+shotFlight(),serial,critical:critical||focus>1,d,gold:goldMode?0:Math.max(1,Math.floor(power()*buffAt(t)*goldMult())),mult:goldMult()});arrows.sort((a,b)=>a.end-b.end);sound('shoot');return true}
-function impact(a,t){if(a.serial!==serial)return;let r=row(),id=target().id,l=level();s.gold+=a.gold;let p=progress()+a.d;if(challenge)challenge.progress=p;else s.progress=p;let didBreak=p>=Number(r.hp);impactAt=t;impactStrength=didBreak?3.0:a.critical?2.0:1.0;if(!quietSim)labels.push({text:(a.critical?'치명타 ':'')+fmt(a.d),color:a.critical?'#ff9d73':'#fff8d7',t,y:0});if(didBreak&&!quietSim)mentorCheerAt=t;if(!quietSim)burst(didBreak?Math.min(56,24+(l-1)*4):4,didBreak,a.critical,t);sound(didBreak?'break':'hit',a.critical);if(didBreak&&goldMode){finishGold(t,true);return}if(didBreak){let g=Math.floor((challenge?Number(r.gold):reward())*a.mult);s.gold+=g;s.total++;if(s.total%25===0)s.gem++;if(!quietSim)labels.push({text:'+'+fmt(g)+' G',color:'#ffe17a',t,y:22});brokenUntil=t+delay()*1000;respawnAt=brokenUntil;if(challenge){if(l===T[id-1].levels.length){endChallenge(true,g)}else{challenge.level++;challenge.progress=0;challenge.end=Math.min(t+30000,challenge.end+10000)}}else{s.counts[id-1]+=l;if(activeWorld>=2){let mana=1+Math.floor((id-1)/2)+(activeWorld>=3&&l>=3?1:0),spec=progressSpec();if(!quietSim)labels.push({text:spec.symbol+' +'+mana,color:spec.color,t,y:42});s.mana=Math.min(Number.MAX_SAFE_INTEGER,s.mana+mana);s.manaEarned=Math.min(Number.MAX_SAFE_INTEGER,s.manaEarned+mana);}s.progress=0;if(Math.random()<.01&&s.boxQueue.length<99){s.boxQueue.push(id);if(!quietSim){rewardEvent('chest','황금 보상 상자 등장!','우측 상자 버튼으로 보상 받기',t);lastBoxCount=s.boxQueue.length}}}}dirty=true}
+function impact(a,t){if(a.serial!==serial)return;let r=row(),id=target().id,l=level();s.gold+=a.gold;let p=progress()+a.d;if(challenge)challenge.progress=p;else s.progress=p;let didBreak=p>=Number(r.hp);impactAt=t;impactStrength=didBreak?3.0:a.critical?2.0:1.0;if(!quietSim)labels.push({text:(a.critical?'치명타 ':'')+fmt(a.d),color:a.critical?'#ff9d73':'#fff8d7',t,y:0});if(didBreak&&!quietSim)mentorCheerAt=t;if(!quietSim)burst(didBreak?Math.min(56,24+(l-1)*4):4,didBreak,a.critical,t);sound(didBreak?'break':'hit',a.critical);if(didBreak&&goldMode){finishGold(t,true);return}if(didBreak){let g=Math.floor((challenge?Number(r.gold):reward())*a.mult);s.gold+=g;s.total++;if(s.total%25===0)s.gem++;if(!quietSim)labels.push({text:'+'+fmt(g)+' G',color:'#ffe17a',t,y:22});brokenUntil=t+delay()*1000;respawnAt=brokenUntil;if(challenge){if(l===T[id-1].levels.length){endChallenge(true,g)}else{challenge.level++;challenge.progress=0;challenge.end=Math.min(t+30000,challenge.end+5000)}}else{s.counts[id-1]+=l;if(activeWorld>=2){let mana=(1+Math.floor((id-1)/2)+(activeWorld>=3&&l>=3?1:0))*6,spec=progressSpec();if(!quietSim)labels.push({text:spec.symbol+' +'+mana,color:spec.color,t,y:42});s.mana=Math.min(Number.MAX_SAFE_INTEGER,s.mana+mana);s.manaEarned=Math.min(Number.MAX_SAFE_INTEGER,s.manaEarned+mana);}s.progress=0;if(Math.random()<.01&&s.boxQueue.length<99){s.boxQueue.push(id);if(!quietSim){rewardEvent('chest','황금 보상 상자 등장!','우측 상자 버튼으로 보상 받기',t);lastBoxCount=s.boxQueue.length}}}}dirty=true}
 // Trial preview: deterministic baseline, full stamina, no crit/fever/paid buff.
 function estimateTrial(id=s.stage,atk=power(),cap=maxHand(),regen=restore(),respawn=delay()){
  const rows=T[id-1].levels,flight=Math.min(240,145+(Math.round(DIST[id-1]*(1+bow().range))-20)*.65)*(1-gearEffect(1));
@@ -272,7 +274,7 @@ function estimateTrial(id=s.stage,atk=power(),cap=maxHand(),regen=restore(),resp
  while(now<deadline){
   while(queue.length&&queue[0]<=now+1e-7){queue.shift();damage+=atk;if(damage>=Number(rows[level].hp)){
    level++;queue=[];damage=0;if(level===rows.length)return {ok:true,level,total:rows.length,seconds:now/1000,shots,exhausts};
-   deadline=Math.min(now+30000,deadline+10000);broken=now+respawn*1000;break;
+   deadline=Math.min(now+30000,deadline+5000);broken=now+respawn*1000;break;
   }}
   let shootAt=Math.max(now,lock,broken,hurt),canFire=queue.length*atk<Number(rows[level].hp)-damage;
   if(canFire&&shootAt<=now+1e-7){hand=Math.max(0,hand-Number(rows[level].hand_damage));if(hand===0){hurt=now+EXHAUST_MS;exhausts++}lock=now+100;queue.push(now+flight);shots++;}
@@ -514,15 +516,15 @@ function canAutoShoot(t){
  return true;
 }
 function simulate(t,allowAuto=true){if(t<last)return;let was=quietSim;quietSim=was||document.hidden||t-last>500;try{if(t-last>28800000)last=t-28800000;if(!arrows.length&&!challenge&&!goldMode&&!autoActive(last)&&manualPendingUntil<last){advance(t);return}while(last<t){let step=Math.min(t,last+100);if(arrows.length&&arrows[0].end>last)step=Math.min(step,arrows[0].end);if(challenge&&challenge.end>last)step=Math.min(step,challenge.end);if(goldMode&&goldMode.end>last)step=Math.min(step,goldMode.end);if(allowAuto&&autoActive(last)&&!challenge&&!$('modal').open){if(nextAuto>last)step=Math.min(step,nextAuto);for(let deadline of [lockUntil,brokenUntil,hurtUntil,manualPriorityUntil])if(deadline>last)step=Math.min(step,deadline);if(s.autoRecovering&&!(s.autoFever&&s.feverGauge>=100&&last>=feverUntil&&!tab)&&!arrows.length&&manualPendingUntil<last&&last>=hurtUntil&&s.hand<maxHand()){let fullAt=last+(maxHand()-s.hand)/restore()*1000;step=Math.min(t,Math.max(last+0.001,fullAt),goldMode?goldMode.end:Infinity,feverUntil>last?feverUntil:Infinity);if(s.autoGrowth&&!goldMode&&s.gold>=s.growthReserve+Math.min(cost(0),cost(1),cost(2)))step=Math.min(step,Math.max(last+1,nextGrowth));if(step<=last)step=Math.min(t,last+100)}if(s.autoGrowth&&!goldMode&&s.gold>=s.growthReserve+Math.min(cost(0),cost(1),cost(2))&&nextGrowth>last)step=Math.min(step,nextGrowth)}advance(step);if(allowAuto&&manualPendingUntil>=step&&step>=lockUntil){if(hit(step)){manualPendingUntil=0;nextAuto=step+250}}const holdForSkill=allowAuto&&runAutoSkills(step);if(allowAuto&&!holdForSkill&&autoActive(step)&&!challenge&&!$('modal').open&&focusAt===null&&step>=manualPriorityUntil&&step>=nextAuto&&step>=lockUntil&&step>=brokenUntil&&step>=hurtUntil&&canAutoShoot(step)){if(hit(step))nextAuto=step+250}if(allowAuto)runAutoGrowth(step)}}finally{quietSim=was}}
-function exchange(i){let c=[10,100,1000][i];if(s.gem<c||goldMode)return;s.gem-=c;s.gold+=exchangeBase()*[1,13,150][i];save();sound('upgrade');renderPanel();updateHUD(performance.now())}
-function buyBuff(m,c){if(s.gem<c||s.buffUntil>Date.now())return;simulate(performance.now(),false);s.gem-=c;s.buffMult=m;s.buffUntil=Date.now()+30000;save();renderPanel();updateHUD(performance.now())}
+function exchange(i){let c=[10,100,1000][i];if(s.gem<c||goldMode)return;if(Date.now()<(s.exchangeCooldownUntil||0)){notify('보석 교환은 30분에 한 번만 가능합니다.');return;}s.exchangeCooldownUntil=Date.now()+1800000;s.gem-=c;s.gold+=exchangeBase()*[1,13,150][i];save();sound('upgrade');renderPanel();updateHUD(performance.now())}
+function buyBuff(m,c){if(s.gem<c||s.buffUntil>Date.now()||Date.now()<(s.buffCooldownUntil||0))return;s.buffCooldownUntil=Date.now()+600000;simulate(performance.now(),false);s.gem-=c;s.buffMult=m;s.buffUntil=Date.now()+30000;save();renderPanel();updateHUD(performance.now())}
 function claimBox(random=Math.random){
   const count=s.boxQueue.length;if(!count)return;
   let gold=0,gems=0;
   for(const id of s.boxQueue){
     const g=chestGoldBase(id);
     if(random()<.3)gems+=chestGemReward(id);
-    else gold+=Math.floor(g*(10+Math.floor(random()*21)));
+    else gold+=Math.floor(g*(5+Math.floor(random()*11)));
   }
   s.boxQueue.splice(0,count);s.gold+=gold;s.gem+=gems;dirty=true;lastBoxCount=s.boxQueue.length;
   const title='황금상자 '+count+'개 개봉 완료!';
@@ -554,41 +556,41 @@ function renderDrawResult(p){let data=lootVisual,best=Math.max(...data.items.map
 
 // World 2: independent economy and equipment. World 1 data is not modified.
 const FOREST_TARGETS=[
- ['마력 수정',14,5,1,'crystal','#67e4d7','#275d82'],
- ['고대 나무',95,7,9,'wood','#91c97a','#334e42'],
- ['정령석',230,6,17,'stone','#a8b9f6','#4b4984'],
- ['마법 결계',510,5,26,'crystal','#dba1ff','#584491'],
- ['달빛 버섯',1400,5,32,'wood','#e7a3d8','#703d76'],
- ['독안개 수정',4200,5,40,'crystal','#b3eb6e','#3a6c42'],
- ['서리 정령석',12000,4,48,'stone','#c7edff','#3d78b0'],
- ['화염 봉인',38000,4,55,'metal','#ffba6c','#883d42'],
- ['폭풍의 핵',135000,4,61,'crystal','#a7d4ff','#6450b1'],
- ['고대 수호목',400000,4,67,'wood','#bde0a4','#435e4f'],
+ ['마력 수정',1070,5,1,'crystal','#67e4d7','#275d82'],
+ ['고대 나무',10700,7,9,'wood','#91c97a','#334e42'],
+ ['정령석',21400,6,17,'stone','#a8b9f6','#4b4984'],
+ ['마법 결계',32100,5,26,'crystal','#dba1ff','#584491'],
+ ['달빛 버섯',107000,5,32,'wood','#e7a3d8','#703d76'],
+ ['독안개 수정',214000,5,40,'crystal','#b3eb6e','#3a6c42'],
+ ['서리 정령석',749000,4,48,'stone','#c7edff','#3d78b0'],
+ ['화염 봉인',2140000,4,55,'metal','#ffba6c','#883d42'],
+ ['폭풍의 핵',7490000,4,61,'crystal','#a7d4ff','#6450b1'],
+ ['고대 수호목',26750000,4,67,'wood','#bde0a4','#435e4f'],
  ['성운 결계',900000,4,73,'crystal','#b39aee','#403367'],
- ['세계수 심장',2850000,3,80,'wood','#f0d28d','#6b4651'],
- ['대정령의 왕관',8500000,3,88,'crystal','#fff0aa','#a16ba4']
+ ['세계수 심장',214000000,3,80,'wood','#f0d28d','#6b4651'],
+ ['대정령의 왕관',1605000000,3,88,'crystal','#fff0aa','#a16ba4']
 ];
-const forestTargets=FOREST_TARGETS.map(([name,hp,n,hand,kind,light,dark],i)=>({id:i+1,name_ko:name,kind,light,dark,levels:Array.from({length:n},(_,j)=>({hp:String(Math.round(hp*(1+j*.85))),gold:String(Math.round(hp*(1+j*.85)*12)),hand_damage:String(hand+j)}))}));
+const forestTargets=FOREST_TARGETS.map(([name,hp,n,hand,kind,light,dark],i)=>({id:i+1,name_ko:name,kind,light,dark,levels:Array.from({length:n},(_,j)=>({hp:String(Math.round(hp*(1+j*.85))),gold:String(Math.round(hp*(1+j*.85)*6)),hand_damage:String(hand+j)}))}));
 const forestBows=[
- {name:'숲의 입문궁',stage:1,cost:0,range:.05,atk:1.12,color:'#71d2b4'},
- {name:'바람결 장궁',stage:2,cost:8500,range:.13,atk:1.26,color:'#a0ead4'},
- {name:'서리꽃 활',stage:4,cost:95000,range:.24,atk:1.52,color:'#96d9ff'},
- {name:'화염룬 장궁',stage:7,cost:1200000,range:.38,atk:1.9,color:'#ffc18b'},
- {name:'별숲의 궁',stage:10,cost:18000000,range:.55,atk:2.35,color:'#c5aaff'},
- {name:'대정령의 신궁',stage:13,cost:160000000,range:.70,atk:3,color:'#f7edb5'}
+ {name:'숲의 입문궁',stage:1,cost:0,range:.05,atk:2.75,color:'#71d2b4'},
+ {name:'바람결 장궁',stage:2,cost:5000000,range:.13,atk:3.2,color:'#a0ead4'},
+ {name:'서리꽃 활',stage:4,cost:50000000,range:.24,atk:3.8,color:'#96d9ff'},
+ {name:'화염룬 장궁',stage:7,cost:500000000,range:.38,atk:4.5,color:'#ffc18b'},
+ {name:'별숲의 궁',stage:10,cost:5000000000,range:.55,atk:5.2,color:'#c5aaff'},
+ {name:'대정령의 신궁',stage:13,cost:50000000000,range:.70,atk:6,color:'#f7edb5'}
 ];
 const forestGear=[
- {name:'속성 화살',items:[['바람 화살',0,1,.12],['서리 화살',6500,2,.42],['화염 화살',75000,4,.8],['별빛 화살',1100000,7,1.45]]},
- {name:'마법 화살통',items:[['덩굴 화살통',0,1,.05],['바람 주머니',6500,2,.15],['달빛 화살통',75000,4,.25],['공간 화살통',1100000,7,.4]]},
- {name:'마법 방어구',items:[['잎사귀 망토',0,1,.12],['서리 비단',7500,2,.38],['룬 직조복',90000,4,.85],['대정령 로브',1200000,7,1.55]]},
- {name:'정령 교관',items:[['바람 정령',0,1,.15],['물의 정령',6500,2,.4],['불의 정령',85000,4,.85],['별의 정령',1200000,7,1.55]]}
+ {name:'속성 화살',items:[['바람 화살',0,1,1.1],['서리 화살',5000000,2,1.5],['화염 화살',50000000,4,2.0],['별빛 화살',500000000,7,2.6]]},
+ {name:'마법 화살통',items:[['덩굴 화살통',0,1,.3],['바람 주머니',5000000,2,.38],['달빛 화살통',50000000,4,.46],['공간 화살통',500000000,7,.55]]},
+ {name:'마법 방어구',items:[['잎사귀 망토',0,1,1.3],['서리 비단',6000000,2,1.7],['룬 직조복',60000000,4,2.2],['대정령 로브',600000000,7,2.8]]},
+ {name:'정령 교관',items:[['바람 정령',0,1,1.3],['물의 정령',6000000,2,1.7],['불의 정령',60000000,4,2.2],['별의 정령',600000000,7,2.8]]}
 ];
 const forestLands=[
  {...LANDS[0],name:'반딧불 숲',desc:'기본 마법 사격장',sky:'#163749',haze:'#406d67',mount:'#315860',near:'#244d49',trees:'#175344',field:'#416a56',ground:'#3b5047',sun:'#bfefd1'},
- {...LANDS[1],name:'달빛 정원',cost:15000,desc:'골드 획득 +12%',gold:1.12,sky:'#1b284d',haze:'#6278a3',mount:'#3f527d',near:'#384564',trees:'#333d66',field:'#43587d',ground:'#515d79',sun:'#dbedff'},
- {...LANDS[2],name:'수정 폭포',cost:150000,desc:'스태미나 회복 +25%',regen:1.25,sky:'#173c55',haze:'#497e97',mount:'#375a7f',near:'#286978',trees:'#285b77',field:'#426a81',ground:'#3d506d',sun:'#bdefff'},
- {...LANDS[3],name:'화염 정원',cost:2000000,desc:'최대 스태미나 +25%',hand:1.25,sky:'#392b52',haze:'#bd785b',mount:'#754456',near:'#6c3d49',trees:'#653947',field:'#855b55',ground:'#5b4449',sun:'#ffe0a1'},
- {...LANDS[4],name:'세계수 성역',cost:25000000,desc:'공격력 +20%',atk:1.2,sky:'#30294f',haze:'#806daa',mount:'#515879',near:'#435c66',trees:'#3a5855',field:'#4a7062',ground:'#47555d',sun:'#f7e9ac'}
+ {...LANDS[1],name:'달빛 정원',cost:15000000,desc:'골드 획득 +12%',gold:1.12,sky:'#1b284d',haze:'#6278a3',mount:'#3f527d',near:'#384564',trees:'#333d66',field:'#43587d',ground:'#515d79',sun:'#dbedff'},
+ {...LANDS[2],name:'수정 폭포',cost:150000000,desc:'스태미나 회복 +25%',regen:1.25,sky:'#173c55',haze:'#497e97',mount:'#375a7f',near:'#286978',trees:'#285b77',field:'#426a81',ground:'#3d506d',sun:'#bdefff'},
+ {...LANDS[3],name:'화염 정원',cost:2000000000,desc:'최대 스태미나 +25%',hand:1.25,sky:'#392b52',haze:'#bd785b',mount:'#754456',near:'#6c3d49',trees:'#653947',field:'#855b55',ground:'#5b4449',sun:'#ffe0a1'},
+ {...LANDS[4],name:'세계수 성역',cost:25000000000,desc:'공격력 +20%',atk:1.2,sky:'#30294f',haze:'#806daa',mount:'#515879',near:'#435c66',trees:'#3a5855',field:'#4a7062',ground:'#47555d',sun:'#f7e9ac'}
 ];
 const forestAch=[
  ['f1','숲의 방문자','마력 과녁 10회 파괴',()=>s.total,10,5],
@@ -598,15 +600,15 @@ const forestAch=[
  ['f5','세계수의 수호자','최종 승급 완료',()=>s.clearEarth?1:0,1,75]
 ];
 const forestQuests=[
- ['마법 숲 입성','첫 마력 수정을 파괴하세요.',()=>s.counts[0],1,2000,2,'shoot'],
- ['정령의 조각','마력 조각 10개를 모으세요. 일반 과녁을 파괴하면 얻습니다.',()=>s.manaEarned,10,4000,2,'shoot'],
- ['정령 공명','능력치 강화에서 정령 공명을 1회 강화하세요.',()=>s.resonance.reduce((a,b)=>a+b,0),1,7000,3,'growth'],
- ['고대 나무 해금','마력 수정 승급을 완료하세요.',()=>s.stage-1,1,12000,5,'trial'],
- ['속성 화살','서리 화살 이상을 구매하세요.',()=>Math.max(...s.ownedGear[0]),1,10000,3,'bows'],
- ['마법 결계 돌파','승급 4회를 완료하세요.',()=>s.stage-1,4,100000,10,'trial'],
- ['정령의 축복','정령 공명 총 10레벨을 달성하세요.',()=>s.resonance.reduce((a,b)=>a+b,0),10,250000,10,'growth'],
- ['숲의 심층','승급 8회를 완료하세요.',()=>s.stage-1,8,3000000,15,'trial'],
- ['세계수의 정점','마법 숲 최종 승급을 완료하세요.',()=>s.clearEarth?1:0,1,15000000,30,'trial']
+ ['마법 숲 입성','첫 마력 수정을 파괴하세요.',()=>s.counts[0],1,2000000,2,'shoot'],
+ ['정령의 조각','마력 조각 10개를 모으세요. 일반 과녁을 파괴하면 얻습니다.',()=>s.manaEarned,10,4000000,2,'shoot'],
+ ['정령 공명','능력치 강화에서 정령 공명을 1회 강화하세요.',()=>s.resonance.reduce((a,b)=>a+b,0),1,7000000,3,'growth'],
+ ['고대 나무 해금','마력 수정 승급을 완료하세요.',()=>s.stage-1,1,12000000,5,'trial'],
+ ['속성 화살','서리 화살 이상을 구매하세요.',()=>Math.max(...s.ownedGear[0]),1,10000000,3,'bows'],
+ ['마법 결계 돌파','승급 4회를 완료하세요.',()=>s.stage-1,4,100000000,10,'trial'],
+ ['정령의 축복','정령 공명 총 10레벨을 달성하세요.',()=>s.resonance.reduce((a,b)=>a+b,0),10,250000000,10,'growth'],
+ ['숲의 심층','승급 8회를 완료하세요.',()=>s.stage-1,8,3000000000,15,'trial'],
+ ['세계수의 정점','마법 숲 최종 승급을 완료하세요.',()=>s.clearEarth?1:0,1,15000000000,30,'trial']
 ];
 const manaCost=i=>resonanceCostAt(s.resonance[i]);
 const resonanceCostAt=lv=>20+15*lv+5*lv**2;
@@ -636,23 +638,23 @@ function forestTargetArt(t){ const tr=target(),im=renewedImage(currentVisuals().
 
 
 const EXTRA_WORLD_SPEC={
- 3:{name:'고대 유적',system:'유물 각인',currency:'유물 파편',symbol:'◆',runes:['용의 문양 · 공격력','수호석 각인 · 스태미나','고대 맥동 · 회복력'],rates:[6,5,4],extra:'각인 총 레벨당 골드 +1%',color:'#ffd59a',start:8000,gems:12,ratio:13.0,scale:1.18,
+ 3:{name:'고대 유적',system:'유물 각인',currency:'유물 파편',symbol:'◆',runes:['용의 문양 · 공격력','수호석 각인 · 스태미나','고대 맥동 · 회복력'],rates:[6,5,4],extra:'각인 총 레벨당 골드 +1%',color:'#ffd59a',start:8000,gems:12,ratio:5,scale:40,
   targets:['낡은 룬 석판','황동 봉인','용의 비늘','고대 석문','수호자의 방패','석상 심장','용암 결정','오래된 왕좌','거대 비석','태고의 용뿔','용왕의 봉인','잊힌 왕의 유물','고대 용의 핵'],
-  hp:[18,110,310,730,1850,5200,16000,48000,150000,440000,1050000,3050000,8650000],levels:[5,6,5,5,5,4,4,4,4,4,3,3,3],hand:[2,10,19,27,35,43,51,59,65,72,79,86,92],
+  hp:[43200,432000,864000,1296000,4320000,8640000,30240000,86400000,302400000,1080000000,1728000000,8640000000,64800000000],levels:[5,6,5,5,5,4,4,4,4,4,3,3,3],hand:[2,10,19,27,35,43,51,59,65,72,79,86,92],
   bows:['발굴자의 궁','황동 장궁','유물 합성궁','용비늘 궁','고대 용왕궁','태고의 신궁'],
   gear:[['암석 화살','황동 화살','용염 화살','고대룬 화살'],['석제 화살통','황동 화살통','룬 화살통','용가죽 화살통'],['탐험가 외투','유적 갑주','용비늘 갑주','태고의 망토'],['발굴 교관','고대 수호자','룬의 현자','용왕의 전승자']],
   lands:['무너진 입구','황동 회랑','용의 제단','화산 보물실','고대 왕릉'],palette:['#f4c57c','#ded0b2','#f09f75','#9edbc9','#e6b3e9'],
   sky:['#42384a','#4a3d32','#472c36','#45283b','#2b3046'],haze:['#9b7554','#a78b57','#a45b4d','#b66a45','#79648a'],ground:['#6b5544','#795f45','#75514c','#784d46','#51546b']},
- 4:{name:'천상계',system:'천상의 가호',currency:'별빛 조각',symbol:'✦',runes:['태양의 가호 · 공격력','달의 가호 · 스태미나','별의 가호 · 회복력'],rates:[5,7,6],extra:'가호 총 레벨당 과녁 재생성 시간 -0.5%',color:'#a8eaff',start:11000,gems:15,ratio:14,scale:1.35,
+ 4:{name:'천상계',system:'천상의 가호',currency:'별빛 조각',symbol:'✦',runes:['태양의 가호 · 공격력','달의 가호 · 스태미나','별의 가호 · 회복력'],rates:[5,7,6],extra:'가호 총 레벨당 과녁 재생성 시간 -0.5%',color:'#a8eaff',start:11000,gems:15,ratio:4,scale:1600,
   targets:['구름의 인장','별빛 방패','푸른 날개','은빛 종','태양의 태엽','천공 결정','달의 관문','무지개 성좌','성운의 거울','천상의 왕관','오로라 성문','시간의 별','천공의 심장'],
-  hp:[22,145,370,850,2200,6700,19000,62000,175000,520000,1250000,3500000,10000000],levels:[4,5,5,5,4,4,4,4,4,3,3,3,3],hand:[2,11,20,29,36,44,52,60,68,74,81,89,96],
+  hp:[1640000,16400000,32800000,49200000,164000000,328000000,1148000000,3280000000,11480000000,41000000000,65600000000,328000000000,2460000000000],levels:[4,5,5,5,4,4,4,4,4,3,3,3,3],hand:[2,11,20,29,36,44,52,60,68,74,81,89,96],
   bows:['구름 활','은하 장궁','햇살의 활','달무리 궁','성좌의 신궁','천공의 심판궁'],
   gear:[['바람빛 화살','월광 화살','태양 화살','성좌 화살'],['깃털 화살통','구름 화살통','은하 화살통','하늘의 주머니'],['구름 로브','달빛 갑주','천상 날개복','성좌 예복'],['별의 수련자','달의 현인','태양의 기사','천공의 스승']],
   lands:['구름 평원','별의 정원','달빛 다리','태양 성소','천공 신전'],palette:['#b6eaff','#ffe9a0','#c8b9ff','#a0eddd','#f8d9bd'],
   sky:['#314b86','#282b66','#394278','#684d6d','#34386b'],haze:['#92cbea','#927ec7','#a1a9e9','#e7aa83','#a0b8ee'],ground:['#96adc7','#777aac','#929bce','#bb8a8b','#8296c6']},
- 5:{name:'차원의 공허',system:'공허 안정화',currency:'차원 핵',symbol:'◇',runes:['붕괴 핵 · 공격력','경계 핵 · 스태미나','순환 핵 · 회복력'],rates:[8,6,5],extra:'안정화 총 레벨당 치명타 피해 +0.03배',color:'#e5b1ff',start:15000,gems:20,ratio:15,scale:1.55,
+ 5:{name:'차원의 공허',system:'공허 안정화',currency:'차원 핵',symbol:'◇',runes:['붕괴 핵 · 공격력','경계 핵 · 스태미나','순환 핵 · 회복력'],rates:[8,6,5],extra:'안정화 총 레벨당 치명타 피해 +0.03배',color:'#e5b1ff',start:15000,gems:20,ratio:3.5,scale:64000,
   targets:['균열 파편','뒤틀린 벽','공허의 수정','무중력 구체','차원 봉인','암흑 거울','공간의 매듭','시간 파편','붕괴의 문','초신성 잔해','망각의 눈','무한의 관문','차원의 심장'],
-  hp:[26,180,470,1100,3100,8200,25000,76000,230000,670000,1600000,4100000,11800000],levels:[5,5,5,4,4,4,4,3,3,3,3,3,3],hand:[3,13,22,31,38,46,55,63,70,77,85,93,100],
+  hp:[61600000,616000000,1232000000,1848000000,6160000000,12320000000,43120000000,123200000000,431200000000,1540000000000,2464000000000,12320000000000,92400000000000],levels:[5,5,5,4,4,4,4,3,3,3,3,3,3],hand:[3,13,22,31,38,46,55,63,70,77,85,93,100],
   bows:['균열 궁','공간 왜곡궁','암흑 장궁','시간의 궁','무한의 활','차원창조 신궁'],
   gear:[['균열 화살','시간 화살','붕괴 화살','창조의 화살'],['공허 화살통','중력 화살통','시간 주머니','무한 화살통'],['균열 망토','차원 로브','무중력 갑주','창조의 예복'],['공허 여행자','시간의 관측자','차원의 수호자','무한의 인도자']],
   lands:['균열 경계','무중력 섬','망각의 회랑','별의 공동묘지','차원의 중심'],palette:['#c6a5ff','#ff95d9','#a3ecff','#b3a6ee','#fff0b5'],
@@ -665,8 +667,8 @@ function skyRespawn(){return activeWorld===4?1-totalRunes()*.005:1}
 function voidCrit(){return activeWorld===5?totalRunes()*.03:0}
 function lateWorldData(id){
  const e=EXTRA_WORLD_SPEC[id],colors=e.palette,targets=e.targets.map((name,i)=>({id:i+1,name_ko:name,kind:['stone','metal','crystal','metal','stone','crystal','crystal','metal','stone','crystal','metal','crystal','crystal'][i],light:colors[i%5],dark:e.ground[i%5],levels:Array.from({length:e.levels[i]},(_,j)=>({hp:String(Math.round(e.hp[i]*(1+j*.83))),gold:String(Math.round(e.hp[i]*(1+j*.83)*e.ratio)),hand_damage:String(e.hand[i]+j)}))}));
- const bows=forestBows.map((v,i)=>({...v,name:e.bows[i],cost:Math.round(v.cost*e.scale),range:v.range+.015*(id-2),atk:v.atk*(1+.045*(id-2)),color:colors[i%5]}));
- const gear=forestGear.map((v,i)=>({name:['특수 화살','전용 화살통','전용 방어구','전승 교관'][i],items:v.items.map((g,j)=>[e.gear[i][j],Math.round(g[1]*e.scale),g[2],g[3]+.04*(id-2)*(j+1)])}));
+ const bowScale={3:2.5,4:6.3,5:15.8}[id];const bows=forestBows.map((v,i)=>({...v,name:e.bows[i],cost:Math.round(v.cost*e.scale),range:v.range+.015*(id-2),atk:v.atk*bowScale,color:colors[i%5]}));
+ const gear=forestGear.map((v,i)=>({name:['특수 화살','전용 화살통','전용 방어구','전승 교관'][i],items:v.items.map((g,j)=>[e.gear[i][j],Math.round(g[1]*e.scale),g[2],i===1?g[3]:g[3]+(id-2)*1.2])}));
  const lands=forestLands.map((v,i)=>({...v,name:e.lands[i],cost:Math.round(v.cost*e.scale),sky:e.sky[i],haze:e.haze[i],mount:e.ground[i],near:e.ground[i],trees:e.ground[i],field:e.ground[i],ground:e.ground[i],sun:colors[i]}));
  const ach=[
  ['w'+id+'first',e.name+' 탐험가','과녁 10회 파괴',()=>s.total,10,8],['w'+id+'rune',e.system+'의 달인',e.system+' 총 10레벨',()=>totalRunes(),10,20],['w'+id+'half',e.name+'의 궁수','승급 7회 완료',()=>s.stage-1,7,32],['w'+id+'end',id===5?'차원의 신궁':e.name+'의 정복자','최종 승급 완료',()=>s.clearEarth?1:0,1,100]];
@@ -680,8 +682,8 @@ function lateWorldData(id){
  ['전승의 결정','전용 성장 총 10레벨 달성',()=>totalRunes(),10,350000*e.scale,15,'growth'],
  ['마지막 관문으로','승급 8회를 완료하세요.',()=>s.stage-1,8,3500000*e.scale,15,'trial'],
  [id===5?'차원의 최종 심장':e.name+' 정복','최종 승급을 완료하세요.',()=>s.clearEarth?1:0,1,20000000*e.scale,50,'trial']
- ].map(q=>{q[4]=Math.round(q[4]);return q});
- return {id,name:e.name,ready:true,targets,bows,gear,lands,dist:[25,32,40,49,59,70,82,94,107,121,136,151,166].map(v=>v+(id-3)*3),exchange:EXCHANGE.map(v=>Math.round(v*e.scale*1.2)),goldHp:targets.map((t,i)=>Math.min(Math.round(GOLD_HP[i]*1.3*e.scale),Number(t.levels[0].hp)*4)),farm:[1.5,2.4,2.9,3.4,4,5,6,7.2,9,11,14,17,20].map(v=>v*(1+.03*(id-3))),ach,quests};
+ ].map(q=>{q[4]=Math.round(q[4]*25000);return q});
+ return {id,name:e.name,ready:true,targets,bows,gear,lands,dist:[25,32,40,49,59,70,82,94,107,121,136,151,166].map(v=>v+(id-3)*3),exchange:EXCHANGE.map(v=>Math.round(v*e.scale*1.2)),goldHp:targets.map(t=>Number(t.levels[0].hp)*2),farm:[1.2,1.4,1.6,1.8,2,2.1,2.3,2.5,2.6,2.8,2.8,2.8,2.8].map(v=>v*(1-.05*(id-3))),ach,quests};
 }
 const lateWorlds=[3,4,5].map(lateWorldData);
 function extraTargetSvg(world,t){
@@ -1185,11 +1187,34 @@ function renewedImage(im){if(im&&!im.src&&im.dataset.src)im.src=im.dataset.src;r
 function currentVisuals(){return renewedVisuals(activeWorld)}
 const worldRegistry=new Map([
  [1,{id:1,name:'수련장',ready:true,targets:T,bows:BOWS,gear:GEAR,lands:LANDS,dist:DIST,exchange:EXCHANGE,goldHp:GOLD_HP,farm:FARM_BONUS,ach:ACH,quests:QUESTS}],
- [2,{id:2,name:'마법 숲',ready:true,targets:forestTargets,bows:forestBows,gear:forestGear,lands:forestLands,dist:[23,29,35,43,51,61,72,83,94,108,122,138,152],exchange:EXCHANGE.map(v=>Math.round(v*1.2)),goldHp:forestTargets.map((t,i)=>Math.min(GOLD_HP[i]*1.3,Number(t.levels[0].hp)*4)),farm:[1.35,2.2,2.7,3,3.8,4.5,5.5,6.5,8,9,11,13,16],ach:forestAch,quests:forestQuests}],
+ [2,{id:2,name:'마법 숲',ready:true,targets:forestTargets,bows:forestBows,gear:forestGear,lands:forestLands,dist:[23,29,35,43,51,61,72,83,94,108,122,138,152],exchange:EXCHANGE.map(v=>Math.round(v*1.2)),goldHp:forestTargets.map(t=>Number(t.levels[0].hp)*2),farm:[1.2,1.4,1.6,1.8,2,2.2,2.4,2.6,2.8,3,3,3,3],ach:forestAch,quests:forestQuests}],
  ...lateWorlds.map(d=>[d.id,d])
 ]);
 const worldCopy=v=>JSON.parse(JSON.stringify(v));
-const worldFields=['worldSchema','activeWorld','worlds'];
+const worldFields=['worldSchema','activeWorld','worlds','balanceEpoch'];
+const SHARED_FIELDS=['gold','gem','up','focusPurchased','focusLevel','boxQueue','goldCharge','buffUntil','buffMult','buffCooldownUntil','exchangeCooldownUntil','autoGrowth','growthReserve'];
+let sharedState=null;
+function captureShared(){sharedState={};for(const k of SHARED_FIELDS)sharedState[k]=worldCopy(s[k]);}
+function applyShared(){if(sharedState)for(const k of SHARED_FIELDS)if(sharedState[k]!==undefined)s[k]=worldCopy(sharedState[k]);}
+// v0.13.0 migration: unified growth; ChiChi rollback to pre-final-trial state.
+function migrateBalanceV13(){
+ if((s.balanceEpoch||0)>=1)return;
+ const nick=(window.arrowAccount&&window.arrowAccount.nickname)||'';
+ const worlds=(s.worlds&&typeof s.worlds==='object'&&!Array.isArray(s.worlds))?s.worlds:{};
+ const hasLater=Object.keys(worlds).some(k=>Number(k)>=2&&worlds[k]&&typeof worlds[k]==='object');
+ if(nick==='ChiChi'&&hasLater){
+  s.worlds={};s.activeWorld=1;s.stage=13;s.target=13;s.clearEarth=false;
+  if(Array.isArray(s.bonus))s.bonus[12]=Math.max(0,(Number(s.bonus[12])||0)-150000000);
+  s.rollbackNotice=true;
+ }else{
+  let src=null;for(let n=5;n>=2;n--){if(worlds[String(n)]){src=worlds[String(n)];break;}}
+  if(src)for(const k of SHARED_FIELDS)if(src[k]!==undefined)s[k]=worldCopy(src[k]);
+  for(const wk of Object.keys(worlds))for(const k of SHARED_FIELDS)if(s[k]!==undefined)worlds[wk][k]=worldCopy(s[k]);
+  s.worlds=worlds;
+ }
+ s.balanceEpoch=1;s.worldSchema=2;
+}
+migrateBalanceV13();
 function worldClean(v){let c=worldCopy(v);for(let k of worldFields)delete c[k];return c}
 const worldRecords=new Map();
 const worldArchive=s.worlds&&typeof s.worlds==='object'&&!Array.isArray(s.worlds)?worldCopy(s.worlds):{};
@@ -1208,7 +1233,8 @@ function packWorldSave(current=s){
  for(const [id,record] of worldRecords)if(id!==1)archive[id]=worldClean(id===activeWorld?current:record);
  if(activeWorld!==1)archive[activeWorld]=worldClean(current);
  for(const k of sharedPreferences)root[k]=current[k];
- return {...root,worldSchema:1,activeWorld,worlds:archive};
+ for(const k of SHARED_FIELDS)if(current[k]!==undefined)root[k]=worldCopy(current[k]);
+ return {...root,worldSchema:2,balanceEpoch:1,activeWorld,worlds:archive};
 }
 function setWorldConfig(d){T=d.targets;BOWS=d.bows;GEAR=d.gear;LANDS=d.lands;DIST=d.dist;EXCHANGE=d.exchange;GOLD_HP=d.goldHp;FARM_BONUS=d.farm;ACH=d.ach;QUESTS=d.quests;QUEST_COUNT=QUESTS.length}
 function validForestEquipment(v,d){
@@ -1222,10 +1248,10 @@ function switchWorld(id,initial=false){
  if(stored&&(!validWorldRecord(stored,d)||id>=2&&!validForestEquipment(stored,d))){notify('해당 월드의 저장 데이터를 확인할 수 없습니다.');return false}
  if(!initial)settleShots();
  if(challenge||goldMode||$('modal').open)return false;
- worldRecords.set(activeWorld,worldClean(s));
+ captureShared();worldRecords.set(activeWorld,worldClean(s));
  setWorldConfig(d);s=stored?{...fresh(),...worldClean(stored)}:fresh();
- if(id>=2){s.gearLoot=Array.isArray(s.gearLoot)&&s.gearLoot.length===5?s.gearLoot:[false,false,false,false,false];s.resonance=Array.from({length:3},(_,i)=>Math.max(0,Math.min(20,Math.floor(Number(s.resonance?.[i])||0))));s.mana=Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,Math.floor(Number(s.mana)||0)));s.manaEarned=Math.max(s.mana,Math.min(Number.MAX_SAFE_INTEGER,Math.floor(Number(s.manaEarned)||0)));if(!stored){const welcome=id===2?{start:5000,gems:10}:EXTRA_WORLD_SPEC[id];s.gold=welcome.start;s.gem=welcome.gems;}}
- for(const k of sharedPreferences)s[k]=previous[k];
+ if(id>=2){s.gearLoot=Array.isArray(s.gearLoot)&&s.gearLoot.length===5?s.gearLoot:[false,false,false,false,false];s.resonance=Array.from({length:3},(_,i)=>Math.max(0,Math.min(20,Math.floor(Number(s.resonance?.[i])||0))));s.mana=Math.max(0,Math.min(Number.MAX_SAFE_INTEGER,Math.floor(Number(s.mana)||0)));s.manaEarned=Math.max(s.mana,Math.min(Number.MAX_SAFE_INTEGER,Math.floor(Number(s.manaEarned)||0)));applyShared();}
+ applyShared();for(const k of sharedPreferences)s[k]=previous[k];
  activeWorld=id;worldRecords.set(id,s);
  s.hand=stored?Math.min(maxHand(),Math.max(0,Number(s.hand)||0)):maxHand();
  s.progress=Math.min(Math.max(0,hp()-1),Math.max(0,Number(s.progress)||0));
@@ -1238,7 +1264,7 @@ function switchWorld(id,initial=false){
  return true;
 }
 function renderWorlds(p){
- const intro=document.createElement('p');intro.className='note';intro.textContent='이전 월드의 최종 승급을 완료하면 다음 월드가 해금됩니다. 과녁·장비·성장 기록은 월드별로 보관됩니다. 2~5월드에는 각각 전용 장비와 성장 시스템이 있습니다. 5월드가 최종 엔딩이며, 통합 랭킹은 규칙 연결 전까지 1월드 기록이 표시됩니다.';p.append(intro);
+ const intro=document.createElement('p');intro.className='note';intro.textContent='이전 월드의 최종 승급을 완료하면 다음 월드가 해금됩니다. 공격력·장비·재화는 월드를 넘어 계승되고, 과녁 진행과 전용 공명만 월드별로 보관됩니다. 다음 월드는 이전 월드보다 훨씬 단단한 과녁이 기다립니다. 5월드가 최종 엔딩입니다.';p.append(intro);
  if(worldCompleted(5)&&worldUnlocked(5)){const end=document.createElement('section');end.className='worldCard current';end.innerHTML='<b>🏆 모든 월드 정복 · 차원의 신궁</b><small>65단계 최종 승급 완료! 이전 월드를 자유롭게 다시 수련할 수 있습니다.</small>';p.append(end)}
  for(const [id,d] of worldRegistry){
  const v=worldRecord(id),isCurrent=id===activeWorld,unlocked=worldUnlocked(id),ready=worldConfigValid(d);
@@ -1250,7 +1276,7 @@ function renderWorlds(p){
  }
 }
 $('rank').onclick=()=>openMenu('worlds');$('manaQuick').onclick=()=>{if(activeWorld>=2&&!challenge&&!goldMode)openMenu('growth')};
-if(requestedWorld!==1)switchWorld(requestedWorld,true);
+captureShared();if(requestedWorld!==1)switchWorld(requestedWorld,true);else applyShared();
 
-$('boxBtn').onclick=()=>claimBox();$('goldBtn').onclick=startGold;$('shopBtn').onclick=()=>openMenu('shop');setInterval(()=>{if(document.hidden){let t=performance.now();simulate(t);if(t-lastSave>=3000){save();lastSave=t}}},250);drawThing();renderPanel();updateHUD(now);window.arrowSaveNow=()=>{simulate(performance.now());save()};save();window.arrowGameStarted=true;requestAnimationFrame(frame);
-</script><script type="module" src="./account.js?v=0.12.0"></script></body></html>
+$('boxBtn').onclick=()=>claimBox();$('goldBtn').onclick=startGold;$('shopBtn').onclick=()=>openMenu('shop');setInterval(()=>{if(document.hidden){let t=performance.now();simulate(t);if(t-lastSave>=3000){save();lastSave=t}}},250);drawThing();renderPanel();updateHUD(now);if(s.rollbackNotice){s.rollbackNotice=false;showModal('밸런스 개편 안내','월드 간 성장 계승 구조로 개편되면서, 2월드 이후 진행 기록이 초기화되고 1월드 최종 승급심사 직전 상태로 돌아왔습니다. 1월드의 능력치·장비·재화는 그대로 보존되어 있습니다. 최종 승급심사를 다시 통과하면 새 밸런스의 2월드에 진입할 수 있습니다.');save();}window.arrowSaveNow=()=>{simulate(performance.now());save()};save();window.arrowGameStarted=true;requestAnimationFrame(frame);
+</script><script type="module" src="./account.js?v=0.13.0"></script></body></html>
