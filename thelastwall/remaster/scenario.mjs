@@ -1,0 +1,28 @@
+// Isolated visual load-test only; no production account or combat state.
+export const LIMIT=200;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const types=['zombie','zombie-arm','brute','crawler'];
+export class Scenario {
+ constructor(count=30){this.count=clamp(Math.floor(Number(count)||30),1,LIMIT);this.reset()}
+ reset(){this.time=0;this.shot=0;this.events=[];this.kills=0;this.hero={id:'hero',model:'survivor',x:0,z:2,yaw:0,state:'idle',weapon:'Rifle',life:1};this.enemies=Array.from({length:this.count},(_,i)=>this.spawn(i,1));}
+ spawn(i,life){const angle=i*2.399963+life*.71,r=7+(i%7)*.63;return{id:'enemy-'+i,model:types[i%4],x:Math.cos(angle)*r,z:Math.sin(angle)*r,yaw:angle+Math.PI,state:'run',hp:3+(i%4===2?3:0),life,wait:0};}
+ resize(n){this.count=clamp(Math.floor(Number(n)||1),1,LIMIT);this.reset()}
+ step(dt,input={}){
+  dt=clamp(Number(dt)||0,0,.05);if(!dt)return;this.time+=dt;this.shot-=dt;
+  const h=this.hero,dx=Number(input.x)||0,dz=Number(input.z)||0,len=Math.hypot(dx,dz);
+  if(len){h.x=clamp(h.x+dx/len*4*dt,-11,11);h.z=clamp(h.z+dz/len*4*dt,-11,11);h.yaw=Math.atan2(dx,dz)}
+  h.state=len?'run':'idle';
+  let closest=null,dist=Infinity;
+  for(let i=0;i<this.enemies.length;i++){
+   const e=this.enemies[i];if(e.hp<=0){e.state='death';e.wait-=dt;if(e.wait<=0)this.enemies[i]=this.spawn(i,e.life+1);continue}
+   const x=h.x-e.x,z=h.z-e.z,d=Math.hypot(x,z);
+   if(d<dist){dist=d;closest=e}e.yaw=Math.atan2(x,z);
+   if(e.wait>0){e.wait-=dt;e.state='hit';continue}
+   if(d>1.15){const speed=e.model==='brute'?1.0:e.model==='crawler'?1.1:1.65;e.x+=x/d*speed*dt;e.z+=z/d*speed*dt;e.state='run'}
+   else e.state='attack';
+  }
+  if(closest&&dist<10&&this.shot<=0){this.shot=.23;h.yaw=Math.atan2(closest.x-h.x,closest.z-h.z);if(!len)h.state='attack';closest.hp--;closest.wait=closest.hp>0?.16:1.6;if(closest.hp<=0){closest.state='death';this.kills++}else closest.state='hit';this.events.push({x:h.x,z:h.z,tx:closest.x,tz:closest.z});}
+ }
+ snapshot(){return [this.hero,...this.enemies]}
+ drain(){return this.events.splice(0)}
+}
