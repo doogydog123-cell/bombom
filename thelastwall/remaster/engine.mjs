@@ -40,6 +40,9 @@ export class BattleRenderer {
   this.scene.add(new THREE.HemisphereLight(0xe0e9ff,0x655440,2.2));const sun=new THREE.DirectionalLight(0xffe2ba,2.4);sun.position.set(-8,15,5);this.scene.add(sun);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(32,32),new THREE.MeshStandardMaterial({color:0x555950,roughness:1}));ground.rotation.x=-Math.PI/2;this.scene.add(ground);
   this.shotBuffer=new THREE.Float32BufferAttribute(new Float32Array(768),3);this.shotBuffer.setUsage(THREE.DynamicDrawUsage);const shotGeo=new THREE.BufferGeometry();shotGeo.setAttribute('position',this.shotBuffer);shotGeo.setDrawRange(0,0);this.effects=new THREE.LineSegments(shotGeo,new THREE.LineBasicMaterial({color:0xffce70,transparent:true,opacity:.95}));this.effects.frustumCulled=false;this.scene.add(this.effects);this.effectLife=0;
+  this.fxTime=0;this.shake=0;this.cameraMode='fixed';this.focus=new THREE.Vector3();this.fxEnabled=true;
+  this.flash=new THREE.Mesh(new THREE.SphereGeometry(.13,8,5),new THREE.MeshBasicMaterial({color:0xffd078}));this.flash.visible=false;this.scene.add(this.flash);
+  this.impact=new THREE.Mesh(new THREE.RingGeometry(.12,.24,12),new THREE.MeshBasicMaterial({color:0xff9d58,transparent:true,side:THREE.DoubleSide,depthWrite:false}));this.impact.rotation.x=-Math.PI/2;this.impact.visible=false;this.scene.add(this.impact);
   this.resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),a=w/h;const v=15/this.zoom;this.camera.left=-v*a;this.camera.right=v*a;this.camera.top=v;this.camera.bottom=-v;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false)};
   this.observer=new ResizeObserver(this.resize);this.observer.observe(host);this.resize();
  }
@@ -87,7 +90,7 @@ export class BattleRenderer {
   item.root.visible=true;item.life=null;item.weapon=null;item.armor=null;item.clip=null;item.key=null;item.action=null;item.acc=0;item.event=null;item.kick=0;item.fade=null;item.model.position.z=0;item.mixer.stopAllAction();this.live.set(s.id,item);return item;
  }
  release(id,item){this.live.delete(id);item.root.visible=false;item.mixer.stopAllAction();const cache=this.pool.get(item.kind)||[];cache.push(item);this.pool.set(item.kind,cache)}
- clear(){for(const [id,item] of this.live)this.release(id,item);this.effectLife=0;this.effects.visible=false}
+ clear(){for(const [id,item] of this.live)this.release(id,item);this.effectLife=0;this.effects.visible=false;this.fxTime=0;this.shake=0;this.flash.visible=false;this.impact.visible=false;this.focus.set(0,0,0)}
  setMotion(item,s){
   const newLife=item.life!==s.life;const weapon=living(s.model)?(s.weapon||'Rifle'):null;
   if(item.weapon!==weapon||newLife){for(const [name,obj] of item.objects)obj.visible=name===weapon;item.weapon=weapon}
@@ -108,15 +111,24 @@ export class BattleRenderer {
  }
  // Adapter boundary: positions and presentation states are inputs; no damage, RNG or save calls.
  sync(snapshot,dt){
-  this.tick++;const wanted=new Set(),h=snapshot.find(s=>s.id==='hero')||{x:0,z:0};
+  this.tick++;const wanted=new Set(),h=snapshot.find(s=>s.id==='hero')||{x:0,z:0};this.heroPosition=h;
   for(const s of snapshot){wanted.add(s.id);let item=this.live.get(s.id);if(item&&item.kind!==s.model){this.release(s.id,item);item=null}if(!item)item=this.acquire(s);
    const variant=s.variant||'normal';const scale=variant==='boss'?1.75:variant==='tank'?1.18:variant==='runner'?.88:1;item.root.scale.setScalar(scale);if(item.armorModules.length===0&&(variant==='boss'||variant==='tank'))item.armorModules=buildArmor(item.model,this.armorCache);item.root.position.set(s.x,0,s.z);item.root.rotation.y=s.yaw||0;this.setMotion(item,s);
-   item.kick=Math.max(0,item.kick-dt);item.model.position.z=-.075*(item.kick/.11);item.acc+=dt;const d=Math.hypot(s.x-h.x,s.z-h.z),rate=s.id==='hero'||s.state==='death'||s.state==='hit'||d<5?1:d<9?2:4;
+   item.kick=Math.max(0,item.kick-dt);item.model.position.z=-({Pistol:.045,Rifle:.075,Shotgun:.15,SMG:.035}[item.weapon]||0)*(item.kick/.11);item.acc+=dt;const d=Math.hypot(s.x-h.x,s.z-h.z),rate=s.id==='hero'||s.state==='death'||s.state==='hit'||d<5?1:d<9?2:4;
    if(this.tick%rate===0&&item.acc>0){item.mixer.update(item.acc);item.acc=0}
   }
   for(const [id,item] of this.live)if(!wanted.has(id))this.release(id,item);
  }
- shots(events,dt){if(events.length){let i=0;for(const e of events.slice(-128)){this.shotBuffer.array.set([e.x,1,e.z,e.tx,.9,e.tz],i);i+=6}this.shotBuffer.needsUpdate=true;this.effects.geometry.setDrawRange(0,i/3);this.effectLife=.07}this.effectLife-=dt;this.effects.visible=this.effectLife>0}
+ shots(events,dt){
+  const guns=events.filter(e=>e.gun);
+  if(guns.length){let i=0;for(const e of guns.slice(-128)){const dx=e.tx-e.x,dz=e.tz-e.z,d=Math.hypot(dx,dz)||1;this.shotBuffer.array.set([e.x+dx/d*.55,1,e.z+dz/d*.55,e.tx,.9,e.tz],i);i+=6}this.shotBuffer.needsUpdate=true;this.effects.geometry.setDrawRange(0,i/3);this.effectLife=.09}
+  if(events.length&&this.fxEnabled){const e=events[events.length-1],dx=e.tx-e.x,dz=e.tz-e.z,d=Math.hypot(dx,dz)||1;this.fxTime=.18;this.flash.position.set(e.x+dx/d*.55,1,e.z+dz/d*.55);this.flash.scale.setScalar(e.weapon==='Shotgun'?1.8:.9);this.flash.visible=e.gun;this.impact.position.set(e.tx,.04,e.tz);this.impact.material.color.set(e.killed?0xffe1a0:0xff7951);this.impact.visible=true;this.shake=Math.max(this.shake,e.boss&&e.killed?.25:e.weapon==='Shotgun'?.10:.025);}
+  this.effectLife=Math.max(0,this.effectLife-dt);this.effects.visible=this.effectLife>0;
+  this.fxTime=Math.max(0,this.fxTime-dt);this.flash.visible=this.fxEnabled&&this.flash.visible&&this.fxTime>.10;this.impact.visible=this.fxEnabled&&this.fxTime>0;this.impact.scale.setScalar(1+(.18-this.fxTime)*8);this.impact.material.opacity=this.fxTime/.18;
+  this.shake=Math.max(0,this.shake-dt*.9);const h=this.heroPosition||{x:0,z:0},k=1-Math.exp(-dt*7);this.focus.x+=((this.cameraMode==='follow'?h.x:0)-this.focus.x)*k;this.focus.z+=((this.cameraMode==='follow'?h.z:0)-this.focus.z)*k;
+  const jitter=this.fxEnabled?this.shake*Math.sin(this.tick*2.4):0;this.camera.position.set(this.focus.x+jitter,23,19+this.focus.z);this.camera.lookAt(this.focus.x,0,this.focus.z);
+ }
+
  render(){this.renderer.render(this.scene,this.camera);return{calls:this.renderer.info.render.calls,triangles:this.renderer.info.render.triangles,actors:this.live.size,pooled:[...this.pool.values()].reduce((a,b)=>a+b.length,0)}}
  dispose(){this.observer.disconnect();for(const item of [...this.live.values(),...[...this.pool.values()].flat()]){item.mixer.stopAllAction();item.mixer.uncacheRoot(item.model)}const disposed=new Set();this.scene.traverse(o=>{for(const v of [o.geometry,...(Array.isArray(o.material)?o.material:[o.material])])if(v&&!disposed.has(v)){disposed.add(v);if(v.isMaterial)for(const t of Object.values(v))if(t?.isTexture&&!disposed.has(t)){disposed.add(t);t.dispose()}v.dispose?.()}});for(const group of this.mapLayouts?.values()||[]){group.traverse(o=>{for(const v of [o.geometry,...(Array.isArray(o.material)?o.material:[o.material])])if(v&&!disposed.has(v)){disposed.add(v);v.dispose?.()}})}this.renderer.dispose();this.renderer.domElement.remove()}
 }
