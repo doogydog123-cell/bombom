@@ -1,4 +1,4 @@
-// v0.93.2: illustrated UX, existing game actions and account schema retained.
+// v0.93.3: illustrated UX, existing game actions and account schema retained.
 (function installLastwallUX(){
   'use strict';
   const root=$('featureBody'), viewEl=$('featureView'), home=$('homeView');
@@ -275,94 +275,172 @@
   function homeLinks(){const box=$('homeActions88');if(!box)return;const old=box.querySelector('.ux125shortcut');if(old)return;box.prepend(button('장비 관리',()=>showFeatures('gear'),false,'ux125shortcut'),button('영웅 관리',()=>showFeatures('heroes'),false,'ux125shortcut'),button('보상 센터',()=>showFeatures('uxquests125'),false,'ux125shortcut'))}
   home88=function(){const r=originalHome();homeLinks();return r};homeLinks();
 
-  // v0.93.2: shared menu layout, preserve legacy DOM ownership and click handlers.
-  const stableCss=el('style');stableCss.id='lastwallStable932';stableCss.textContent=
+
+  // v0.93.3: true independent scrolling, compact cards and progressive disclosure.
+  const stableCss=el('style');stableCss.id='lastwallStable933';stableCss.textContent=
     '#lobby #featureView:not([hidden]),#lobby #listView:not([hidden]){display:flex!important;flex-direction:column;min-height:0;overflow:hidden!important;gap:4px}'+
     '#lobby #featureView[hidden],#lobby #listView[hidden]{display:none!important}'+
     '#lobby #featureView>.row:first-child,#lobby #listView>.row:first-child{position:relative!important;top:auto!important;flex:0 0 auto;min-height:40px;margin:0!important;padding:4px 5px!important;z-index:6;gap:5px}'+
     '#lobby #featureView>.row:first-child{background-image:linear-gradient(90deg,#17232cf5 20%,#17232cb0 65%,#17232c80),var(--menuArt,url("assets/workshop.webp"))!important;background-size:cover!important;background-position:center 40%!important}'+
     '#lobby #featureView>.row:first-child h3{margin:0!important;overflow-wrap:anywhere}'+
-    '#lobby #featureView:not(.ux125) #featureBody{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-padding-top:var(--pin932-top,0px);scroll-padding-bottom:var(--pin932-bottom,0px);padding:0 3px 5px 0}'+
-    '#lobby #featureView:not(.ux125) #featureBody>.menuBanner095{display:none!important}'+
-    '#lobby #featureView:not(.ux125) #featureBody>[data-pin932]{position:sticky!important;top:var(--pin932-offset,0px)!important;bottom:auto;z-index:4;margin:0 0 4px!important;background-color:#1b2934;box-shadow:0 3px 6px #0b131b99}'+
-    '#lobby #featureView:not(.ux125) #featureBody>[data-pin932="bottom"]{top:auto!important;bottom:0!important;z-index:4;padding:4px;background:#1b2934}'+
-    '#lobby #featureView:not(.ux125) #featureBody>#taskFilter98{position:relative;top:auto;z-index:1}'+
-    '#lobby #featureView:not(.ux125) #featureBody>[data-pin932="tabs"]{padding:4px!important;gap:4px;display:flex;flex-wrap:wrap;align-items:center;border:1px solid #566775;border-radius:7px}'+
-    '#lobby #featureBody>[data-pin932="tabs"] button{min-height:33px;padding:4px 7px;font-size:12px;margin:0!important}'+
-    '#lobby #featureBody>[data-pin932="summary"]{padding:6px 7px!important;min-height:0!important}'+
-    '#lobby #featureBody>[data-pin932="summary"]>img{width:29px;height:29px;margin:0 7px 0 0}'+
-    '#lobby #featureBody>[data-pin932="summary"]>small{font-size:11px;line-height:1.3}'+
-    '#lobby #featureBody>[data-pin932="action"]{width:100%;min-height:35px;padding:5px 7px}'+
-    '#lobby #featureBody[data-kind124="eng11"]>[data-pin932] > button{min-height:34px!important;margin:3px 3px 0 0!important;padding:4px 7px;font-size:12px}'+
+    '#lobby #featureView:not(.ux125) #featureBody{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden!important;gap:5px;padding:0!important}'+
+    '#lobby #featureBody>.menuBanner095,#lobby #featureBody>.growthHint95,#lobby #featureBody>.taskControl88{display:none!important}'+
+    '#featureBody>.compactTop933,#featureBody>.compactBottom933{flex:0 0 auto;display:grid;gap:4px;min-width:0;background:#182833;position:relative;z-index:1}'+
+    '#featureBody>.compactTop933{max-height:55%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}'+
+    '#featureBody>.compactList933{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;touch-action:pan-y;padding:1px 3px 5px 0;isolation:isolate;contain:paint}'+
+    '#featureBody>.compactList933:focus-visible{outline:2px solid #d3b87d;outline-offset:-2px}'+
+    '#featureBody .compactTop933:empty,#featureBody .compactBottom933:empty{display:none}'+
+    '#featureBody .compactTop933>*,#featureBody .compactBottom933>*{margin:0!important;position:static!important}'+
+    '#featureBody .compactTop933 .feature{min-height:0;padding:5px 7px!important;background:#21343e;border:1px solid #526773;border-radius:7px}'+
+    '#featureBody .compactTop933 .feature>img{width:25px;height:25px;object-fit:contain}'+
+    '#featureBody .compactTop933 .feature>small{font-size:11px;line-height:1.3}'+
+    '#featureBody .compactTop933 button{min-height:34px!important;padding:4px 7px;font-size:12px;margin:2px!important}'+
+    '#featureBody .compactTop933 .row{gap:4px;display:flex;align-items:center}'+
+    '#featureBody .compactTop933 .row>button{flex:1 1 0}'+
+    '#featureBody .compactTop933 #taskFilter98{position:static!important;padding:0}'+
+    '#featureBody .compactTabs933{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}'+
+    '#featureBody .compactTabs933 button{margin:0!important;min-width:0;font-size:11px;padding:5px 2px}'+
+    '#featureBody .compactTabs933 button.on{background:#6b5434;border-color:#dfbd7c;color:#fff1c9}'+
+    '#featureBody .compactList933>.feature,#featureBody .compactList933>.gearCard51,#featureBody .compactList933>.tutrow69{margin:0 0 5px!important;padding:7px!important;border-radius:7px;min-width:0}'+
+    '#featureBody .compactList933 .feature small,#featureBody .compactList933 .gearCard51 small,#featureBody .compactList933 .tutrow69 small{font-size:11px;line-height:1.35;overflow-wrap:anywhere}'+
+    '#featureBody .compactList933 button{min-height:36px}'+
+    '#featureBody .compactList933 .feature>button:only-of-type,#featureBody .compactList933 .gearCard51>button:only-of-type{min-height:35px;padding:5px 7px;font-size:11px}'+
+    '#featureBody .compactList933>.compactGrid933{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;align-content:start}'+
+    '#featureBody .compactGrid933>*{min-width:0;margin:0!important;border:1px solid #536775;border-radius:7px;padding:7px!important;background:#20313c}'+
+    '#featureBody .compactGrid933>.feature,#featureBody .compactGrid933>.gearCard51,#featureBody .compactGrid933>.tutrow69,#featureBody .compactGrid933>.towerTile933{display:flex!important;flex-direction:column;align-items:stretch;gap:4px}'+
+    '#featureBody .compactGrid933 .feature img{float:none!important;width:35px;height:35px;margin:0!important;object-fit:contain}'+
+    '#featureBody .compactGrid933 .feature b,#featureBody .compactGrid933 strong{font-size:12px;line-height:1.3;overflow-wrap:anywhere;color:#f1dab2}'+
+    '#featureBody .compactGrid933 .feature>button,#featureBody .compactGrid933 .gearCard51>button,#featureBody .compactGrid933 .towerTile933>button{width:100%;max-width:none!important;margin:auto 0 0!important;min-height:34px;padding:4px;font-size:11px;white-space:normal}'+
+    '#featureBody .compactGrid933 .towerTile933.ready933{border-color:#c9aa6b;background:#393b30}'+
+    '#featureBody .compactGrid933 .towerTile933.done933{border-color:#638c76}'+
+    '#featureBody .compactGrid933 .towerTile933 small{display:block;font-size:11px;line-height:1.3}'+
+    '#featureBody #exchange73{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px!important}'+
+    '#featureBody #exchange73>:not(.tutrow69){grid-column:1/-1;margin:0!important}'+
+    '#featureBody #exchange73>.tutrow69{display:flex!important;flex-direction:column;align-items:stretch;gap:4px;padding:6px!important;margin:0!important;min-width:0;background:#223640;border-radius:7px}'+
+    '#featureBody #exchange73>.tutrow69 strong{font-size:12px;line-height:1.3}'+
+    '#featureBody #exchange73>.tutrow69 small{font-size:11px;line-height:1.25}'+
+    '#featureBody #exchange73>.tutrow69 button{width:100%;min-height:34px;padding:4px 2px;font-size:11px;margin:0!important}'+
+    '#featureBody .compactFold933{border:1px solid #425b67;border-radius:7px;margin:5px 0;background:#1b2b36;padding:4px 7px}'+
+    '#featureBody .compactFold933 summary{font-size:12px;min-height:28px;cursor:pointer;color:#d1c3a4;padding:5px 0}'+
+    '#featureBody .compactFold933>.feature{margin:0!important;border:none!important;box-shadow:none!important;padding:4px 0!important}'+
+    '#featureBody .compactList933 [hidden],#featureBody .compactTop933 [hidden],#featureBody .compactBottom933 [hidden]{display:none!important}'+
     '#lobby #listView>.row,#lobby #listView>#chapterJump96{flex:0 0 auto;position:relative!important;top:auto!important}'+
     '#lobby #listView>#catalog{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}'+
-    '@media(max-height:720px){#lobby #featureView>.row:first-child,#lobby #listView>.row:first-child{min-height:36px;padding:2px 4px!important}#lobby #featureView>.row:first-child button,#lobby #listView>.row:first-child button{min-height:34px}#lobby #featureView.ux125 #featureBody>.ux125fixed{max-height:64%;overflow-y:auto;overscroll-behavior:contain}#lobby #featureView.ux125 .ux125scroll{min-height:64px}}'+
-    '@media(max-height:490px){#lobby #featureView.ux125 #featureBody>.ux125fixed{max-height:52%}#lobby #featureView.ux125 .ux125scroll{min-height:40px}}';
+    '#featureView.ux125 .rwHero{min-height:50px;padding:6px 9px}#featureView.ux125 .rwArt{height:60px;width:60px}#featureView.ux125 .rwCard{grid-template-columns:60px minmax(0,1fr);gap:5px;padding:6px;margin-bottom:5px}'+
+    '#featureView.ux125 .rwButtons button,#featureView.ux125 .rwAll{min-height:34px}#featureView.ux125 .rwInfo{gap:2px}'+
+    '@media(max-width:390px){#featureBody #exchange73{grid-template-columns:repeat(2,minmax(0,1fr))}#featureBody .compactGrid933>*{padding:5px!important}}'+
+    '@media(max-height:680px){#featureBody>.compactTop933{max-height:48%}#lobby #featureView>.row:first-child,#lobby #listView>.row:first-child{min-height:34px;padding:2px 4px!important}#featureView.ux125 #featureBody>.ux125fixed{max-height:60%;overflow-y:auto;overscroll-behavior:contain}#featureView.ux125 .ux125scroll{min-height:48px}}';
   document.head.append(stableCss);
-  const legacyPositions932=new Map();
-  let legacyKey932='',pendingRestore932=null,queued932=false;
-  const directTitle932=e=>e.querySelector(':scope > b,:scope > strong')?.textContent?.trim()||'';
-  function selectPins932(kind,nodes){
-    const chosen=new Map(),put=(e,t,priority=1)=>{if(e&&!chosen.has(e))chosen.set(e,{e,t,priority})};
-    for(const e of nodes){
-      if(e.matches('#taskFilter98,.bagFilters91,.bagGrade91,.filter88'))put(e,'tabs',0);
-      if(kind==='bag'&&e.matches('.page88'))put(e,'bottom',0);
-    }
-    const summary=(pattern,priority=2)=>put(nodes.find(e=>e.matches('.feature')&&pattern.test(directTitle932(e))),'summary',priority);
-    if(kind==='eng11')summary(/^건물 영구 성장/,0);
-    if(kind==='skill11')summary(/^스킬 조각으로 영구 강화/,1);
-    if(kind==='tower70'){
-      summary(/^최고 기록/,1);
-      summary(/^현재 전투 능력/,3);
-      put(nodes.find(e=>e.matches('button')&&/^(최고 기록 다음|최종층 다시 도전)/.test(e.textContent.trim())),'action',0);
-      put(nodes.find(e=>e.matches('.row')&&[...e.querySelectorAll('button')].some(b=>b.textContent.trim()==='이전')&&[...e.querySelectorAll('button')].some(b=>b.textContent.trim()==='다음')),'tabs',0);
-    }
-    if(kind==='raid71')summary(/^오늘 반복 보상/,0);
-    if(kind==='box11')summary(/^보유 보상 개봉/,1);
-    if(kind==='gear68')summary(/^보유 다이아/,2);
-    if(kind==='break')summary(/^장비 분해/,2);
-    if(kind==='shop')summary(/^체력 보급/,2);
-    return [...chosen.values()];
+  const legacyPositions933=new Map();
+  let legacyKey933='',supplyTab933='exchange',pending933=null,queued933=false,layout933=null;
+  const title933=e=>e.querySelector(':scope > b,:scope > strong')?.textContent?.trim()||'';
+  const supplyTabs933=[['exchange','재료 교환'],['draw','장비 보급'],['buy','확정 구매'],['merge','합성']];
+  function classifySupply933(e,section){
+    const t=title933(e);
+    if(e.id==='exchange73')return ['exchange',section];
+    if(e.id==='upgradeBudget92'||/^초반 성장 지원/.test(t)||/^보유 다이아/.test(t)||e.matches('button')&&/장비 착용|장비 강화 화면/.test(e.textContent))return ['common',section];
+    if(/^초급 |^고급 |^보급 확률/.test(t))section='draw';
+    if(/^부위·등급 확정 구매/.test(t))section='buy';
+    if(/^합성 \/ 승급/.test(t))section='merge';
+    if(/^최근 결과|^장비 성장 기록/.test(t))return ['common',section];
+    return [section,section];
   }
-  function measurePins932(){
-    if(viewEl.hidden||viewEl.classList.contains('ux125'))return;
-    const kind=root.dataset.kind124||legacyKey932||featureKind6,nodes=[...root.children];
-    const pins=selectPins932(kind,nodes),wanted=new Map(pins.map(p=>[p.e,p]));
-    for(const e of nodes)if(e.hasAttribute('data-pin932')&&!wanted.has(e))e.removeAttribute('data-pin932');
-    // Classify before measuring; keep at least 44% of the menu height for the list.
-    for(const p of pins)p.e.dataset.pin932=p.t;
-    const budget=Math.max(0,Math.min(root.clientHeight-72,root.clientHeight*.56));
-    let used=0;
-    const accepted=new Set();
-    const heights=new Map();
-    for(const p of pins.slice().sort((a,b)=>a.priority-b.priority)){
-      const h=p.e.getBoundingClientRect().height+4;heights.set(p.e,h);
-      if(h>4&&used+h<=budget){accepted.add(p.e);used+=h}
-    }
-    let top=0,bottom=0;
-    for(const e of nodes){
-      const p=wanted.get(e);if(!p)continue;
-      if(!accepted.has(e)){e.removeAttribute('data-pin932');e.style.removeProperty('--pin932-offset');continue}
-      if(p.t==='bottom'){bottom+=heights.get(e);continue}
-      e.style.setProperty('--pin932-offset',top+'px');top+=heights.get(e);
-    }
-    root.style.setProperty('--pin932-top',top+'px');root.style.setProperty('--pin932-bottom',bottom+'px');
-    if(pendingRestore932!==null){const pos=pendingRestore932;pendingRestore932=null;root.scrollTop=pos}
+  function pin933(kind,e){
+    const t=title933(e);
+    if(e.matches('#taskFilter98,.bagFilters91,.bagGrade91,.filter88'))return 'top';
+    if(kind==='bag'&&e.matches('.page88'))return 'bottom';
+    if(kind==='eng11'&&/^건물 영구 성장/.test(t))return 'top';
+    if(kind==='skill11'&&/^스킬 조각으로 영구 강화/.test(t))return 'top';
+    if(kind==='tower70'&&(/^최고 기록|^현재 전투 능력/.test(t)||e.matches('button')&&/^(최고 기록 다음|최종층 다시 도전)/.test(e.textContent.trim())||e.matches('.row')&&[...e.querySelectorAll('button')].some(b=>b.textContent.trim()==='이전')&&[...e.querySelectorAll('button')].some(b=>b.textContent.trim()==='다음')))return 'top';
+    if(kind==='raid71'&&/^오늘 반복 보상/.test(t))return 'top';
+    if(kind==='box11'&&/^보유 보상 개봉/.test(t))return 'top';
+    if(kind==='gear68'&&/^보유 다이아/.test(t))return 'top';
+    if(kind==='break'&&/^장비 분해/.test(t))return 'top';
+    if(kind==='shop'&&/^체력 보급/.test(t))return 'top';
+    return 'list';
   }
-  function schedule932(){
-    if(queued932)return;queued932=true;
-    queueMicrotask(()=>{queued932=false;measurePins932()});
+  function compactInfo933(e){
+    if(e.dataset.short933)return;
+    const small=e.querySelector(':scope > small');
+    if(!small||small.textContent.length<43)return;
+    const full=small.textContent;
+    small.hidden=true;
+    const help=button('ⓘ 안내',()=>alert(title933(e)+'\n\n'+full),false,'compactHelp933');
+    e.append(help);e.dataset.short933='1';
   }
-  const priorHeader932=featureHeader9;
+  function fold933(e){
+    if(!e.matches('.feature')||e.querySelector('button,input,select,a'))return e;
+    const t=title933(e);
+    if(!/보급 확률|성장 콘텐츠 안내|전투 안내|장비 성장 기록|다이아 수급 안내|진행 순서|^최근 결과|^최근 도전|^최근 레이드|^최고 피해 기록 보상|^합성 \/ 승급/.test(t))return e;
+    const d=el('details','compactFold933');d.append(el('summary','',t),e);return d;
+  }
+  function saveScroll933(){
+    if(layout933?.sc.isConnected&&!viewEl.classList.contains('ux125'))legacyPositions933.set(legacyKey933+(legacyKey933==='gear68'?':'+supplyTab933:''),layout933.sc.scrollTop);
+  }
+  function supplyFilter933(){
+    if(!layout933||legacyKey933!=='gear68')return;
+    for(const n of layout933.sc.querySelectorAll('[data-supply933]'))n.hidden=n.dataset.supply933!=='common'&&n.dataset.supply933!==supplyTab933;
+    for(const b of layout933.tabs?.children||[])b.classList.toggle('on',b.dataset.tab933===supplyTab933);
+  }
+  function compact933(){
+    if(viewEl.hidden||viewEl.classList.contains('ux125')){layout933=null;return}
+    const kind=root.dataset.kind124||legacyKey933||featureKind6;
+    if(!root.children.length)return;
+    const fresh=!layout933||!layout933.sc.isConnected||layout933.kind!==kind;
+    if(fresh){
+      const top=el('div','compactTop933'),sc=el('div','compactList933'),bottom=el('div','compactBottom933');
+      sc.tabIndex=0;sc.setAttribute('aria-label','메뉴 목록 스크롤 영역');
+      layout933={kind,top,sc,bottom,grid:null,tabs:null,section:'draw'};
+      root.append(top,sc,bottom);
+      sc.addEventListener('scroll',saveScroll933,{passive:true});
+      if(kind==='gear68'&&unlocked6(2)){
+        const tabs=el('div','compactTabs933');layout933.tabs=tabs;
+        for(const [v,t] of supplyTabs933){const b=button(t,()=>{saveScroll933();supplyTab933=v;supplyFilter933();sc.scrollTop=legacyPositions933.get('gear68:'+v)||0});b.dataset.tab933=v;tabs.append(b)}top.append(tabs);
+      }
+    }
+    const L=layout933;
+    for(const e of [...root.children]){
+      if(e===L.top||e===L.sc||e===L.bottom||e.matches('.menuBanner095,.growthHint95,.taskControl88'))continue;
+      let where=pin933(kind,e);
+      if(where==='top'){
+        if(kind==='tower70'&&/^최고 기록/.test(title933(e)))compactInfo933(e);
+        if(['eng11','skill11','raid71','box11'].includes(kind))compactInfo933(e);
+        if(L.tabs)L.top.insertBefore(e,L.tabs);else L.top.append(e);
+        continue;
+      }
+      if(where==='bottom'){L.bottom.append(e);continue}
+      let group=false;
+      if(kind==='tower70'&&e.matches('.tutrow69')){
+        const done=e.classList.contains('done69'),ready=e.classList.contains('ready69');
+        e.classList.remove('tutrow69','done69','ready69');e.classList.add('towerTile933');
+        if(done)e.classList.add('done933');if(ready)e.classList.add('ready933');e.hidden=false;group=true;
+      }
+      if(['eng11','skill11'].includes(kind)&&e.matches('.feature')&&e.querySelector('button'))group=true;
+      if(kind==='raid71'&&e.matches('.gearCard51')&&e.querySelector('button'))group=true;
+      if(group){
+        if(!L.grid){L.grid=el('div','compactGrid933');L.sc.append(L.grid)}
+        L.grid.append(e);
+      }else{
+        const n=fold933(e);
+        if(kind==='gear68'){
+          const [tab,next]=classifySupply933(e,L.section);L.section=next;n.dataset.supply933=tab;
+        }
+        L.sc.append(n);
+      }
+    }
+    if(kind==='gear68')supplyFilter933();
+    if(fresh&&pending933!==null){L.sc.scrollTop=pending933;pending933=null}
+  }
+  function schedule933(){
+    if(queued933)return;queued933=true;queueMicrotask(()=>{queued933=false;compact933()});
+  }
+  const priorHeader933=featureHeader9;
   featureHeader9=function(k,t){
-    if(!viewEl.hidden&&!viewEl.classList.contains('ux125')&&legacyKey932)legacyPositions932.set(legacyKey932,root.scrollTop);
-    const next=priorHeader932(k,t);legacyKey932=k;pendingRestore932=legacyPositions932.get(k)||0;schedule932();return next;
+    saveScroll933();layout933=null;legacyKey933=k;pending933=legacyPositions933.get(k+(k==='gear68'?':'+supplyTab933:''))||0;
+    const next=priorHeader933(k,t);schedule933();return next;
   };
-  root.addEventListener('scroll',()=>{if(!viewEl.hidden&&!viewEl.classList.contains('ux125')&&legacyKey932&&pendingRestore932===null)legacyPositions932.set(legacyKey932,root.scrollTop)},{passive:true});
-  new MutationObserver(schedule932).observe(root,{childList:true,subtree:true});
-  if(typeof ResizeObserver==='function')new ResizeObserver(schedule932).observe(root);
-  window.addEventListener('resize',schedule932,{passive:true});
-  schedule932();
+  new MutationObserver(schedule933).observe(root,{childList:true,subtree:true});
+  schedule933();
 
-  for(const title of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))title.textContent='v0.93.2 UX';
+  for(const title of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))title.textContent='v0.93.3 UX';
 })();
