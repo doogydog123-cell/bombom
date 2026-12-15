@@ -1,0 +1,196 @@
+{
+  "source": "User-provided Quaternius Zombie Apocalypse asset archive",
+  "license": "CC0-1.0",
+  "conversion": "glTF embedded buffers to GLB; animation, mesh, and texture data unchanged",
+  "models": [
+    {
+      "id": "survivor",
+      "source": "Characters/glTF/Characters_Matt.gltf",
+      "bytes": 1701996,
+      "sha256": "3835b253f8934a52c0288220448403af02068a2839dcb0d22961eabeec058979",
+      "bones": 43,
+      "animations": [
+        "Death",
+        "Duck",
+        "HitReact",
+        "Idle",
+        "Idle_Gun",
+        "Jump",
+        "Jump_Idle",
+        "Jump_Land",
+        "No",
+        "Punch",
+        "Run",
+        "Run_Gun",
+        "Run_Slash",
+        "Run_Stab",
+        "Slash",
+        "Stab",
+        "Walk",
+        "Walk_Gun",
+        "Wave",
+        "Yes"
+      ]
+    },
+    {
+      "id": "hero-lis",
+      "source": "Characters/glTF/Characters_Lis.gltf",
+      "bytes": 1758228,
+      "sha256": "edc7c12856dc74dd9ea812d0a0b51a1c7b502732c6119ccb54ebff40902fe9e2",
+      "bones": 43,
+      "animations": [
+        "Death",
+        "Duck",
+        "HitReact",
+        "Idle",
+        "Idle_Gun",
+        "Jump",
+        "Jump_Idle",
+        "Jump_Land",
+        "No",
+        "Punch",
+        "Run",
+        "Run_Gun",
+        "Run_Slash",
+        "Run_Stab",
+        "Slash",
+        "Stab",
+        "Walk",
+        "Walk_Gun",
+        "Wave",
+        "Yes"
+      ]
+    },
+    {
+      "id": "zombie",
+      "source": "Characters/glTF/Zombie_Basic.gltf",
+      "bytes": 883928,
+      "sha256": "866a178edf09d7b0e3eb36ee8401f999839e241449184db7842ad2ec0e514739",
+      "bones": 50,
+      "animations": [
+        "Crawl",
+        "Death",
+        "HitReact",
+        "Idle",
+        "Idle_Attack",
+        "Jump",
+        "Jump_Idle",
+        "Jump_Land",
+        "No",
+        "Punch",
+        "Run",
+        "Run_Arms",
+        "Run_Attack",
+        "Walk",
+        "Wave",
+        "Yes"
+      ]
+    },
+    {
+      "id": "brute",
+      "source": "Characters/glTF/Zombie_Chubby.gltf",
+      "bytes": 858500,
+      "sha256": "2ee77d1d1a87bbc0b1812ad05df0934c73049679de98911ca8309c0d737c4720",
+      "bones": 50,
+      "animations": [
+        "Crawl",
+        "Death",
+        "HitReact",
+        "Idle",
+        "Idle_Attack",
+        "Jump",
+        "Jump_Idle",
+        "Jump_Land",
+        "No",
+        "Punch",
+        "Run",
+        "Run_Arms",
+        "Run_Attack",
+        "Walk",
+        "Wave",
+        "Yes"
+      ]
+    },
+    {
+      "id": "crawler",
+      "source": "Characters/glTF/Zombie_Ribcage.gltf",
+      "bytes": 279800,
+      "sha256": "bcc791a6cbdb78f3f54a670350e27aa40b86c4f563303372373337476d2b15da",
+      "bones": 12,
+      "animations": [
+        "Crawl",
+        "Death",
+        "HitReact",
+        "Idle",
+        "Jump",
+        "Jump_Idle",
+        "Jump_Land",
+        "Run",
+        "Walk"
+      ]
+    },
+    {
+      "id": "zombie-arm",
+      "source": "Characters/glTF/Zombie_Arm.gltf",
+      "bytes": 673756,
+      "sha256": "a88b78f0c5578937e81552d5526ee08fbebeebc1f0d2bc3ed8bd382c595fe6cd",
+      "bones": 45,
+      "animations": [
+        "Death",
+        "HitReact",
+        "Idle",
+        "Jump",
+        "Jump_Idle",
+        "Jump_Land",
+        "No",
+        "Punch",
+        "Run",
+        "Run_Arms",
+        "Run_Attack",
+        "Walk",
+        "Wave",
+        "Yes"
+      ]
+    },
+    {
+      "id": "barrier",
+      "source": "Environment/glTF/TrafficBarrier_1.gltf",
+      "bytes": 40464,
+      "sha256": "91155a543d106500e94e6636f6a5a199d9f93a2064a1a3eabb1fd1fa2d361714",
+      "bones": 0,
+      "animations": []
+    },
+    {
+      "id": "container",
+      "source": "Environment/glTF/Container_Green.gltf",
+      "bytes": 96056,
+      "sha256": "1bc6818d690a8c5a0970f23767aff8c5859600a0fd646594269b6e21c8ab1c3d",
+      "bones": 0,
+      "animations": []
+    },
+    {
+      "id": "barrel",
+      "source": "Environment/glTF/Barrel.gltf",
+      "bytes": 41136,
+      "sha256": "0efc9c214ead99f432d84b48f379e53efa9eefedabb11a8fe4b6588a6ae150eb",
+      "bones": 0,
+      "animations": []
+    },
+    {
+      "id": "street",
+      "source": "Environment/glTF/Street_Straight_Crack1.gltf",
+      "bytes": 30008,
+      "sha256": "3bdfb9bc583a6f48250f6fd019a8cdf9f65fb097728a19a79696eea809432e6a",
+      "bones": 0,
+      "animations": []
+    },
+    {
+      "id": "water-tower",
+      "source": "Environment/glTF/WaterTower.gltf",
+      "bytes": 59912,
+      "sha256": "fbcbb6797a0d87f5310df4494a4bb1117bba9127bdb42d50f15ecd250e15f936",
+      "bones": 0,
+      "animations": []
+    }
+  ]
+}
