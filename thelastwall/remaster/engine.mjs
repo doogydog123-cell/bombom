@@ -47,7 +47,7 @@ function armorTemplate(style,slot,cache){
 }
 // Sample dominant skin weights in bone-local coordinates once, before animation.
 function measureArmorFit(model){
- const samples=new Map(),v=new THREE.Vector3(),inv=new THREE.Matrix4();
+ const samples=new Map(),v=new THREE.Vector3();
  model.updateMatrixWorld(true);
  model.traverse(o=>{
   if(!o.isSkinnedMesh)return;
@@ -77,9 +77,9 @@ function measureArmorFit(model){
  }
  return fits;
 }
-function buildArmor(model,cache){
+function buildArmor(model,cache,fits=measureArmorFit(model)){
  const nodes=new Map();model.traverse(o=>{if(o.isBone)nodes.set(o.name.replace(/[^a-z0-9]/gi,''),o)});
- const modules=[],fits=measureArmorFit(model);
+ const modules=[];
  for(const [bone,slot,pos] of armorSlots){
   const joint=nodes.get(bone);if(!joint)continue;
   for(const style of Object.keys(armorStyles)){
@@ -104,7 +104,7 @@ function buildArmor(model,cache){
 }
 export class BattleRenderer {
  constructor(host){
-  this.host=host;this.loader=new GLTFLoader();this.library=new Map();this.live=new Map();this.pool=new Map();this.tick=0;this.armorCache=new Map();
+  this.host=host;this.loader=new GLTFLoader();this.library=new Map();this.live=new Map();this.pool=new Map();this.tick=0;this.armorCache=new Map();this.armorFits=new Map();
   this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x283234);this.scene.fog=new THREE.Fog(0x283234,28,70);
   this.renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.2;host.append(this.renderer.domElement);
   this.camera=new THREE.OrthographicCamera(-15,15,15,-15,.1,100);this.zoom=1;this.camera.position.set(0,23,19);this.camera.lookAt(0,0,0);this.fixedCameraRotation=this.camera.quaternion.clone();
@@ -125,7 +125,7 @@ export class BattleRenderer {
  async load(progress=()=>{}){
   let done=0;await Promise.all([...models,...props].map(async id=>{
    const gltf=await this.loader.loadAsync(assetURL(id));if(models.includes(id)){let skinned=0;gltf.scene.traverse(o=>{if(o.isSkinnedMesh)skinned++});if(!skinned||!gltf.animations.length)throw Error(id+': rig/animation missing')}
-   this.library.set(id,gltf);progress(++done,models.length+props.length,id)
+   this.library.set(id,gltf);if(models.includes(id))this.armorFits.set(id,measureArmorFit(gltf.scene));progress(++done,models.length+props.length,id)
   }));
   this.setMap('outpost');
  }
@@ -160,7 +160,7 @@ export class BattleRenderer {
    const mixer=new THREE.AnimationMixer(model),clips=new Map(source.animations.map(c=>[c.name,c]));
    const objects=new Map();model.traverse(o=>{if(weapons.includes(o.name))objects.set(o.name,o)});
    const scale=s.model==='brute'?1.2:1;model.scale.multiplyScalar(scale);
-   const armorModules=living(s.model)?buildArmor(model,this.armorCache):[];
+   const armorModules=living(s.model)?buildArmor(model,this.armorCache,this.armorFits.get(s.model)):[];
    if(living(s.model)&&(objects.size!==weapons.length||armorModules.length!==12))throw Error(s.model+': equipment rig incomplete');
    item={root,model,mixer,clips,objects,armorModules,armor:null,kind:s.model,action:null,clip:null,life:null,weapon:null,acc:0};
   }
@@ -173,7 +173,7 @@ export class BattleRenderer {
   return {hero:item.kind,weapon:item.weapon,weaponCount:item.objects.size,visibleWeapons:[...item.objects].filter(([,o])=>o.visible).map(([name])=>name),armor:item.armor,slots:item.armorModules.filter(p=>p.mesh.visible).map(p=>p.bone),fit:item.armorModules.filter(p=>p.mesh.visible).map(p=>({bone:p.bone,samples:p.fit?.count||0,scale:p.mesh.scale.toArray(),offset:p.mesh.position.toArray()})),clip:item.clip};
  }
  auditEquipment(){
-  const report={total:0,passed:0,failures:[]};
+  const report={total:0,passed:0,failures:[],fitCoverage:[],samples:0};
   const saved=this.live.get('hero');
   if(saved)this.live.delete('hero');
   const pos=new THREE.Vector3(),box=new THREE.Box3();
@@ -181,14 +181,15 @@ export class BattleRenderer {
    for(const model of ['survivor','hero-lis']){
     const base={id:'gear-audit',model,x:0,z:0,yaw:0,life:1,event:0};
     const item=this.acquire(base);
+    report.fitCoverage.push({model,slots:item.armorModules.filter(p=>p.style==='light').map(p=>({bone:p.bone,samples:p.fit?.count||0}))});
     try{
      for(const weapon of weapons)for(const armor of ['none','light','heavy'])for(const state of ['idle','run','attack','hit','death']){
       const sample={...base,weapon,armor,state,event:++report.total,moving:state==='run',life:report.total};
-      this.setMotion(item,sample);let ok=!!item.action;
+      this.setMotion(item,sample);let ok=!!item.action&&item.clip===clipFor(sample,item.clips);
       const count=armor==='none'?0:6;
       if([...item.objects].filter(([,o])=>o.visible).length!==1||!item.objects.get(weapon)?.visible||item.armorModules.filter(p=>p.mesh.visible).length!==count)ok=false;
       for(let i=0;i<5;i++){
-       item.mixer.update(i===0?0:.12);item.root.updateMatrixWorld(true);
+       report.samples++;item.mixer.update(i===0?0:(item.action?.getClip().duration||.48)*.249);item.root.updateMatrixWorld(true);
        for(const o of [item.objects.get(weapon),...item.armorModules.filter(p=>p.mesh.visible).map(p=>p.mesh)]){
         if(!o){ok=false;continue}
         o.getWorldPosition(pos);box.setFromObject(o);if(![pos.x,pos.y,pos.z,box.min.x,box.min.y,box.min.z,box.max.x,box.max.y,box.max.z].every(Number.isFinite)||box.isEmpty())ok=false;
@@ -224,7 +225,7 @@ export class BattleRenderer {
  sync(snapshot,dt){
   this.tick++;const wanted=new Set(),h=snapshot.find(s=>s.id==='hero')||{x:0,z:0};this.heroPosition=h;const warning=snapshot.find(s=>s.variant==='boss'&&s.hp>0&&s.telegraph>0);this.warningRing.visible=!!warning;if(warning)this.warningRing.position.set(warning.x,.12,warning.z);
   for(const s of snapshot){wanted.add(s.id);let item=this.live.get(s.id);if(item&&item.kind!==s.model){this.release(s.id,item);item=null}if(!item)item=this.acquire(s);
-   const variant=s.variant||'normal';const scale=variant==='boss'?1.75:variant==='tank'?1.18:variant==='runner'?.88:1;item.root.scale.setScalar(scale);if(item.armorModules.length===0&&(variant==='boss'||variant==='tank'))item.armorModules=buildArmor(item.model,this.armorCache);item.root.position.set(s.x,0,s.z);item.root.rotation.y=s.yaw||0;this.setMotion(item,s);
+   const variant=s.variant||'normal';const scale=variant==='boss'?1.75:variant==='tank'?1.18:variant==='runner'?.88:1;item.root.scale.setScalar(scale);if(item.armorModules.length===0&&(variant==='boss'||variant==='tank'))item.armorModules=buildArmor(item.model,this.armorCache,this.armorFits.get(s.model));item.root.position.set(s.x,0,s.z);item.root.rotation.y=s.yaw||0;this.setMotion(item,s);
    item.kick=Math.max(0,item.kick-dt);item.model.position.z=-({Pistol:.045,Rifle:.075,Shotgun:.15,SMG:.035}[item.weapon]||0)*(item.kick/.11);item.acc+=dt;const d=Math.hypot(s.x-h.x,s.z-h.z),rate=s.id==='hero'||s.state==='death'||s.state==='hit'||d<5?1:d<9?2:4;
    if(this.tick%rate===0&&item.acc>0){item.mixer.update(item.acc);item.acc=0}
   }
