@@ -166,5 +166,5 @@
   hero88=function(){return open('heroes',heroes)};
   function homeLinks(){const box=$('homeActions88');if(!box)return;const old=box.querySelector('.ux125shortcut');if(old)return;box.prepend(button('장비 관리',()=>showFeatures('gear'),false,'ux125shortcut'),button('영웅 관리',()=>showFeatures('heroes'),false,'ux125shortcut'),button('임무·보상',()=>showFeatures('uxquests125'),false,'ux125shortcut'))}
   home88=function(){const r=originalHome();homeLinks();return r};homeLinks();
-  const title=document.querySelector('#lobby h1 small');if(title)title.textContent='v0.92.0 UX';
+  for(const title of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))title.textContent='v0.92.0 UX';
 })();
