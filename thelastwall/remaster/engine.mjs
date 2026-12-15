@@ -44,6 +44,7 @@ export class BattleRenderer {
   this.fxTime=0;this.shake=0;this.cameraMode='fixed';this.focus=new THREE.Vector3();this.fxEnabled=true;this.shakeEnabled=false;this.muzzleBox=new THREE.Box3();this.muzzlePoint=new THREE.Vector3();this.muzzleCenter=new THREE.Vector3();
   this.flash=new THREE.Mesh(new THREE.SphereGeometry(.13,8,5),new THREE.MeshBasicMaterial({color:0xe9b873,transparent:true,opacity:.55,depthWrite:false,toneMapped:false}));this.flash.visible=false;this.scene.add(this.flash);
   this.impact=new THREE.Mesh(new THREE.RingGeometry(.12,.24,12),new THREE.MeshBasicMaterial({color:0xff9d58,transparent:true,side:THREE.DoubleSide,depthWrite:false}));this.impact.rotation.x=-Math.PI/2;this.impact.visible=false;this.scene.add(this.impact);
+  this.warningRing=new THREE.Mesh(new THREE.RingGeometry(3.05,3.3,48),new THREE.MeshBasicMaterial({color:0xe47c49,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));this.warningRing.rotation.x=-Math.PI/2;this.warningRing.visible=false;this.scene.add(this.warningRing);
   this.resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),a=w/h;const v=15/this.zoom;this.camera.left=-v*a;this.camera.right=v*a;this.camera.top=v;this.camera.bottom=-v;this.camera.updateProjectionMatrix();if(this.viewportW!==w||this.viewportH!==h||this.viewportRatio!==this.renderer.getPixelRatio()){this.viewportW=w;this.viewportH=h;this.viewportRatio=this.renderer.getPixelRatio();this.renderer.setSize(w,h,false)}};
   this.observer=new ResizeObserver(this.resize);this.observer.observe(host);this.resize();
  }
@@ -91,7 +92,7 @@ export class BattleRenderer {
   item.root.visible=true;item.life=null;item.weapon=null;item.armor=null;item.clip=null;item.key=null;item.action=null;item.acc=0;item.event=null;item.kick=0;item.fade=null;item.model.position.z=0;item.mixer.stopAllAction();this.live.set(s.id,item);return item;
  }
  release(id,item){this.live.delete(id);item.root.visible=false;item.mixer.stopAllAction();const cache=this.pool.get(item.kind)||[];cache.push(item);this.pool.set(item.kind,cache)}
- clear(){for(const [id,item] of this.live)this.release(id,item);this.effectLife=0;this.effects.visible=false;this.fxTime=0;this.shake=0;this.flash.visible=false;this.impact.visible=false;this.focus.set(0,0,0)}
+ clear(){for(const [id,item] of this.live)this.release(id,item);this.effectLife=0;this.effects.visible=false;this.fxTime=0;this.shake=0;this.flash.visible=false;this.impact.visible=false;this.focus.set(0,0,0);this.warningRing.visible=false}
  setMotion(item,s){
   const newLife=item.life!==s.life;const weapon=living(s.model)?(s.weapon||'Rifle'):null;
   if(item.weapon!==weapon||newLife){for(const [name,obj] of item.objects)obj.visible=name===weapon;item.weapon=weapon}
@@ -113,7 +114,7 @@ export class BattleRenderer {
  }
  // Adapter boundary: positions and presentation states are inputs; no damage, RNG or save calls.
  sync(snapshot,dt){
-  this.tick++;const wanted=new Set(),h=snapshot.find(s=>s.id==='hero')||{x:0,z:0};this.heroPosition=h;
+  this.tick++;const wanted=new Set(),h=snapshot.find(s=>s.id==='hero')||{x:0,z:0};this.heroPosition=h;const warning=snapshot.find(s=>s.variant==='boss'&&s.hp>0&&s.telegraph>0);this.warningRing.visible=!!warning;if(warning)this.warningRing.position.set(warning.x,.12,warning.z);
   for(const s of snapshot){wanted.add(s.id);let item=this.live.get(s.id);if(item&&item.kind!==s.model){this.release(s.id,item);item=null}if(!item)item=this.acquire(s);
    const variant=s.variant||'normal';const scale=variant==='boss'?1.75:variant==='tank'?1.18:variant==='runner'?.88:1;item.root.scale.setScalar(scale);if(item.armorModules.length===0&&(variant==='boss'||variant==='tank'))item.armorModules=buildArmor(item.model,this.armorCache);item.root.position.set(s.x,0,s.z);item.root.rotation.y=s.yaw||0;this.setMotion(item,s);
    item.kick=Math.max(0,item.kick-dt);item.model.position.z=-({Pistol:.045,Rifle:.075,Shotgun:.15,SMG:.035}[item.weapon]||0)*(item.kick/.11);item.acc+=dt;const d=Math.hypot(s.x-h.x,s.z-h.z),rate=s.id==='hero'||s.state==='death'||s.state==='hit'||d<5?1:d<9?2:4;
