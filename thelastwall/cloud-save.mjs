@@ -73,7 +73,7 @@ try{
      refreshHelp();
    }
    // Optional UX enhancement: keep the existing game bootable if the UI module cannot load.
-   try{await import('./ui-ux125.js?v=0935')}catch(e){console.warn('Lastwall UX unavailable; using existing interface',e)}
+   try{await import('./ui-ux125.js?v=0936')}catch(e){console.warn('Lastwall UX unavailable; using existing interface',e)}
    if(blocked||auth.currentUser?.uid!==uid)throw Error('계정이 변경되었습니다');
    started=true;const original=saveAccount;saveAccount=function(){const r=original.apply(this,arguments);if(r!==false)label('기기 저장 완료 · 구글 동기화 대기');return r};
    if(saveAccount()===false)throw Error('기기 저장 실패');
