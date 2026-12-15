@@ -45,6 +45,10 @@ export class BattleRenderer {
   this.flash=new THREE.Mesh(new THREE.SphereGeometry(.13,8,5),new THREE.MeshBasicMaterial({color:0xe9b873,transparent:true,opacity:.55,depthWrite:false,toneMapped:false}));this.flash.visible=false;this.scene.add(this.flash);
   this.impact=new THREE.Mesh(new THREE.RingGeometry(.12,.24,12),new THREE.MeshBasicMaterial({color:0xff9d58,transparent:true,side:THREE.DoubleSide,depthWrite:false}));this.impact.rotation.x=-Math.PI/2;this.impact.visible=false;this.scene.add(this.impact);
   this.warningRing=new THREE.Mesh(new THREE.RingGeometry(3.05,3.3,48),new THREE.MeshBasicMaterial({color:0xe47c49,transparent:true,opacity:.8,side:THREE.DoubleSide,depthWrite:false}));this.warningRing.rotation.x=-Math.PI/2;this.warningRing.visible=false;this.scene.add(this.warningRing);
+  this.slash=new THREE.Mesh(new THREE.RingGeometry(.65,1,32,1,-.9,1.8),new THREE.MeshBasicMaterial({color:0xb8dce8,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));this.slash.visible=false;this.scene.add(this.slash);this.slashTime=0;
+  this.blast=new THREE.Mesh(new THREE.RingGeometry(.82,1,48),new THREE.MeshBasicMaterial({color:0xe7a16c,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));this.blast.rotation.x=-Math.PI/2;this.blast.visible=false;this.scene.add(this.blast);this.blastTime=0;
+  this.particles=Array.from({length:96},()=>({x:0,y:0,z:0,vx:0,vy:0,vz:0,t:0}));this.particleCursor=0;
+  const pg=new THREE.BufferGeometry();this.particlePositions=new THREE.Float32BufferAttribute(new Float32Array(96*3),3);this.particlePositions.setUsage(THREE.DynamicDrawUsage);pg.setAttribute('position',this.particlePositions);pg.setDrawRange(0,0);this.sparks=new THREE.Points(pg,new THREE.PointsMaterial({color:0xe6b97b,size:.095,transparent:true,opacity:.65,depthWrite:false}));this.sparks.frustumCulled=false;this.scene.add(this.sparks);
   this.resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),a=w/h;const v=15/this.zoom;this.camera.left=-v*a;this.camera.right=v*a;this.camera.top=v;this.camera.bottom=-v;this.camera.updateProjectionMatrix();if(this.viewportW!==w||this.viewportH!==h||this.viewportRatio!==this.renderer.getPixelRatio()){this.viewportW=w;this.viewportH=h;this.viewportRatio=this.renderer.getPixelRatio();this.renderer.setSize(w,h,false)}};
   this.observer=new ResizeObserver(this.resize);this.observer.observe(host);this.resize();
  }
@@ -92,7 +96,7 @@ export class BattleRenderer {
   item.root.visible=true;item.life=null;item.weapon=null;item.armor=null;item.clip=null;item.key=null;item.action=null;item.acc=0;item.event=null;item.kick=0;item.fade=null;item.model.position.z=0;item.mixer.stopAllAction();this.live.set(s.id,item);return item;
  }
  release(id,item){this.live.delete(id);item.root.visible=false;item.mixer.stopAllAction();const cache=this.pool.get(item.kind)||[];cache.push(item);this.pool.set(item.kind,cache)}
- clear(){for(const [id,item] of this.live)this.release(id,item);this.effectLife=0;this.effects.visible=false;this.fxTime=0;this.shake=0;this.flash.visible=false;this.impact.visible=false;this.focus.set(0,0,0);this.warningRing.visible=false}
+ clear(){for(const [id,item] of this.live)this.release(id,item);this.effectLife=0;this.effects.visible=false;this.fxTime=0;this.shake=0;this.flash.visible=false;this.impact.visible=false;this.focus.set(0,0,0);this.warningRing.visible=false;this.slashTime=0;this.blastTime=0;this.slash.visible=false;this.blast.visible=false;for(const p of this.particles)p.t=0;this.sparks.geometry.setDrawRange(0,0)}
  setMotion(item,s){
   const newLife=item.life!==s.life;const weapon=living(s.model)?(s.weapon||'Rifle'):null;
   if(item.weapon!==weapon||newLife){for(const [name,obj] of item.objects)obj.visible=name===weapon;item.weapon=weapon}
@@ -135,7 +139,21 @@ export class BattleRenderer {
   if(Number.isFinite(reach)&&reach<2)out.set(c.x+dx/d*reach,c.y,c.z+dz/d*reach);
   return out;
  }
+ updateSkillFX(events,dt){
+  if(!this.fxEnabled){this.slashTime=this.blastTime=0;this.slash.visible=this.blast.visible=this.sparks.visible=false;for(const p of this.particles)p.t=0;return}
+  for(const e of events.slice(-32)){
+   if(e.source==='boss'){this.blastTime=.55;this.blast.position.set(e.x,.14,e.z);continue}
+   if(!e.gun&&e.primary!==false){this.slashTime=.25;this.slash.position.set(e.x,.65,e.z);this.slash.rotation.set(-Math.PI/2,0,Math.PI/2-(e.yaw||0),'YXZ');this.slash.scale.setScalar(e.range||2)}
+   for(let i=0;i<(e.killed?8:4);i++){const p=this.particles[this.particleCursor++%96],a=i*2.399963+this.tick*.13;p.x=e.tx;p.y=.7;p.z=e.tz;p.vx=Math.cos(a)*1.8;p.vz=Math.sin(a)*1.8;p.vy=1.2+(i%3)*.5;p.t=.26}
+  }
+  this.slashTime=Math.max(0,this.slashTime-dt);this.slash.visible=this.slashTime>0;this.slash.material.opacity=.48*this.slashTime/.25;
+  this.blastTime=Math.max(0,this.blastTime-dt);this.blast.visible=this.blastTime>0;this.blast.scale.setScalar(.3+3*(1-this.blastTime/.55));this.blast.material.opacity=.55*this.blastTime/.55;
+  let count=0;for(const p of this.particles){if(p.t<=0)continue;p.t=Math.max(0,p.t-dt);if(!p.t)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=6*dt;this.particlePositions.setXYZ(count++,p.x,p.y,p.z)}
+  this.particlePositions.needsUpdate=true;this.sparks.geometry.setDrawRange(0,count);this.sparks.visible=count>0;
+ }
  shots(events,dt){
+  this.updateSkillFX(events,dt);
+  events=events.filter(e=>e.source!=='boss');
   const guns=events.filter(e=>e.gun);
   if(guns.length){let i=0;for(const e of guns.slice(-128)){const m=this.muzzle(e);this.shotBuffer.array.set([m.x,m.y,m.z,e.tx,.9,e.tz],i);i+=6}this.shotBuffer.needsUpdate=true;this.effects.geometry.setDrawRange(0,i/3);this.effectLife=.09}
   if(events.length&&this.fxEnabled){const e=events[events.length-1],dx=e.tx-e.x,dz=e.tz-e.z,d=Math.hypot(dx,dz)||1;this.fxTime=.18;this.flash.position.copy(this.muzzle(e));this.flash.scale.setScalar(e.weapon==='Shotgun'?1.15:.65);this.flash.visible=e.gun;this.impact.position.set(e.tx,.04,e.tz);this.impact.material.color.set(e.killed?0xffe1a0:0xff7951);this.impact.visible=true;this.shake=Math.max(this.shake,e.boss&&e.killed?.25:e.source==='tower'?0:e.weapon==='Shotgun'?.10:.025);}
