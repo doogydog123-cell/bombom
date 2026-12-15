@@ -48,11 +48,29 @@ export class BattleRenderer {
    const gltf=await this.loader.loadAsync(assetURL(id));if(models.includes(id)){let skinned=0;gltf.scene.traverse(o=>{if(o.isSkinnedMesh)skinned++});if(!skinned||!gltf.animations.length)throw Error(id+': rig/animation missing')}
    this.library.set(id,gltf);progress(++done,models.length+props.length,id)
   }));
-  const add=(id,x,z,scale=1,yaw=0)=>{const o=this.library.get(id).scene.clone(true);o.position.set(x,0,z);o.rotation.y=yaw;o.scale.setScalar(scale);this.scene.add(o)};
-  for(let i=-2;i<=2;i++)add('street',i*4,0,2,Math.PI/2);
-  for(let i=-2;i<=2;i++){add('barrier',i*3,-5.8,1.2);add('barrel',i*3+1,7.5,.8)}
-  add('container',-9,-8,1.5,Math.PI/2);add('container',9,-8,1.5,Math.PI/2);add('water-tower',0,-10,1.3);
+  this.setMap('outpost');
  }
+ setMap(mode){
+  if(this.mapGroup)this.scene.remove(this.mapGroup);
+  if(!this.mapLayouts)this.mapLayouts=new Map();
+  if(this.mapLayouts.has(mode)){this.mapGroup=this.mapLayouts.get(mode);this.scene.add(this.mapGroup);return}
+  const group=new THREE.Group();this.mapGroup=group;this.mapLayouts.set(mode,group);this.scene.add(group);
+  const add=(id,x,z,scale=1,yaw=0)=>{const o=this.library.get(id).scene.clone(true);o.position.set(x,0,z);o.rotation.y=yaw;o.scale.setScalar(scale);group.add(o)};
+  // Static scenery outside the playable +/-11 boundary; no invisible collision walls.
+  for(let i=-3;i<=3;i++)add('street',i*4,0,2,Math.PI/2);
+  if(mode==='depot'){
+   for(let i=-2;i<=2;i++){add('container',i*5,-13,1.5,Math.PI/2);add('barrel',i*5,12,.9)}
+   add('water-tower',13,-12,1.4);add('barrier',-13,2,1.2,Math.PI/2);
+  }else{
+   for(let i=-3;i<=3;i++){add('barrier',i*3.5,-12,1.2);add('barrel',i*3.5,12,.8)}
+   add('container',-13,-8,1.5,Math.PI/2);add('container',13,-8,1.5,Math.PI/2);add('water-tower',0,-14,1.3);
+  }
+  // Low-poly guard towers, shared materials and geometries via instancing.
+  const geo=new THREE.BoxGeometry(1,1,1),mat=new THREE.MeshStandardMaterial({color:0x596260,roughness:.9});
+  const parts=[];for(const x of [-13,13]){const z=mode==='depot'?8:-2;for(const dx of [-.7,.7])for(const dz of [-.7,.7])parts.push([x+dx,1.5,z+dz,.14,3,.14]);parts.push([x,3,z,1.8,.25,1.8],[x,4.3,z,2,.17,2],[x,3.55,z-.8,1.8,.8,.15],[x-.8,3.55,z,.15,.8,1.8],[x+.8,3.55,z,.15,.8,1.8])}
+  const mesh=new THREE.InstancedMesh(geo,mat,parts.length),o=new THREE.Object3D();parts.forEach(([x,y,z,a,b,c],i)=>{o.position.set(x,y,z);o.scale.set(a,b,c);o.updateMatrix();mesh.setMatrixAt(i,o.matrix)});group.add(mesh);
+ }
+
  setQuality(mode){this.renderer.setPixelRatio(mode==='low'?1:Math.min(devicePixelRatio||1,mode==='high'?2:1.5));this.resize()}
  setZoom(v){this.zoom=Math.max(.7,Math.min(1.7,v));this.resize()}
  acquire(s){
@@ -100,5 +118,5 @@ export class BattleRenderer {
  }
  shots(events,dt){if(events.length){let i=0;for(const e of events.slice(-128)){this.shotBuffer.array.set([e.x,1,e.z,e.tx,.9,e.tz],i);i+=6}this.shotBuffer.needsUpdate=true;this.effects.geometry.setDrawRange(0,i/3);this.effectLife=.07}this.effectLife-=dt;this.effects.visible=this.effectLife>0}
  render(){this.renderer.render(this.scene,this.camera);return{calls:this.renderer.info.render.calls,triangles:this.renderer.info.render.triangles,actors:this.live.size,pooled:[...this.pool.values()].reduce((a,b)=>a+b.length,0)}}
- dispose(){this.observer.disconnect();for(const item of [...this.live.values(),...[...this.pool.values()].flat()]){item.mixer.stopAllAction();item.mixer.uncacheRoot(item.model)}const disposed=new Set();this.scene.traverse(o=>{for(const v of [o.geometry,...(Array.isArray(o.material)?o.material:[o.material])])if(v&&!disposed.has(v)){disposed.add(v);if(v.isMaterial)for(const t of Object.values(v))if(t?.isTexture&&!disposed.has(t)){disposed.add(t);t.dispose()}v.dispose?.()}});this.renderer.dispose();this.renderer.domElement.remove()}
+ dispose(){this.observer.disconnect();for(const item of [...this.live.values(),...[...this.pool.values()].flat()]){item.mixer.stopAllAction();item.mixer.uncacheRoot(item.model)}const disposed=new Set();this.scene.traverse(o=>{for(const v of [o.geometry,...(Array.isArray(o.material)?o.material:[o.material])])if(v&&!disposed.has(v)){disposed.add(v);if(v.isMaterial)for(const t of Object.values(v))if(t?.isTexture&&!disposed.has(t)){disposed.add(t);t.dispose()}v.dispose?.()}});for(const group of this.mapLayouts?.values()||[]){group.traverse(o=>{for(const v of [o.geometry,...(Array.isArray(o.material)?o.material:[o.material])])if(v&&!disposed.has(v)){disposed.add(v);v.dispose?.()}})}this.renderer.dispose();this.renderer.domElement.remove()}
 }
