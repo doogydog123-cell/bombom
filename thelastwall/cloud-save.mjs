@@ -55,6 +55,9 @@ try{
    let bootError=null;const onError=e=>{bootError=e.error||Error(e.message)};window.addEventListener('error',onError);
    try{for(const old of document.querySelectorAll('script[data-lastwall-game]')){const script=document.createElement('script');if(old.id){script.id=old.id;old.removeAttribute('id')}script.textContent=old.textContent;old.replaceWith(script);if(bootError)throw bootError;}}finally{window.removeEventListener('error',onError)}
    if(typeof saveAccount!=='function'||typeof validSave96!=='function'||!account||saveBlocked96)throw Error('게임 저장 초기화 실패');
+   // Optional UX enhancement: keep the existing game bootable if the UI module cannot load.
+   try{await import('./ui-ux125.js?v=0920')}catch(e){console.warn('Lastwall UX unavailable; using existing interface',e)}
+   if(blocked||auth.currentUser?.uid!==uid)throw Error('계정이 변경되었습니다');
    started=true;const original=saveAccount;saveAccount=function(){const r=original.apply(this,arguments);if(r!==false)label('기기 저장 완료 · 구글 동기화 대기');return r};
    if(saveAccount()===false)throw Error('기기 저장 실패');
    gate.hidden=true;document.body.classList.remove('lastwall-cloud-locked');status.hidden=false;label('구글 계정 연결 완료');
