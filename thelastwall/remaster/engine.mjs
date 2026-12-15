@@ -45,14 +45,59 @@ function armorTemplate(style,slot,cache){
  }
  cache.set(key,group);return group;
 }
+// Sample dominant skin weights in bone-local coordinates once, before animation.
+function measureArmorFit(model){
+ const samples=new Map(),v=new THREE.Vector3(),inv=new THREE.Matrix4();
+ model.updateMatrixWorld(true);
+ model.traverse(o=>{
+  if(!o.isSkinnedMesh)return;
+  const p=o.geometry.getAttribute('position'),j=o.geometry.getAttribute('skinIndex'),w=o.geometry.getAttribute('skinWeight');
+  if(!p||!j||!w)return;
+  const wanted=new Map();
+  for(let i=0;i<o.skeleton.bones.length;i++){
+   const bone=o.skeleton.bones[i],name=bone.name.replace(/[^a-z0-9]/gi,'');
+   if(!armorSlots.some(a=>a[0]===name))continue;
+   wanted.set(i,{name,matrix:new THREE.Matrix4().copy(bone.matrixWorld).invert().multiply(o.matrixWorld)});
+  }
+  for(let i=0;i<p.count;i++){
+   let k=0;for(let n=1;n<4;n++)if(w.getComponent(i,n)>w.getComponent(i,k))k=n;
+   const entry=wanted.get(j.getComponent(i,k));if(!entry||w.getComponent(i,k)<.5)continue;
+   // getVertexPosition applies the current skeletal pose before conversion to local space.
+   o.getVertexPosition(i,v);v.applyMatrix4(entry.matrix);
+   if(![v.x,v.y,v.z].every(Number.isFinite))continue;
+   let a=samples.get(entry.name);if(!a)samples.set(entry.name,a=[]);a.push([v.x,v.y,v.z]);
+  }
+ });
+ const fits=new Map();
+ for(const [name,points] of samples){
+  if(points.length<12)continue;
+  const axes=[0,1,2].map(i=>points.map(p=>p[i]).sort((a,b)=>a-b));
+  const lo=axes.map(a=>a[Math.floor((a.length-1)*.08)]),hi=axes.map(a=>a[Math.floor((a.length-1)*.92)]);
+  fits.set(name,{count:points.length,center:lo.map((x,i)=>(x+hi[i])/2),size:lo.map((x,i)=>hi[i]-x)});
+ }
+ return fits;
+}
 function buildArmor(model,cache){
  const nodes=new Map();model.traverse(o=>{if(o.isBone)nodes.set(o.name.replace(/[^a-z0-9]/gi,''),o)});
- const modules=[];
+ const modules=[],fits=measureArmorFit(model);
  for(const [bone,slot,pos] of armorSlots){
   const joint=nodes.get(bone);if(!joint)continue;
   for(const style of Object.keys(armorStyles)){
    const mesh=armorTemplate(style,slot,cache).clone(true);
-   mesh.name='armor_'+style+'_'+bone;mesh.position.set(...pos);mesh.visible=false;joint.add(mesh);modules.push({style,slot,bone,mesh});
+   mesh.name='armor_'+style+'_'+bone;mesh.position.set(...pos);
+   const fit=fits.get(bone);
+   if(fit){
+    // Bounded corrections: avoid expanding a shoulder pad to cover the whole arm.
+    const nominal={helmet:[.30,.24,.32],vest:[.35,.24,.25],shoulder:[.18,.16,.18],shin:[.15,.20,.15]}[slot];
+    const limits=slot==='helmet'?[.88,1.22]:[.85,1.20];
+    const ratios=fit.size.map((n,i)=>Math.max(limits[0],Math.min(limits[1],(n+.025)/nominal[i])));
+    mesh.scale.set(...ratios);
+    const maxShift=slot==='helmet'?.035:slot==='vest'?.035:.025;
+    // Keep the designed attachment point; adjust only a small lateral offset.
+    mesh.position.x+=Math.max(-maxShift,Math.min(maxShift,fit.center[0]));
+    mesh.position.z+=Math.max(-maxShift,Math.min(maxShift,fit.center[2]));
+   }
+   mesh.visible=false;joint.add(mesh);modules.push({style,slot,bone,mesh,fit:fit||null});
   }
  }
  return modules;
@@ -125,7 +170,7 @@ export class BattleRenderer {
  clear(){for(const [id,item] of this.live)this.release(id,item);this.effectLife=0;this.effects.visible=false;this.fxTime=0;this.shake=0;this.flash.visible=false;this.impact.visible=false;this.focus.set(0,0,0);this.warningRing.visible=false;this.slashTime=0;this.blastTime=0;this.slash.visible=false;this.blast.visible=false;for(const p of this.particles)p.t=0;this.sparks.geometry.setDrawRange(0,0)}
  equipmentReport(){
   const item=this.live.get('hero');if(!item)return null;
-  return {hero:item.kind,weapon:item.weapon,weaponCount:item.objects.size,visibleWeapons:[...item.objects].filter(([,o])=>o.visible).map(([name])=>name),armor:item.armor,slots:item.armorModules.filter(p=>p.mesh.visible).map(p=>p.bone),clip:item.clip};
+  return {hero:item.kind,weapon:item.weapon,weaponCount:item.objects.size,visibleWeapons:[...item.objects].filter(([,o])=>o.visible).map(([name])=>name),armor:item.armor,slots:item.armorModules.filter(p=>p.mesh.visible).map(p=>p.bone),fit:item.armorModules.filter(p=>p.mesh.visible).map(p=>({bone:p.bone,samples:p.fit?.count||0,scale:p.mesh.scale.toArray(),offset:p.mesh.position.toArray()})),clip:item.clip};
  }
  auditEquipment(){
   const report={total:0,passed:0,failures:[]};
