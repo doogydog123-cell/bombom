@@ -10,7 +10,7 @@ export class Scenario {
  step(dt,input={}){
   dt=clamp(Number(dt)||0,0,.05);if(!dt)return;this.time+=dt;this.shot-=dt;this.attackHold=Math.max(0,this.attackHold-dt);
   const h=this.hero,dx=Number(input.x)||0,dz=Number(input.z)||0,len=Math.hypot(dx,dz);
-  if(len){h.x=clamp(h.x+dx/len*4*dt,-11,11);h.z=clamp(h.z+dz/len*4*dt,-11,11);h.yaw=Math.atan2(dx,dz)}
+  if(len){h.x=clamp(h.x+dx/len*4*dt,-11,11);h.z=clamp(h.z+dz/len*4*dt,-11,11);h.moveYaw=Math.atan2(dx,dz);h.yaw=h.moveYaw}
   h.moving=!!len;h.state=this.attackHold>0?'attack':len?'run':'idle';
   let closest=null,dist=Infinity;
   for(let i=0;i<this.enemies.length;i++){
@@ -22,6 +22,7 @@ export class Scenario {
    else e.state='attack';
   }
   const gun=['Pistol','Rifle','Shotgun','SMG'].includes(h.weapon);
+  if(gun&&closest){h.yaw=Math.atan2(closest.x-h.x,closest.z-h.z);h.targetId=closest.id}else h.targetId=null;
   if(closest&&dist<(gun?10:2.1)&&this.shot<=0){this.shot=gun?.32:.75;this.attackHold=gun?.18:.60;h.yaw=Math.atan2(closest.x-h.x,closest.z-h.z);h.state='attack';h.event=++this.serial;closest.hp--;closest.event=this.serial;closest.wait=closest.hp>0?.24:2;if(closest.hp<=0){closest.state='death';this.kills++}else closest.state='hit';if(gun)this.events.push({x:h.x,z:h.z,tx:closest.x,tz:closest.z});}
  }
  snapshot(){return [this.hero,...this.enemies]}
