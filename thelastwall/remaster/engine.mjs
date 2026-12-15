@@ -123,6 +123,7 @@ export class BattleRenderer {
   for(const [id,item] of this.live)if(!wanted.has(id))this.release(id,item);
  }
  muzzle(e){
+  if(e.source==='tower')return this.muzzlePoint.set(e.x,e.y||3.7,e.z);
   const item=this.live.get('hero'),obj=item?.objects.get(e.weapon),dx=e.tx-e.x,dz=e.tz-e.z,d=Math.hypot(dx,dz)||1;
   const out=this.muzzlePoint.set(e.x+dx/d*.55,1,e.z+dz/d*.55);
   if(!obj||!obj.visible)return out;
@@ -137,7 +138,7 @@ export class BattleRenderer {
  shots(events,dt){
   const guns=events.filter(e=>e.gun);
   if(guns.length){let i=0;for(const e of guns.slice(-128)){const m=this.muzzle(e);this.shotBuffer.array.set([m.x,m.y,m.z,e.tx,.9,e.tz],i);i+=6}this.shotBuffer.needsUpdate=true;this.effects.geometry.setDrawRange(0,i/3);this.effectLife=.09}
-  if(events.length&&this.fxEnabled){const e=events[events.length-1],dx=e.tx-e.x,dz=e.tz-e.z,d=Math.hypot(dx,dz)||1;this.fxTime=.18;this.flash.position.copy(this.muzzle(e));this.flash.scale.setScalar(e.weapon==='Shotgun'?1.15:.65);this.flash.visible=e.gun;this.impact.position.set(e.tx,.04,e.tz);this.impact.material.color.set(e.killed?0xffe1a0:0xff7951);this.impact.visible=true;this.shake=Math.max(this.shake,e.boss&&e.killed?.25:e.weapon==='Shotgun'?.10:.025);}
+  if(events.length&&this.fxEnabled){const e=events[events.length-1],dx=e.tx-e.x,dz=e.tz-e.z,d=Math.hypot(dx,dz)||1;this.fxTime=.18;this.flash.position.copy(this.muzzle(e));this.flash.scale.setScalar(e.weapon==='Shotgun'?1.15:.65);this.flash.visible=e.gun;this.impact.position.set(e.tx,.04,e.tz);this.impact.material.color.set(e.killed?0xffe1a0:0xff7951);this.impact.visible=true;this.shake=Math.max(this.shake,e.boss&&e.killed?.25:e.source==='tower'?0:e.weapon==='Shotgun'?.10:.025);}
   this.effectLife=Math.max(0,this.effectLife-dt);this.effects.visible=this.fxEnabled&&this.effectLife>0;this.effects.material.opacity=.65*this.effectLife/.09;
   this.fxTime=Math.max(0,this.fxTime-dt);this.flash.visible=this.fxEnabled&&this.flash.visible&&this.fxTime>.10;this.flash.material.opacity=Math.min(.55,Math.max(0,(this.fxTime-.10)/.08*.55));this.impact.visible=this.fxEnabled&&this.fxTime>0;this.impact.scale.setScalar(1+(.18-this.fxTime)*8);this.impact.material.opacity=.55*this.fxTime/.18;
   this.shake=Math.max(0,this.shake-dt*.9);const h=this.heroPosition||{x:0,z:0},k=1-Math.exp(-dt*7);this.focus.x+=((this.cameraMode==='follow'?h.x:0)-this.focus.x)*k;this.focus.z+=((this.cameraMode==='follow'?h.z:0)-this.focus.z)*k;
