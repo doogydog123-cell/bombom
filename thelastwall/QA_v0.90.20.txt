@@ -1,0 +1,8 @@
+v0.90.20
+Inline scripts: 16 syntax checks passed.
+WebP: 257 verified.
+10 evolution variants derived from existing art; not independent new illustrations.
+Removed duplicate persistent evolution layer.
+Audio pool reuse guard; UI wrapping/focus improvements.
+No damage or save changes intended.
+Browser quality not yet verified.

@@ -1,0 +1,4 @@
+v0.90.21
+Hero star comparison and upgrade material preview; exact-ID reward artwork for known currencies and equipment. Unknown items retain original labels.
+17 inline scripts passed node --check; 257 WebP verified.
+No gameplay or save changes. Browser interaction unverified.

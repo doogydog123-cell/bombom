@@ -1,0 +1,6 @@
+v0.90.16
+JavaScript syntax: 14/14
+WebP decoding: 247/247
+Evolution icon paths: 30/30
+Literal missing paths: []
+Browser blocked: ERR_BLOCKED_BY_ADMINISTRATOR. No actual playback/FPS validation. Evolution icons derived from existing art with tier labels, not original stage-specific illustrations. Sound synthesized.

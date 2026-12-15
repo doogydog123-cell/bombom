@@ -1,0 +1,1 @@
+v0.90.23: linked ultimate visual overlays, throttled critical/kill impacts, rare loot reveal. JS syntax 19/19; WebP 257/257. Browser runtime untested. No balance changes.

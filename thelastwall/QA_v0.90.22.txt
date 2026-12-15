@@ -1,0 +1,3 @@
+v0.90.22
+Equipment slot image replacement; ultimate HUD icon by actual linked hero skill or weapon; exact-name reward notice images; evolution spawn variant mapping.
+18 inline scripts node --check passed; 257 WebP verified. Browser play not verified. No new illustration or balance change.

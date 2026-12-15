@@ -1,0 +1,3 @@
+v0.90.15: presentation-only growth and reward UI patch.
+Static checks: 12 scripts, 212 WebP decoded, 17 literal asset paths. Missing: []
+Browser gameplay, FPS, and sound quality not verified.

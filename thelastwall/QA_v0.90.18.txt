@@ -1,0 +1,4 @@
+Scripts syntax: 15/15
+Images decoded: 247/247
+Original procedural WAV: 22/22
+Browser blocked: ERR_BLOCKED_BY_ADMINISTRATOR; playback and gameplay not verified.
