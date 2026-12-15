@@ -17,10 +17,11 @@ export const WEAPONS={
 export class Scenario {
  constructor(count=30){this.count=clamp(Math.floor(Number(count)||30),1,LIMIT);this.reset()}
  reset(){
-  this.mode=this.mode||'mixed';this.time=0;this.shot=0;this.attackHold=0;this.serial=0;this.events=[];this.kills=0;this.wave=1;this.result='playing';this.intermission=0;this.hitCooldown=0;this.upgradePending=false;this.bonuses={damage:1,rate:1,speed:1};
+  this.mode=this.mode||'mixed';this.time=0;this.shot=0;this.attackHold=0;this.serial=0;this.events=[];this.kills=0;this.wave=1;this.result='playing';this.intermission=0;this.hitCooldown=0;this.upgradePending=false;this.towerLevel=0;this.towerKills=0;this.towerShots=0;this.towerTimers=[0,0];this.map=this.map||'outpost';this.bonuses={damage:1,rate:1,speed:1};
   this.hero={id:'hero',model:'survivor',x:0,z:2,yaw:0,state:'idle',weapon:'Rifle',life:1,event:0,moving:false,hp:100,maxHP:100};
   this.beginWave();
  }
+ get towers(){return [-13,13].map((x,i)=>({x,z:this.map==='depot'?8:-2,id:i}))}
  get challenge(){return this.mode==='survival'}
  beginWave(){const n=this.challenge?Math.min(this.count,5+this.wave*3):this.count;this.enemies=Array.from({length:n},(_,i)=>this.spawn(i,this.wave))}
  spawn(i,life){
@@ -48,6 +49,7 @@ export class Scenario {
    else {e.state='attack';if(this.challenge&&e.variant!=='boss'&&e.attackTimer<=0){e.attackTimer=e.variant==='boss'?1.5:1;if(this.hitCooldown<=0){const damage=e.variant==='boss'?16:e.variant==='tank'?8:4;h.hp=Math.max(0,h.hp-damage*(h.armor==='heavy'?.65:h.armor==='light'?.85:1));this.hitCooldown=.5;h.event=++this.serial;if(h.hp<=0){h.state='death';this.result='defeat';return}}}}
    d=Math.hypot(h.x-e.x,h.z-e.z);if(d<dist){dist=d;closest=e}
   }
+  if(this.challenge&&this.towerLevel){this.fireTowers(dt);alive=this.enemies.filter(e=>e.hp>0).length;if(closest?.hp<=0){closest=null;dist=Infinity;for(const e of this.enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-h.x,e.z-h.z);if(d<dist){dist=d;closest=e}}}}
   if(this.challenge&&!alive){if(this.enemies.some(e=>e.wait>0))return;if(this.wave===5){this.result='victory';h.state='idle';return}this.intermission=2;this.upgradePending=true;h.hp=Math.min(h.maxHP,h.hp+15);h.targetId=null;return}
   if(w.gun&&closest){h.yaw=Math.atan2(closest.x-h.x,closest.z-h.z);h.targetId=closest.id}else h.targetId=null;
   if(!closest||dist>w.range||this.shot>0)return;
@@ -60,9 +62,23 @@ export class Scenario {
   if(id==='damage')this.bonuses.damage+=.2;
   else if(id==='rate')this.bonuses.rate+=.15;
   else if(id==='speed')this.bonuses.speed+=.12;
+  else if(id==='tower'){this.towerLevel++;}
   else if(id==='heal')this.hero.hp=Math.min(this.hero.maxHP,this.hero.hp+35);
   else return false;
   this.upgradePending=false;return true;
+ }
+ fireTowers(dt){
+  for(const t of this.towers){
+   this.towerTimers[t.id]=Math.max(0,this.towerTimers[t.id]-dt);
+   if(this.towerTimers[t.id]>0)continue;
+   let target=null,dist=10+this.towerLevel;
+   for(const e of this.enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-t.x,e.z-t.z);if(d<dist){dist=d;target=e}}
+   if(!target)continue;
+   this.towerTimers[t.id]=Math.max(.4,1.35-.15*this.towerLevel);
+   target.hp=Math.max(0,target.hp-(2+this.towerLevel));target.event=++this.serial;target.wait=target.hp>0?.12:1.8;target.state=target.hp<=0?'death':'hit';
+   this.towerShots++;if(target.hp<=0){this.towerKills++;this.kills++}
+   this.events.push({x:t.x,y:3.7,z:t.z,tx:target.x,tz:target.z,weapon:'Tower',gun:true,killed:target.hp<=0,boss:target.variant==='boss',primary:true,source:'tower'});
+  }
  }
  hurt(damage){const h=this.hero;if(this.hitCooldown>0)return;h.hp=Math.max(0,h.hp-damage*(h.armor==='heavy'?.65:h.armor==='light'?.85:1));this.hitCooldown=.5;h.event=++this.serial;if(h.hp<=0){h.state='death';this.result='defeat'}}
  separate(dt){
