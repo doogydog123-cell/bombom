@@ -809,8 +809,9 @@
   }
   const canResearch937=(r,open)=>!!(open&&r.row&&r.next&&r.row.cost?.length&&r.row.cap<=0&&canPay9(r.row.cost)&&!saveBlocked96);
   function engImage937(q){
-    const map={1:1,2:2,3:3,4:5,6:4,7:4,8:7,9:8,10:9};
-    return 'assets/structures/'+(map[q.type]??1)+'.webp'
+    const exact={101:1,102:11,103:0,104:0,401:4,402:5,403:4,404:5};
+    const map={1:0,2:1,3:1,4:4,6:8,7:7,8:9,9:15};
+    return 'assets/structures/'+(exact[q.id]??map[q.type]??0)+'.webp'
   }
   function researchImage937(q,eng){return eng?engImage937(q):'assets/skills112/'+q.base+'.webp'}
   function research937(k){
@@ -863,12 +864,13 @@
   // The original settlement code handles quit for campaign, tower, raid, money and extreme modes.
   const quitMode937=run=>({tower70:'tower70',raid71:'raid71',money35:'money12','extreme-practice':'extreme12'})[run?.mode]||null;
   let quitDialog937=null;
+  function quitNotice937(run){if(!run?.mode||run.mode==='extreme-practice')return '이번 전투의 보상을 받을 수 없고 사용한 체력은 돌아오지 않습니다.';if(run.mode==='money35')return '이번 도전의 보상은 없으며 사용한 일일 도전 횟수는 돌아오지 않습니다.';return '이번 도전의 보상을 받을 수 없습니다.'}
   function live937(run=activeRun){return !!run&&run===activeRun&&!run.settled&&!$('battle').hidden&&['day','night'].includes(phase)}
   function quit937(){
     const run=activeRun;if(!live937(run)||quitDialog937&&dialog124===quitDialog937)return;
-    const dest=quitMode937(run),free=!!run.mode;
+    const dest=quitMode937(run);
     clearInput100(true);
-    confirm124('전투를 포기할까요?',free?'이번 도전의 보상을 받을 수 없습니다.':'이번 전투의 보상을 받을 수 없고 사용한 체력은 돌아오지 않습니다.','포기',()=>{
+    confirm124('전투를 포기할까요?',quitNotice937(run),'포기',()=>{
       quitDialog937=null;if(!live937(run))return;
       const sheet=$('pause124');if(sheet)sheet.hidden=true;paused13=false;
       finish(false,true);if(!run.settled)return;
