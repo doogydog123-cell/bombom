@@ -37,14 +37,14 @@ export class BattleRenderer {
   this.host=host;this.loader=new GLTFLoader();this.library=new Map();this.live=new Map();this.pool=new Map();this.tick=0;this.armorCache=new Map();
   this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x283234);this.scene.fog=new THREE.Fog(0x283234,28,70);
   this.renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.2;host.append(this.renderer.domElement);
-  this.camera=new THREE.OrthographicCamera(-15,15,15,-15,.1,100);this.zoom=1;this.camera.position.set(0,23,19);this.camera.lookAt(0,0,0);
+  this.camera=new THREE.OrthographicCamera(-15,15,15,-15,.1,100);this.zoom=1;this.camera.position.set(0,23,19);this.camera.lookAt(0,0,0);this.fixedCameraRotation=this.camera.quaternion.clone();
   this.scene.add(new THREE.HemisphereLight(0xe0e9ff,0x655440,2.2));const sun=new THREE.DirectionalLight(0xffe2ba,2.4);sun.position.set(-8,15,5);this.scene.add(sun);
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(32,32),new THREE.MeshStandardMaterial({color:0x555950,roughness:1}));ground.rotation.x=-Math.PI/2;this.scene.add(ground);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(32,32),new THREE.MeshStandardMaterial({color:0x555950,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.10;this.scene.add(ground);
   this.shotBuffer=new THREE.Float32BufferAttribute(new Float32Array(768),3);this.shotBuffer.setUsage(THREE.DynamicDrawUsage);const shotGeo=new THREE.BufferGeometry();shotGeo.setAttribute('position',this.shotBuffer);shotGeo.setDrawRange(0,0);this.effects=new THREE.LineSegments(shotGeo,new THREE.LineBasicMaterial({color:0xffce70,transparent:true,opacity:.95}));this.effects.frustumCulled=false;this.scene.add(this.effects);this.effectLife=0;
   this.fxTime=0;this.shake=0;this.cameraMode='fixed';this.focus=new THREE.Vector3();this.fxEnabled=true;this.shakeEnabled=false;this.muzzleBox=new THREE.Box3();this.muzzlePoint=new THREE.Vector3();this.muzzleCenter=new THREE.Vector3();
   this.flash=new THREE.Mesh(new THREE.SphereGeometry(.13,8,5),new THREE.MeshBasicMaterial({color:0xe9b873,transparent:true,opacity:.55,depthWrite:false,toneMapped:false}));this.flash.visible=false;this.scene.add(this.flash);
   this.impact=new THREE.Mesh(new THREE.RingGeometry(.12,.24,12),new THREE.MeshBasicMaterial({color:0xff9d58,transparent:true,side:THREE.DoubleSide,depthWrite:false}));this.impact.rotation.x=-Math.PI/2;this.impact.visible=false;this.scene.add(this.impact);
-  this.resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),a=w/h;const v=15/this.zoom;this.camera.left=-v*a;this.camera.right=v*a;this.camera.top=v;this.camera.bottom=-v;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false)};
+  this.resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),a=w/h;const v=15/this.zoom;this.camera.left=-v*a;this.camera.right=v*a;this.camera.top=v;this.camera.bottom=-v;this.camera.updateProjectionMatrix();if(this.viewportW!==w||this.viewportH!==h||this.viewportRatio!==this.renderer.getPixelRatio()){this.viewportW=w;this.viewportH=h;this.viewportRatio=this.renderer.getPixelRatio();this.renderer.setSize(w,h,false)}};
   this.observer=new ResizeObserver(this.resize);this.observer.observe(host);this.resize();
  }
  async load(progress=()=>{}){
@@ -59,7 +59,7 @@ export class BattleRenderer {
   if(!this.mapLayouts)this.mapLayouts=new Map();
   if(this.mapLayouts.has(mode)){this.mapGroup=this.mapLayouts.get(mode);this.scene.add(this.mapGroup);return}
   const group=new THREE.Group();this.mapGroup=group;this.mapLayouts.set(mode,group);this.scene.add(group);
-  const add=(id,x,z,scale=1,yaw=0)=>{const o=this.library.get(id).scene.clone(true);o.position.set(x,0,z);o.rotation.y=yaw;o.scale.setScalar(scale);group.add(o)};
+  const add=(id,x,z,scale=1,yaw=0)=>{const o=this.library.get(id).scene.clone(true);o.position.set(x,id==='street'?.025:0,z);o.rotation.y=yaw;o.scale.setScalar(scale);group.add(o)};
   // Static scenery outside the playable +/-11 boundary; no invisible collision walls.
   for(let i=-3;i<=3;i++)add('street',i*4,0,2,Math.PI/2);
   if(mode==='depot'){
@@ -140,7 +140,7 @@ export class BattleRenderer {
   this.effectLife=Math.max(0,this.effectLife-dt);this.effects.visible=this.fxEnabled&&this.effectLife>0;this.effects.material.opacity=.65*this.effectLife/.09;
   this.fxTime=Math.max(0,this.fxTime-dt);this.flash.visible=this.fxEnabled&&this.flash.visible&&this.fxTime>.10;this.flash.material.opacity=Math.min(.55,Math.max(0,(this.fxTime-.10)/.08*.55));this.impact.visible=this.fxEnabled&&this.fxTime>0;this.impact.scale.setScalar(1+(.18-this.fxTime)*8);this.impact.material.opacity=.55*this.fxTime/.18;
   this.shake=Math.max(0,this.shake-dt*.9);const h=this.heroPosition||{x:0,z:0},k=1-Math.exp(-dt*7);this.focus.x+=((this.cameraMode==='follow'?h.x:0)-this.focus.x)*k;this.focus.z+=((this.cameraMode==='follow'?h.z:0)-this.focus.z)*k;
-  const jitter=this.fxEnabled&&this.shakeEnabled&&dt>0?this.shake*.25*Math.sin(this.tick*.7):0;this.camera.position.set(this.focus.x+jitter,23,19+this.focus.z);this.camera.lookAt(this.focus.x,0,this.focus.z);
+  const jitter=this.cameraMode==='fixed'&&this.fxEnabled&&this.shakeEnabled&&dt>0?this.shake*.25*Math.sin(this.tick*.7):0;this.camera.position.set(this.focus.x+jitter,23,19+this.focus.z);this.camera.quaternion.copy(this.fixedCameraRotation);
  }
 
  render(){this.renderer.render(this.scene,this.camera);return{calls:this.renderer.info.render.calls,triangles:this.renderer.info.render.triangles,actors:this.live.size,pooled:[...this.pool.values()].reduce((a,b)=>a+b.length,0)}}
