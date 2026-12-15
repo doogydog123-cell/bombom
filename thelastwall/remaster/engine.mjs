@@ -7,7 +7,7 @@ const weapons=['Axe','Guitar','Knife','Pistol','Rifle','Shotgun','SMG','Spear','
 const armed=new Set(['Pistol','Rifle','Shotgun','SMG']);
 const assetURL=id=>new URL('./assets/'+id+'.glb',import.meta.url).href;
 const living=(id)=>id==='survivor'||id==='hero-lis';
-const states=(s,h,gun)=>({idle:h&&gun?['Idle_Gun','Idle']:['Idle'],run:h&&gun?['Run_Gun','Run','Walk']:s.model==='crawler'?['Crawl','Walk','Run']:['Run','Walk','Idle'],attack:h?(gun?['Idle_Gun','Idle']:['Slash','Punch','Stab','Idle']):['Idle_Attack','Punch','Attack','Idle'],hit:['HitReact','Idle'],death:['Death','Idle']})[s.state]||['Idle'];
+import {clipFor,motionKey,oneShot} from './animation.mjs?v=0941';
 export class BattleRenderer {
  constructor(host){
   this.host=host;this.loader=new GLTFLoader();this.library=new Map();this.live=new Map();this.pool=new Map();this.tick=0;
@@ -16,7 +16,7 @@ export class BattleRenderer {
   this.camera=new THREE.OrthographicCamera(-15,15,15,-15,.1,100);this.zoom=1;this.camera.position.set(0,23,19);this.camera.lookAt(0,0,0);
   this.scene.add(new THREE.HemisphereLight(0xe0e9ff,0x655440,2.2));const sun=new THREE.DirectionalLight(0xffe2ba,2.4);sun.position.set(-8,15,5);this.scene.add(sun);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(32,32),new THREE.MeshStandardMaterial({color:0x555950,roughness:1}));ground.rotation.x=-Math.PI/2;this.scene.add(ground);
-  this.effects=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffce70,transparent:true,opacity:.95}));this.effects.frustumCulled=false;this.scene.add(this.effects);this.effectLife=0;
+  this.shotBuffer=new THREE.Float32BufferAttribute(new Float32Array(768),3);this.shotBuffer.setUsage(THREE.DynamicDrawUsage);const shotGeo=new THREE.BufferGeometry();shotGeo.setAttribute('position',this.shotBuffer);shotGeo.setDrawRange(0,0);this.effects=new THREE.LineSegments(shotGeo,new THREE.LineBasicMaterial({color:0xffce70,transparent:true,opacity:.95}));this.effects.frustumCulled=false;this.scene.add(this.effects);this.effectLife=0;
   this.resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),a=w/h;const v=15/this.zoom;this.camera.left=-v*a;this.camera.right=v*a;this.camera.top=v;this.camera.bottom=-v;this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false)};
   this.observer=new ResizeObserver(this.resize);this.observer.observe(host);this.resize();
  }
@@ -30,6 +30,7 @@ export class BattleRenderer {
   for(let i=-2;i<=2;i++){add('barrier',i*3,-5.8,1.2);add('barrel',i*3+1,7.5,.8)}
   add('container',-9,-8,1.5,Math.PI/2);add('container',9,-8,1.5,Math.PI/2);add('water-tower',0,-10,1.3);
  }
+ setQuality(mode){this.renderer.setPixelRatio(mode==='low'?1:Math.min(devicePixelRatio||1,mode==='high'?2:1.5));this.resize()}
  setZoom(v){this.zoom=Math.max(.7,Math.min(1.7,v));this.resize()}
  acquire(s){
   const source=this.library.get(s.model);if(!source)throw Error('Unknown model '+s.model);
@@ -41,33 +42,37 @@ export class BattleRenderer {
    const scale=s.model==='brute'?1.2:1;model.scale.multiplyScalar(scale);
    item={root,model,mixer,clips,objects,kind:s.model,action:null,clip:null,life:null,weapon:null,acc:0};
   }
-  item.root.visible=true;item.life=null;item.weapon=null;item.clip=null;item.action=null;item.acc=0;item.mixer.stopAllAction();this.live.set(s.id,item);return item;
+  item.root.visible=true;item.life=null;item.weapon=null;item.clip=null;item.key=null;item.action=null;item.acc=0;item.event=null;item.kick=0;item.fade=null;item.model.position.z=0;item.mixer.stopAllAction();this.live.set(s.id,item);return item;
  }
  release(id,item){this.live.delete(id);item.root.visible=false;item.mixer.stopAllAction();const cache=this.pool.get(item.kind)||[];cache.push(item);this.pool.set(item.kind,cache)}
  clear(){for(const [id,item] of this.live)this.release(id,item);this.effectLife=0;this.effects.visible=false}
  setMotion(item,s){
   const newLife=item.life!==s.life;const weapon=living(s.model)?(s.weapon||'Rifle'):null;
   if(item.weapon!==weapon||newLife){for(const [name,obj] of item.objects)obj.visible=name===weapon;item.weapon=weapon}
-  const chosen=states(s,living(s.model),armed.has(weapon)).find(n=>item.clips.has(n))||item.clips.keys().next().value;
-  if(!chosen)return;
-  if(newLife){item.mixer.stopAllAction();item.action=null;item.clip=null;item.life=s.life;item.acc=0}
-  if(chosen===item.clip)return;
-  const next=item.mixer.clipAction(item.clips.get(chosen));next.reset();next.enabled=true;
-  const one=s.state==='death'||s.state==='hit';next.setLoop(one?THREE.LoopOnce:THREE.LoopRepeat,one?1:Infinity);next.clampWhenFinished=one;next.setEffectiveWeight(1);next.play();
-  if(item.action&&item.action!==next){item.action.fadeOut(.12);next.fadeIn(.12)}
-  item.action=next;item.clip=chosen;
+  const chosen=clipFor(s,item.clips);if(!chosen)return;
+  if(newLife){item.mixer.stopAllAction();item.action=null;item.clip=null;item.key=null;item.life=s.life;item.acc=0;item.event=null;item.kick=0;item.fade=null}
+  if(s.state==='attack'&&armed.has(weapon)&&item.event!==s.event)item.kick=.11;
+  item.event=s.event;
+  const key=motionKey(s,chosen);if(key===item.key)return;
+  if(item.fade&&item.fade!==item.action){item.fade.stop();item.fade=null}
+  const previous=item.action,next=item.mixer.clipAction(item.clips.get(chosen));
+  if(previous===next)next.stop();
+  next.reset();next.stopFading();next.enabled=true;next.setEffectiveTimeScale(1);next.setEffectiveWeight(1);
+  const one=oneShot(s,chosen);next.setLoop(one?THREE.LoopOnce:THREE.LoopRepeat,one?1:Infinity);next.clampWhenFinished=one;next.play();
+  if(previous&&previous!==next){if(s.state==='death')previous.stop();else{previous.fadeOut(.10);next.fadeIn(.10);item.fade=previous}}
+  item.action=next;item.clip=chosen;item.key=key;
  }
  // Adapter boundary: positions and presentation states are inputs; no damage, RNG or save calls.
  sync(snapshot,dt){
   this.tick++;const wanted=new Set(),h=snapshot.find(s=>s.id==='hero')||{x:0,z:0};
   for(const s of snapshot){wanted.add(s.id);let item=this.live.get(s.id);if(item&&item.kind!==s.model){this.release(s.id,item);item=null}if(!item)item=this.acquire(s);
    item.root.position.set(s.x,0,s.z);item.root.rotation.y=s.yaw||0;this.setMotion(item,s);
-   item.acc+=dt;const d=Math.hypot(s.x-h.x,s.z-h.z),rate=s.id==='hero'||s.state==='death'||d<5?1:d<9?2:4;
+   item.kick=Math.max(0,item.kick-dt);item.model.position.z=-.075*(item.kick/.11);item.acc+=dt;const d=Math.hypot(s.x-h.x,s.z-h.z),rate=s.id==='hero'||s.state==='death'||s.state==='hit'||d<5?1:d<9?2:4;
    if(this.tick%rate===0&&item.acc>0){item.mixer.update(item.acc);item.acc=0}
   }
   for(const [id,item] of this.live)if(!wanted.has(id))this.release(id,item);
  }
- shots(events,dt){if(events.length){const coords=[];for(const e of events)coords.push(e.x,1.0,e.z,e.tx,.9,e.tz);this.effects.geometry.setAttribute('position',new THREE.Float32BufferAttribute(coords,3));this.effects.geometry.setDrawRange(0,coords.length/3);this.effectLife=.07}this.effectLife-=dt;this.effects.visible=this.effectLife>0}
+ shots(events,dt){if(events.length){let i=0;for(const e of events.slice(-128)){this.shotBuffer.array.set([e.x,1,e.z,e.tx,.9,e.tz],i);i+=6}this.shotBuffer.needsUpdate=true;this.effects.geometry.setDrawRange(0,i/3);this.effectLife=.07}this.effectLife-=dt;this.effects.visible=this.effectLife>0}
  render(){this.renderer.render(this.scene,this.camera);return{calls:this.renderer.info.render.calls,triangles:this.renderer.info.render.triangles,actors:this.live.size,pooled:[...this.pool.values()].reduce((a,b)=>a+b.length,0)}}
  dispose(){this.observer.disconnect();for(const item of [...this.live.values(),...[...this.pool.values()].flat()]){item.mixer.stopAllAction();item.mixer.uncacheRoot(item.model)}const disposed=new Set();this.scene.traverse(o=>{for(const v of [o.geometry,...(Array.isArray(o.material)?o.material:[o.material])])if(v&&!disposed.has(v)){disposed.add(v);if(v.isMaterial)for(const t of Object.values(v))if(t?.isTexture&&!disposed.has(t)){disposed.add(t);t.dispose()}v.dispose?.()}});this.renderer.dispose();this.renderer.domElement.remove()}
 }
