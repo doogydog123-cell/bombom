@@ -880,6 +880,14 @@
   const step937=step;
   step=function(...args){if(quitDialog937&&dialog124===quitDialog937)return;quitDialog937=null;return step937.apply(this,args)};
   for(const id of ['reset','restart','leave124']){const b=$(id);if(!b)continue;b.onclick=quit937;if(id==='reset'){b.textContent='포기';b.classList.add('quit937');b.setAttribute('aria-label','전투 포기')}}
+  // Make surrender available during a skill-choice modal without adding a fake skill choice.
+  const modalEl937=$('modal'),modalTitle937=$('mt');
+  if(modalEl937&&modalTitle937){
+    const b=button('포기',quit937,false,'modalQuit937');b.hidden=true;modalTitle937.before(b);
+    const sync=()=>{b.hidden=modalEl937.hidden||!live937()};
+    new MutationObserver(sync).observe(modalEl937,{attributes:true,attributeFilter:['hidden','class']});
+    new MutationObserver(sync).observe(modalTitle937,{childList:true,characterData:true,subtree:true});sync();
+  }
   // Legacy home shortcut uses the remembered challenge instead of opening a second menu.
   const home937=home88;home88=function(){const r=home937();const h=$('homeActions88');if(h)for(const b of h.querySelectorAll('button'))if(b.textContent.trim()==='도전 콘텐츠')b.onclick=()=>showFeatures(challengeLast936);return r};
   const firstHome937=$('homeActions88');if(firstHome937)for(const b of firstHome937.querySelectorAll('button'))if(b.textContent.trim()==='도전 콘텐츠')b.onclick=()=>showFeatures(challengeLast936);
@@ -896,6 +904,7 @@
   '#battle header #reset.quit937{min-width:50px;min-height:34px;border-color:#ae746c!important;color:#ffd0c7!important;background:#583934!important;font-size:13px!important;padding:4px 8px!important}'+
   '@media(max-width:390px){#featureBody .researchGrid937{grid-template-columns:repeat(4,minmax(0,1fr))}#featureBody .navTile937{font-size:10px}}'+
   '@media(max-height:680px){#featureBody .navTile937{min-height:29px;flex-direction:row;font-size:10px}#featureBody .navTile937 img{width:15px;height:15px}#featureBody .researchArt937{min-height:76px;padding:4px}#featureBody .researchPortrait937{height:70px}#featureBody .researchInfo937 strong{font-size:13px}#featureBody .researchFixed937{max-height:62%}#featureBody .compactHero937{min-height:36px;padding:3px 6px}#featureBody .compactHero937 strong{font-size:13px}}';
+  css937.textContent+='#modal .modalQuit937{align-self:flex-end;min-height:30px;padding:3px 10px;color:#ffd0c7;background:#583934;border-color:#ae746c;font-size:12px}#modal .modalQuit937[hidden]{display:none!important}';
   document.head.append(css937);
 
   for(const title of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))title.textContent='v0.93.7 UX';
