@@ -51,12 +51,29 @@ try{
    }
    if(local!==null){put(key,local);put(key+'.mirror96',local)}
    put(meta,String(revision));window.__lastwallStorageKey=key;
+   // Suppress the legacy 300 ms inline hint before its first paint.
+   const hintCss=document.createElement('style');
+   hintCss.id='lastwallStableHelp921';
+   hintCss.textContent='#featureBody .growthHint95{display:none!important}#lastwallGearHelp921{flex:0 0 auto;white-space:nowrap;min-height:32px;padding:4px 8px;font-size:12px;margin-left:auto}';
+   document.head.append(hintCss);
    // Run original classic scripts in source order only after auth and hydration.
    let bootError=null;const onError=e=>{bootError=e.error||Error(e.message)};window.addEventListener('error',onError);
    try{for(const old of document.querySelectorAll('script[data-lastwall-game]')){const script=document.createElement('script');if(old.id){script.id=old.id;old.removeAttribute('id')}script.textContent=old.textContent;old.replaceWith(script);if(bootError)throw bootError;}}finally{window.removeEventListener('error',onError)}
    if(typeof saveAccount!=='function'||typeof validSave96!=='function'||!account||saveBlocked96)throw Error('게임 저장 초기화 실패');
+   // Keep help accessible outside the scrolling content, with no asynchronous layout insertion.
+   const helpTitle=document.getElementById('featureTitle'),helpClose=document.getElementById('closeFeature');
+   if(helpTitle&&helpClose){
+     const help=document.createElement('button');
+     help.id='lastwallGearHelp921';help.type='button';help.textContent='? 도움말';help.hidden=true;
+     help.setAttribute('aria-label','장비 성장 도움말');
+     help.onclick=()=>alert('장비 성장 안내\n\n부위 또는 보유 장비를 선택하고 착용 버튼을 누르세요.\n착용한 장비는 강화 비용과 능력치를 확인한 후 강화하세요.\n장비가 부족하면 성장 지원 또는 무료 보급을 확인하세요.');
+     helpClose.before(help);
+     const refreshHelp=()=>{help.hidden=featureKind6!=='gear'};
+     new MutationObserver(refreshHelp).observe(helpTitle,{childList:true,characterData:true,subtree:true});
+     refreshHelp();
+   }
    // Optional UX enhancement: keep the existing game bootable if the UI module cannot load.
-   try{await import('./ui-ux125.js?v=0920')}catch(e){console.warn('Lastwall UX unavailable; using existing interface',e)}
+   try{await import('./ui-ux125.js?v=0921')}catch(e){console.warn('Lastwall UX unavailable; using existing interface',e)}
    if(blocked||auth.currentUser?.uid!==uid)throw Error('계정이 변경되었습니다');
    started=true;const original=saveAccount;saveAccount=function(){const r=original.apply(this,arguments);if(r!==false)label('기기 저장 완료 · 구글 동기화 대기');return r};
    if(saveAccount()===false)throw Error('기기 저장 실패');
