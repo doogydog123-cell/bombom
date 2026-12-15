@@ -1,4 +1,4 @@
-// v0.93.6: illustrated UX, existing game actions and account schema retained.
+// v0.93.7: illustrated UX, existing game actions and account schema retained.
 (function installLastwallUX(){
   'use strict';
   const root=$('featureBody'), viewEl=$('featureView'), home=$('homeView');
@@ -62,7 +62,7 @@
   featureHeader9=function(k,t){remember();active='';viewEl.classList.remove('ux125');return originalHeader(k,t)};
   function frame(k,title){
     saveScroll933();remember();originalHeader(k,title);active=k;viewEl.classList.add('ux125');
-    if(!rewardDetails.has(k)&&!['box11','tower70','raid71'].includes(k)){
+    if(!rewardDetails.has(k)&&!['box11','tower70','raid71','gear','heroes','eng11','skill11'].includes(k)){
       const tabs=el('div','ux125tabs');
       for(const [key,label] of [['gear','장비'],['heroes','영웅'],['uxquests125','보상']]){const on=key===k;const b=button(label,()=>showFeatures(key),false,on?'on':'');b.setAttribute('aria-pressed',String(on));tabs.append(b)}
       root.append(tabs);
@@ -326,7 +326,7 @@
   home88=function(){const r=originalHome();homeLinks();return r};homeLinks();
 
 
-  // v0.93.6: true independent scrolling, compact cards and progressive disclosure.
+  // v0.93.7: true independent scrolling, compact cards and progressive disclosure.
   const stableCss=el('style');stableCss.id='lastwallStable933';stableCss.textContent=
     '#lobby #featureView:not([hidden]),#lobby #listView:not([hidden]){display:flex!important;flex-direction:column;min-height:0;overflow:hidden!important;gap:4px}'+
     '#lobby #featureView[hidden],#lobby #listView[hidden]{display:none!important}'+
@@ -436,7 +436,7 @@
   }
   function compact933(){
     if(viewEl.hidden||viewEl.classList.contains('ux125')){layout933=null;return}
-    const kind=root.dataset.kind124||legacyKey933||featureKind6;
+    const kind=legacyKey933||featureKind6||root.dataset.kind124;
     if(!root.children.length)return;
     const fresh=!layout933||!layout933.sc.isConnected||layout933.kind!==kind;
     if(fresh){
@@ -447,7 +447,7 @@
       sc.addEventListener('scroll',saveScroll933,{passive:true});
       if(kind==='gear68'&&unlocked6(2)){
         const tabs=el('div','compactTabs933');layout933.tabs=tabs;
-        for(const [v,t] of supplyTabs933){const b=button(t,()=>{saveScroll933();supplyTab933=v;supplyFilter933();sc.scrollTop=legacyPositions933.get('gear68:'+v)||0});b.dataset.tab933=v;tabs.append(b)}top.append(tabs);
+        for(const [v,t] of supplyTabs933){const b=button(t,()=>{saveScroll933();supplyTab933=v;pref936('supply',v);supplyFilter933();sc.scrollTop=legacyPositions933.get('gear68:'+v)||0});b.dataset.tab933=v;tabs.append(b)}top.append(tabs);
         if(typeof slot68!=='undefined'&&typeof menu68==='function'){
           const label=el('label','ux934Slot','장비 부위'),select=el('select');select.setAttribute('aria-label','구매 및 합성 장비 부위');
           for(const k of slots){const o=el('option','',slotNames6[k]);o.value=String(k);select.append(o)}select.value=String(slot68);
@@ -457,7 +457,7 @@
     }
     const L=layout933;
     for(const e of [...root.children]){
-      if(e===L.top||e===L.sc||e===L.bottom||e.matches('.menuBanner095,.growthHint95,.taskControl88'))continue;
+      if(e===L.top||e===L.sc||e===L.bottom||e.matches('.menuBanner095,.growthHint95,.taskControl88,.nav937'))continue;
       let where=pin933(kind,e);
       if(where==='top'){
         if(kind==='tower70'&&/^최고 기록/.test(title933(e)))compactInfo933(e);
@@ -491,6 +491,7 @@
     }
     if(kind==='gear68')supplyFilter933();
     if(fresh&&pending933!==null){L.sc.scrollTop=pending933;pending933=null}
+    if(typeof enhanceLegacy937==='function')enhanceLegacy937(L);
   }
   function schedule933(){
     if(queued933)return;queued933=true;queueMicrotask(()=>{queued933=false;compact933()});
@@ -581,7 +582,7 @@
 `;document.head.append(polish935);
 
 
-  // v0.93.6: direct reward pages and illustrated single-target challenge selection.
+  // v0.93.7: direct reward pages and illustrated single-target challenge selection.
   const rewardCats936=[
     ['economy72','의뢰·업적','command.webp'],['mission34','메인 임무','guide.webp'],
     ['tutorial69','성장 지원','growth.webp'],['tasks10','생존 보상','battle.webp'],
@@ -638,7 +639,7 @@
   function challengeTabs936(k,fixed){
     const tabs=el('div','ux125tabs');for(const [id,t] of [['tower70','도전의 탑'],['raid71','보스 레이드']]){
       const b=button(t,()=>showFeatures(id),false,k===id?'on':'');b.setAttribute('aria-pressed',String(k===id));tabs.append(b)
-    }tabs.append(button('다른 도전',()=>openShelf86(3)));fixed.append(tabs);
+    }tabs.append(button('다른 도전',()=>showFeatures('explore12')));fixed.append(tabs);
   }
   function challengeArt936(bg,portrait,caption){
     const art=el('div','challengeArt936');art.style.backgroundImage='linear-gradient(0deg,#101e2be8,#101e2b18 50%,#101e2b44),url("assets/'+bg+'")';
@@ -726,5 +727,174 @@
   css936.textContent+=' #lobby #featureBody>.challengeFixed936{max-height:none;overflow:visible;flex:none}#featureBody .challengeFixed936 .challengeArt936{height:clamp(132px,25dvh,248px);min-height:0}#featureBody>.rewardNav936{max-height:none;overflow:visible} @media(max-height:650px){#featureBody .challengeFixed936 .challengeArt936{height:clamp(82px,20dvh,140px)}#featureBody .challengeFixed936{gap:3px}} @media(max-height:430px){#featureBody .challengeFixed936 .challengeArt936{height:65px}#featureBody .challengeTitle936 strong{font-size:15px}#featureBody .challengeReward936{padding:3px}#featureBody .challengeFixed936 .ux125tabs button{min-height:26px}#featureBody .rewardTile936{min-height:26px}#featureBody .rewardTile936 img{display:none}}';
   document.head.append(css936);
 
-  for(const title of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))title.textContent='v0.93.6 UX';
+
+  // v0.93.7: one navigation pattern for growth and challenges; existing transaction APIs retained.
+  const growthCats937=[['gear','장비','workshop'],['heroes','영웅','menus095/command'],['weapons','무기','battle'],['eng11','공학부','workshop'],['skill11','스킬','growth'],['gear68','장비 보급','chest'],['star16','스킬 보급','reward'],['gem10','젬','diamond'],['growth','연구','growth'],['shop','상점','menus095/shop']];
+  const challengeCats937=[['tower70','도전의 탑','menus095/tower'],['raid71','보스 레이드','challenge'],['extreme12','극한 도전','battle'],['money12','머니 수집','money'],['explore12','도전 안내','guide']];
+  const names937=Object.fromEntries([...growthCats937,...challengeCats937].map(([k,t])=>[k,t]));
+  const growthSet937=new Set(growthCats937.map(x=>x[0])),challengeSet937=new Set(challengeCats937.map(x=>x[0]));
+  const savedSupply937=pref936('supply');if(supplyTabs933.some(x=>x[0]===savedSupply937))supplyTab933=savedSupply937;
+  let growthLast937=pref936('growth')||'gear';if(!growthSet937.has(growthLast937))growthLast937='gear';
+  if(!challengeSet937.has(challengeLast936))challengeLast936='tower70';
+  let engType937=Number(pref936('engType'))||0,engPick937=Number(pref936('engPick'))||0,skillPick937=Number(pref936('skillPick'))||0,readyOnly937={eng11:false,skill11:false};
+  const shopGroups937=[['all','전체'],['free','무료'],['stamina','체력'],['hero','영웅'],['gear','장비'],['skill','스킬']];
+  let shopTab937=pref936('shop')||'all';if(!shopGroups937.some(x=>x[0]===shopTab937))shopTab937='all';
+  function nav937(k,cats){
+    const nav=el('div','nav937 '+(cats===challengeCats937?'challengeNav937':'growthNav937'));
+    nav.setAttribute('aria-label',cats===challengeCats937?'도전 콘텐츠 선택':'성장 콘텐츠 선택');
+    for(const [id,t,art] of cats){
+      const b=button('',()=>showFeatures(id),false,'navTile937'+(k===id?' on':''));
+      b.setAttribute('aria-pressed',String(k===id));b.append(img('assets/'+art+'.webp','',''),el('span','',t));nav.append(b)
+    }return nav
+  }
+  function pageKey937(){return viewEl.classList.contains('ux125')?active:legacyKey933}
+  function syncNav937(){
+    if(viewEl.hidden)return;
+    const k=pageKey937(),cats=growthSet937.has(k)?growthCats937:challengeSet937.has(k)?challengeCats937:null;
+    if(!cats)return;
+    if(growthSet937.has(k)){growthLast937=k;if(pref936('growth')!==k)pref936('growth',k)}
+    else{challengeLast936=k;if(pref936('challenge')!==k)pref936('challenge',k)}
+    const old=root.querySelector(':scope > .nav937');
+    if(old?.dataset.page937===k)return;
+    if(old)old.remove();const nav=nav937(k,cats);nav.dataset.page937=k;root.append(nav);
+    markGroup936(growthSet937.has(k)?1:3);
+  }
+  let navQueued937=false;
+  new MutationObserver(()=>{if(navQueued937)return;navQueued937=true;queueMicrotask(()=>{navQueued937=false;syncNav937()})}).observe(root,{childList:true});
+  function compactHeader937(title,sub,art){
+    const card=el('div','compactHero937');card.style.backgroundImage='linear-gradient(90deg,#14232deb,#14232d55),url("assets/'+art+'.webp")';
+    card.append(el('strong','',title),el('small','',sub));return card
+  }
+  function classifyShop937(e){
+    const t=title933(e)||e.textContent.trim().split('\n')[0];
+    if(/잠금|성장 보상|무료|선물/.test(t))return 'free';
+    if(/체력/.test(t))return 'stamina';
+    if(/영웅|최근 보급 결과/.test(t))return 'hero';
+    if(/장비|초보·고급 보급상자/.test(t))return 'gear';
+    if(/스킬/.test(t))return 'skill';
+    return 'common'
+  }
+  function filterShop937(L){
+    for(const e of L.sc.querySelectorAll('[data-shop937]'))e.hidden=shopTab937!=='all'&&e.dataset.shop937!=='common'&&e.dataset.shop937!==shopTab937;
+    for(const e of L.top.querySelectorAll('[data-shop-tab937]')){const on=e.dataset.shopTab937===shopTab937;e.classList.toggle('on',on);e.setAttribute('aria-pressed',String(on))}
+  }
+  function enhanceLegacy937(L){
+    if(!L||!L.sc.isConnected)return;
+    if(L.kind==='shop'){
+      if(!L.shopTabs937){
+        const card=compactHeader937('생존자 보급 상점','무료 선물부터 장비·영웅 보급까지','menus095/shop');
+        const tabs=el('div','shopTabs937');L.shopTabs937=tabs;
+        for(const [id,t] of shopGroups937){const b=button(t,()=>{legacyPositions933.set('shop:'+shopTab937,L.sc.scrollTop);shopTab937=id;pref936('shop',id);filterShop937(L);L.sc.scrollTop=legacyPositions933.get('shop:'+id)||0});b.dataset.shopTab937=id;tabs.append(b)}
+        L.top.prepend(card,tabs);
+        // Stamina card belongs to the selected product group, not the fixed header.
+        for(const e of [...L.top.children])if(e!==card&&e!==tabs&&/^체력 보급/.test(title933(e)))L.sc.prepend(e);
+      }
+      for(const n of [...L.sc.children]){
+        if(n.classList.contains('compactGrid933')){for(const e of n.children)if(!e.dataset.shop937)e.dataset.shop937=classifyShop937(e)}
+        else if(!n.dataset.shop937)n.dataset.shop937=classifyShop937(n);
+      }
+      filterShop937(L);
+    }
+    if(L.kind==='gear68'&&L.tabs&&!L.hero937){
+      L.hero937=compactHeader937('장비 보급소','다이아 '+number51(account.bag[10002]||0)+' · 재료 교환 / 보급 / 구매 / 합성','workshop');
+      L.top.prepend(L.hero937);
+      // The wallet is already always visible at the top of the game.
+      for(const e of [...L.top.children])if(e!==L.hero937&&/^보유 다이아/.test(title933(e)))e.hidden=true;
+      for(const e of L.sc.querySelectorAll('.gearCard51'))if(e.id==='exchange73')for(const row of e.querySelectorAll(':scope > .tutrow69')){
+        const k=Array.from(e.querySelectorAll(':scope > .tutrow69')).indexOf(row)+1;
+        if(!row.querySelector('.art96'))row.prepend(gearArt96({type:k}));
+      }
+    }
+    if(growthSet937.has(L.kind)||challengeSet937.has(L.kind))syncNav937();
+  }
+  const canResearch937=(r,open)=>!!(open&&r.row&&r.next&&r.row.cost?.length&&r.row.cap<=0&&canPay9(r.row.cost)&&!saveBlocked96);
+  function engImage937(q){
+    const map={1:1,2:2,3:3,4:5,6:4,7:4,8:7,9:8,10:9};
+    return 'assets/structures/'+(map[q.type]??1)+'.webp'
+  }
+  function researchImage937(q,eng){return eng?engImage937(q):'assets/skills112/'+q.base+'.webp'}
+  function research937(k){
+    const eng=k==='eng11',kind=eng?'eng':'skill',open=eng?engOpen11():skillOpen11();
+    const {fixed,sc}=frame(k,eng?'공학부':'스킬 영구 강화');fixed.classList.add('researchFixed937');
+    const full=(eng?SOURCE11.build.filter(buildSupported11):SOURCE11.skills).filter(q=>levelRow11(kind,q.id).row);
+    if(!open){fixed.append(compactHeader937(eng?'공학부':'스킬 연구','챕터 '+(eng?2:1)+' 클리어 후 해금',eng?'workshop':'growth'));sc.append(el('p','rwEmpty','해금 후 영구 능력치를 강화할 수 있습니다.'));syncNav937();return}
+    if(eng){
+      const filters=el('div','researchFilters937');
+      for(const id of [0,...new Set(full.map(q=>q.type))]){
+        const b=button(id===0?'전체':full.find(q=>q.type===id).name.split(' ')[0],()=>{engType937=id;engPick937=0;pref936('engType',id);sc.scrollTop=0;research937(k)},false,id===engType937?'on':'');b.setAttribute('aria-pressed',String(id===engType937));filters.append(b)
+      }fixed.append(filters);
+    }
+    let list=full.filter(q=>!eng||!engType937||q.type===engType937);
+    if(readyOnly937[k])list=list.filter(q=>canResearch937(levelRow11(kind,q.id),open));
+    const current=list.find(q=>q.id===(eng?engPick937:skillPick937))||list.find(q=>canResearch937(levelRow11(kind,q.id),open))||list[0];
+    const select=q=>{if(eng){engPick937=q.id;pref936('engPick',q.id)}else{skillPick937=q.id;pref936('skillPick',q.id)}research937(k)};
+    if(current){
+      const q=current,r=levelRow11(kind,q.id),ok=canResearch937(r,open),idx=list.indexOf(q);
+      if(eng)engPick937=q.id;else skillPick937=q.id;
+      const art=el('div','researchArt937');art.style.backgroundImage='linear-gradient(90deg,#17252d50,#17252dea),url("assets/'+(eng?'workshop':'menus095/command')+'.webp")';
+      const portrait=img(researchImage937(q,eng),'researchPortrait937',q.name);portrait.onerror=()=>{portrait.hidden=true};
+      const info=el('div','researchInfo937');info.append(el('strong','',q.name),el('small','',eng&&r.lv===0?'미해금':'Lv. '+r.lv),el('small','',descAttrs11(r.row.attr)));
+      const cost=r.row.cost||[];
+      if(r.next){info.append(el('small','researchNext937','다음 · '+descAttrs11(r.next.attr)));const costs=el('div','researchCost937');for(const [id,n] of cost)costs.append(el('span','',(account.bag[id]||0)>=n?'✓ '+nameItem(id)+' '+number51(n):nameItem(id)+' '+number51(account.bag[id]||0)+'/'+number51(n)));info.append(costs)}
+      else info.append(el('small','','최대 레벨'));
+      art.append(portrait,info);fixed.append(art);
+      const controls=el('div','challengeActions936');
+      controls.append(button('‹',()=>select(list[idx-1]),idx===0),button(r.next?(eng&&r.lv===0?'해금':'강화'):'최대 레벨',()=>{if(!inLobby9()||!canResearch937(levelRow11(kind,q.id),open))return;upgrade11(kind,q.id);wallet();research937(k)},!ok,'rwGold'),button('›',()=>select(list[idx+1]),idx===list.length-1));fixed.append(controls);
+    }else fixed.append(compactHeader937(names937[k],'조건에 맞는 대상이 없습니다',eng?'workshop':'growth'));
+    const tabs=el('div','ux125actions');
+    tabs.append(button(readyOnly937[k]?'전체 보기':'강화 가능만',()=>{readyOnly937[k]=!readyOnly937[k];sc.scrollTop=0;research937(k)},false,readyOnly937[k]?'on':''));
+    if(!eng)tabs.append(button('돌파·보급',()=>showFeatures('star16')),button('연계 효과',()=>showFeatures('effects18')));
+    else tabs.append(button('성벽 안내',()=>alert('톱니 성벽은 가까운 적을 베고, 얼음 성벽은 6초마다 25% 확률로 적을 얼립니다. 일부 건물 고유 능력은 아직 적용되지 않습니다.')));
+    fixed.append(tabs);
+    const grid=el('div','researchGrid937');
+    for(const q of list){const r=levelRow11(kind,q.id),b=button('',()=>select(q),false,'researchTile937'+(q===current?' on':''));b.setAttribute('aria-pressed',String(q===current));b.append(img(researchImage937(q,eng),'',q.name),el('strong','',q.name),el('small','',eng&&r.lv===0?'미해금':'Lv. '+r.lv));if(canResearch937(r,open))b.append(el('i','ux125dot'));grid.append(b)}
+    sc.append(list.length?grid:el('p','rwEmpty','표시할 항목이 없습니다.'));restore(k,sc);syncNav937();
+  }
+  const prior937=showFeatures;
+  showFeatures=function(k){
+    if(k==='eng11'||k==='skill11')return safe936(()=>research937(k),()=>prior937(k));
+    const out=prior937(k);
+    if(growthSet937.has(k)||challengeSet937.has(k))queueMicrotask(syncNav937);
+    return out
+  };
+  if(tabs86[1])tabs86[1].onclick=()=>showFeatures(growthLast937);
+  if(tabs86[3])tabs86[3].onclick=()=>showFeatures(challengeLast936);
+  for(const [id,k] of [['navEng11','eng11'],['navSkill11','skill11'],['navGear68','gear68'],['navShop','shop'],['navExplore12','explore12'],['navWeapons','weapons'],['navGrowth','growth'],['navGem10','gem10']]){const b=$(id);if(b)b.onclick=()=>showFeatures(k)}
+  // The original settlement code handles quit for campaign, tower, raid, money and extreme modes.
+  const quitMode937=run=>({tower70:'tower70',raid71:'raid71',money35:'money12','extreme-practice':'extreme12'})[run?.mode]||null;
+  let quitDialog937=null;
+  function live937(run=activeRun){return !!run&&run===activeRun&&!run.settled&&!$('battle').hidden&&['day','night'].includes(phase)}
+  function quit937(){
+    const run=activeRun;if(!live937(run)||quitDialog937&&dialog124===quitDialog937)return;
+    const dest=quitMode937(run),free=!!run.mode;
+    clearInput100(true);
+    confirm124('전투를 포기할까요?',free?'이번 도전의 보상을 받을 수 없습니다.':'이번 전투의 보상을 받을 수 없고 사용한 체력은 돌아오지 않습니다.','포기',()=>{
+      quitDialog937=null;if(!live937(run))return;
+      const sheet=$('pause124');if(sheet)sheet.hidden=true;paused13=false;
+      finish(false,true);if(!run.settled)return;
+      returnLobby();if(dest)showFeatures(dest);
+    },true);quitDialog937=dialog124;
+  }
+  const step937=step;
+  step=function(...args){if(quitDialog937&&dialog124===quitDialog937)return;quitDialog937=null;return step937.apply(this,args)};
+  for(const id of ['reset','restart','leave124']){const b=$(id);if(!b)continue;b.onclick=quit937;if(id==='reset'){b.textContent='포기';b.classList.add('quit937');b.setAttribute('aria-label','전투 포기')}}
+  // Legacy home shortcut uses the remembered challenge instead of opening a second menu.
+  const home937=home88;home88=function(){const r=home937();const h=$('homeActions88');if(h)for(const b of h.querySelectorAll('button'))if(b.textContent.trim()==='도전 콘텐츠')b.onclick=()=>showFeatures(challengeLast936);return r};
+  const firstHome937=$('homeActions88');if(firstHome937)for(const b of firstHome937.querySelectorAll('button'))if(b.textContent.trim()==='도전 콘텐츠')b.onclick=()=>showFeatures(challengeLast936);
+  const css937=el('style');css937.id='lastwall937';css937.textContent=
+  '#featureBody>.nav937{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding-top:4px;border-top:1px solid #51636c;background:#182833}'+
+  '#featureBody .navTile937{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;min-height:38px;min-width:0;padding:3px 1px!important;font-size:11px;line-height:1.2}#featureBody .navTile937 img{width:19px;height:19px;object-fit:cover;border-radius:3px}#featureBody .navTile937.on,#featureBody .researchFilters937 .on,#featureBody .shopTabs937 .on,#featureBody .researchTile937.on{background:#695336;border-color:#d7b679;color:#fff0c9}'+
+  '#featureBody .compactHero937{display:grid;gap:2px;align-content:center;min-height:52px;padding:7px 9px;background-size:cover;background-position:center;border:1px solid #9b8057;border-radius:8px;color:#ffe0aa}#featureBody .compactHero937 strong{font-size:15px}#featureBody .compactHero937 small{font-size:11px;line-height:1.2}'+
+  '#featureBody .shopTabs937{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}#featureBody .shopTabs937 button{min-height:33px!important;margin:0!important;padding:3px;font-size:11px}'+
+  '#featureBody .researchFilters937{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}#featureBody .researchFilters937 button{min-height:30px!important;padding:3px!important;font-size:11px}'+
+  '#featureBody .researchArt937{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center;gap:6px;padding:7px;background-size:cover;background-position:center;border:1px solid #9e8258;border-radius:9px;min-height:108px}'+
+  '#featureBody .researchPortrait937{width:100%;height:clamp(76px,18dvh,148px);object-fit:contain;filter:drop-shadow(0 3px 6px #0008)}#featureBody .researchInfo937{display:grid;gap:3px;min-width:0;color:#f6e5c3}#featureBody .researchInfo937 strong{font-size:16px;line-height:1.25}#featureBody .researchInfo937 small{font-size:11px;line-height:1.25;overflow-wrap:anywhere}#featureBody .researchNext937{color:#a8dfa9}#featureBody .researchCost937{display:flex;flex-wrap:wrap;gap:3px;font-size:11px;color:#f0d4a0}#featureBody .researchCost937 span{padding:3px;background:#122531b0;border-radius:4px}'+
+  '#featureBody .researchGrid937{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}#featureBody .researchTile937{display:flex;position:relative;flex-direction:column;align-items:center;gap:3px;padding:4px!important;min-width:0;text-align:center}#featureBody .researchTile937 img{width:100%;height:clamp(35px,9dvh,70px);object-fit:contain}#featureBody .researchTile937 strong{font-size:11px;line-height:1.2;overflow-wrap:anywhere}#featureBody .researchTile937 small{font-size:10px}'+
+  '#featureBody #exchange73 .tutrow69>.art96{width:29px;height:29px;align-self:center;margin:0!important}#featureBody #exchange73 .tutrow69{justify-content:space-between}'+
+  '#battle header #reset.quit937{min-width:50px;min-height:34px;border-color:#ae746c!important;color:#ffd0c7!important;background:#583934!important;font-size:13px!important;padding:4px 8px!important}'+
+  '@media(max-width:390px){#featureBody .researchGrid937{grid-template-columns:repeat(4,minmax(0,1fr))}#featureBody .navTile937{font-size:10px}}'+
+  '@media(max-height:680px){#featureBody .navTile937{min-height:29px;flex-direction:row;font-size:10px}#featureBody .navTile937 img{width:15px;height:15px}#featureBody .researchArt937{min-height:76px;padding:4px}#featureBody .researchPortrait937{height:70px}#featureBody .researchInfo937 strong{font-size:13px}#featureBody .researchFixed937{max-height:62%}#featureBody .compactHero937{min-height:36px;padding:3px 6px}#featureBody .compactHero937 strong{font-size:13px}}';
+  document.head.append(css937);
+
+  for(const title of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))title.textContent='v0.93.7 UX';
 })();
