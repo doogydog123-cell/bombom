@@ -1,4 +1,4 @@
-// v0.92.1: illustrated UX, existing game actions and account schema retained.
+// v0.93.0: illustrated UX, existing game actions and account schema retained.
 (function installLastwallUX(){
   'use strict';
   const root=$('featureBody'), viewEl=$('featureView'), home=$('homeView');
@@ -142,29 +142,116 @@
     }
     sc.append(list.length?grid:el('p','ux125empty','해당 영웅이 없습니다.'));restore('heroes',sc);
   }
+  // Illustrated reward center; all claims use the original validated game functions.
+  let rewardFilter='all',rewardPeriod='daily',rewardDone=false,claiming=false;
+  const rewardCss=el('style');rewardCss.textContent=
+  '.ux125 .rwHero{flex:none;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:9px 12px;min-height:65px;border:1px solid #a78a58;border-radius:9px;background:linear-gradient(90deg,#17242ef5,#17242e55),url("assets/menus095/reward.webp") center/cover;color:#ffe1ac}.rwHero strong{font-size:18px}.rwHero small{display:block;font-size:11px;color:#ddd0b9}.rwCount{text-align:center;font-size:23px;font-weight:800;min-width:54px}.rwCount small{font-size:10px;font-weight:400}.ux125 .rwCard{display:grid;grid-template-columns:76px minmax(0,1fr);gap:7px;padding:7px;margin-bottom:6px;border:1px solid #5b6970;border-radius:9px;background:#20313b;overflow:hidden}.ux125 .rwCard.ready{border-color:#c4a069;background:#303a37}.rwArt{width:76px;height:78px;object-fit:cover;border-radius:5px;align-self:center}.rwInfo{min-width:0;display:grid;gap:4px;align-content:center}.rwInfo strong{font-size:13px;color:#ffe0aa;overflow-wrap:anywhere}.rwInfo small{font-size:11px;color:#c1cbd1;line-height:1.3;overflow-wrap:anywhere}.rwStatus{font-size:10px;color:#a9b8be}.ready .rwStatus{color:#b6e9a4}.ux125 .rwButtons{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.ux125 .rwButtons button,.ux125 .rwAll{min-height:38px;font-size:12px;white-space:normal;padding:5px}.ux125 .rwGold{background:linear-gradient(#ead098,#b78b4b);color:#241d14;border-color:#e2be7e;font-weight:800}.ux125 .rwGold:disabled{opacity:.45}.rwLoot{grid-column:1/-1;display:flex;gap:4px;flex-wrap:wrap}.rwItem{display:flex;align-items:center;gap:3px;padding:3px 5px;border:1px solid #66736d;border-radius:5px;background:#152630;font-size:10px;color:#f4e6c5;min-width:0;max-width:100%}.rwItem img{width:26px;height:26px;object-fit:contain}.rwItem span{overflow-wrap:anywhere}.rwProgress{height:7px;border-radius:5px;background:#111e27;overflow:hidden}.rwProgress i{display:block;height:100%;background:#c6a361}.rwBack{min-height:32px;font-size:11px}.rwModal{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#07121bce;padding:16px}.rwModalBox{width:min(420px,100%);max-height:85dvh;display:flex;flex-direction:column;gap:9px;background:#23333d;border:2px solid #c2a06c;border-radius:13px;padding:15px;color:#fff;box-shadow:0 10px 30px #0009}.rwModalBox>strong{font-size:21px;color:#ffe1a7;text-align:center}.rwModalLoot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow-y:auto;min-height:0;overscroll-behavior:contain}.rwModalLoot .rwItem{flex-direction:column;text-align:center;min-height:75px;padding:6px}.rwModalLoot img{width:38px;height:38px}.rwModalBox button{min-height:40px}.rwDoneToggle{width:100%;min-height:34px;font-size:12px}.rwEmpty{text-align:center;color:#b2c3ca;padding:15px;font-size:12px}@media(max-width:380px){.ux125 .rwCard{grid-template-columns:60px minmax(0,1fr)}.rwArt{width:60px;height:65px}}';
+  document.head.append(rewardCss);
+  const rwArt={mission34:'command',tutorial69:'shop',economy72:'command',unlock36:'reward',tasks10:'tower',beginner30:'reward',daily26:'command',patrol:'tower'};
+  const rwNames={mission34:'메인 임무',tutorial69:'신규 생존자 성장 지원',economy72:'생존자 의뢰 · 업적',unlock36:'콘텐츠 해금 보상',tasks10:'챕터 생존 보상',beginner30:'7일 이벤트',daily26:'일일 미션',patrol:'순찰'};
+  function rewardIcon(id,n){
+    const item=el('div','rwItem'),path=typeof itemArt==='function'?itemArt(+id):null;
+    if(path){const picture=img(path,'',nameItem(+id));picture.loading='lazy';picture.onerror=()=>picture.remove();item.append(picture)}
+    item.append(el('span','',nameItem(+id)+' ×'+number51(n)));return item;
+  }
+  function rewardLoot(rewards){
+    const box=el('div','rwLoot');for(const [id,n] of rewards||[])if(n>0)box.append(rewardIcon(id,n));return box;
+  }
+  function rewardModal(rewards){
+    const overlay=el('div','rwModal'),panel=el('div','rwModalBox'),loot=el('div','rwModalLoot');
+    overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','보상 획득');
+    for(const [id,n] of rewards)loot.append(rewardIcon(id,n));
+    const previous=document.activeElement;
+    function close(){document.removeEventListener('keydown',esc);overlay.remove();if(previous?.isConnected)previous.focus()}
+    function esc(e){if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='Tab'){e.preventDefault();ok.focus()}}
+    const ok=button('확인',close,false,'primary');panel.append(el('strong','','보상 획득!'),loot,ok);overlay.append(panel);overlay.onclick=e=>{if(e.target===overlay)close()};document.body.append(overlay);document.addEventListener('keydown',esc);ok.focus();
+  }
+  function takeRewards(fn,render){
+    if(claiming||!inLobby9()||saveBlocked96)return;
+    claiming=true;const before={...account.bag};
+    try{fn();wallet();const gained=Object.entries(account.bag).map(([id,n])=>[+id,n-(before[id]||0)]).filter(x=>x[1]>0);render();if(gained.length)rewardModal(gained)}
+    finally{claiming=false}
+  }
   function questRows(){
-    const m=nextMission34();
+    const m=nextMission34();sync69();
     return [
-      ['메인 임무',readyMission34(m)?1:0,m?.name||'메인 임무 완료',()=>missionMenu34(),()=>claimMissions34()],
-      ['신규 성장 지원',readyCount69(),count69()+' / '+TUTORIAL69.length+' 달성',()=>menu69(),()=>claimAll69()],
-      ['일일·주간 의뢰 및 업적',open72()?readyTotal72():0,'달성한 의뢰와 업적 보상',()=>menu72(),()=>{if(open72())claimAll72()}],
-      ['콘텐츠 해금 보상',UNLOCK36.filter(ready36).length,'해금된 콘텐츠 보상',()=>rewardMenu36(),()=>claimAll36()],
-      ['챕터 생존 보상',SOURCE10.tasks.filter(taskReady10).length,'완료한 전투 단계 보상',()=>showFeatures('tasks10'),()=>{for(const q of SOURCE10.tasks)if(taskReady10(q))claimTask10(q.id)}],
-      ['7일 이벤트',null,'이벤트 임무 상세',()=>showFeatures('beginner30')],
-      ['일일 미션',null,'일일 미션 상세',()=>showFeatures('daily26')],
-      ['순찰',null,'누적 순찰 보상',()=>showFeatures('patrol')]
+      {k:'mission34',n:readyMission34(m)?1:0,desc:m?.name||'모든 메인 임무 완료',claim:()=>claimMissions34(),loot:m?.reward},
+      {k:'tutorial69',n:readyCount69(),desc:'수령 완료 '+count69()+' / '+TUTORIAL69.length,claim:()=>claimAll69()},
+      {k:'economy72',n:open72()?readyTotal72():0,desc:open72()?'일일 · 주간 · 영구 업적':'챕터 2 클리어 후 해금',claim:()=>{if(open72())claimAll72()}},
+      {k:'unlock36',n:UNLOCK36.filter(ready36).length,desc:'콘텐츠 개방 보상',claim:()=>claimAll36()},
+      {k:'tasks10',n:SOURCE10.tasks.filter(taskReady10).length,desc:'전투 단계 클리어 보상',claim:()=>claimAll25()},
+      {k:'beginner30',n:null,desc:'이벤트 임무 확인'},
+      {k:'daily26',n:null,desc:'일일 미션 및 활약도'},
+      {k:'patrol',n:null,desc:'누적 순찰 보상'}
     ];
   }
+  function rewardHead(fixed,title,subtitle,n,claim,render){
+    const head=el('div','rwHero'),info=el('div'),count=el('div','rwCount');
+    info.append(el('strong','',title),el('small','',subtitle));count.append(el('div','',String(n)),el('small','','수령 가능'));head.append(info,count);fixed.append(head,button('모든 보상 받기 ('+n+')',()=>takeRewards(claim,render),!n||saveBlocked96,'rwAll rwGold'));
+  }
   function quests(){
-    const {fixed,sc}=frame('uxquests125','임무 및 보상'),rows=questRows(),n=rows.reduce((a,r)=>a+(r[1]||0),0);
-    fixed.append(el('strong','ux125banner','임무 보상 · '+n+'개 이상 수령 가능'),button('수령 가능한 통합 보상 받기',()=>act(()=>{for(const r of questRows())if(r[1]>0&&r[4])r[4]()},quests),!n||saveBlocked96,'primary'));
-    for(const r of rows.sort((a,b)=>(b[1]||0)-(a[1]||0))){const row=el('div','ux125questrow'),text=el('div');text.append(el('strong','',r[0]),el('small','',r[2]+(r[1]>0?' · 수령 가능 '+r[1]:'')));row.append(text,button('열기',r[3]));sc.append(row)}
-    sc.append(el('p','ux125empty','7일 이벤트·일일 미션·순찰은 상세 화면에서 수령합니다.'));restore('uxquests125',sc);
+    const {fixed,sc}=frame('uxquests125','보상 센터'),rows=questRows(),n=rows.reduce((a,r)=>a+(r.n||0),0);
+    rewardHead(fixed,'보상 센터','통합 수령 가능 항목 기준',n,()=>{for(const r of questRows())if(r.n>0&&r.claim)r.claim()},quests);
+    const filters=el('div','ux125tabs');
+    for(const [v,t] of [['all','전체'],['ready','수령 가능'],['other','별도 수령']])filters.append(button(t,()=>{rewardFilter=v;sc.scrollTop=0;quests()},false,v===rewardFilter?'on':''));fixed.append(filters);
+    const list=rows.filter(r=>rewardFilter==='all'||(rewardFilter==='ready'?r.n>0:r.n===null)).sort((a,b)=>Number(b.n>0)-Number(a.n>0));
+    for(const r of list){
+      const row=el('div','rwCard'+(r.n>0?' ready':'')),info=el('div','rwInfo'),actions=el('div','rwButtons');
+      const art=img('assets/menus095/'+rwArt[r.k]+'.webp','rwArt');art.loading='lazy';
+      info.append(el('strong','',rwNames[r.k]),el('small','',r.desc),el('span','rwStatus',r.n===null?'별도 화면에서 수령':r.n>0?'● 수령 가능 '+r.n+'개':'현재 수령할 보상 없음'));
+      actions.append(button('상세 보기',()=>showFeatures(r.k)),button(r.n===null?'별도 수령':'바로 받기 ('+r.n+')',()=>takeRewards(r.claim,quests),!(r.n>0)||saveBlocked96,'rwGold'));
+      if(r.n===null){actions.lastChild.disabled=false;actions.lastChild.onclick=()=>showFeatures(r.k)}
+      row.append(art,info);if(r.loot?.length)row.append(rewardLoot(r.loot));row.append(actions);sc.append(row);
+    }
+    if(!list.length)sc.append(el('div','rwEmpty','현재 수령 가능한 보상이 없습니다.'));
+    restore('uxquests125',sc);
+  }
+  function detailRows(k){
+    if(k==='mission34'){
+      const current=nextMission34();
+      return MISSIONS34.map(q=>{const done=!!account.missions34.claims[q.id],isCurrent=q===current,progress=isCurrent&&account.cleared[1]?missionProgress34(q):null;return {title:q.name,done,ready:readyMission34(q),desc:done?'수령 완료':!account.cleared[1]?'챕터 1 클리어 후 해금':!isCurrent?'선행 임무 필요':progress===null?'준비 중인 콘텐츠':Math.min(progress,q.goal)+' / '+q.goal,p:progress,g:q.goal,loot:q.reward,claim:()=>claimMission34(q.id),go:isCurrent&&(q.type===7?()=>showFeatures('skill11'):[6,37].includes(q.type)?()=>{view('home');renderHome()}:null)}})
+    }
+    if(k==='tutorial69'){sync69();return TUTORIAL69.map(q=>({title:q.title,desc:q.desc+(q.id==='equip'?' ('+equipped69()+'/6)':''),done:!!account.tutorial69.claims[q.id],ready:ready69(q.id),loot:reward69(q.id),claim:()=>claim69(q.id),go:!['equip','draw','upgrade'].includes(q.id)||unlocked6(2)?()=>action69(q):null}))}
+    if(k==='economy72'){
+      if(!open72())return [];const e=sync72(),p=rewardPeriod;
+      if(p==='achievement')return ACH72.map(q=>({title:q.title,p:q.value(),g:q.goal,done:!!e.ach[q.id],ready:ready72(p,q.id),loot:[[10002,q.reward]],claim:()=>claim72(p,q.id)}));
+      return (p==='daily'?[...DAILY72,task72('daily','bonus')]:WEEK72).map(q=>({title:q[1],p:taskProgress72(p,q[0]),g:q[2],done:!!e[p].claims[q[0]],ready:ready72(p,q[0]),desc:unlockedTask72(q[0])?'':'콘텐츠 잠금',loot:[[10002,q[3]]],claim:()=>claim72(p,q[0]),go:unlockedTask72(q[0])?({main:()=>{view('home');renderHome()},tower:()=>menu70(),raid:()=>menu71()})[q[0]]:null}))
+    }
+    if(k==='unlock36')return UNLOCK36.map(q=>({title:q.name,done:!!account.unlockRewards36[q.id],ready:ready36(q),desc:'콘텐츠 해금 시 수령',loot:q.reward,claim:()=>claim36(q.id)}));
+    if(k==='tasks10'){const ch=currentChapter().ID;return SOURCE10.tasks.filter(q=>taskReady10(q)||q.chapter===ch).map(q=>({title:'챕터 '+q.chapter+' · '+q.night+'박 생존',done:!!account.taskClaims10[q.id],ready:taskReady10(q),loot:q.reward,claim:()=>claimTask10(q.id)}))}
+    return [];
+  }
+  function detail(k){
+    const render=()=>detail(k),{fixed,sc}=frame(k,rwNames[k]),rows=detailRows(k),group=questRows().find(r=>r.k===k),n=rows.filter(r=>r.ready).length;
+    fixed.append(button('‹ 보상 센터',()=>quests(),false,'rwBack'));
+    rewardHead(fixed,rwNames[k],k==='economy72'?(rewardPeriod==='daily'?'매일 00:00 KST 초기화':rewardPeriod==='weekly'?'월요일 00:00 KST 초기화':'영구 업적'):group.desc,n,()=>{if(k==='economy72'){for(const r of detailRows(k))if(r.ready)r.claim()}else group.claim()},render);
+    if(k==='economy72'){const tabs=el('div','ux125tabs');for(const [v,t] of [['daily','일일'],['weekly','주간'],['achievement','업적']])tabs.append(button(t,()=>{rewardPeriod=v;sc.scrollTop=0;render()},false,v===rewardPeriod?'on':''));fixed.append(tabs)}
+    if(k==='tutorial69'&&account.tutorial69.claims.unlock)fixed.append(button('빈 칸에 지원 장비 착용',()=>act(()=>fill69(),render),equipped69()===6||saveBlocked96));
+    const list=rows.filter(r=>!r.done||rewardDone).sort((a,b)=>Number(b.ready)-Number(a.ready)||Number(a.done)-Number(b.done));
+    for(const r of list){
+      const row=el('div','rwCard'+(r.ready?' ready':'')),info=el('div','rwInfo'),actions=el('div','rwButtons');
+      const art=img('assets/menus095/'+rwArt[k]+'.webp','rwArt');art.loading='lazy';info.append(el('strong','',r.title),el('span','rwStatus',r.done?'✓ 수령 완료':r.ready?'● 수령 가능':r.desc||'진행 중'));
+      if(Number.isFinite(r.p)&&r.g>0){const bar=el('div','rwProgress'),fill=el('i');fill.style.width=Math.max(0,Math.min(100,100*r.p/r.g))+'%';bar.append(fill);info.append(bar,el('small','',number51(Math.min(r.p,r.g))+' / '+number51(r.g)))}
+      else if(r.desc&&r.ready)info.append(el('small','',r.desc));
+      row.append(art,info,rewardLoot(r.loot));
+      actions.append(button(r.done?'수령 완료':r.ready?'보상 받기':'진행 중',()=>takeRewards(r.claim,render),!r.ready||saveBlocked96,'rwGold'));
+      if(r.go&&!r.done&&!r.ready)actions.append(button('바로 이동',r.go));else actions.style.gridTemplateColumns='1fr';
+      row.append(actions);sc.append(row);
+    }
+    if(!list.length)sc.append(el('div','rwEmpty',k==='economy72'&&!open72()?'챕터 2 클리어 후 해금됩니다.':'표시할 임무가 없습니다.'));
+    const done=rows.filter(r=>r.done).length;if(done)sc.append(button((rewardDone?'완료 항목 접기':'완료 항목 보기')+' ('+done+')',()=>{rewardDone=!rewardDone;render()},false,'rwDoneToggle'));
+    restore(k,sc);
   }
   function open(k,render){try{return render()}catch(e){console.error('Lastwall UX',k,e);viewEl.classList.remove('ux125');active='';return k==='uxquests125'?originalShow('mission34'):originalShow(k)}}
-  showFeatures=function(k){if(k==='gear')return open(k,gear);if(k==='heroes')return open(k,heroes);if(k==='uxquests125')return open(k,quests);return originalShow(k)};
+  const rewardDetails=new Set(['mission34','tutorial69','economy72','unlock36','tasks10']);
+  showFeatures=function(k){if(k==='gear')return open(k,gear);if(k==='heroes')return open(k,heroes);if(k==='uxquests125')return open(k,quests);if(rewardDetails.has(k))return open(k,()=>detail(k));return originalShow(k)};
+  // Existing buttons that reference these named menus at click time also use the new view.
+  const oldMission=missionMenu34,oldTutorial=menu69,oldEconomy=menu72,oldUnlock=rewardMenu36;
+  function safeDetail(k,old){try{return detail(k)}catch(e){console.error('Reward detail',k,e);return old()}}
+  missionMenu34=()=>safeDetail('mission34',oldMission);menu69=()=>safeDetail('tutorial69',oldTutorial);menu72=()=>safeDetail('economy72',oldEconomy);rewardMenu36=()=>safeDetail('unlock36',oldUnlock);
+  for(const [id,k] of [['navMission34','mission34'],['navTutorial69','tutorial69'],['navEconomy72','economy72']]){const b=$(id);if(b)b.onclick=()=>showFeatures(k)};
   hero88=function(){return open('heroes',heroes)};
-  function homeLinks(){const box=$('homeActions88');if(!box)return;const old=box.querySelector('.ux125shortcut');if(old)return;box.prepend(button('장비 관리',()=>showFeatures('gear'),false,'ux125shortcut'),button('영웅 관리',()=>showFeatures('heroes'),false,'ux125shortcut'),button('임무·보상',()=>showFeatures('uxquests125'),false,'ux125shortcut'))}
+  function homeLinks(){const box=$('homeActions88');if(!box)return;const old=box.querySelector('.ux125shortcut');if(old)return;box.prepend(button('장비 관리',()=>showFeatures('gear'),false,'ux125shortcut'),button('영웅 관리',()=>showFeatures('heroes'),false,'ux125shortcut'),button('보상 센터',()=>showFeatures('uxquests125'),false,'ux125shortcut'))}
   home88=function(){const r=originalHome();homeLinks();return r};homeLinks();
-  for(const title of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))title.textContent='v0.92.1 UX';
+  for(const title of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))title.textContent='v0.93.0 UX';
 })();
