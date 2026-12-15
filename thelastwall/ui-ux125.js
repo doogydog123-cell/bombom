@@ -1,4 +1,4 @@
-// v0.93.5: illustrated UX, existing game actions and account schema retained.
+// v0.93.6: illustrated UX, existing game actions and account schema retained.
 (function installLastwallUX(){
   'use strict';
   const root=$('featureBody'), viewEl=$('featureView'), home=$('homeView');
@@ -62,9 +62,11 @@
   featureHeader9=function(k,t){remember();active='';viewEl.classList.remove('ux125');return originalHeader(k,t)};
   function frame(k,title){
     saveScroll933();remember();originalHeader(k,title);active=k;viewEl.classList.add('ux125');
-    const tabs=el('div','ux125tabs');
-    for(const [key,label] of [['gear','장비'],['heroes','영웅'],['uxquests125','보상']]){const on=key===k||(key==='uxquests125'&&rewardDetails.has(k));const b=button(label,()=>showFeatures(key),false,on?'on':'');b.setAttribute('aria-pressed',String(on));tabs.append(b)}
-    root.append(tabs);
+    if(!rewardDetails.has(k)&&!['box11','tower70','raid71'].includes(k)){
+      const tabs=el('div','ux125tabs');
+      for(const [key,label] of [['gear','장비'],['heroes','영웅'],['uxquests125','보상']]){const on=key===k;const b=button(label,()=>showFeatures(key),false,on?'on':'');b.setAttribute('aria-pressed',String(on));tabs.append(b)}
+      root.append(tabs);
+    }
     const fixed=el('div','ux125fixed'),sc=el('div','ux125scroll');sc.tabIndex=0;sc.setAttribute('aria-label','목록 스크롤 영역');root.append(fixed,sc);
     return {fixed,sc};
   }
@@ -278,9 +280,9 @@
   function detail(k){
     if(k==='beginner30'){logDay30();saveAccount()}
     const render=()=>detail(k),{fixed,sc}=frame(k,rwNames[k]),rows=detailRows(k),group=questRows().find(r=>r.k===k),n=rows.filter(r=>r.ready).length;
-    fixed.append(button('‹ 보상 센터',()=>quests(),false,'rwBack'));
     sc.classList.add('rwDetail935');
-    rewardHead(fixed,rwNames[k],k==='economy72'?(rewardPeriod==='daily'?'매일 00:00 KST 초기화':rewardPeriod==='weekly'?'월요일 00:00 KST 초기화':'영구 업적'):group.desc,n,()=>{if(k==='economy72'){for(const r of detailRows(k))if(r.ready)r.claim()}else group.claim()},render);
+    rewardHeader936(fixed,k,k==='economy72'?(rewardPeriod==='daily'?'매일 00:00 KST 초기화':rewardPeriod==='weekly'?'월요일 00:00 KST 초기화':'영구 업적'):group.desc,n,()=>{if(k==='economy72'){for(const r of detailRows(k))if(r.ready)r.claim()}else group.claim()},render);
+    rewardNav936(k);
     if(k==='economy72'){const tabs=el('div','ux125tabs');for(const [v,t] of [['daily','일일'],['weekly','주간'],['achievement','업적']])tabs.append(button(t,()=>{rewardPeriod=v;sc.scrollTop=0;render()},false,v===rewardPeriod?'on':''));fixed.append(tabs)}
     if(k==='tutorial69'&&account.tutorial69.claims.unlock)fixed.append(button('빈 칸에 지원 장비 착용',()=>act(()=>fill69(),render),equipped69()===6||saveBlocked96));
     const list=rows.filter(r=>!r.done||rewardDone).sort((a,b)=>Number(b.ready)-Number(a.ready)||Number(a.done)-Number(b.done));
@@ -324,7 +326,7 @@
   home88=function(){const r=originalHome();homeLinks();return r};homeLinks();
 
 
-  // v0.93.5: true independent scrolling, compact cards and progressive disclosure.
+  // v0.93.6: true independent scrolling, compact cards and progressive disclosure.
   const stableCss=el('style');stableCss.id='lastwallStable933';stableCss.textContent=
     '#lobby #featureView:not([hidden]),#lobby #listView:not([hidden]){display:flex!important;flex-direction:column;min-height:0;overflow:hidden!important;gap:4px}'+
     '#lobby #featureView[hidden],#lobby #listView[hidden]{display:none!important}'+
@@ -578,5 +580,148 @@
 @media(min-width:560px){#lobby #featureBody .rwDetail935 .rwCard{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 82px}#lobby #featureBody .rwDetail935 .rwLoot{grid-column:2;grid-row:1}#lobby #featureBody .rwDetail935 .rwButtons{grid-column:3;grid-row:1}}
 `;document.head.append(polish935);
 
-  for(const title of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))title.textContent='v0.93.5 UX';
+
+  // v0.93.6: direct reward pages and illustrated single-target challenge selection.
+  const rewardCats936=[
+    ['economy72','의뢰·업적','command.webp'],['mission34','메인 임무','guide.webp'],
+    ['tutorial69','성장 지원','growth.webp'],['tasks10','생존 보상','battle.webp'],
+    ['early25','무료·출석','reward.webp'],['beginner30','7일 미션','reward.webp'],
+    ['daily26','일일 미션','guide.webp'],['box11','보상 상자','chest.webp'],
+    ['unlock36','해금 보상','reward.webp'],['patrol','순찰','patrol.webp'],
+    ['ending77','최종 보상','challenge.webp']
+  ];
+  const pref936=(key,value)=>{
+    try{const id=window.__lastwallStorageKey||'wasteland03';const name=id+'.ux936.'+key;
+      if(value===undefined)return localStorage.getItem(name);
+      localStorage.setItem(name,String(value));}catch(e){return null}
+  };
+  let rewardLast936=pref936('reward')||'economy72';
+  if(!rewardCats936.some(r=>r[0]===rewardLast936))rewardLast936='economy72';
+  let towerPick936=0,raidPick936=Number(pref936('raid'))||0,challengeLast936=pref936('challenge')||'tower70';
+  const before936=showFeatures,oldTower936=menu70,oldRaid936=menu71;
+  function markGroup936(i){if(typeof activeGroup86!=='undefined'){activeGroup86=i;if(shelf86)closeShelf86()}}
+  function selectReward936(k){rewardLast936=k;pref936('reward',k);return showFeatures(k)}
+  function stepReward936(k,d){const i=rewardCats936.findIndex(r=>r[0]===k);return selectReward936(rewardCats936[(i+d+rewardCats936.length)%rewardCats936.length][0])}
+  function rewardNav936(k){
+    const nav=el('div','rewardNav936');nav.setAttribute('aria-label','보상 메뉴 선택');
+    const rows=questRows();
+    for(const [key,label,art] of rewardCats936){
+      const count=rows.find(r=>r.k===key)?.n||0,b=button('',()=>selectReward936(key),false,'rewardTile936'+(key===k?' on':''));
+      b.setAttribute('aria-pressed',String(key===k));b.append(img('assets/'+(art==='command.webp'?'menus095/command.webp':art),'',''),el('span','',label));
+      if(count>0)b.append(el('i','rewardDot936',String(count)));nav.append(b);
+    }
+    root.append(nav);
+  }
+  function claimAll936(){for(const r of questRows())if(r.n>0&&r.claim)r.claim()}
+  function rewardHeader936(fixed,k,subtitle,n,claim,render){
+    const head=el('div','rewardHead936'),art=rwArt[k]||'reward';
+    head.style.backgroundImage='linear-gradient(90deg,#0e192ad9,#182b38a0),url("assets/menus095/'+art+'.webp")';
+    const prev=button('‹',()=>stepReward936(k,-1),false,'arrow936'),next=button('›',()=>stepReward936(k,1),false,'arrow936'),info=el('div','rewardInfo936');
+    prev.setAttribute('aria-label','이전 보상 메뉴');next.setAttribute('aria-label','다음 보상 메뉴');
+    info.append(el('strong','',rwNames[k]),el('small','',subtitle));
+    head.append(prev,info,el('span','rewardCount936',n+'개'),next);fixed.append(head);
+    const actions=el('div','ux125actions'),total=questRows().reduce((a,r)=>a+(r.n||0),0);
+    actions.append(button('현재 받기 ('+n+')',()=>takeRewards(claim,render),!n||saveBlocked96,'rwGold'),button('전체 받기 ('+total+')',()=>takeRewards(claimAll936,render),!total||saveBlocked96,'rwGold'));fixed.append(actions);
+  }
+  function boxes936(){
+    const {fixed,sc}=frame('box11','보상 상자');
+    const rows=[...Object.keys(SOURCE11.packs).map(Number).filter(id=>account.bag[id]>0).map(id=>({id,n:account.bag[id],title:nameItem(id),pack:true,ready:true})),...SOURCE11.boxes.filter(q=>account.bag[q.id]>0).map(q=>({id:q.id,n:account.bag[q.id],title:q.name,loot:q.reward,ready:conditionMet(q.cond)===true}))];
+    rewardHeader936(fixed,'box11','상자는 직접 개봉합니다',0,()=>{},boxes936);rewardNav936('box11');
+    // The generic reward count excludes optional randomized box openings.
+    const grid=el('div','boxGrid936');
+    for(const r of rows){const card=el('div','boxTile936');
+      card.append(img('assets/chest.webp','',''),el('strong','',r.title),el('small','','보유 '+number51(r.n)+'개'));
+      if(r.loot)card.append(rewardLoot(r.loot));
+      card.append(button(r.ready?(r.pack?'모두 개봉':'개봉'):'조건 미충족',()=>takeRewards(()=>{lastBox11=(r.pack?openPack11(r.id,Math.min(10000,account.bag[r.id]||0)):openBox11(r.id))||[]},boxes936),!r.ready||saveBlocked96,'rwGold'));grid.append(card)}
+    sc.append(rows.length?grid:el('p','rwEmpty','개봉할 보상 상자가 없습니다.'));restore('box11',sc);
+  }
+  function challengeTabs936(k,fixed){
+    const tabs=el('div','ux125tabs');for(const [id,t] of [['tower70','도전의 탑'],['raid71','보스 레이드']]){
+      const b=button(t,()=>showFeatures(id),false,k===id?'on':'');b.setAttribute('aria-pressed',String(k===id));tabs.append(b)
+    }tabs.append(button('다른 도전',()=>openShelf86(3)));fixed.append(tabs);
+  }
+  function challengeArt936(bg,portrait,caption){
+    const art=el('div','challengeArt936');art.style.backgroundImage='linear-gradient(0deg,#101e2be8,#101e2b18 50%,#101e2b44),url("assets/'+bg+'")';
+    if(portrait){const p=img('assets/'+portrait,'challengePortrait936',caption);p.onerror=()=>{p.hidden=true};art.append(p)}
+    return art;
+  }
+  function rewardChip936(title,amount){
+    const b=el('div','challengeReward936'),r=el('div','challengeAmount936');r.append(img('assets/diamond.webp','','다이아'),el('strong','',number51(amount)));b.append(el('small','',title),r);return b;
+  }
+  function detailText936(parent,key,value){const d=el('div','challengeMetric936');d.append(el('small','',key),el('strong','',value));parent.append(d)}
+  function tower936(){
+    const {fixed,sc}=frame('tower70','도전의 탑');challengeTabs936('tower70',fixed);
+    const p=account.tower70,front=Math.min(TOWER70_MAX,p.best+1);
+    if(!floor70(towerPick936))towerPick936=front;
+    const n=towerPick936,open=towerOpen70(),gate=towerGate74(n),allowed=canEnter70(n)&&!saveBlocked96;
+    const section=el('div','challengePage936'),record=el('div','challengeLine936'),stats=stats6();
+    record.append(el('strong','','최고 기록 '+p.best+' / '+TOWER70_MAX+'층'),button('안내',()=>alert('체력 무료 · 실패/포기 보상 없음\n층별 최초 보상 즉시 지급 · 5층마다 보스\n층마다 방어선·전투 스킬 초기화')));
+    section.append(record);
+    const art=challengeArt936('menus095/tower.webp',null,''),chip=rewardChip936(n<=p.best?'최초 보상 수령 완료':'최초 클리어 보상',reward70(n));
+    art.append(chip);const label=el('div','challengeTitle936');label.append(el('strong','',n+'층 · '+TOWER70_NAMES[(n-1)%5]),el('small','',n<=p.best?'클리어 완료':!open?'챕터 2 클리어 후 해금':!gate?'챕터 '+(n<=40?9:11)+' 클리어 필요':n===front?'도전 가능':'이전 층 클리어 필요'));art.append(label);section.append(art);
+    const nav=el('div','challengeActions936');
+    nav.append(button('‹ '+(n>1?(n-1)+'층':'이전'),()=>{towerPick936=n-1;tower936()},n===1),button(allowed?(n<=p.best?n+'층 재도전':n+'층 도전'):'잠금',()=>{if(canEnter70(n)&&!saveBlocked96)enterTower70(n)},!allowed,'rwGold'),button((n<TOWER70_MAX?(n+1)+'층':'다음')+' ›',()=>{towerPick936=n+1;tower936()},n===TOWER70_MAX));section.append(nav);
+    const metrics=el('div','challengeMetrics936');detailText936(metrics,'공격력',number51(stats[3]));detailText936(metrics,'HP',number51(stats[2]));section.append(metrics);
+    const floors=el('div','floorGrid936'),base=Math.floor((n-1)/10)*10+1;
+    for(let i=base;i<=Math.min(base+9,TOWER70_MAX);i++){const b=button(i+'층 '+(i<=p.best?'✓':i===front&&open&&towerGate74(i)?'●':'🔒'),()=>{towerPick936=i;tower936()},false,i===n?'on':'');b.setAttribute('aria-pressed',String(i===n));floors.append(b)}section.append(floors);
+    const jump=el('div','ux125actions');jump.append(button('이전 10층',()=>{towerPick936=Math.max(1,base-10);tower936()},base===1),button('현재 도전층',()=>{towerPick936=front;tower936()}),button('다음 10층',()=>{towerPick936=Math.min(TOWER70_MAX,base+10);tower936()},base+10>TOWER70_MAX));section.append(jump);
+    if(p.last){const d=el('details','challengeHistory936');d.append(el('summary','','최근 도전 · '+p.last.floor+'층 '+p.last.result),el('small','',p.last.seconds+'초 · '+p.last.kills+' 처치 · 다이아 +'+p.last.diamond));section.append(d)}
+    section.append(button('장비 보급소',()=>showFeatures('gear68')));sc.append(section);restore('tower70',sc);
+  }
+  function raid936(){
+    const {fixed,sc}=frame('raid71','보스 레이드');challengeTabs936('raid71',fixed);
+    const l=ledger71(),d=RAID71.find(x=>x.id===raidPick936)||RAID71.find(raidOpen71)||RAID71[0];raidPick936=d.id;
+    const idx=RAID71.indexOf(d),r=l.records[d.id],pct=Math.floor(r.best*100/d.hp),allowed=canRaid71(d.id)&&!saveBlocked96;
+    const section=el('div','challengePage936'),record=el('div','challengeLine936');
+    record.append(el('strong','','오늘 반복 보상 '+l.used+' / '+RAID71_DAILY),button('안내',()=>alert('무료 입장 · 100초 · 10% 이상 피해 시 반복 보상\n25/50/75/100% 최초 기록 보상\n도전 횟수 무제한 · 포기 시 보상 없음\n자정(KST) 반복 보상 초기화')));section.append(record);
+    const art=challengeArt936('menus095/tower.webp','enemies/'+(15+Math.abs(d.mon)%5)+'.webp',d.name),chip=rewardChip936('최초 보상 최대',d.bonus*5);
+    chip.append(el('small','','반복 최대 '+number51(Math.floor(d.daily*1.5))+' / 회'));art.append(chip);
+    const label=el('div','challengeTitle936');label.append(el('strong','',d.name),el('small','',raidOpen71(d)?'도전 가능':'챕터 '+d.gate+' 클리어 후 해금'));art.append(label);section.append(art);
+    const nav=el('div','challengeActions936'),select=id=>{raidPick936=id;pref936('raid',id);raid936()};
+    nav.append(button('‹ 이전',()=>select(RAID71[idx-1].id),idx===0),button(allowed?'레이드 도전':'잠금',()=>{if(canRaid71(d.id)&&!saveBlocked96)enterRaid71(d.id)},!allowed,'rwGold'),button('다음 ›',()=>select(RAID71[idx+1].id),idx===RAID71.length-1));section.append(nav);
+    const metrics=el('div','challengeMetrics936');detailText936(metrics,'보스 HP',number51(d.hp));detailText936(metrics,'최고 피해',pct+'%');section.append(metrics);
+    const progress=el('div','raidProgress936'),bar=el('div','rwProgress'),fill=el('i');fill.style.width=Math.min(100,Math.max(0,pct))+'%';bar.append(fill);progress.append(bar,el('small','','기록 보상 '+r.claimed.length+'/4 · 25% / 50% / 75% / 100%'));section.append(progress);
+    const list=el('div','raidGrid936');for(const x of RAID71){const b=button('',()=>select(x.id),false,'raidTile936'+(x.id===d.id?' on':''));b.setAttribute('aria-pressed',String(x.id===d.id));b.append(img('assets/enemies/'+(15+Math.abs(x.mon)%5)+'.webp','',''),el('strong','',x.name),el('small','',raidOpen71(x)?'도전 가능':'잠금'));list.append(b)}section.append(list);
+    if(l.last){const last=el('details','challengeHistory936');last.append(el('summary','','최근 레이드 · '+raidDef71(l.last.id).name),el('small','',l.last.reason+' · 피해 '+l.last.pct+'% · 다이아 +'+l.last.diamond));section.append(last)}
+    section.append(button('장비 보급소',()=>showFeatures('gear68')));sc.append(section);restore('raid71',sc);
+  }
+  // Route the existing menu entry points, including existing named-function buttons.
+  function safe936(fn,fallback){try{return fn()}catch(e){console.error('UX936 fallback',e);viewEl.classList.remove('ux125');return fallback()}}
+  showFeatures=function(k){
+    if(k==='uxquests125')k=rewardLast936;
+    if(rewardCats936.some(r=>r[0]===k)){
+      rewardLast936=k;pref936('reward',k);markGroup936(2);
+      return k==='box11'?safe936(boxes936,()=>before936(k)):safe936(()=>detail(k),()=>before936(k));
+    }
+    if(k==='tower70'||k==='raid71'){challengeLast936=k;pref936('challenge',k);markGroup936(3);return safe936(k==='tower70'?tower936:raid936,k==='tower70'?oldTower936:oldRaid936)}
+    return before936(k);
+  };
+  menu70=()=>showFeatures('tower70');menu71=()=>showFeatures('raid71');
+  for(const [id,key] of [['navMission34','mission34'],['navTutorial69','tutorial69'],['navEconomy72','economy72'],['navEarly25','early25'],['navTasks10','tasks10'],['navBeginner30','beginner30'],['navDaily26','daily26'],['navBox11','box11'],['navTower70','tower70'],['navRaid71','raid71'],['navEnding77','ending77'],['navPatrol','patrol']]){const b=$(id);if(b)b.onclick=()=>showFeatures(key)}
+  if(typeof tabs86!=='undefined'&&tabs86[2])tabs86[2].onclick=()=>showFeatures(rewardLast936);
+  const css936=el('style');css936.id='lastwall936';css936.textContent=
+  '#featureBody>.rewardNav936{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px 0 0;border-top:1px solid #50626b;background:#182833}'+
+  '#featureBody .rewardTile936{display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:40px;padding:3px 1px!important;font-size:11px;line-height:1.2;color:#d0dce2;white-space:normal}'+
+  '#featureBody .rewardTile936 img{width:21px;height:21px;object-fit:cover;border-radius:3px}#featureBody .rewardTile936.on{background:#695336;border-color:#d9ba83;color:#fff0cb}'+
+  '#featureBody .rewardDot936{position:absolute;right:3px;top:2px;background:#ac4038;color:white;min-width:15px;height:15px;border-radius:10px;font:10px/15px sans-serif;font-style:normal}'+
+  '#featureBody .rewardHead936{display:grid;grid-template-columns:32px minmax(0,1fr) auto 32px;align-items:center;gap:4px;min-height:54px;padding:5px;border:1px solid #9a8059;border-radius:8px;background-size:cover;background-position:center}'+
+  '#featureBody .rewardInfo936{min-width:0;display:grid;gap:2px}#featureBody .rewardInfo936 strong{font-size:15px;color:#ffe1ac}#featureBody .rewardInfo936 small{font-size:11px;line-height:1.25}#featureBody .rewardCount936{font-size:12px;color:#ffe1ac;font-weight:700}'+
+  '#featureBody .arrow936{font-size:24px!important;min-height:34px;padding:1px!important;background:#162733b0}'+
+  '#featureBody .challengePage936{display:grid;gap:6px;align-content:start;min-width:0}#featureBody .challengeLine936{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;color:#e5d6bd}#featureBody .challengeLine936 button{min-height:30px;font-size:11px;padding:3px 7px}'+
+  '#featureBody .challengeArt936{position:relative;min-height:clamp(144px,27dvh,260px);overflow:hidden;border:1px solid #a48a5e;border-radius:10px;background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:8px}'+
+  '#featureBody .challengePortrait936{position:absolute;width:55%;height:85%;left:5%;bottom:9%;object-fit:contain;filter:drop-shadow(0 4px 10px #0009)}'+
+  '#featureBody .challengeReward936{position:absolute;right:7px;top:7px;max-width:54%;background:#12232de8;padding:6px 8px;border:1px solid #bfa16d;border-radius:6px;color:#f9e2b7;display:grid;gap:3px;z-index:1}#featureBody .challengeReward936 small{font-size:10px;line-height:1.2}'+
+  '#featureBody .challengeAmount936{display:flex;align-items:center;gap:5px;font-size:17px}#featureBody .challengeAmount936 img{width:23px;height:23px;object-fit:contain}'+
+  '#featureBody .challengeTitle936{position:relative;z-index:1;display:grid;gap:2px;text-shadow:0 2px 4px black;color:#fff2d4}#featureBody .challengeTitle936 strong{font-size:20px}#featureBody .challengeTitle936 small{font-size:12px}'+
+  '#featureBody .challengeActions936{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:5px}#featureBody .challengeActions936 button{min-height:42px;font-size:13px;padding:4px}'+
+  '#featureBody .challengeMetrics936{display:grid;grid-template-columns:1fr 1fr;gap:5px}#featureBody .challengeMetric936{background:#243742;border:1px solid #4f616b;border-radius:6px;display:grid;justify-items:center;gap:2px;padding:5px}#featureBody .challengeMetric936 small{font-size:11px}'+
+  '#featureBody .floorGrid936{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#featureBody .floorGrid936 button{min-height:34px;padding:3px!important;font-size:11px}#featureBody .floorGrid936 button.on,#featureBody .raidTile936.on{border-color:#d5b67b;background:#665137}'+
+  '#featureBody .raidGrid936,#featureBody .boxGrid936{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}#featureBody .raidTile936,#featureBody .boxTile936{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:5px;background:#253743;border:1px solid #536975;border-radius:7px;text-align:center}'+
+  '#featureBody .raidTile936 img{height:clamp(42px,9dvh,78px);width:100%;object-fit:contain}#featureBody .boxTile936>img{width:48px;height:48px;object-fit:cover;border-radius:5px}#featureBody .raidTile936 strong,#featureBody .boxTile936 strong{font-size:11px;overflow-wrap:anywhere}#featureBody .raidTile936 small,#featureBody .boxTile936 small{font-size:10px}#featureBody .boxTile936 button{width:100%;margin-top:auto}'+
+  '#featureBody .raidProgress936{display:grid;gap:4px}#featureBody .raidProgress936 small{font-size:11px;text-align:center}#featureBody .challengeHistory936{border:1px solid #50616a;border-radius:6px;padding:5px 7px;font-size:12px}'+
+  '@media(max-height:650px){#featureBody .rewardTile936{min-height:32px;flex-direction:row;font-size:10px}#featureBody .rewardTile936 img{width:17px;height:17px}#featureBody .challengeArt936{min-height:130px}#featureBody .challengeActions936 button{min-height:36px}#featureBody .rewardHead936{min-height:44px}}'+
+  '@media(max-width:360px){#featureBody>.rewardNav936{grid-template-columns:repeat(4,minmax(0,1fr))}#featureBody .rewardTile936{font-size:10px}#featureBody .boxGrid936{grid-template-columns:repeat(2,minmax(0,1fr))}}';
+  document.head.append(css936);
+
+  for(const title of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))title.textContent='v0.93.6 UX';
 })();
