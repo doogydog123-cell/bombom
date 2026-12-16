@@ -1,4 +1,4 @@
-import {CombatFX,FX_PROFILES} from './combatfx.mjs?v=09701';
+import {CombatFX,FX_PROFILES} from './combatfx.mjs?v=09703';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
@@ -379,7 +379,8 @@ export class BattleRenderer {
   if(!this.fxEnabled){this.slashTime=this.blastTime=0;this.slash.visible=this.blast.visible=this.sparks.visible=false;for(const p of this.particles)p.t=0;return}
   for(const e of events.slice(-32)){
    if(e.source==='boss'){this.blastTime=.55;this.blast.position.set(e.x,.14,e.z);continue}
-   if(!e.gun&&e.primary!==false){this.slashTime=.25;this.slash.position.set(e.x,.65,e.z);this.slash.rotation.set(-Math.PI/2,0,Math.PI/2-(e.yaw||0),'YXZ');this.slash.scale.setScalar(e.range||2)}
+   // The animated weapon trail provides the melee arc.
+   if(!e.gun)continue;
    for(let i=0;i<(e.killed?8:4);i++){const p=this.particles[this.particleCursor++%96],a=i*2.399963+this.tick*.13;p.x=e.tx;p.y=.7;p.z=e.tz;p.vx=Math.cos(a)*1.8;p.vz=Math.sin(a)*1.8;p.vy=1.2+(i%3)*.5;p.t=.26}
   }
   this.slashTime=Math.max(0,this.slashTime-dt);this.slash.visible=this.slashTime>0;this.slash.material.opacity=.13*this.slashTime/.25;
