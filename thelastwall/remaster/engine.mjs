@@ -140,10 +140,10 @@ function buildArmor(model,cache,fits=measureArmorFit(model)){
  return modules;
 }
 export class BattleRenderer {
- constructor(host){
+ constructor(host,{transparent=false}={}){
   this.host=host;this.loader=new GLTFLoader();this.library=new Map();this.live=new Map();this.pool=new Map();this.tick=0;this.armorCache=new Map();this.armorFits=new Map();this.cullPoint=new THREE.Vector3();this.wanted=new Set();this.visibilityStats={visible:0,culled:0,mixerUpdates:0};
   this.scene=new THREE.Scene();this.combatFX=new CombatFX(this.scene);this.cameraClock=0;this.scene.background=new THREE.Color(0x283234);this.scene.fog=new THREE.Fog(0x283234,28,70);
-  this.renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.2;host.append(this.renderer.domElement);
+  this.renderer=new THREE.WebGLRenderer({antialias:!transparent,alpha:transparent,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.2;host.append(this.renderer.domElement);
   this.camera=new THREE.OrthographicCamera(-15,15,15,-15,.1,100);this.zoom=1.65;this.camera.position.set(0,23,19);this.camera.lookAt(0,0,0);this.fixedCameraRotation=this.camera.quaternion.clone();
   this.coverRay=new THREE.Vector3();this.slotProject=new THREE.Vector3();this.previewFocus=null;
   this.heroCoverMarker=new THREE.Mesh(new THREE.RingGeometry(.26,.34,24),new THREE.MeshBasicMaterial({color:0xe8c766,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));
