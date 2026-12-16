@@ -1,4 +1,4 @@
-import {CombatFX,FX_PROFILES} from './combatfx.mjs?v=09703';
+import {CombatFX,FX_PROFILES} from './combatfx.mjs?v=09916';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
@@ -270,7 +270,7 @@ export class BattleRenderer {
  resetTurrets(){for(const t of this.turrets||[]){t.yaw=0;t.pitch=0;t.pivot.rotation.y=0;t.elevation.rotation.x=0;t.kick=0;t.gun.position.z=0;t.lamp.material.color.setHex(0x596a55)}}
  updateTurrets(aim,timers,level,events,dt){
   for(let i=0;i<(this.turrets||[]).length;i++){
-   const t=this.turrets[i],shot=[...events].reverse().find(e=>e.source==='tower'&&e.towerId===i),target=shot?{x:shot.tx,z:shot.tz}:aim[i];
+   const t=this.turrets[i],shot=[...events].reverse().find(e=>e.source==='tower'&&e.primary!==false&&e.towerId===i),target=shot?{x:shot.tx,z:shot.tz}:aim[i];
    if(target){const angle=Math.atan2(target.x-t.x,target.z-t.z),delta=Math.atan2(Math.sin(angle-t.yaw),Math.cos(angle-t.yaw));t.yaw=shot?angle:t.yaw+delta*Math.min(1,dt*12);const pitch=Math.atan2(TOWER_HEIGHT-.9,Math.hypot(target.x-t.x,target.z-t.z));t.pitch=shot?pitch:t.pitch+(pitch-t.pitch)*Math.min(1,dt*12)}
    t.pivot.rotation.y=t.yaw;t.elevation.rotation.x=t.pitch;t.kick=shot?.20:Math.max(0,t.kick-dt*1.8);t.gun.position.z=-t.kick;
    t.lamp.material.color.setHex(!level?0x596a55:shot?0xffd080:timers[i]>.15?0xb16d3c:0x74d591);t.pivot.updateWorldMatrix(true,true);
