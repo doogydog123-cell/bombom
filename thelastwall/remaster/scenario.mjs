@@ -37,7 +37,7 @@ export class Scenario {
  reset(){
   this.mode=this.mode||'mixed';this.time=0;this.shot=0;this.attackHold=0;this.serial=0;this.events=[];this.kills=0;this.wave=1;this.result='playing';this.intermission=0;this.hitCooldown=0;this.heroHit=0;this.upgradePending=false;this.towerLevel=0;this.towerKills=0;this.towerShots=0;this.towerTimers=[0,0];this.towerAim=[null,null];this.navTick=0;this.map=this.map||'outpost';this.bonuses={damage:1,rate:1,speed:1,guard:1,crit:0};this.skillCooldown=0;this.skillTime=0;this.skillModel=null;this.skillUses=0;this.upgrades=[];
   this.hero={id:'hero',model:'survivor',x:0,z:2,yaw:0,state:'idle',weapon:'Rifle',life:1,event:0,moving:false,hp:100,maxHP:100};
-  if(this.map==='chapter1'){[this.hero.x,this.hero.z]=CHAPTER_ONE.heroBorn;this.chapterIndex=0;this.beginChapterStage();}else this.beginWave();
+  if(this.map==='chapter1'){[this.hero.x,this.hero.z]=CHAPTER_ONE.heroBorn;this.chapterIndex=0;this.chapterGold=0;this.chapterBuildings={};this.chapterBaseHP=0;this.chapterBaseMax=0;this.chapterPrep=false;this.beginChapterStage();}else this.beginWave();
  }
  get towers(){return towerPositions(this.map)}
  setMap(id){this.map=id;this.towerAim=[null,null];this.towerTimers=[0,0];relocate(this.map,this.hero,.34);for(const e of this.enemies){relocate(this.map,e,radius(e));e.route=null}}
@@ -46,17 +46,33 @@ export class Scenario {
  beginChapterStage(){
   this.enemies=[];this.stageTime=0;this.schedule=[];this.chapterSpawned=0;
   const stage=CHAPTER_ONE.stages[this.chapterIndex];
+  this.chapterGold+=stage.startGold||0;
+  if(this.chapterIndex>0){for(const b of Object.values(this.chapterBuildings))this.chapterGold+=b.income||0;this.chapterPrep=true;}
   for(const row of stage.spawn)for(let b=0;b<row.BatchCount;b++)for(let i=0;i<row.CountPerBatch[0];i++){
    const area=row.areas[0];this.schedule.push({time:row.Time+b*row.Interval,area,monster:row.MonsterId});
   }
   this.schedule.sort((a,b)=>a.time-b.time);this.stageTotal=this.schedule.length;
  }
+ get chapterOptions(){return CHAPTER_ONE.slots.flatMap(s=>s.options.map(id=>({...CHAPTER_ONE.buildings[id],slot:s.id,x:s.x,z:s.z})))}
+ buildChapter(id){
+  if(!this.chapter||!this.chapterPrep)return false;
+  const b=this.chapterOptions.find(o=>o.id===id);
+  if(!b||this.chapterBuildings[b.slot]||this.chapterGold<b.price)return false;
+  this.chapterGold-=b.price;this.chapterBuildings[b.slot]={...b};
+  if(b.slot===511000){this.chapterBaseMax=b.hp;this.chapterBaseHP=b.hp}
+  if(b.slot===531000){this.towerLevel=1;this.towerTimers=[0,0]}
+  return true;
+ }
+ startChapterDefense(){if(!this.chapter||!this.chapterPrep||!this.chapterBuildings[511000])return false;this.chapterPrep=false;return true}
  spawnChapterDue(dt){
   this.stageTime+=dt;
   while(this.schedule.length&&this.schedule[0].time<=this.stageTime+1e-8){
    const row=this.schedule.shift(),i=this.chapterSpawned++,e=this.spawn(i,this.wave);
    const [,x,z]=row.area.pos,angle=i*2.399963,spread=Math.min(row.area.area[1],row.area.area[2])*.32;
    e.x=x+Math.cos(angle)*spread;e.z=z+Math.sin(angle)*spread;e.sourceMonsterId=row.monster;
+   const variant=row.monster===30101?'boss':[2001,2006].includes(row.monster)?'tank':row.monster===1101?'runner':'normal';
+   e.variant=variant;e.model=variant==='boss'?'boss-new':variant==='tank'?'tank-new':variant==='runner'?'runner-new':'zombie';
+   e.hp=e.maxHP=Math.ceil((variant==='boss'?60:variant==='tank'?12:variant==='runner'?4:6)*(1+(this.wave-1)*.12));
    relocate(this.map,e,radius(e));this.enemies.push(e);
   }
  }
@@ -69,7 +85,7 @@ export class Scenario {
  }
  resize(n){this.count=clamp(Math.floor(Number(n)||1),1,LIMIT);this.reset()}
  step(dt,input={}){
-  dt=clamp(Number(dt)||0,0,.05);if(!dt||this.result!=='playing'||this.upgradePending)return;
+  dt=clamp(Number(dt)||0,0,.05);if(!dt||this.result!=='playing'||this.upgradePending||this.chapter&&this.chapterPrep)return;
   this.skillCooldown=Math.max(0,this.skillCooldown-dt);this.skillTime=Math.max(0,this.skillTime-dt);if(this.skillModel!==this.hero.model)this.skillTime=0;if(input.skill)this.activateSkill();
   if(this.chapter)this.spawnChapterDue(dt);
   this.time+=dt;this.navTick++;this.shot-=dt;this.attackHold=Math.max(0,this.attackHold-dt);this.hitCooldown=Math.max(0,this.hitCooldown-dt);this.heroHit=Math.max(0,this.heroHit-dt);
@@ -81,7 +97,7 @@ export class Scenario {
   for(let i=0;i<this.enemies.length;i++){
    const e=this.enemies[i];if(e.hp<=0){e.state='death';e.wait-=dt;if(!this.challenge&&e.wait<=0)this.enemies[i]=this.spawn(i,e.life+1);continue}
    e.slow=Math.max(0,e.slow-dt);if(e.bleed>0){e.bleed=Math.max(0,e.bleed-dt);e.bleedClock+=dt;if(e.bleedClock>=.5){e.bleedClock-=.5;this.hitEnemy(e,.8*this.bonuses.damage);if(e.hp<=0){this.events.push({x:h.x,z:h.z,tx:e.x,tz:e.z,weapon:'WoodenBat_Barbed',gun:false,killed:true,primary:false,source:'bleed'});continue}}}
-   alive++;let x=h.x-e.x,z=h.z-e.z,d=Math.hypot(x,z);e.yaw=Math.atan2(x,z);e.attackTimer=Math.max(0,e.attackTimer-dt);
+   alive++;const base=this.chapter&&this.chapterIndex>0&&this.chapterBaseHP>0?this.chapterBuildings[511000]:null,defender=base&&Math.hypot(h.x-e.x,h.z-e.z)>4?base:h;let x=defender.x-e.x,z=defender.z-e.z,d=Math.hypot(x,z);e.yaw=Math.atan2(x,z);e.attackTimer=Math.max(0,e.attackTimer-dt);
    if(e.variant==='boss'&&e.attackHold>0){e.attackHold=Math.max(0,e.attackHold-dt);e.state='attack';if(d<dist&&clearSegment(this.map,h.x,h.z,e.x,e.z,0)){dist=d;closest=e}continue}
    if(e.variant==='boss'&&e.telegraph>0){
     e.telegraph=Math.max(0,e.telegraph-dt);e.state='idle';
@@ -96,9 +112,9 @@ export class Scenario {
    }
    if(e.variant==='boss'&&d<BOSS_PATTERNS[e.patternIndex%3].radius&&e.attackTimer<=0&&clearSegment(this.map,h.x,h.z,e.x,e.z,0)){e.pattern=e.patternIndex++%3;e.warningRadius=BOSS_PATTERNS[e.pattern].radius;e.telegraph=BOSS_PATTERNS[e.pattern].windup;e.state='idle';if(d<dist&&clearSegment(this.map,h.x,h.z,e.x,e.z,0)){dist=d;closest=e}continue}
    if(e.wait>0){e.wait-=dt;e.state='hit'}
-   else if(d>1.15||!clearSegment(this.map,h.x,h.z,e.x,e.z,0)){const v=e.variant==='boss'?.75:e.variant==='runner'?2.8:e.variant==='tank'?.85:e.model==='brute'?1: e.model==='crawler'?1.1:1.65;const r=radius(e);if(clearSegment(this.map,e.x,e.z,h.x,h.z,r)){e.route=null}else if(!e.route||Math.hypot(e.x-e.route.x,e.z-e.route.z)<.16||(this.navTick+i)%24===0){e.route=routePoint(this.map,e,h,r)}const dest=e.route||h,dx=dest.x-e.x,dz=dest.z-e.z,dd=Math.hypot(dx,dz);if(dd>.001){const travel=Math.min(e.route?dd:Math.max(0,dd-1.15),v*dt*(e.slow>0?.65:1));moveActor(this.map,e,dx/dd*travel,dz/dd*travel,r,12);e.yaw=Math.atan2(dx,dz)}e.state='run'}
+   else if(d>1.15||!clearSegment(this.map,defender.x,defender.z,e.x,e.z,0)){const v=e.variant==='boss'?.75:e.variant==='runner'?2.8:e.variant==='tank'?.85:e.model==='brute'?1: e.model==='crawler'?1.1:1.65;const r=radius(e);if(clearSegment(this.map,e.x,e.z,defender.x,defender.z,r)){e.route=null}else if(!e.route||Math.hypot(e.x-e.route.x,e.z-e.route.z)<.16||(this.navTick+i)%24===0){e.route=routePoint(this.map,e,defender,r)}const dest=e.route||defender,dx=dest.x-e.x,dz=dest.z-e.z,dd=Math.hypot(dx,dz);if(dd>.001){const travel=Math.min(e.route?dd:Math.max(0,dd-1.15),v*dt*(e.slow>0?.65:1));moveActor(this.map,e,dx/dd*travel,dz/dd*travel,r,12);e.yaw=Math.atan2(dx,dz)}e.state='run'}
    else if(e.variant!=='boss'){
-    if(e.attackTimer<=0){e.attackTimer=1;e.event=++this.serial;if(this.challenge)this.hurt(e.variant==='tank'?8:4);if(this.result==='defeat')return}
+    if(e.attackTimer<=0){e.attackTimer=1;e.event=++this.serial;if(this.challenge){const damage=e.variant==='tank'?8:4;if(defender===base&&base){this.chapterBaseHP=Math.max(0,this.chapterBaseHP-damage);if(!this.chapterBaseHP)this.result='defeat'}else this.hurt(damage)}if(this.result==='defeat')return}
     e.state=e.attackTimer>.35?'attack':'idle';
    }else e.state='idle';
    d=Math.hypot(h.x-e.x,h.z-e.z);if(d<dist&&clearSegment(this.map,h.x,h.z,e.x,e.z,0)){dist=d;closest=e}
@@ -136,8 +152,11 @@ export class Scenario {
    for(const e of this.enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-t.x,e.z-t.z);if(d<dist&&towerShotClear(this.map,t,e)){dist=d;target=e}}
    this.towerAim[t.id]=target?{x:target.x,z:target.z}:null;
    if(!target||this.towerTimers[t.id]>0)continue;
-   this.towerTimers[t.id]=Math.max(.4,1.35-.15*this.towerLevel);
+   const b=this.chapter?this.chapterBuildings[531000]:null;
+   this.towerTimers[t.id]=b?b.cd:Math.max(.4,1.35-.15*this.towerLevel);
    this.hitEnemy(target,2+this.towerLevel);
+   if(b?.kind===4&&target.hp>0)target.slow=1.2;
+   if(b?.kind===3)for(const e of this.enemies)if(e!==target&&e.hp>0&&Math.hypot(e.x-target.x,e.z-target.z)<2.5)this.hitEnemy(e,2);
    this.towerShots++;if(target.hp<=0)this.towerKills++;
    this.events.push({x:t.x,y:TOWER_HEIGHT,z:t.z,tx:target.x,tz:target.z,weapon:'Tower',gun:true,killed:target.hp<=0,boss:target.variant==='boss',primary:true,source:'tower',towerId:t.id});
   }
