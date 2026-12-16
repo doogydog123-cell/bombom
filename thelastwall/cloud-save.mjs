@@ -1,7 +1,7 @@
 const gate=document.getElementById('lastwallCloudGate'), msg=document.getElementById('lastwallCloudMessage'), login=document.getElementById('lastwallCloudLogin'), reload=document.getElementById('lastwallCloudReload');
 const status=document.getElementById('lastwallCloudStatus');
 // Identify the deployed package separately from the actually initialized UX.
-const build='0.93.8',diagnostic={build,phase:'auth-loading',ui:null};
+const build='0.93.9',diagnostic={build,phase:'auth-loading',ui:null};
 window.__LASTWALL_BUILD__=diagnostic;
 document.title='최후의 방벽 | THE LAST WALL · v'+build;
 const gateBuild=document.createElement('p');gateBuild.id='lastwallBuildGate';gateBuild.textContent='빌드 v'+build+' · 로그인 후 게임 초기화';
@@ -69,7 +69,14 @@ try{
    document.head.append(hintCss);
    // Run original classic scripts in source order only after auth and hydration.
    let bootError=null;const onError=e=>{bootError=e.error||Error(e.message)};window.addEventListener('error',onError);
-   try{for(const old of document.querySelectorAll('script[data-lastwall-game]')){const script=document.createElement('script');if(old.id){script.id=old.id;old.removeAttribute('id')}script.textContent=old.textContent;old.replaceWith(script);if(bootError)throw bootError;}}finally{window.removeEventListener('error',onError)}
+   const gameScripts=Array.from(document.querySelectorAll('script[data-lastwall-game]'));
+   let gameSources=gameScripts.map(script=>script.textContent);
+   try{
+     const optimization=await import('./perf-0939.mjs?v=0939');
+     gameSources=optimization.prepare(gameSources);
+     diagnostic.lifecycle='0.93.9';
+   }catch(e){diagnostic.lifecycle='fallback';console.warn('Lastwall lifecycle optimization unavailable; using original scripts',e)}
+   try{for(let i=0;i<gameScripts.length;i++){const old=gameScripts[i],script=document.createElement('script');if(old.id){script.id=old.id;old.removeAttribute('id')}script.textContent=gameSources[i];old.replaceWith(script);if(bootError)throw bootError;}}finally{window.removeEventListener('error',onError)}
    if(typeof saveAccount!=='function'||typeof validSave96!=='function'||!account||saveBlocked96)throw Error('게임 저장 초기화 실패');
    // Keep help accessible outside the scrolling content, with no asynchronous layout insertion.
    const helpTitle=document.getElementById('featureTitle'),helpClose=document.getElementById('closeFeature');
@@ -97,7 +104,7 @@ try{
      await import('./perf-0938.mjs?v=0938');
      if(window.__LASTWALL_PERF__?.version!=='0.93.8')throw Error('Performance module did not initialize');
      diagnostic.performance='0.93.8';
-     for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent=diagnostic.ui==='fallback'?'v0.93.8 · UI 로딩 실패':'v0.93.8';
+     for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent=diagnostic.lifecycle==='0.93.9'?(diagnostic.ui==='fallback'?'v0.93.9 · UI 로딩 실패':'v0.93.9'):(diagnostic.ui==='fallback'?'v0.93.8 · UI 로딩 실패':'v0.93.8 · 최적화 대체 모드');
    }catch(e){diagnostic.performance='fallback';console.warn('Lastwall performance module unavailable; using original navigation',e)}
    if(blocked||auth.currentUser?.uid!==uid)throw Error('계정이 변경되었습니다');
    started=true;const original=saveAccount;saveAccount=function(){const r=original.apply(this,arguments);if(r!==false)label('기기 저장 완료 · 구글 동기화 대기');return r};
