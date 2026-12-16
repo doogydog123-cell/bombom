@@ -57,7 +57,7 @@ export class Scenario {
  buildChapter(id){
   if(!this.chapter||!this.chapterPrep)return false;
   const b=this.chapterOptions.find(o=>o.id===id);
-  if(!b||this.chapterBuildings[b.slot]||this.chapterGold<b.price)return false;
+  if(!b||b.kind===8||this.chapterBuildings[b.slot]||this.chapterGold<b.price)return false;
   this.chapterGold-=b.price;this.chapterBuildings[b.slot]={...b};
   if(b.slot===511000){this.chapterBaseMax=b.hp;this.chapterBaseHP=b.hp}
   if(b.slot===531000){this.towerLevel=1;this.towerTimers=[0,0]}
@@ -98,19 +98,19 @@ export class Scenario {
    const e=this.enemies[i];if(e.hp<=0){e.state='death';e.wait-=dt;if(!this.challenge&&e.wait<=0)this.enemies[i]=this.spawn(i,e.life+1);continue}
    e.slow=Math.max(0,e.slow-dt);if(e.bleed>0){e.bleed=Math.max(0,e.bleed-dt);e.bleedClock+=dt;if(e.bleedClock>=.5){e.bleedClock-=.5;this.hitEnemy(e,.8*this.bonuses.damage);if(e.hp<=0){this.events.push({x:h.x,z:h.z,tx:e.x,tz:e.z,weapon:'WoodenBat_Barbed',gun:false,killed:true,primary:false,source:'bleed'});continue}}}
    alive++;const base=this.chapter&&this.chapterIndex>0&&this.chapterBaseHP>0?this.chapterBuildings[511000]:null,defender=base&&Math.hypot(h.x-e.x,h.z-e.z)>4?base:h;let x=defender.x-e.x,z=defender.z-e.z,d=Math.hypot(x,z);e.yaw=Math.atan2(x,z);e.attackTimer=Math.max(0,e.attackTimer-dt);
-   if(e.variant==='boss'&&e.attackHold>0){e.attackHold=Math.max(0,e.attackHold-dt);e.state='attack';if(d<dist&&clearSegment(this.map,h.x,h.z,e.x,e.z,0)){dist=d;closest=e}continue}
+   if(e.variant==='boss'&&e.attackHold>0){e.attackHold=Math.max(0,e.attackHold-dt);e.state='attack';const hd=Math.hypot(h.x-e.x,h.z-e.z);if(hd<dist&&clearSegment(this.map,h.x,h.z,e.x,e.z,0)){dist=hd;closest=e}continue}
    if(e.variant==='boss'&&e.telegraph>0){
     e.telegraph=Math.max(0,e.telegraph-dt);e.state='idle';
-    const exposed=clearSegment(this.map,e.x,e.z,h.x,h.z,0);
+    const exposed=clearSegment(this.map,e.x,e.z,defender.x,defender.z,0);
     if(e.telegraph===0){
      e.state='attack';e.event=++this.serial;const pattern=BOSS_PATTERNS[e.pattern];e.attackTimer=e.pattern===2?1.6:3;e.attackHold=e.pattern===2?.6:1.05;
      this.events.push({source:'boss',weapon:'Shockwave',x:e.x,z:e.z,tx:e.x,tz:e.z,gun:false,primary:true,radius:pattern.radius,pattern:pattern.name});
-     if(this.challenge&&d<=pattern.radius&&exposed)this.hurt(pattern.damage);
+     if(this.challenge&&d<=pattern.radius&&exposed){if(defender===base&&base){this.chapterBaseHP=Math.max(0,this.chapterBaseHP-pattern.damage);if(!this.chapterBaseHP)this.result='defeat'}else this.hurt(pattern.damage)}
      if(this.result==='defeat')return;
     }
-    if(d<dist&&exposed){dist=d;closest=e}continue;
+    const hd=Math.hypot(h.x-e.x,h.z-e.z);if(hd<dist&&clearSegment(this.map,h.x,h.z,e.x,e.z,0)){dist=hd;closest=e}continue;
    }
-   if(e.variant==='boss'&&d<BOSS_PATTERNS[e.patternIndex%3].radius&&e.attackTimer<=0&&clearSegment(this.map,h.x,h.z,e.x,e.z,0)){e.pattern=e.patternIndex++%3;e.warningRadius=BOSS_PATTERNS[e.pattern].radius;e.telegraph=BOSS_PATTERNS[e.pattern].windup;e.state='idle';if(d<dist&&clearSegment(this.map,h.x,h.z,e.x,e.z,0)){dist=d;closest=e}continue}
+   if(e.variant==='boss'&&d<BOSS_PATTERNS[e.patternIndex%3].radius&&e.attackTimer<=0&&clearSegment(this.map,defender.x,defender.z,e.x,e.z,0)){e.pattern=e.patternIndex++%3;e.warningRadius=BOSS_PATTERNS[e.pattern].radius;e.telegraph=BOSS_PATTERNS[e.pattern].windup;e.state='idle';const hd=Math.hypot(h.x-e.x,h.z-e.z);if(hd<dist&&clearSegment(this.map,h.x,h.z,e.x,e.z,0)){dist=hd;closest=e}continue}
    if(e.wait>0){e.wait-=dt;e.state='hit'}
    else if(d>1.15||!clearSegment(this.map,defender.x,defender.z,e.x,e.z,0)){const v=e.variant==='boss'?.75:e.variant==='runner'?2.8:e.variant==='tank'?.85:e.model==='brute'?1: e.model==='crawler'?1.1:1.65;const r=radius(e);if(clearSegment(this.map,e.x,e.z,defender.x,defender.z,r)){e.route=null}else if(!e.route||Math.hypot(e.x-e.route.x,e.z-e.route.z)<.16||(this.navTick+i)%24===0){e.route=routePoint(this.map,e,defender,r)}const dest=e.route||defender,dx=dest.x-e.x,dz=dest.z-e.z,dd=Math.hypot(dx,dz);if(dd>.001){const travel=Math.min(e.route?dd:Math.max(0,dd-1.15),v*dt*(e.slow>0?.65:1));moveActor(this.map,e,dx/dd*travel,dz/dd*travel,r,12);e.yaw=Math.atan2(dx,dz)}e.state='run'}
    else if(e.variant!=='boss'){
