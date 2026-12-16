@@ -131,6 +131,8 @@ try{
    started=true;const original=saveAccount;saveAccount=function(){const r=original.apply(this,arguments);if(r!==false)label('기기 저장 완료 · 구글 동기화 대기');return r};
    if(saveAccount()===false)throw Error('기기 저장 실패');
    diagnostic.phase=diagnostic.ui==='fallback'?'ready-fallback':'ready';gate.hidden=true;document.body.classList.remove('lastwall-cloud-locked');status.hidden=false;label('구글 계정 연결 완료');
+   // Optional production render bridge: no authentication or persistence changes.
+   void import('./production-render-09926.mjs?v=09926').then(m=>{m.installProductionRender();diagnostic.productionRender='0.99.26'}).catch(e=>{diagnostic.productionRender='fallback';console.warn('Lastwall production renderer not installed',e)});
    setInterval(()=>{void sync()},8000);document.addEventListener('visibilitychange',()=>{if(document.hidden)void sync()});void sync();
  }
  a.onAuthStateChanged(auth,user=>{
