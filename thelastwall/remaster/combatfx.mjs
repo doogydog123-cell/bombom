@@ -5,6 +5,8 @@ export const FX_PROFILES={
  Axe:{arc:.24,shake:.075,color:0xcbd9dd},Knife:{arc:.12,shake:.025,color:0xe7f1fa},Spear:{arc:.19,shake:.045,color:0xc9e6ff},Guitar:{arc:.26,shake:.07,color:0xffd99d},WoodenBat_Barbed:{arc:.23,shake:.055,color:0xe8d2a8},WoodenBat_Saw:{arc:.17,shake:.06,color:0xe7b69c},Tower:{flash:.28,recoil:0,shake:0,cases:0,color:0xffcb83}
 };
 const cap=(n,a,b)=>Math.max(a,Math.min(b,n));
+// Damage is applied immediately by the simulation. Presentation follows the same attack event.
+export const HIT_PHASE={Axe:.43,Knife:.36,Spear:.42,Guitar:.46,WoodenBat_Barbed:.43,WoodenBat_Saw:.38};
 export class CombatFX{
  constructor(scene){
   this.scene=scene;this.root=new THREE.Group();this.root.name='combat-fx';scene.add(this.root);
@@ -14,12 +16,24 @@ export class CombatFX{
   for(let i=0;i<8;i++){const mesh=new THREE.Mesh(fg,fm.clone());mesh.visible=false;this.root.add(mesh);this.flashPool.push({mesh,t:0,max:.085})}
   const ig=new THREE.RingGeometry(.6,1,20);for(let i=0;i<20;i++){const mesh=new THREE.Mesh(ig,new THREE.MeshBasicMaterial({transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));mesh.rotation.x=-Math.PI/2;mesh.visible=false;this.root.add(mesh);this.impactPool.push({mesh,t:0,max:.25,size:1})}
   this.caseMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(.038,.038,.105),new THREE.MeshStandardMaterial({color:0xc6a15c,roughness:.55,metalness:.35}),48);this.caseMesh.count=0;this.caseMesh.frustumCulled=false;this.root.add(this.caseMesh);
+  this.dustMesh=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshBasicMaterial({color:0xbba78b,transparent:true,opacity:.38,depthWrite:false}),96);this.dustMesh.count=0;this.dustMesh.frustumCulled=false;this.root.add(this.dustMesh);
+  this.dust=Array.from({length:96},()=>({t:0,max:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,size:0}));this.dustCursor=0;
+  this.pending=[];this.attackEvent=null;this.released=0;
   this.casePool=Array.from({length:48},()=>({t:0,x:0,y:0,z:0,vx:0,vy:0,vz:0,r:0}));this.dummy=new THREE.Object3D();
   const geo=new THREE.BufferGeometry();this.trailPositions=new THREE.Float32BufferAttribute(new Float32Array(20*18),3);this.trailPositions.setUsage(THREE.DynamicDrawUsage);geo.setAttribute('position',this.trailPositions);geo.setDrawRange(0,0);this.trail=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xcce2ec,transparent:true,opacity:.45,side:THREE.DoubleSide,depthWrite:false}));this.trail.frustumCulled=false;this.root.add(this.trail);
   this.box=new THREE.Box3();this.center=new THREE.Vector3();this.tip=new THREE.Vector3();this.base=new THREE.Vector3();this.axis=new THREE.Vector3();this.world=new THREE.Vector3();this.localBox=new THREE.Box3();this.inverse=new THREE.Matrix4();this.bounds=new WeakMap();this.caseCursor=0;this.flashCursor=0;this.impactCursor=0;
  }
- clear(){for(const p of [...this.flashPool,...this.impactPool]){p.t=0;p.mesh.visible=false}for(const p of this.casePool)p.t=0;this.caseMesh.count=0;this.trails.length=0;this.trail.geometry.setDrawRange(0,0);this.lastWeapon=null;this.trailTime=0}
- impact(e){const p=this.impactPool[this.impactCursor++%this.impactPool.length];p.max=e.source==='boss'?.58:e.killed?.32:.19;p.t=p.max;p.size=e.source==='boss'?3.3:e.killed?.65:.32;p.mesh.position.set(e.tx??e.x,.08,e.tz??e.z);p.mesh.material.color.setHex(e.source==='boss'?0xe8a36d:e.killed?0xffd89d:0xd7a16f);p.mesh.visible=true}
+ clear(){for(const p of [...this.flashPool,...this.impactPool]){p.t=0;p.mesh.visible=false}for(const p of this.casePool)p.t=0;this.caseMesh.count=0;this.trails.length=0;this.trail.geometry.setDrawRange(0,0);this.lastWeapon=null;this.trailTime=0;this.pending.length=0;this.attackEvent=null;for(const p of this.dust)p.t=0;this.dustMesh.count=0}
+ burst(e){
+  const boss=e.source==='boss',death=e.killed,count=boss?32:death?12:5;
+  const dx=e.tx-e.x,dz=e.tz-e.z,dir=Math.atan2(dx,dz);
+  for(let i=0;i<count;i++){
+   const p=this.dust[this.dustCursor++%96],a=boss?i*Math.PI*2/count:dir+((i%7)-3)*.23;
+   const speed=boss?3.6:death?1.8:2.4;p.t=p.max=boss?.65:death?.48:.22;p.x=(e.tx??e.x)+Math.sin(a)*(boss?.55:0);p.y=boss?.09:.65;p.z=(e.tz??e.z)+Math.cos(a)*(boss?.55:0);
+   p.vx=Math.sin(a)*speed;p.vz=Math.cos(a)*speed;p.vy=boss?.8:death?1.7:.7;p.size=boss?.17:death?.10:.045;
+  }
+ }
+ impact(e){this.burst(e);const p=this.impactPool[this.impactCursor++%this.impactPool.length];p.max=e.source==='boss'?.58:e.killed?.32:.19;p.t=p.max;p.size=e.source==='boss'?3.3:e.killed?.65:.32;p.mesh.position.set(e.tx??e.x,.08,e.tz??e.z);p.mesh.material.color.setHex(e.source==='boss'?0xe8a36d:e.killed?0xffd89d:0xd7a16f);p.mesh.visible=true}
  fire(e,muzzle){const p=FX_PROFILES[e.weapon]||FX_PROFILES.Rifle,f=this.flashPool[this.flashCursor++%this.flashPool.length];f.t=f.max;f.mesh.position.copy(muzzle);f.mesh.scale.setScalar(p.flash);f.mesh.material.color.setHex(p.color);f.mesh.visible=true;
   if(p.cases){const c=this.casePool[this.caseCursor++%48],a=Math.atan2(e.tx-e.x,e.tz-e.z);c.t=.8;c.x=muzzle.x-Math.sin(a)*.22;c.y=muzzle.y;c.z=muzzle.z-Math.cos(a)*.22;c.vx=Math.cos(a)*2.1;c.vz=-Math.sin(a)*2.1;c.vy=2.2;c.r=a}
  }
@@ -27,7 +41,7 @@ export class CombatFX{
   const name=item?.weapon,obj=item?.objects.get(name),p=FX_PROFILES[name];
   if(!obj||!p?.arc||!obj.visible){this.trails.length=0;this.lastWeapon=null;this.trail.geometry.setDrawRange(0,0);return}
   if(this.lastWeapon!==obj){this.trails.length=0;this.lastWeapon=obj;this.trailTime=0}
-  if(events.some(e=>!e.gun&&e.primary!==false&&e.source!=='boss'))this.trailTime=p.arc;
+  if(events.some(e=>!e.gun&&e.primary!==false&&e.source!=='boss'))this.trailTime=Math.max(p.arc,(item.action?.getClip().duration||.5)*.55);
   this.trailTime=Math.max(0,(this.trailTime||0)-dt);
   if(dt>0&&this.trailTime>0){
    obj.updateWorldMatrix(true,true);
@@ -46,12 +60,26 @@ export class CombatFX{
   this.trailPositions.needsUpdate=true;this.trail.geometry.setDrawRange(0,n);this.trail.material.color.setHex(p.color);this.trail.material.opacity=cap((this.trailTime||0)*2.5,.05,.48);
  }
  update(events,dt,item,muzzle,enabled){
-  if(!enabled){this.clear();this.root.visible=false;return}this.root.visible=true;
-  for(const e of events.slice(-48)){this.impact(e);if(e.gun&&e.primary!==false)this.fire(e,muzzle(e))}
+  if(!enabled){this.clear();this.root.visible=false;return events}this.root.visible=true;
+  const ready=[];
+  for(const e of events.slice(-48)){
+   if(e.gun||e.source==='boss'||!HIT_PHASE[e.weapon]){ready.push(e);continue}
+   const action=item?.action,clip=action?.getClip(),phase=HIT_PHASE[e.weapon];
+   const duration=clip?.duration||.5,time=action?.time||0,rate=Math.max(.01,Math.abs(action?.getEffectiveTimeScale()||1));
+   this.pending.push({e,action,serial:item?.event,remaining:Math.min(.16,Math.max(0,(duration*phase-time)/rate))});
+  }
+  if(this.pending.length>96)ready.push(...this.pending.splice(0,this.pending.length-96).map(p=>p.e));
+  this.pending=this.pending.filter(p=>{
+   p.remaining-=dt;
+   if(p.remaining<=0||item?.action!==p.action||item?.event!==p.serial){ready.push(p.e);return false}return true;
+  });
+  for(const e of ready){this.impact(e);this.released++;if(e.gun&&e.primary!==false)this.fire(e,muzzle(e))}
+  let dn=0;for(const p of this.dust){if(p.t<=0)continue;p.t=Math.max(0,p.t-dt);if(!p.t)continue;p.x+=p.vx*dt;p.z+=p.vz*dt;p.y=Math.max(.05,p.y+p.vy*dt);p.vy-=3*dt;this.dummy.position.set(p.x,p.y,p.z);this.dummy.rotation.set(0,0,0);this.dummy.scale.setScalar(p.size*(1+.8*(1-p.t/p.max))*Math.sqrt(p.t/p.max));this.dummy.updateMatrix();this.dustMesh.setMatrixAt(dn++,this.dummy.matrix)}
+  this.dustMesh.count=dn;this.dustMesh.instanceMatrix.needsUpdate=true;this.dummy.scale.setScalar(1);
   for(const f of this.flashPool){f.t=Math.max(0,f.t-dt);f.mesh.visible=f.t>0;f.mesh.material.opacity=.8*f.t/f.max}
   for(const p of this.impactPool){p.t=Math.max(0,p.t-dt);p.mesh.visible=p.t>0;p.mesh.material.opacity=.55*p.t/p.max;p.mesh.scale.setScalar(p.size*(.3+.7*(1-p.t/p.max)))}
   let n=0;for(const c of this.casePool){if(c.t<=0)continue;c.t=Math.max(0,c.t-dt);if(c.t<=0)continue;c.x+=c.vx*dt;c.z+=c.vz*dt;c.y+=c.vy*dt;c.vy-=8*dt;if(c.y<.06){c.y=.06;c.vy=Math.max(0,-c.vy*.25);c.vx*=.6;c.vz*=.6}this.dummy.position.set(c.x,c.y,c.z);this.dummy.rotation.set(c.t*9,c.r,c.t*5);this.dummy.updateMatrix();this.caseMesh.setMatrixAt(n++,this.dummy.matrix)}this.caseMesh.count=n;this.caseMesh.instanceMatrix.needsUpdate=true;
-  this.sampleWeapon(item,dt,events);
+  this.sampleWeapon(item,dt,events);return ready;
  }
- report(){return {flashes:this.flashPool.filter(p=>p.t>0).length,impacts:this.impactPool.filter(p=>p.t>0).length,cases:this.caseMesh.count,trailVertices:this.trail.geometry.drawRange.count,capacity:{flashes:8,impacts:20,cases:48,trailSamples:20}}}
+ report(){return {flashes:this.flashPool.filter(p=>p.t>0).length,impacts:this.impactPool.filter(p=>p.t>0).length,cases:this.caseMesh.count,trailVertices:this.trail.geometry.drawRange.count,dust:this.dustMesh.count,pending:this.pending.length,released:this.released,capacity:{flashes:8,impacts:20,cases:48,trailSamples:20,dust:96,pending:96}}}
 }
