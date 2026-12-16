@@ -34,7 +34,7 @@ export class CombatFX{
    p.vx=Math.sin(a)*speed;p.vz=Math.cos(a)*speed;p.vy=boss?.8:death?1.7:.7;p.size=boss?.17:death?.10:.045;
   }
  }
- impact(e){this.burst(e);const p=this.impactPool[this.impactCursor++%this.impactPool.length];p.max=e.source==='boss'?.58:e.killed?.32:.19;p.t=p.max;p.size=e.source==='boss'?3.3:e.killed?.65:.32;p.mesh.position.set(e.tx??e.x,.08,e.tz??e.z);p.mesh.material.color.setHex(e.source==='boss'?0xe8a36d:e.killed?0xffd89d:0xd7a16f);p.mesh.visible=true}
+ impact(e){this.burst(e);const p=this.impactPool[this.impactCursor++%this.impactPool.length],style=impactStyle(e);p.max=style.duration;p.t=p.max;p.size=style.size;p.mesh.position.set(e.tx??e.x,.08,e.tz??e.z);p.mesh.material.color.setHex(style.color);p.mesh.visible=true}
  fire(e,muzzle){const p=FX_PROFILES[e.weapon]||FX_PROFILES.Rifle,f=this.flashPool[this.flashCursor++%this.flashPool.length];f.t=f.max;f.mesh.position.copy(muzzle);f.mesh.scale.setScalar(p.flash);f.mesh.material.color.setHex(p.color);f.mesh.visible=true;
   if(p.cases){const c=this.casePool[this.caseCursor++%48],a=Math.atan2(e.tx-e.x,e.tz-e.z);c.t=.8;c.x=muzzle.x-Math.sin(a)*.22;c.y=muzzle.y;c.z=muzzle.z-Math.cos(a)*.22;c.vx=Math.cos(a)*2.1;c.vz=-Math.sin(a)*2.1;c.vy=2.2;c.r=a}
  }
@@ -82,4 +82,12 @@ export class CombatFX{
   this.sampleWeapon(item,dt,events);return ready;
  }
  report(){return {flashes:this.flashPool.filter(p=>p.t>0).length,impacts:this.impactPool.filter(p=>p.t>0).length,cases:this.caseMesh.count,trailVertices:this.trail.geometry.drawRange.count,dust:this.dustMesh.count,pending:this.pending.length,released:this.released,capacity:{flashes:8,impacts:20,cases:48,trailSamples:20,dust:96,pending:96}}}
+}
+
+// Presentation only: effect radius follows the actual combat event, not damage math.
+export function impactStyle(e){
+ if(e.source==='boss')return {duration:.58,size:e.radius||3.3,color:0xe8a36d};
+ if(e.source==='tower'&&e.towerKind===3&&e.primary!==false)return {duration:.44,size:e.blastRadius||3,color:0xffb36b};
+ if(e.source==='tower'&&e.towerKind===4)return {duration:.34,size:e.killed?.65:.48,color:0x81dfff};
+ return {duration:e.killed?.32:.19,size:e.killed?.65:.32,color:e.killed?0xffd89d:0xd7a16f};
 }
