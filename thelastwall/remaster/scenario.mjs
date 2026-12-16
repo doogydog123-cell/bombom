@@ -17,7 +17,7 @@ export const WEAPONS={
 export class Scenario {
  constructor(count=30){this.count=clamp(Math.floor(Number(count)||30),1,LIMIT);this.reset()}
  reset(){
-  this.mode=this.mode||'mixed';this.time=0;this.shot=0;this.attackHold=0;this.serial=0;this.events=[];this.kills=0;this.wave=1;this.result='playing';this.intermission=0;this.hitCooldown=0;this.upgradePending=false;this.towerLevel=0;this.towerKills=0;this.towerShots=0;this.towerTimers=[0,0];this.map=this.map||'outpost';this.bonuses={damage:1,rate:1,speed:1};
+  this.mode=this.mode||'mixed';this.time=0;this.shot=0;this.attackHold=0;this.serial=0;this.events=[];this.kills=0;this.wave=1;this.result='playing';this.intermission=0;this.hitCooldown=0;this.heroHit=0;this.upgradePending=false;this.towerLevel=0;this.towerKills=0;this.towerShots=0;this.towerTimers=[0,0];this.map=this.map||'outpost';this.bonuses={damage:1,rate:1,speed:1};
   this.hero={id:'hero',model:'survivor',x:0,z:2,yaw:0,state:'idle',weapon:'Rifle',life:1,event:0,moving:false,hp:100,maxHP:100};
   this.beginWave();
  }
@@ -33,30 +33,38 @@ export class Scenario {
  resize(n){this.count=clamp(Math.floor(Number(n)||1),1,LIMIT);this.reset()}
  step(dt,input={}){
   dt=clamp(Number(dt)||0,0,.05);if(!dt||this.result!=='playing'||this.upgradePending)return;
-  this.time+=dt;this.shot-=dt;this.attackHold=Math.max(0,this.attackHold-dt);this.hitCooldown=Math.max(0,this.hitCooldown-dt);
+  this.time+=dt;this.shot-=dt;this.attackHold=Math.max(0,this.attackHold-dt);this.hitCooldown=Math.max(0,this.hitCooldown-dt);this.heroHit=Math.max(0,this.heroHit-dt);
   const h=this.hero,w=WEAPONS[h.weapon]||WEAPONS.Rifle,dx=Number(input.x)||0,dz=Number(input.z)||0,len=Math.hypot(dx,dz),speed=(h.model==='hero-lis'?4.6:h.model==='hero-warden'?3.7:4)*(h.armor==='heavy'?.86:1)*this.bonuses.speed;
   if(len){h.x=clamp(h.x+dx/len*speed*dt,-11,11);h.z=clamp(h.z+dz/len*speed*dt,-11,11);h.moveYaw=Math.atan2(dx,dz);h.yaw=h.moveYaw}
-  h.moving=!!len;h.state=this.attackHold>0?'attack':len?'run':'idle';
+  h.moving=!!len;h.state=this.heroHit>0?'hit':this.attackHold>0?'attack':len?'run':'idle';
   if(this.intermission>0){this.intermission=Math.max(0,this.intermission-dt);if(this.intermission===0){this.wave++;this.beginWave()}return}
   let closest=null,dist=Infinity,alive=0;this.separate(dt);
   for(let i=0;i<this.enemies.length;i++){
    const e=this.enemies[i];if(e.hp<=0){e.state='death';e.wait-=dt;if(!this.challenge&&e.wait<=0)this.enemies[i]=this.spawn(i,e.life+1);continue}
    alive++;let x=h.x-e.x,z=h.z-e.z,d=Math.hypot(x,z);e.yaw=Math.atan2(x,z);e.attackTimer=Math.max(0,e.attackTimer-dt);
    if(e.variant==='boss'&&e.attackHold>0){e.attackHold=Math.max(0,e.attackHold-dt);e.state='attack';if(d<dist){dist=d;closest=e}continue}
-   if(e.variant==='boss'&&e.telegraph>0){e.telegraph=Math.max(0,e.telegraph-dt);e.state='idle';if(e.telegraph===0){e.state='attack';e.event=++this.serial;e.attackTimer=3;e.attackHold=.9;this.events.push({source:'boss',weapon:'Shockwave',x:e.x,z:e.z,tx:e.x,tz:e.z,gun:false,primary:true});if(this.challenge&&Math.hypot(h.x-e.x,h.z-e.z)<=3.3)this.hurt(22);if(this.result==='defeat')return}if(d<dist){dist=d;closest=e}continue}
+   if(e.variant==='boss'&&e.telegraph>0){e.telegraph=Math.max(0,e.telegraph-dt);e.state='idle';if(e.telegraph===0){e.state='attack';e.event=++this.serial;e.attackTimer=3;e.attackHold=1.05;this.events.push({source:'boss',weapon:'Shockwave',x:e.x,z:e.z,tx:e.x,tz:e.z,gun:false,primary:true});if(this.challenge&&Math.hypot(h.x-e.x,h.z-e.z)<=3.3)this.hurt(22);if(this.result==='defeat')return}if(d<dist){dist=d;closest=e}continue}
    if(e.variant==='boss'&&d<3.3&&e.attackTimer<=0){e.telegraph=.9;e.state='idle';if(d<dist){dist=d;closest=e}continue}
    if(e.wait>0){e.wait-=dt;e.state='hit'}
    else if(d>1.15){const v=e.variant==='boss'?.75:e.variant==='runner'?2.8:e.variant==='tank'?.85:e.model==='brute'?1: e.model==='crawler'?1.1:1.65;const travel=Math.min(d-1.15,v*dt);e.x+=x/d*travel;e.z+=z/d*travel;e.state='run'}
-   else {e.state='attack';if(this.challenge&&e.variant!=='boss'&&e.attackTimer<=0){e.attackTimer=e.variant==='boss'?1.5:1;if(this.hitCooldown<=0){const damage=e.variant==='boss'?16:e.variant==='tank'?8:4;h.hp=Math.max(0,h.hp-damage*(h.armor==='heavy'?.65:h.armor==='light'?.85:1));this.hitCooldown=.5;h.event=++this.serial;if(h.hp<=0){h.state='death';this.result='defeat';return}}}}
+   else if(e.variant!=='boss'){
+    if(e.attackTimer<=0){e.attackTimer=1;e.event=++this.serial;if(this.challenge)this.hurt(e.variant==='tank'?8:4);if(this.result==='defeat')return}
+    e.state=e.attackTimer>.35?'attack':'idle';
+   }else e.state='idle';
    d=Math.hypot(h.x-e.x,h.z-e.z);if(d<dist){dist=d;closest=e}
   }
   if(this.challenge&&this.towerLevel){this.fireTowers(dt);alive=this.enemies.filter(e=>e.hp>0).length;if(closest?.hp<=0){closest=null;dist=Infinity;for(const e of this.enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-h.x,e.z-h.z);if(d<dist){dist=d;closest=e}}}}
   if(this.challenge&&!alive){if(this.enemies.some(e=>e.wait>0))return;if(this.wave===5){this.result='victory';h.state='idle';return}this.intermission=2;this.upgradePending=true;h.hp=Math.min(h.maxHP,h.hp+15);h.targetId=null;return}
   if(w.gun&&closest){h.yaw=Math.atan2(closest.x-h.x,closest.z-h.z);h.targetId=closest.id}else h.targetId=null;
-  if(!closest||dist>w.range||this.shot>0)return;
+  if(!closest||dist>w.range||this.shot>0||this.heroHit>0)return;
   this.shot=w.interval/this.bonuses.rate;this.attackHold=w.gun?.18:Math.min(.6,w.interval);h.yaw=Math.atan2(closest.x-h.x,closest.z-h.z);h.state='attack';h.event=++this.serial;
   const targets=[closest];if(w.targets>1){for(const e of this.enemies){if(e===closest||e.hp<=0)continue;const d=Math.hypot(e.x-h.x,e.z-h.z),a=Math.atan2(e.x-h.x,e.z-h.z)-h.yaw;if(d<=w.range&&Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<.9)targets.push(e);if(targets.length>=w.targets)break}}
-  for(const e of targets){e.hp=Math.max(0,e.hp-w.damage*this.bonuses.damage);e.event=this.serial;e.wait=e.hp>0?.12:1.8;e.state=e.hp<=0?'death':'hit';if(e.hp<=0)this.kills++;this.events.push({x:h.x,z:h.z,tx:e.x,tz:e.z,weapon:h.weapon,range:w.range,yaw:h.yaw,gun:!!w.gun,killed:e.hp<=0,boss:e.variant==='boss',primary:e===closest});}
+  for(const e of targets){this.hitEnemy(e,w.damage*this.bonuses.damage);this.events.push({x:h.x,z:h.z,tx:e.x,tz:e.z,weapon:h.weapon,range:w.range,yaw:h.yaw,gun:!!w.gun,killed:e.hp<=0,boss:e.variant==='boss',primary:e===closest});}
+ }
+ hitEnemy(e,damage){
+  e.hp=Math.max(0,e.hp-damage);
+  if(e.variant==='boss'&&e.hp>0&&(e.telegraph>0||e.attackHold>0))return;
+  e.event=++this.serial;e.wait=e.hp>0?.12:1.8;e.state=e.hp<=0?'death':'hit';if(e.hp<=0)this.kills++;
  }
  chooseUpgrade(id){
   if(!this.upgradePending||this.result!=='playing')return false;
@@ -76,12 +84,12 @@ export class Scenario {
    for(const e of this.enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-t.x,e.z-t.z);if(d<dist){dist=d;target=e}}
    if(!target)continue;
    this.towerTimers[t.id]=Math.max(.4,1.35-.15*this.towerLevel);
-   target.hp=Math.max(0,target.hp-(2+this.towerLevel));target.event=++this.serial;target.wait=target.hp>0?.12:1.8;target.state=target.hp<=0?'death':'hit';
-   this.towerShots++;if(target.hp<=0){this.towerKills++;this.kills++}
+   this.hitEnemy(target,2+this.towerLevel);
+   this.towerShots++;if(target.hp<=0)this.towerKills++;
    this.events.push({x:t.x,y:3.7,z:t.z,tx:target.x,tz:target.z,weapon:'Tower',gun:true,killed:target.hp<=0,boss:target.variant==='boss',primary:true,source:'tower'});
   }
  }
- hurt(damage){const h=this.hero;if(this.hitCooldown>0)return;h.hp=Math.max(0,h.hp-damage*(h.armor==='heavy'?.65:h.armor==='light'?.85:1));this.hitCooldown=.5;h.event=++this.serial;if(h.hp<=0){h.state='death';this.result='defeat'}}
+ hurt(damage){const h=this.hero;if(this.hitCooldown>0)return;h.hp=Math.max(0,h.hp-damage*(h.armor==='heavy'?.65:h.armor==='light'?.85:1));this.hitCooldown=.5;h.event=++this.serial;h.state=h.hp>0?'hit':'death';this.heroHit=.18;if(h.hp<=0)this.result='defeat'}
  separate(dt){
   const cells=new Map(),size=1.2;
   for(const e of this.enemies){if(e.hp<=0)continue;const x=Math.floor(e.x/size),z=Math.floor(e.z/size),key=x+','+z;let bucket=cells.get(key);if(!bucket)cells.set(key,bucket=[]);bucket.push(e)}
