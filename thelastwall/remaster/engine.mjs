@@ -354,7 +354,7 @@ export class BattleRenderer {
  }
  // Adapter boundary: positions and presentation states are inputs; no damage, RNG or save calls.
  sync(snapshot,dt){
-  this.tick++;const wanted=new Set(),h=snapshot.find(s=>s.id==='hero')||{x:0,z:0};this.heroPosition=h;const warning=snapshot.find(s=>s.variant==='boss'&&s.hp>0&&s.telegraph>0);this.warningRing.visible=!!warning;if(warning)this.warningRing.position.set(warning.x,.12,warning.z);
+  this.tick++;const wanted=new Set(),h=snapshot.find(s=>s.id==='hero')||{x:0,z:0};this.heroPosition=h;const warning=snapshot.find(s=>s.variant==='boss'&&s.hp>0&&s.telegraph>0);this.warningRing.visible=!!warning;if(warning){this.warningRing.position.set(warning.x,.12,warning.z);this.warningRing.scale.setScalar((warning.warningRadius||3.3)/3.3)}
   for(const s of snapshot){wanted.add(s.id);let item=this.live.get(s.id);if(item&&item.kind!==s.model){this.release(s.id,item);item=null}if(!item)item=this.acquire(s);
    const variant=s.variant||'normal';const scale=s.model==='boss-new'?1.85:s.model==='tank-new'?1.15:s.model==='runner-new'?.95:variant==='boss'?1.75:variant==='tank'?1.18:variant==='runner'?.88:1;item.root.scale.setScalar(scale);if(!NEW_MODELS.includes(s.model)&&item.armorModules.length===0&&(variant==='boss'||variant==='tank'))item.armorModules=buildArmor(item.model,this.armorCache,this.armorFits.get(s.model));item.root.position.set(s.x,0,s.z);item.root.rotation.y=s.yaw||0;this.setMotion(item,s);
    item.kick=Math.max(0,item.kick-dt);item.model.position.z=-({Pistol:.045,Rifle:.075,Shotgun:.15,SMG:.035}[item.weapon]||0)*(item.kick/.11);item.acc+=dt;const d=Math.hypot(s.x-h.x,s.z-h.z),rate=s.id==='hero'||s.state==='death'||s.state==='hit'||d<5?1:d<9?2:4;
@@ -378,13 +378,13 @@ export class BattleRenderer {
  updateSkillFX(events,dt){
   if(!this.fxEnabled){this.slashTime=this.blastTime=0;this.slash.visible=this.blast.visible=this.sparks.visible=false;for(const p of this.particles)p.t=0;return}
   for(const e of events.slice(-32)){
-   if(e.source==='boss'){this.blastTime=.55;this.blast.position.set(e.x,.14,e.z);continue}
+   if(e.source==='boss'){this.blastTime=.55;this.blastRadius=e.radius||3.3;this.blast.position.set(e.x,.14,e.z);continue}
    // The animated weapon trail provides the melee arc.
    if(!e.gun)continue;
    for(let i=0;i<(e.killed?8:4);i++){const p=this.particles[this.particleCursor++%96],a=i*2.399963+this.tick*.13;p.x=e.tx;p.y=.7;p.z=e.tz;p.vx=Math.cos(a)*1.8;p.vz=Math.sin(a)*1.8;p.vy=1.2+(i%3)*.5;p.t=.26}
   }
   this.slashTime=Math.max(0,this.slashTime-dt);this.slash.visible=this.slashTime>0;this.slash.material.opacity=.13*this.slashTime/.25;
-  this.blastTime=Math.max(0,this.blastTime-dt);this.blast.visible=this.blastTime>0;this.blast.scale.setScalar(.3+3*(1-this.blastTime/.55));this.blast.material.opacity=.55*this.blastTime/.55;
+  this.blastTime=Math.max(0,this.blastTime-dt);this.blast.visible=this.blastTime>0;this.blast.scale.setScalar((.3+3*(1-this.blastTime/.55))*(this.blastRadius||3.3)/3.3);this.blast.material.opacity=.55*this.blastTime/.55;
   let count=0;for(const p of this.particles){if(p.t<=0)continue;p.t=Math.max(0,p.t-dt);if(!p.t)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=6*dt;this.particlePositions.setXYZ(count++,p.x,p.y,p.z)}
   this.particlePositions.needsUpdate=true;this.sparks.geometry.setDrawRange(0,count);this.sparks.visible=count>0;
  }
