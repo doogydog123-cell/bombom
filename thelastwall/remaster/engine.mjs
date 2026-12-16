@@ -32,8 +32,15 @@ function armorTemplate(style,slot,cache){
   if(heavy){for(const x of [-.14,.14])plate(.045,.055,.07,0,x,.015,0);plate(.16,.025,.025,2,0,.045,.16)}
  }else if(slot==='vest'){
   const w=heavy?.39:.35;
-  for(const z of [-.19,.19]){plate(w*.90,.22,.035,0,0,.015,z);for(const x of [-.10,0,.10])plate(.075,.062,.03,heavy?2:0,x,-.056,z+Math.sign(z)*.029)}
-  for(const x of [-.13,.13])add(new THREE.BoxGeometry(.035,.20,.37),1,x,0,0);
+  for(const side of [-1,1]){
+   const panel=new THREE.Group();panel.name=side===1?'vestFront':'vestBack';panel.position.z=side*.19;group.add(panel);
+   panel.add(plate(w*.90,heavy?.21:.17,.035,0,0,.015,0));
+   for(const x of [-.10,0,.10])panel.add(plate(.075,.062,.03,heavy?2:0,x,-.048,side*.029));
+  }
+  for(const x of [-.13,.13]){
+   const strap=add(new THREE.BoxGeometry(.035,.15,1),1,x,0,0);
+   strap.name='vestStrap';strap.scale.z=.38;
+  }
  }else if(slot==='shoulder'){
   const shell=add(new THREE.SphereGeometry(heavy?.112:.092,8,5,0,Math.PI*2,0,Math.PI*.72),0,0,.02,0);shell.scale.set(1,.78,1);
   add(new THREE.BoxGeometry(.17,.045,.14),1,0,-.035,0);
@@ -56,8 +63,10 @@ function measureArmorFit(model){
   const wanted=new Map();
   for(let i=0;i<o.skeleton.bones.length;i++){
    const bone=o.skeleton.bones[i],name=bone.name.replace(/[^a-z0-9]/gi,'');
-   if(!armorSlots.some(a=>a[0]===name))continue;
-   wanted.set(i,{name,matrix:new THREE.Matrix4().copy(bone.matrixWorld).invert().multiply(o.matrixWorld)});
+   // The chest and upper abdomen share the surface under the vest.
+   const torso=name==='Abdomen'?o.skeleton.bones.find(b=>b.name==='Torso'):null;
+   if(!torso&&!armorSlots.some(a=>a[0]===name))continue;
+   wanted.set(i,{name:torso?'Torso':name,matrix:new THREE.Matrix4().copy((torso||bone).matrixWorld).invert().multiply(o.matrixWorld)});
   }
   for(let i=0;i<p.count;i++){
    let k=0;for(let n=1;n<4;n++)if(w.getComponent(i,n)>w.getComponent(i,k))k=n;
@@ -65,6 +74,7 @@ function measureArmorFit(model){
    // getVertexPosition applies the current skeletal pose before conversion to local space.
    o.getVertexPosition(i,v);v.applyMatrix4(entry.matrix);
    if(![v.x,v.y,v.z].every(Number.isFinite))continue;
+   if(entry.name==='Torso'&&(Math.abs(v.x)>.23||v.y<-.07||v.y>.20))continue;
    let a=samples.get(entry.name);if(!a)samples.set(entry.name,a=[]);a.push([v.x,v.y,v.z]);
   }
  });
@@ -96,7 +106,15 @@ function buildArmor(model,cache,fits=measureArmorFit(model)){
     // Keep the designed attachment point; adjust only a small lateral offset.
     mesh.position.x+=Math.max(-maxShift,Math.min(maxShift,fit.center[0]));
     mesh.position.z+=Math.max(-maxShift,Math.min(maxShift,fit.center[2]));
-    if(slot==='vest'){mesh.position.z=fit.center[2];mesh.scale.z=Math.max(.9,Math.min(2.0,(fit.size[2]+.09)/.38));mesh.scale.x=Math.max(.95,mesh.scale.x);}
+    if(slot==='vest'){
+     const front=Math.max(.18,fit.hi[2]+.055),back=Math.min(-.18,fit.lo[2]-.04);
+     mesh.scale.z=1;mesh.position.z=0;mesh.scale.x=Math.max(.95,mesh.scale.x);
+     mesh.getObjectByName('vestFront').position.z=front;
+     mesh.getObjectByName('vestBack').position.z=back;
+     for(const strap of mesh.children.filter(part=>part.name==='vestStrap')){
+      strap.position.z=(front+back)/2;strap.scale.z=front-back;
+     }
+    }
     if(slot==='helmet'){mesh.position.y=Math.max(.16,Math.min(.30,fit.hi[1]-.045));mesh.scale.y=Math.min(1,mesh.scale.y);}
    }
    mesh.visible=false;joint.add(mesh);modules.push({style,slot,bone,mesh,fit:fit||null});
