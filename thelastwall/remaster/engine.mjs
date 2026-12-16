@@ -369,7 +369,7 @@ export class BattleRenderer {
  
  setQuality(mode){this.renderer.setPixelRatio(mode==='low'?1:Math.min(devicePixelRatio||1,mode==='high'?2:1.5));this.resize()}
  setBuildFocus(slot){this.previewFocus=slot?{x:slot.x,z:slot.z}:null;if(slot){this.focus.set(slot.x,0,slot.z);this.camera.position.set(slot.x,23,19+slot.z);this.camera.quaternion.copy(this.fixedCameraRotation);this.camera.updateMatrixWorld(true);this.needsCameraSnap=false}else this.needsCameraSnap=true}
-  projectBuildSlot(slot,updateMatrix=true){if(updateMatrix)this.camera.updateMatrixWorld(true);const p=this.slotProject.set(slot.x,.4,slot.z).project(this.camera);return {x:(p.x+1)*50,y:(1-p.y)*50,visible:Math.abs(p.x)<.94&&Math.abs(p.y)<.94&&p.z>=-1&&p.z<=1}}
+  projectBuildSlot(slot,updateMatrix=true){if(updateMatrix)this.camera.updateMatrixWorld(true);const p=this.slotProject.set(slot.x,slot.y??.4,slot.z).project(this.camera);return {x:(p.x+1)*50,y:(1-p.y)*50,visible:Math.abs(p.x)<.94&&Math.abs(p.y)<.94&&p.z>=-1&&p.z<=1}}
   setZoom(v){this.zoom=Math.max(.7,Math.min(2.1,v));this.resize()}
  acquire(s){
   const source=this.library.get(s.model);if(!source)throw Error('Unknown model '+s.model);
