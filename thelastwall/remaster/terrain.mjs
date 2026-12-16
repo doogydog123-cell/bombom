@@ -9,10 +9,29 @@ for(let i=0,j=border.length-1;i<border.length;j=i++){
   let bucket=strips.get(k);if(!bucket)strips.set(k,bucket=[]);bucket.push(edge);
  }
 }
-export function chapterInside(x,z){
+function chapterInsideExact(x,z){
  let inside=false;const edges=strips.get(Math.floor(z));if(!edges)return false;
  for(const [a,b,c,d] of edges)if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)inside=!inside;
  return inside;
+}
+// Certify whole unit cells only when no polygon edge bounding box touches them.
+// Boundary cells always use the unchanged ray-crossing calculation.
+const gridMinX=Math.floor(Math.min(...border.map(p=>p[0]))),gridMinZ=Math.floor(Math.min(...border.map(p=>p[1])));
+const gridW=Math.floor(Math.max(...border.map(p=>p[0])))-gridMinX+1,gridH=Math.floor(Math.max(...border.map(p=>p[1])))-gridMinZ+1;
+const chapterGrid=new Int8Array(gridW*gridH);
+for(let i=0,j=border.length-1;i<border.length;j=i++){
+ const [a,b]=border[i],[c,d]=border[j];
+ for(let z=Math.floor(Math.min(b,d));z<=Math.floor(Math.max(b,d));z++)
+  for(let x=Math.floor(Math.min(a,c));x<=Math.floor(Math.max(a,c));x++)
+   chapterGrid[(z-gridMinZ)*gridW+x-gridMinX]=2;
+}
+for(let z=0;z<gridH;z++)for(let x=0;x<gridW;x++){
+ const k=z*gridW+x;if(chapterGrid[k]!==2)chapterGrid[k]=chapterInsideExact(gridMinX+x+.5,gridMinZ+z+.5)?1:-1;
+}
+export function chapterInside(x,z){
+ const ix=Math.floor(x)-gridMinX,iz=Math.floor(z)-gridMinZ;
+ if(ix>=0&&ix<gridW&&iz>=0&&iz<gridH){const value=chapterGrid[iz*gridW+ix];if(value!==2)return value===1;}
+ return chapterInsideExact(x,z);
 }
 function chapterClear(x,z,r=0){if(!chapterInside(x,z))return false;if(!r)return true;for(const [dx,dz] of offsets)if(!chapterInside(x+dx*r,z+dz*r))return false;return true}
 const chapterNodes=CHAPTER_ONE.nav.polys.map(p=>({x:p.reduce((s,v)=>s+v[0],0)/p.length,z:p.reduce((s,v)=>s+v[2],0)/p.length}));
