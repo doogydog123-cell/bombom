@@ -1,10 +1,10 @@
-// Insert inside match /databases/{database}/documents, not as a replacement for other rules.
+// v0.14.3: replace ONLY the two Arrow Master match blocks in your existing rules.
 match /arrowMasterRankings/{uid} {
   allow read: if request.auth != null;
   function validRank() {
     let d = request.resource.data;
     let p = get(/databases/$(database)/documents/users/$(uid)).data;
-    let s = get(/databases/$(database)/documents/users/$(uid)/saves/arrowmaster).data;
+    let s = getAfter(/databases/$(database)/documents/users/$(uid)/saves/arrowmaster).data;
     let maxLevels = [10,10,10,10,4,7,3,4,4,2,10,5,2];
     return d.keys().hasAll(['stage','level','cleared','rankKey','nickname','updatedAt'])
       && d.keys().hasOnly(['stage','level','cleared','rankKey','nickname','updatedAt'])
@@ -19,39 +19,42 @@ match /arrowMasterRankings/{uid} {
   }
   allow create: if request.auth != null && request.auth.uid == uid && validRank();
   allow update: if request.auth != null && request.auth.uid == uid && validRank()
-    && (request.resource.data.rankKey >= resource.data.rankKey || get(/databases/$(database)/documents/users/$(uid)).data.nickname == 'ChiChi')
+    && (request.resource.data.rankKey >= resource.data.rankKey
+      || (request.resource.data.rankKey == 1001
+      && getAfter(/databases/$(database)/documents/users/$(uid)/saves/arrowmaster).data.worldRankKey == 101001
+      && getAfter(/databases/$(database)/documents/users/$(uid)/saves/arrowmaster).data.updatedAt == request.time))
     && request.resource.data.nickname == resource.data.nickname;
   allow delete: if false;
 }
 
-// v0.13.0 — rank decrease allowed only for ChiChi rollback (still tied to save metric).
-// v0.12.0 — ADD or replace only this unified match block. Keep all other game rules.
-// Enables unified world ranking while preserving legacy 1-world records.
 match /arrowMasterWorldRankings/{uid} {
-  allow read: if request.auth != null;
-  function validWorldRank() {
-    let d = request.resource.data;
-    let p = get(/databases/$(database)/documents/users/$(uid)).data;
-    let s = get(/databases/$(database)/documents/users/$(uid)/saves/arrowmaster).data;
-    let maxLevels = d.world == 5 ? [5,5,5,4,4,4,4,3,3,3,3,3,3] : d.world == 4 ? [4,5,5,5,4,4,4,4,4,3,3,3,3] : d.world == 3 ? [5,6,5,5,5,4,4,4,4,4,3,3,3] : d.world == 2 ? [5,7,6,5,5,5,4,4,4,4,4,3,3] : [10,10,10,10,4,7,3,4,4,2,10,5,2];
-    return d.keys().hasAll(['world','stage','level','cleared','rankKey','nickname','updatedAt'])
-      && d.keys().hasOnly(['world','stage','level','cleared','rankKey','nickname','updatedAt'])
-      && d.world is int && d.world >= 1 && d.world <= 5
-      && d.stage is int && d.stage >= 1 && d.stage <= 13
-      && d.level is int && d.level >= 1 && d.level <= maxLevels[d.stage - 1]
-      && d.cleared is bool && (!d.cleared || d.stage == 13)
-      && d.rankKey is int && d.rankKey == d.world * 100000 + d.stage * 1000 + (d.cleared ? 100 : 0) + d.level
-      && d.nickname is string && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$')
-      && d.nickname == p.nickname
-      && d.world == s.world && d.stage == s.worldStage && d.level == s.worldLevel
-      && d.cleared == s.worldCleared && d.rankKey == s.worldRankKey
-      && s.completedWorlds is int && s.completedWorlds == d.world - 1 + (d.cleared ? 1 : 0)
-      && (d.world == 1 || (s.stage == 13 && s.cleared == true))
-      && d.updatedAt == request.time;
-  }
-  allow create: if request.auth != null && request.auth.uid == uid && validWorldRank();
-  allow update: if request.auth != null && request.auth.uid == uid && validWorldRank()
-    && (request.resource.data.rankKey >= resource.data.rankKey || get(/databases/$(database)/documents/users/$(uid)).data.nickname == 'ChiChi')
-    && request.resource.data.nickname == resource.data.nickname;
-  allow delete: if false;
-}
+      allow read: if request.auth != null;
+      function validWorldRank() {
+        let d = request.resource.data;
+        let p = get(/databases/$(database)/documents/users/$(uid)).data;
+        let s = getAfter(/databases/$(database)/documents/users/$(uid)/saves/arrowmaster).data;
+        let maxLevels = d.world == 5 ? [5,5,5,4,4,4,4,3,3,3,3,3,3] : d.world == 4 ? [4,5,5,5,4,4,4,4,4,3,3,3,3] : d.world == 3 ? [5,6,5,5,5,4,4,4,4,4,3,3,3] : d.world == 2 ? [5,7,6,5,5,5,4,4,4,4,4,3,3] : [10,10,10,10,4,7,3,4,4,2,10,5,2];
+        return d.keys().hasAll(['world','stage','level','cleared','rankKey','nickname','updatedAt'])
+          && d.keys().hasOnly(['world','stage','level','cleared','rankKey','nickname','updatedAt'])
+          && d.world is int && d.world >= 1 && d.world <= 5
+          && d.stage is int && d.stage >= 1 && d.stage <= 13
+          && d.level is int && d.level >= 1 && d.level <= maxLevels[d.stage - 1]
+          && d.cleared is bool && (!d.cleared || d.stage == 13)
+          && d.rankKey is int && d.rankKey == d.world * 100000 + d.stage * 1000 + (d.cleared ? 100 : 0) + d.level
+          && d.nickname is string && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$')
+          && d.nickname == p.nickname
+          && d.world == s.world && d.stage == s.worldStage && d.level == s.worldLevel
+          && d.cleared == s.worldCleared && d.rankKey == s.worldRankKey
+          && s.completedWorlds is int && s.completedWorlds == d.world - 1 + (d.cleared ? 1 : 0)
+          && (d.world == 1 || (s.stage == 13 && s.cleared == true))
+          && d.updatedAt == request.time;
+      }
+      allow create: if request.auth != null && request.auth.uid == uid && validWorldRank();
+      allow update: if request.auth != null && request.auth.uid == uid && validWorldRank()
+        && (request.resource.data.rankKey >= resource.data.rankKey || get(/databases/$(database)/documents/users/$(uid)).data.nickname == 'ChiChi'
+          || (request.resource.data.rankKey == 101001
+          && getAfter(/databases/$(database)/documents/users/$(uid)/saves/arrowmaster).data.worldRankKey == 101001
+          && getAfter(/databases/$(database)/documents/users/$(uid)/saves/arrowmaster).data.updatedAt == request.time))
+        && request.resource.data.nickname == resource.data.nickname;
+      allow delete: if false;
+    }

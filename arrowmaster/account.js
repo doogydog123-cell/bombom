@@ -42,25 +42,25 @@ async function resetProgress(payload){
  let committed=false;
  try{
   while(busy)await new Promise(resolve=>setTimeout(resolve,100));
-  if(blocked)throw Error('다른 기기에서 저장이 변경되었습니다. 새로고침하세요.');
+  if(blocked)throw Error('SAVE_CONFLICT');
   account();const base=revision;
   revision=await runTransaction(db,async tx=>{
    account();const old=await tx.get(saveRef());
    if((old.data()?.revision||0)!==base)throw Error('SAVE_CONFLICT');
    tx.set(saveRef(),{payload,revision:base+1,...m,...worldSaveMetric(wm),updatedAt:serverTimestamp()});
+   tx.set(rankRef(),{...m,nickname,updatedAt:serverTimestamp()});
+   tx.set(worldRankRef(),{...wm,nickname,updatedAt:serverTimestamp()});
    return base+1;
   });
   committed=true;blocked=true;queued=null;inFlight=null;lastPayload=payload;cache();
-  // Rank writes use the already-committed save, just like ordinary synchronization.
-  const results=await Promise.allSettled([syncRank(m),syncWorldRank(wm)]);
-  const pending=results.some(r=>r.status==='rejected');
-  if(pending)console.warn('초기화 후 랭킹 동기화 대기',results);
-  return {rankPending:pending};
+  return {rankPending:false};
  }catch(e){
-  if(!committed){label('⚠ 초기화 실패 · 기존 기록 유지');throw Error(e.message==='SAVE_CONFLICT'?'다른 기기에서 저장이 변경되었습니다. 새로고침하세요.':'초기화 저장 실패: '+(e.code||e.message));}
-  return {rankPending:true};
+  if(e.message==='SAVE_CONFLICT'){blocked=true;conflict=true;gate.hidden=false;document.getElementById('game').inert=true;msg.textContent='다른 기기에서 저장이 변경됐습니다. 최신 계정 기록을 불러오려면 새로고침하세요.';}
+  label('⚠ 초기화 실패 · 기존 기록 유지');
+  throw Error(e.message==='SAVE_CONFLICT'?'다른 기기에서 저장이 변경되었습니다. 새로고침하세요.':'초기화 저장 실패: '+(e.code||e.message));
  }finally{if(!committed)resetting=false;}
 }
+
 async function chooseName(){let n=await sharedName(db,uid);if(validName(n))return n;return new Promise(resolve=>{let d=document.createElement('dialog');d.className='bbDialog';d.innerHTML='<form><h2>공통 닉네임 설정</h2><p>한글·영문·숫자 1~8자. 한 번 정하면 변경할 수 없습니다.</p><input required maxlength="8" pattern="[가-힣A-Za-z0-9]{1,8}" autocomplete="off" aria-label="닉네임"><button>확정</button></form>';document.body.append(d);d.showModal();d.addEventListener('cancel',e=>e.preventDefault());d.querySelector('form').onsubmit=e=>{e.preventDefault();const v=d.querySelector('input').value.trim();if(!validName(v)||!confirm(v+' 닉네임으로 확정할까요? 변경할 수 없습니다.'))return;d.close();d.remove();resolve(v);};});}
 let rankOpen=false;
 function mergeRanks(legacy,combined){
