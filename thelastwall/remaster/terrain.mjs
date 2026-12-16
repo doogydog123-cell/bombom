@@ -1,5 +1,18 @@
 // Single source of truth for rendered structures, collision and navigation.
+import {CHAPTER_ONE} from './chapter1.mjs';
+const border=CHAPTER_ONE.nav.outline;
+export function chapterInside(x,z){
+ let inside=false;
+ for(let i=0,j=border.length-1;i<border.length;j=i++){
+  const [a,b]=border[i],[c,d]=border[j];
+  if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)inside=!inside;
+ }
+ return inside;
+}
+function chapterClear(x,z,r=0){return chapterInside(x,z)&&(!r||[0,1,2,3,4,5,6,7].every(i=>chapterInside(x+Math.cos(i*Math.PI/4)*r,z+Math.sin(i*Math.PI/4)*r)))}
+const chapterNodes=CHAPTER_ONE.nav.polys.map(p=>({x:p.reduce((s,v)=>s+v[0],0)/p.length,z:p.reduce((s,v)=>s+v[2],0)/p.length}));
 export const MAPS={
+ chapter1:{name:CHAPTER_ONE.name,ground:0x72634d,road:0x81745b,obstacles:[],chapter:CHAPTER_ONE},
  outpost:{name:'방벽 전초기지',ground:0x555950,road:0x41484a,towerZ:-2,obstacles:[
  {id:'command',x:-5.8,z:-6,w:3.2,d:2.6,h:2.0,type:'bunker'},
  {id:'supply',x:6,z:5.8,w:2.8,d:2.0,h:1.4,type:'crate'},
@@ -14,12 +27,18 @@ export const MAPS={
  {id:'east',x:6,z:2.5,w:1.2,d:3.6,h:1.2,type:'wall'}]}
 };
 export const mapData=id=>MAPS[id]||MAPS.outpost;
-export const towerPositions=id=>[-13,13].map((x,i)=>({id:i,x,z:mapData(id).towerZ}));
+export const towerPositions=id=>id==='chapter1'?CHAPTER_ONE.slots.filter(s=>s.id===531000).map((s,i)=>({id:i,x:s.x,z:s.z})): [-13,13].map((x,i)=>({id:i,x,z:mapData(id).towerZ}));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function blocked(map,x,z,r=.34){
+ if(map==='chapter1')return !chapterClear(x,z,r);
  return mapData(map).obstacles.some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r);
 }
 export function clearSegment(map,x,z,tx,tz,r=.34){
+ if(map==='chapter1'){
+  const n=Math.max(1,Math.ceil(Math.hypot(tx-x,tz-z)/.25));
+  for(let i=0;i<=n;i++)if(!chapterClear(x+(tx-x)*i/n,z+(tz-z)*i/n,r))return false;
+  return true;
+ }
  // Slab intersection against expanded axis-aligned footprints.
  const dx=tx-x,dz=tz-z;
  for(const o of mapData(map).obstacles){
@@ -34,6 +53,7 @@ export function clearSegment(map,x,z,tx,tz,r=.34){
 }
 export function relocate(map,a,r=.34){
  if(!blocked(map,a.x,a.z,r))return false;
+ if(map==='chapter1'){const candidates=chapterNodes.filter(p=>!blocked(map,p.x,p.z,r)).sort((p,q)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(q.x-a.x,q.z-a.z));if(!candidates.length)return false;Object.assign(a,candidates[0]);return true;}
  let best=null,dist=Infinity;
  for(const o of mapData(map).obstacles){
   const ex=o.w/2+r+.025,ez=o.d/2+r+.025;
@@ -46,7 +66,7 @@ export function relocate(map,a,r=.34){
  if(best){a.x=best.x;a.z=best.z;return true}return false;
 }
 export function moveActor(map,a,dx,dz,r=.34,limit=11){
- const ox=a.x,oz=a.z;let x=clamp(ox+dx,-limit,limit),z=clamp(oz+dz,-limit,limit);
+ const ox=a.x,oz=a.z;let x=map==='chapter1'?ox+dx:clamp(ox+dx,-limit,limit),z=map==='chapter1'?oz+dz:clamp(oz+dz,-limit,limit);
  if(clearSegment(map,ox,oz,x,z,r)&&!blocked(map,x,z,r)){a.x=x;a.z=z;return}
  if(clearSegment(map,ox,oz,x,oz,r)&&!blocked(map,x,oz,r))a.x=x;
  if(clearSegment(map,a.x,oz,a.x,z,r)&&!blocked(map,a.x,z,r))a.z=z;
@@ -55,6 +75,7 @@ export function routePoint(map,a,target,r=.34){
  if(clearSegment(map,a.x,a.z,target.x,target.z,r))return target;
  // Visibility graph over expanded corners; shortest route avoids multi-wall traps.
  const nodes=[{x:a.x,z:a.z},{x:target.x,z:target.z}];
+ if(map==='chapter1')nodes.push(...chapterNodes.filter(p=>!blocked(map,p.x,p.z,r)));
  for(const o of mapData(map).obstacles){
   const x=o.w/2+r+.13,z=o.d/2+r+.13;
   for(const sx of [-1,1])for(const sz of [-1,1]){
