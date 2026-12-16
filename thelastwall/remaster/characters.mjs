@@ -15,24 +15,31 @@ export function characterAsset(id){
  const shape=(joint,g,c,x,y,z,sx=1,sy=1,sz=1)=>{parts.push({joint,g,c,x,y,z,sx,sy,sz})};
  const box=(j,c,x,y,z,w,h,d)=>shape(j,new THREE.BoxGeometry(w,h,d),c,x,y,z);
  const orb=(j,c,x,y,z,r,sx=1,sy=1,sz=1)=>shape(j,new THREE.IcosahedronGeometry(r,1),c,x,y,z,sx,sy,sz);
+ const taper=(j,c,x,y,z,top,bottom,h,depth=1)=>shape(j,new THREE.CylinderGeometry(top,bottom,h,6),c,x,y,z,1,1,depth);
  const width=runner?.75:tank?1.25:boss?1.45:1;
- box(hip,3,0,0,0,.36*width,.23,.28);
- box(torso,0,0,.08,0,.46*width,.36,.30*width);
- box(torso,2,0,.12,.17*width,.32*width,.22,.075);
- orb(head,1,0,.13,0,.19,1,.96,.9);
- box(head,3,0,.14,.16,.26,.045,.06);
- if(hero){box(head,0,0,.24,0,.32,.12,.30);box(head,2,0,.20,.17,.29,.045,.10);box(torso,3,0,-.05,-.19,.30,.25,.12)}
- if(runner){orb(head,2,0,.27,-.04,.11,.65,1.6,.75);box(torso,3,0,.18,-.18,.16,.27,.10)}
- if(tank||boss){box(torso,3,0,.12,-.20,.47*width,.30,.15);for(const x of [-.22,.22])box(torso,2,x*width,.23,.12,.11,.30,.10)}
- if(boss){for(const x of [-.15,.15])shape(head,new THREE.ConeGeometry(.075,.28,5),2,x,.30,0);box(head,3,0,.05,.15,.25,.11,.10)}
+ taper(hip,3,0,0,0,.205*width,.17*width,.23,.76);
+ taper(torso,0,0,.08,0,.27*width,.19*width,.37,.70);
+ orb(torso,2,0,.115,.15*width,.16,1.11*width,.64,.29);
+ orb(head,1,0,.13,0,.20,1,.96,.90);
+ orb(head,1,0,.063,.055,.14,1.03,.64,.90);
+ orb(head,1,0,.112,.168,.044,.66,.85,.83);
+ for(const x of [-.088,.088]){
+  orb(head,1,x*2.14,.125,.005,.044,.60,1.15,.72);
+  orb(head,3,x,.147,.160,.035,1.12,.66,.44);
+  if(!hero)orb(head,2,x,.15,.172,.018,1,.62,.44);
+ }
+ if(hero){orb(head,0,0,.239,-.016,.181,1,.54,.95);box(head,2,0,.200,.158,.24,.027,.062);orb(torso,3,0,-.042,-.15,.17,1.02,.78,.46)}
+ if(runner){orb(head,2,0,.266,-.048,.106,.59,1.45,.78);orb(torso,3,0,.151,-.106,.153,.52,1.14,.54)}
+ if(tank||boss){orb(torso,3,0,.112,-.155,.245,width,.74,.42);for(const x of [-.20,.20])orb(torso,2,x*width,.168,.103,.135,.52,1.12,.52)}
+ if(boss){for(const x of [-.157,.157])shape(head,new THREE.ConeGeometry(.067,.29,5),2,x,.30,-.008);orb(head,3,0,.042,.137,.137,1.08,.49,.56);orb(torso,2,0,.133,.223,.105,1,1,.40)}
  for(let i=0;i<2;i++){
   const [arm,fore,hand]=arms[i],sign=i?1:-1;
   orb(arm,0,0,-.03,0,.14*width,1,.85,1);
-  box(arm,0,0,-.13,0,.15*width,.23,.16*width);
-  box(fore,hero?0:1,0,-.10,0,.14*width,.23,.15*width);
+  taper(arm,0,0,-.11,0,.093*width,.071*width,.25);
+  taper(fore,hero?0:1,0,-.09,0,.083*width,.065*width,.25);
   orb(hand,1,0,-.04,0,.09*width);
-  if(tank||boss){box(fore,3,0,-.10,.08,.23*width,.26,.16);box(arm,2,sign*.035,.01,.03,.22*width,.12,.22)}
-  const [thigh,shin]=legs[i];box(thigh,0,0,-.11,0,.18*width,.25,.19);box(shin,3,0,-.10,.02,.16*width,.22,.17);box(shin,3,0,-.22,.07,.19*width,.12,.30);
+  if(tank||boss){orb(fore,3,0,-.10,.059,.142,width,.97,.75);orb(arm,2,sign*.05,.018,.021,.13,width,.63,.92)}
+  const [thigh,shin]=legs[i];taper(thigh,0,0,-.11,0,.107*width,.09*width,.27);taper(shin,3,0,-.09,.015,.092*width,.073*width,.24);orb(shin,3,0,-.217,.072,.127,.79*width,.49,1.28);
  }
  // Merge all geometry into a single skinned mesh with vertex colors.
  scene.updateMatrixWorld(true);
@@ -71,23 +78,41 @@ export function characterAsset(id){
   }
  }
  // Independently authored skeletal clips. Names match the engine's animation adapter.
- const clips=[],q=new THREE.Quaternion(),euler=new THREE.Euler();
+ const clips=[],q=new THREE.Quaternion(),euler=new THREE.Euler(),groundVertex=new THREE.Vector3();
  function clip(name,duration,poses){
   const times=[0,duration*.25,duration*.5,duration*.75,duration],tracks=[];
   for(const b of bones){const values=[];for(let i=0;i<5;i++){const r=poses(b.name,i)||[0,0,0];q.setFromEuler(euler.set(...r));values.push(q.x,q.y,q.z,q.w)}tracks.push(new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,values))}
-  if(name==='Death')tracks.push(new THREE.VectorKeyframeTrack('Hips.position',times,[0,.60,0,0,.52,0,0,.36,0,0,.20,0,0,.15,0]));
-  else tracks.push(new THREE.VectorKeyframeTrack('Hips.position',times,[0,.60,0,0,.60,0,0,.60,0,0,.60,0,0,.60,0]));
+  // Sample the interpolated skin, so both planted feet and the final corpse rest on the floor.
+  const groundTimes=[],heights=[],interpolants=tracks.map(track=>track.createInterpolant());
+  for(let i=0;i<=24;i++){
+   const t=i*duration/24;hip.position.y=.60;
+   for(let j=0;j<bones.length;j++)bones[j].quaternion.fromArray(interpolants[j].evaluate(t));
+   scene.updateMatrixWorld(true);
+   let lowest=Infinity;
+   for(let j=0;j<geo.getAttribute('position').count;j++)lowest=Math.min(lowest,mesh.getVertexPosition(j,groundVertex).y);
+   groundTimes.push(t);heights.push(0,.601-lowest,0);
+  }
+  hip.position.y=.60;for(const b of bones)b.quaternion.identity();scene.updateMatrixWorld(true);
+  tracks.push(new THREE.VectorKeyframeTrack('Hips.position',groundTimes,heights));
   clips.push(new THREE.AnimationClip(name,duration,tracks));
  }
  const wave=i=>Math.sin(i*Math.PI/2),side=n=>n.endsWith('L')?1:-1;
- const walk=(n,i)=>n.startsWith('UpperLeg')?[wave(i)*side(n)*(runner?.95:.65),0,0]:n.startsWith('LowerLeg')?[Math.max(0,-wave(i)*side(n))*.65,0,0]:n.startsWith('UpperArm')?[-wave(i)*side(n)*.65,0,side(n)*.12]:n==='Torso'?[runner?.28:.10,0,wave(i)*.05]:null;
- const idle=(n,i)=>n==='Torso'?[wave(i)*.025,0,0]:n.startsWith('UpperArm')?[0,0,side(n)*.12]:null;
+ const walk=(n,i)=>n.startsWith('UpperLeg')?[wave(i)*side(n)*(runner?.95:.65),0,0]:n.startsWith('LowerLeg')?[Math.max(0,-wave(i)*side(n))*.65,0,0]:n.startsWith('UpperArm')?[-wave(i)*side(n)*.65,0,-side(n)*.14]:n==='Torso'?[runner?.28:.10,0,wave(i)*.05]:hero&&n==='HandL'?[-1.18+wave(i)*.65,0,0]:null;
+ const idle=(n,i)=>n==='Torso'?[wave(i)*.025,0,0]:n.startsWith('UpperArm')?[0,0,-side(n)*.12]:hero&&n==='HandL'?[-1.18,0,0]:null;
  const aim=(n,i)=>n==='UpperArmL'?[-1.30,0,-.10]:n==='LowerArmL'?[-.18,0,0]:n==='UpperArmR'?[-.72,0,.35]:n==='LowerArmR'?[-.65,0,0]:null;
- const strike=(n,i)=>n.startsWith('UpperArm')?[-[.2,1.8,1.4,.3,.2][i],0,side(n)*.2]:n==='Torso'?[[0,-.15,.45,.1,0][i],0,0]:null;
- clip('Idle',1.5,idle);clip('Run',runner?.48:.78,walk);clip('Run_Arms',.78,walk);
- clip('Punch',boss?1.05:.65,strike);clip('Slash',.65,strike);clip('Stab',.55,strike);
- clip('HitReact',.36,(n,i)=>n==='Torso'?[-[0,.30,.12,.04,0][i],0,0]:null);
- clip('Death',.9,(n,i)=>n==='Hips'?[-Math.PI/2*i/4,0,0]:n.startsWith('UpperArm')?[0,0,side(n)*.45]:null);
- clip('Idle_Gun',1.2,(n,i)=>aim(n,i)||idle(n,i));clip('Run_Gun',.75,(n,i)=>aim(n,i)||walk(n,i));clip('Run_Stab',.65,(n,i)=>strike(n,i)||walk(n,i));clip('Run_Slash',.65,(n,i)=>strike(n,i)||walk(n,i));
+ const punch=(n,i)=>n.startsWith('UpperArm')?[-[.25,1.85,1.42,.70,.25][i],0,-side(n)*.22]:n==='Torso'?[[0,-.17,.34,.12,0][i],0,0]:null;
+ const melee=(stab,n,i)=>{
+  if(n==='UpperArmL')return [[-.40,-.85,-1.35,-.96,-.40][i],0,stab?-.15:[-.19,-.88,.47,.23,-.19][i]];
+  if(n==='LowerArmL')return [[-.45,-.76,-.15,-.48,-.45][i],0,0];
+  if(n==='HandL')return [[-.57,-.18,-.07,-.10,-.57][i],0,0];
+  if(n==='Torso')return [[0,-.08,.10,.05,0][i],stab?0:[0,-.29,.31,.15,0][i],0];
+  return null;
+ };
+ clip('Idle',1.5,idle);clip('Run',runner?.48:.78,walk);clip('Run_Arms',runner?.48:.78,walk);
+ clip('Punch',boss?1.05:.65,punch);clip('Slash',.65,(n,i)=>melee(false,n,i));clip('Stab',.55,(n,i)=>melee(true,n,i));
+ clip('HitReact',.36,(n,i)=>n==='Torso'?[-[0,.30,.12,.04,0][i],0,0]:idle(n,i));
+ clip('Death',.9,(n,i)=>n==='Hips'?[-Math.PI/2*i/4,0,0]:n.startsWith('UpperArm')?[0,0,-side(n)*.38]:hero&&n==='HandL'?[-[1.30,.92,.48,.18,.08][i],0,0]:null);
+ clip('Idle_Gun',1.2,(n,i)=>aim(n,i)||(n==='HandL'?[0,0,0]:idle(n,i)));clip('Run_Gun',.75,(n,i)=>aim(n,i)||(n==='HandL'?[0,0,0]:walk(n,i)));
+ clip('Run_Stab',.65,(n,i)=>melee(true,n,i)||walk(n,i));clip('Run_Slash',.65,(n,i)=>melee(false,n,i)||walk(n,i));
  return {scene,animations:clips,generated:true};
 }
