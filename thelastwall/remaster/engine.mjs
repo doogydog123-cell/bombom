@@ -178,7 +178,8 @@ export class BattleRenderer {
   if(data.chapter){
    const shape=new THREE.Shape();data.chapter.nav.outline.forEach(([x,z],i)=>i?shape.lineTo(x,-z):shape.moveTo(x,-z));shape.closePath();
    const floor=new THREE.Mesh(new THREE.ShapeGeometry(shape),new THREE.MeshStandardMaterial({color:data.ground,roughness:1,side:THREE.DoubleSide}));floor.rotation.x=-Math.PI/2;group.add(floor);
-   for(const s of data.chapter.slots){box(0x8f9579,s.x,.07,s.z,2,.14,2);if(s.id!==531000)box(0x56635c,s.x,.45,s.z,1.4,.75,1.4);}
+   for(const s of data.chapter.slots)box(0x8f9579,s.x,.07,s.z,2,.14,2);
+   group.userData.facilities=new Map();
   }else{
   box(data.ground,0,-.045,0,32,.08,32);
   box(data.road,0,.002,0,5,.012,28);box(data.road,0,.009,0,28,.012,4);
@@ -218,8 +219,10 @@ export class BattleRenderer {
   }
   const turrets=[];
   for(const t of towerPositions(mode)){
-   const {x,z}=t;for(const dx of [-.65,.65])for(const dz of [-.65,.65])box(0x596260,x+dx,1.45,z+dz,.18,2.9,.18);
-   box(0x555e5b,x,2.95,z,1.85,.24,1.85);box(0x414b4b,x,3.12,z,1.45,.12,1.45);
+   const {x,z}=t;const stand=new THREE.Group();group.add(stand);
+   const support=(color,x,y,z,w,h,d)=>{if(mode!=='chapter1'){box(color,x,y,z,w,h,d);return}const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color}));m.position.set(x,y,z);stand.add(m)};
+   for(const dx of [-.65,.65])for(const dz of [-.65,.65])support(0x596260,x+dx,1.45,z+dz,.18,2.9,.18);
+   support(0x555e5b,x,2.95,z,1.85,.24,1.85);support(0x414b4b,x,3.12,z,1.45,.12,1.45);
    const pivot=new THREE.Group();pivot.position.set(x,TOWER_HEIGHT,z);group.add(pivot);
    const elevation=new THREE.Group();pivot.add(elevation);const gun=new THREE.Group();elevation.add(gun);
    const material=new THREE.MeshStandardMaterial({color:0x58696d,roughness:.65,metalness:.2});
@@ -229,10 +232,25 @@ export class BattleRenderer {
    const barrel=add(new THREE.CylinderGeometry(.105,.13,1.2,10),dark,0,0,.86);barrel.rotation.x=Math.PI/2;
    const muzzle=new THREE.Object3D();muzzle.position.set(0,0,TOWER_BARREL);gun.add(muzzle);
    const lamp=add(new THREE.BoxGeometry(.15,.11,.08),new THREE.MeshBasicMaterial({color:0x596a55}),.30,.22,.44);
-   turrets.push({pivot,elevation,gun,muzzle,lamp,x,z,yaw:0,pitch:0,kick:0});
+   turrets.push({pivot,stand,elevation,gun,muzzle,lamp,x,z,yaw:0,pitch:0,kick:0});
   }
   const dummy=new THREE.Object3D();for(const [color,parts] of buckets){const mat=new THREE.MeshStandardMaterial({color,roughness:.94});const mesh=new THREE.InstancedMesh(geo,mat,parts.length);for(let i=0;i<parts.length;i++){const [x,y,z,w,h,d,yaw]=parts[i];dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,yaw,0);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)}mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();group.add(mesh)}
   group.userData.turrets=turrets;group.userData.staticCount=[...buckets.values()].reduce((n,a)=>n+a.length,0);group.userData.batches=buckets.size;this.turrets=turrets;this.resetTurrets();
+ }
+ updateChapterBuildings(buildings={},baseHP=0){
+  if(this.mapMode!=='chapter1')return;
+  const group=this.mapGroup,cache=group.userData.facilities;
+  for(const [slot,o] of cache)o.visible=!!buildings[slot]&&(Number(slot)!==511000||baseHP>0);
+  for(const b of Object.values(buildings)){
+   if(b.slot===531000||cache.has(b.slot))continue;
+   const g=new THREE.Group();g.position.set(b.x,.14,b.z);group.add(g);cache.set(b.slot,g);
+   const add=(color,w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.85}));m.position.set(x,y,z);g.add(m);return m};
+   if(b.kind===1){add(0x666b59,3.6,2.2,3.0,0,1.1,0);add(0x333e3c,3.8,.35,3.2,0,2.3,0);add(0x252d2e,.9,1.5,.1,0,.75,1.51);for(const x of [-1.1,1.1])add(0x9eb4a2,.65,.45,.12,x,1.5,1.53);add(0x90794c,.12,1.5,.12,1.3,3,0);add(0x4f8c9b,.9,.45,.1,.85,3.5,0)}
+   if(b.kind===0){add(0x65523d,2.7,.4,2.5,0,.2,0);add(0x3b3630,1.7,1.5,1.6,0,.95,0);for(const x of [-.8,.8])add(0xb18a46,.18,2,.18,x,1,0);add(0xb18a46,2,.22,.3,0,2,0);for(const x of [-.65,0,.65])add(0xc4a052,.35,.35,.35,x,.3,1.45)}
+   if(b.kind===8){add(0x455949,3.4,1.55,2.4,0,.78,0);add(0x77856a,3.6,.38,2.7,0,1.74,0);add(0x293838,.9,1.25,.12,0,.63,1.22);for(const x of [-1.1,1.1])add(0x8c9c85,.6,.42,.12,x,1.1,1.23)}
+  }
+  const turret=buildings[531000],t=this.turrets?.[0];
+  if(t){t.pivot.visible=t.stand.visible=!!turret;if(turret&&t.style!==turret.kind){t.style=turret.kind;const body=t.gun.children[0],barrel=t.gun.children[1];body.material.color.setHex(t.style===4?0x699cb4:t.style===3?0x8b7751:0x58696d);barrel.scale.set(t.style===3?1.8:1,1,t.style===3?1.8:1);}}
  }
  resetTurrets(){for(const t of this.turrets||[]){t.yaw=0;t.pitch=0;t.pivot.rotation.y=0;t.elevation.rotation.x=0;t.kick=0;t.gun.position.z=0;t.lamp.material.color.setHex(0x596a55)}}
  updateTurrets(aim,timers,level,events,dt){
@@ -370,7 +388,7 @@ export class BattleRenderer {
  }
  muzzle(e){
   if(e.source==='tower'){const t=this.turrets?.[e.towerId];return t?t.muzzle.getWorldPosition(this.muzzlePoint):this.muzzlePoint.set(e.x,e.y||3.7,e.z);}
-  const item=this.live.get('hero'),obj=item?.objects.get(e.weapon),dx=e.tx-e.x,dz=e.tz-e.z,d=Math.hypot(dx,dz)||1;
+  const item=this.live.get(e.actorId||'hero'),obj=item?.objects.get(e.weapon),dx=e.tx-e.x,dz=e.tz-e.z,d=Math.hypot(dx,dz)||1;
   const out=this.muzzlePoint.set(e.x+dx/d*.55,1,e.z+dz/d*.55);
   if(!obj||!obj.visible)return out;
   obj.updateWorldMatrix(true,true);const b=this.muzzleBox.setFromObject(obj,true);
