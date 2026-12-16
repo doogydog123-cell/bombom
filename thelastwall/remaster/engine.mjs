@@ -142,7 +142,7 @@ export class BattleRenderer {
   this.host=host;this.loader=new GLTFLoader();this.library=new Map();this.live=new Map();this.pool=new Map();this.tick=0;this.armorCache=new Map();this.armorFits=new Map();this.cullPoint=new THREE.Vector3();this.wanted=new Set();this.visibilityStats={visible:0,culled:0,mixerUpdates:0};
   this.scene=new THREE.Scene();this.combatFX=new CombatFX(this.scene);this.cameraClock=0;this.scene.background=new THREE.Color(0x283234);this.scene.fog=new THREE.Fog(0x283234,28,70);
   this.renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.2;host.append(this.renderer.domElement);
-  this.camera=new THREE.OrthographicCamera(-15,15,15,-15,.1,100);this.zoom=1.5;this.camera.position.set(0,23,19);this.camera.lookAt(0,0,0);this.fixedCameraRotation=this.camera.quaternion.clone();
+  this.camera=new THREE.OrthographicCamera(-15,15,15,-15,.1,100);this.zoom=1.65;this.camera.position.set(0,23,19);this.camera.lookAt(0,0,0);this.fixedCameraRotation=this.camera.quaternion.clone();
   this.coverRay=new THREE.Vector3();
   this.heroCoverMarker=new THREE.Mesh(new THREE.RingGeometry(.26,.34,24),new THREE.MeshBasicMaterial({color:0xe8c766,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));
   this.heroCoverMarker.rotation.x=-Math.PI/2;this.heroCoverMarker.renderOrder=20;this.heroCoverMarker.visible=false;this.scene.add(this.heroCoverMarker);
@@ -289,7 +289,7 @@ export class BattleRenderer {
  }
  
  setQuality(mode){this.renderer.setPixelRatio(mode==='low'?1:Math.min(devicePixelRatio||1,mode==='high'?2:1.5));this.resize()}
- setZoom(v){this.zoom=Math.max(.7,Math.min(1.7,v));this.resize()}
+ setZoom(v){this.zoom=Math.max(.7,Math.min(2.1,v));this.resize()}
  acquire(s){
   const source=this.library.get(s.model);if(!source)throw Error('Unknown model '+s.model);
   const cache=this.pool.get(s.model)||[];let item=cache.pop();this.pool.set(s.model,cache);
@@ -385,7 +385,8 @@ export class BattleRenderer {
   sync(snapshot,dt){
   this.tick++;if(this.needsCameraSnap&&!this.inspectMode){const hero=snapshot.find(s=>s.id==='hero');if(hero){const follow=this.cameraMode==='follow'||this.mapMode==='chapter1';this.focus.set(follow?hero.x:0,0,follow?hero.z:0);this.camera.position.set(this.focus.x,23,19+this.focus.z);this.camera.quaternion.copy(this.fixedCameraRotation);this.needsCameraSnap=false}}this.camera.updateMatrixWorld(true);const wanted=this.wanted;wanted.clear();const stats=this.visibilityStats;stats.visible=stats.culled=stats.mixerUpdates=0;const h=snapshot.find(s=>s.id==='hero')||{x:0,z:0};this.heroPosition=h;const warning=snapshot.find(s=>s.variant==='boss'&&s.hp>0&&s.telegraph>0);this.warningRing.visible=!!warning;if(warning){this.warningRing.position.set(warning.x,.12,warning.z);this.warningRing.scale.setScalar((warning.warningRadius||3.3)/3.3)}
   for(const s of snapshot){wanted.add(s.id);let item=this.live.get(s.id);if(item&&item.kind!==s.model){this.release(s.id,item);item=null}if(!item)item=this.acquire(s);
-   const variant=s.variant||'normal';const scale=s.model==='boss-new'?1.85:s.model==='tank-new'?1.15:s.model==='runner-new'?.95:variant==='boss'?1.75:variant==='tank'?1.18:variant==='runner'?.88:1;item.root.scale.setScalar(scale);if(!NEW_MODELS.includes(s.model)&&item.armorModules.length===0&&(variant==='boss'||variant==='tank'))item.armorModules=buildArmor(item.model,this.armorCache,this.armorFits.get(s.model));item.root.position.set(s.x,0,s.z);item.root.rotation.y=s.yaw||0;const visible=this.actorVisible(s),reentered=visible&&!item.onScreen;item.onScreen=visible;item.root.visible=visible;if(visible){stats.visible++;if(item.root.parent!==this.scene)this.scene.add(item.root)}else{stats.culled++;if(item.root.parent===this.scene)this.scene.remove(item.root)}this.setMotion(item,s);
+   const variant=s.variant||'normal';const scale=s.model==='boss-new'?1.85:s.model==='tank-new'?1.15:s.model==='runner-new'?.95:variant==='boss'?1.75:variant==='tank'?1.18:variant==='runner'?.88:1;// Presentation only: keep relative actor sizes, collision and combat state independent.
+   item.root.scale.setScalar(scale*(this.inspectMode?1:1.25));if(!NEW_MODELS.includes(s.model)&&item.armorModules.length===0&&(variant==='boss'||variant==='tank'))item.armorModules=buildArmor(item.model,this.armorCache,this.armorFits.get(s.model));item.root.position.set(s.x,0,s.z);item.root.rotation.y=s.yaw||0;const visible=this.actorVisible(s),reentered=visible&&!item.onScreen;item.onScreen=visible;item.root.visible=visible;if(visible){stats.visible++;if(item.root.parent!==this.scene)this.scene.add(item.root)}else{stats.culled++;if(item.root.parent===this.scene)this.scene.remove(item.root)}this.setMotion(item,s);
    item.kick=Math.max(0,item.kick-dt);item.model.position.z=-({Pistol:.045,Rifle:.075,Shotgun:.15,SMG:.035}[item.weapon]||0)*(item.kick/.11);item.acc+=dt;const d=Math.hypot(s.x-h.x,s.z-h.z),rate=s.id==='hero'||s.state==='death'||s.state==='hit'||d<5?1:d<9?2:4;
    if((reentered||this.tick%(visible?rate:16)===0)&&item.acc>0){item.mixer.update(item.acc);item.acc=0;stats.mixerUpdates++}
   }
