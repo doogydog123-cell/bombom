@@ -27,27 +27,36 @@ function armorTemplate(style,slot,cache){
  const add=(geo,c,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mats[c]);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);group.add(m);return m};
  const plate=(w,h,d,c,x,y,z)=>{const shape=new THREE.Shape(),b=Math.min(w,h)*.16;shape.moveTo(-w/2+b,-h/2);shape.lineTo(w/2-b,-h/2);shape.lineTo(w/2,-h/2+b);shape.lineTo(w/2,h/2-b);shape.lineTo(w/2-b,h/2);shape.lineTo(-w/2+b,h/2);shape.lineTo(-w/2,h/2-b);shape.lineTo(-w/2,-h/2+b);shape.closePath();const geo=new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false,steps:1});geo.translate(0,0,-d/2);return add(geo,c,x,y,z)};
  if(slot==='helmet'){
-  const shell=add(new THREE.SphereGeometry(heavy?.175:.158,12,6,0,Math.PI*2,0,Math.PI*.46),0,0,.015,0);shell.scale.set(1,.72,1.08);
-  add(new THREE.BoxGeometry(.25,.023,.055),1,0,.015,.135);
-  if(heavy){for(const x of [-.14,.14])plate(.045,.055,.07,0,x,.015,0);plate(.16,.025,.025,2,0,.045,.16)}
+  // Open brow guard: preserve the validated face clearance and character hairstyles.
+  const shell=add(new THREE.SphereGeometry(heavy?.18:.158,12,6,0,Math.PI*2,0,Math.PI*.46),0,0,.015,0);shell.scale.set(1,.82,1.08);
+  plate(heavy?.27:.24,.042,.042,1,0,.025,.132);
+  if(heavy){for(const x of [-.14,.14])plate(.045,.055,.07,0,x,.015,0);plate(.18,.03,.02,2,0,.055,.16)}
  }else if(slot==='vest'){
-  const w=heavy?.39:.35;
+  const w=heavy?.39:.33;
   for(const side of [-1,1]){
    const panel=new THREE.Group();panel.name=side===1?'vestFront':'vestBack';panel.position.z=side*.19;group.add(panel);
-   panel.add(plate(w*.90,heavy?.21:.17,.035,0,0,.015,0));
-   for(const x of [-.10,0,.10])panel.add(plate(.075,.062,.03,heavy?2:0,x,-.048,side*.029));
+   // Cloth carrier with raised, tapered armor plates; retain the measured front/back anchors.
+   panel.add(plate(w*.95,heavy?.265:.22,.025,1,0,-.005,0));
+   panel.add(plate(w*.85,heavy?.21:.16,heavy?.036:.022,0,0,.018,side*.024));
+   if(side===1){
+    for(const x of [-.10,0,.10])panel.add(plate(.068,heavy?.075:.059,.025,0,x,-.075,side*.042));
+    panel.add(plate(w*.68,.024,.015,2,0,.078,side*.049));
+   }else{
+    panel.add(plate(w*.67,.095,.022,0,0,-.063,side*.03));
+    if(heavy)panel.add(plate(w*.55,.025,.014,2,0,.062,side*.048));
+   }
   }
   for(const x of [-.13,.13]){
-   const strap=add(new THREE.BoxGeometry(.035,.15,1),1,x,0,0);
+   const strap=add(new THREE.BoxGeometry(.04,heavy?.18:.12,1),1,x,0,0);
    strap.name='vestStrap';strap.scale.z=.38;
   }
  }else if(slot==='shoulder'){
-  const shell=add(new THREE.SphereGeometry(heavy?.112:.092,8,5,0,Math.PI*2,0,Math.PI*.72),0,0,.02,0);shell.scale.set(1,.78,1);
-  add(new THREE.BoxGeometry(.17,.045,.14),1,0,-.035,0);
-  if(heavy)plate(.14,.085,.035,2,0,.015,.093);
+  const shell=add(new THREE.SphereGeometry(heavy?.119:.086,8,5,0,Math.PI*2,0,Math.PI*.72),0,0,.02,0);shell.scale.set(1,.78,1);
+  add(new THREE.BoxGeometry(heavy?.18:.145,.04,.14),1,0,-.035,0);
+  if(heavy)plate(.15,.09,.035,2,0,.015,.10);
  }else{
-  const band=add(new THREE.CylinderGeometry(heavy?.088:.074,heavy?.071:.06,.20,8),1,0,0,0);
-  for(const z of [-.062,.062])plate(heavy?.13:.105,.17,.035,0,0,0,z);
+  add(new THREE.CylinderGeometry(heavy?.092:.071,heavy?.073:.06,.20,8),1,0,0,0);
+  for(const z of [-.062,.062])plate(heavy?.14:.10,heavy?.18:.14,.035,0,0,0,z);
   if(heavy)plate(.095,.055,.035,2,0,.065,.082);
  }
  cache.set(key,group);return group;
