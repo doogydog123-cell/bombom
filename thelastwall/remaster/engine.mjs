@@ -116,10 +116,13 @@ function buildArmor(model,cache,fits=measureArmorFit(model)){
     mesh.position.x+=Math.max(-maxShift,Math.min(maxShift,fit.center[0]));
     mesh.position.z+=Math.max(-maxShift,Math.min(maxShift,fit.center[2]));
     if(slot==='vest'){
-     const front=Math.max(.18,fit.hi[2]+.055),back=Math.min(-.18,fit.lo[2]-.04);
+     const front=Math.max(.18,fit.hi[2]+.055),back=Math.min(-.16,fit.lo[2]+.025);
      mesh.scale.z=1;mesh.position.z=0;mesh.scale.x=Math.max(.95,mesh.scale.x);
      mesh.getObjectByName('vestFront').position.z=front;
-     mesh.getObjectByName('vestBack').position.z=back;
+     const backPanel=mesh.getObjectByName('vestBack');
+     // Seat the carrier below the collar and tip its upper edge toward the torso.
+     backPanel.position.set(0,-.08,back);
+     backPanel.rotation.x=.06;
      for(const strap of mesh.children.filter(part=>part.name==='vestStrap')){
       strap.position.z=(front+back)/2;strap.scale.z=front-back;
      }
