@@ -1,0 +1,51 @@
+// Shared rigid-part facility definitions. Field meshes and card previews use these exact dimensions/colors.
+export function facilityParts(kind){
+ const rows=[];const add=(color,w,h,d,x,y,z)=>rows.push({color,w,h,d,x,y,z});
+   if(kind===1){add(0x666b59,3.6,2.2,3.0,0,1.1,0);add(0x333e3c,3.8,.35,3.2,0,2.3,0);add(0x252d2e,.9,1.5,.1,0,.75,1.51);for(const x of [-1.1,1.1])add(0x9eb4a2,.65,.45,.12,x,1.5,1.53);add(0x90794c,.12,1.5,.12,1.3,3,0);add(0x4f8c9b,.9,.45,.1,.85,3.5,0)}
+   if(kind===0){add(0x65523d,2.7,.4,2.5,0,.2,0);add(0x3b3630,1.7,1.5,1.6,0,.95,0);for(const x of [-.8,.8])add(0xb18a46,.18,2,.18,x,1,0);add(0xb18a46,2,.22,.3,0,2,0);for(const x of [-.65,0,.65])add(0xc4a052,.35,.35,.35,x,.3,1.45)}
+   if(kind===8){add(0x455949,3.4,1.55,2.4,0,.78,0);add(0x77856a,3.6,.38,2.7,0,1.74,0);add(0x293838,.9,1.25,.12,0,.63,1.22);for(const x of [-1.1,1.1])add(0x8c9c85,.6,.42,.12,x,1.1,1.23)}
+   // Cosmetic details share material batches; never add navigation or collision obstacles.
+   if(kind===1){add(0x424e49,4.1,.15,3.45,0,.075,0);for(const x of [-1.48,1.48]){add(0x424e49,.18,1.9,.2,x,.95,1.6);add(0x9b977b,.24,.18,.24,x,1.94,1.6)}for(const z of [-.9,0,.9])add(0x7e8375,3.3,.07,.13,0,2.51,z);add(0xc3a56e,.72,.20,.20,0,1.72,1.65);}
+   if(kind===0){for(const x of [-1,1])add(0x665440,.16,.12,3,x,.09,0);for(const z of [-1.15,-.55,.05,.65,1.25])add(0x8a7958,2.35,.09,.10,0,.05,z);add(0x8e7751,1.15,.30,.65,0,.24,1.1);add(0xceb166,.8,.15,.09,0,2.18,0);}
+   if(kind===8){add(0x35453e,3.75,.14,2.9,0,.08,0);for(const x of [-1.35,1.35])add(0x35453e,.14,1.7,.16,x,.85,1.32);for(const z of [-.8,0,.8])add(0x9a9d82,3.3,.08,.08,0,1.98,z);add(0xd3c59b,.65,.19,.12,0,1.55,1.31);}
+
+ return rows;
+}
+export function towerStandParts(){
+ const rows=[];const add=(color,w,h,d,x,y,z)=>rows.push({color,w,h,d,x,y,z});
+ for(const x of [-.65,.65])for(const z of [-.65,.65])add(0x596260,.18,2.9,.18,x,1.45,z);
+ add(0x555e5b,1.85,.24,1.85,0,2.95,0);add(0x414b4b,1.45,.12,1.45,0,3.12,0);
+ add(0x4b5551,2.1,.3,2.1,0,.15,0);for(const x of [-.86,.86])add(0x9b987c,.12,.12,1.65,x,2.65,0);
+ return rows;
+}
+export function turretStyle(kind){return {body:kind===4?0x699cb4:kind===3?0x8b7751:0x58696d,barrelScale:kind===3?1.8:1};}
+export function turretHeadParts(kind){
+ const {body,barrelScale}=turretStyle(kind);
+ return [{color:body,w:.85,h:.52,d:.85,x:0,y:0,z:0},{color:0x242d30,w:.26*barrelScale,h:.26*barrelScale,d:1.2,x:0,y:0,z:.86,cylinder:true,nearRadius:.13*barrelScale,farRadius:.105*barrelScale},{color:0x596a55,w:.15,h:.11,d:.08,x:.30,y:.22,z:.44}];
+}
+export function previewParts(kind,height=3.62){
+ if([2,3,4].includes(kind))return [...towerStandParts(),...turretHeadParts(kind).map(p=>({...p,y:p.y+height}))];
+ return facilityParts(kind);
+}
+// Isometric preview projected from the same rigid part definitions, no image asset or second WebGL context.
+const project=([x,y,z])=>[(x-z)*.866,(x+z)*.43-y],depth=([x,y,z])=>x+z+y*.7;
+function shade(c,f){return '#'+[16,8,0].map(n=>Math.round(((c>>n)&255)*f).toString(16).padStart(2,'0')).join('');}
+export function facilityPreviewSVG(kind){
+ const parts=previewParts(kind),faces=[];if(!parts.length)return '';
+ const face=(points,color,f)=>faces.push({points:points.map(project),z:points.reduce((s,p)=>s+depth(p),0)/points.length,fill:shade(color,f)});
+ for(const p of parts){
+  const {x,y,z,w,h,d,color}=p;
+  if(p.cylinder){
+   const near=[],far=[];for(let i=0;i<12;i++){const a=i*Math.PI/6;near.push([x+Math.cos(a)*p.nearRadius,y+Math.sin(a)*p.nearRadius,z-d/2]);far.push([x+Math.cos(a)*p.farRadius,y+Math.sin(a)*p.farRadius,z+d/2]);}
+   for(let i=0;i<12;i++){const j=(i+1)%12;face([near[i],near[j],far[j],far[i]],color,.74+.22*(1+Math.sin(i*Math.PI/6))/2)}
+   face(far,color,.78);continue;
+  }
+  const a=x-w/2,b=x+w/2,c=y-h/2,e=y+h/2,f=z-d/2,g=z+d/2;
+  face([[b,c,f],[b,c,g],[b,e,g],[b,e,f]],color,.72);
+  face([[a,c,g],[b,c,g],[b,e,g],[a,e,g]],color,.86);
+  face([[a,e,f],[b,e,f],[b,e,g],[a,e,g]],color,1);
+ }
+ const points=faces.flatMap(f=>f.points),minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
+ const margin=.24,view=[minX-margin,minY-margin,maxX-minX+2*margin,maxY-minY+2*margin].map(n=>n.toFixed(3)).join(' ');
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+view+'" width="128" height="128">'+faces.sort((a,b)=>a.z-b.z).map(f=>'<polygon fill="'+f.fill+'" stroke="#283032" stroke-width=".025" stroke-linejoin="round" points="'+f.points.map(p=>p.map(n=>n.toFixed(3)).join(',')).join(' ')+'"/>').join('')+'</svg>';
+}
