@@ -11,7 +11,7 @@ import {clipFor,motionKey,oneShot} from './animation.mjs?v=0941';
 // Shared, rigid armor modules attached to the original animated bones.
 const armorStyles={light:[0x626e52,0x303d36,0x9a997f],heavy:[0x64727c,0x29343b,0xa6b0ad]};
 const armorSlots=[
- ['Head','helmet',[0,.10,0]],
+ ['Head','helmet',[0,.19,0]],
  ['Torso','vest',[0,.07,0]],
  ['UpperArmL','shoulder',[0,.04,0]],
  ['UpperArmR','shoulder',[0,.04,0]],
@@ -27,13 +27,13 @@ function armorTemplate(style,slot,cache){
  const add=(geo,c,x,y,z,rx=0,ry=0,rz=0)=>{const m=new THREE.Mesh(geo,mats[c]);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);group.add(m);return m};
  const plate=(w,h,d,c,x,y,z)=>{const shape=new THREE.Shape(),b=Math.min(w,h)*.16;shape.moveTo(-w/2+b,-h/2);shape.lineTo(w/2-b,-h/2);shape.lineTo(w/2,-h/2+b);shape.lineTo(w/2,h/2-b);shape.lineTo(w/2-b,h/2);shape.lineTo(-w/2+b,h/2);shape.lineTo(-w/2,h/2-b);shape.lineTo(-w/2,-h/2+b);shape.closePath();const geo=new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false,steps:1});geo.translate(0,0,-d/2);return add(geo,c,x,y,z)};
  if(slot==='helmet'){
-  const shell=add(new THREE.SphereGeometry(heavy?.175:.158,10,6,0,Math.PI*2,0,Math.PI*.59),0,0,.015,0);shell.scale.set(1,.84,1.08);
-  add(new THREE.BoxGeometry(.25,.035,.055),1,0,-.045,.135);
-  if(heavy){for(const x of [-.14,.14])plate(.055,.12,.07,0,x,-.025,0);plate(.16,.05,.025,2,0,.015,.16)}
+  const shell=add(new THREE.SphereGeometry(heavy?.175:.158,12,6,0,Math.PI*2,0,Math.PI*.46),0,0,.015,0);shell.scale.set(1,.72,1.08);
+  add(new THREE.BoxGeometry(.25,.023,.055),1,0,.015,.135);
+  if(heavy){for(const x of [-.14,.14])plate(.045,.055,.07,0,x,.015,0);plate(.16,.025,.025,2,0,.045,.16)}
  }else if(slot==='vest'){
-  const w=heavy?.39:.35;plate(w,.24,.25,1,0,0,0);
-  for(const z of [-.137,.137]){plate(w*.87,.19,.035,0,0,.015,z);for(const x of [-.10,0,.10])plate(.075,.062,.03,heavy?2:0,x,-.056,z*1.12)}
-  for(const x of [-.13,.13])add(new THREE.BoxGeometry(.048,.25,.27),1,x,0,0);
+  const w=heavy?.39:.35;
+  for(const z of [-.19,.19]){plate(w*.90,.22,.035,0,0,.015,z);for(const x of [-.10,0,.10])plate(.075,.062,.03,heavy?2:0,x,-.056,z+Math.sign(z)*.029)}
+  for(const x of [-.13,.13])add(new THREE.BoxGeometry(.035,.20,.37),1,x,0,0);
  }else if(slot==='shoulder'){
   const shell=add(new THREE.SphereGeometry(heavy?.112:.092,8,5,0,Math.PI*2,0,Math.PI*.72),0,0,.02,0);shell.scale.set(1,.78,1);
   add(new THREE.BoxGeometry(.17,.045,.14),1,0,-.035,0);
@@ -73,7 +73,7 @@ function measureArmorFit(model){
   if(points.length<12)continue;
   const axes=[0,1,2].map(i=>points.map(p=>p[i]).sort((a,b)=>a-b));
   const lo=axes.map(a=>a[Math.floor((a.length-1)*.08)]),hi=axes.map(a=>a[Math.floor((a.length-1)*.92)]);
-  fits.set(name,{count:points.length,center:lo.map((x,i)=>(x+hi[i])/2),size:lo.map((x,i)=>hi[i]-x)});
+  fits.set(name,{count:points.length,lo,hi,center:lo.map((x,i)=>(x+hi[i])/2),size:lo.map((x,i)=>hi[i]-x)});
  }
  return fits;
 }
@@ -96,6 +96,8 @@ function buildArmor(model,cache,fits=measureArmorFit(model)){
     // Keep the designed attachment point; adjust only a small lateral offset.
     mesh.position.x+=Math.max(-maxShift,Math.min(maxShift,fit.center[0]));
     mesh.position.z+=Math.max(-maxShift,Math.min(maxShift,fit.center[2]));
+    if(slot==='vest'){mesh.position.z=fit.center[2];mesh.scale.z=Math.max(.9,Math.min(2.0,(fit.size[2]+.09)/.38));mesh.scale.x=Math.max(.95,mesh.scale.x);}
+    if(slot==='helmet'){mesh.position.y=Math.max(.16,Math.min(.30,fit.hi[1]-.045));mesh.scale.y=Math.min(1,mesh.scale.y);}
    }
    mesh.visible=false;joint.add(mesh);modules.push({style,slot,bone,mesh,fit:fit||null});
   }
