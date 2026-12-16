@@ -1,4 +1,4 @@
-import {CombatFX,FX_PROFILES} from './combatfx.mjs?v=09700';
+import {CombatFX,FX_PROFILES} from './combatfx.mjs?v=09701';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
@@ -388,7 +388,7 @@ export class BattleRenderer {
   this.particlePositions.needsUpdate=true;this.sparks.geometry.setDrawRange(0,count);this.sparks.visible=count>0;
  }
  shots(events,dt){
-  this.updateSkillFX(events,dt);this.combatFX.update(events,dt,this.live.get('hero'),e=>this.muzzle(e),this.fxEnabled&&!this.inspectMode);
+  const presented=this.combatFX.update(events,dt,this.live.get('hero'),e=>this.muzzle(e),this.fxEnabled&&!this.inspectMode);events=presented||events;this.updateSkillFX(events,dt);const audible=events;
   if(this.fxEnabled&&events.some(e=>e.source==='boss'))this.shake=Math.max(this.shake,.16);
   events=events.filter(e=>e.source!=='boss');
   const guns=events.filter(e=>e.gun);
@@ -397,8 +397,8 @@ export class BattleRenderer {
   this.effectLife=Math.max(0,this.effectLife-dt);this.effects.visible=this.fxEnabled&&this.effectLife>0;this.effects.material.opacity=.65*this.effectLife/.09;
   this.fxTime=Math.max(0,this.fxTime-dt);this.flash.visible=this.fxEnabled&&this.flash.visible&&this.fxTime>.10;this.flash.material.opacity=Math.min(.55,Math.max(0,(this.fxTime-.10)/.08*.55));this.impact.visible=this.fxEnabled&&this.fxTime>0;this.impact.scale.setScalar(1+(.18-this.fxTime)*8);this.impact.material.opacity=.55*this.fxTime/.18;
   this.cameraClock+=dt;this.shake=Math.max(0,this.shake-dt*.9);const h=this.heroPosition||{x:0,z:0},k=1-Math.exp(-dt*7);this.focus.x+=((this.cameraMode==='follow'?h.x:0)-this.focus.x)*k;this.focus.z+=((this.cameraMode==='follow'?h.z:0)-this.focus.z)*k;
-  if(this.inspectMode){const h=this.heroPosition||{x:0,z:0},angle=this.inspectAngle||0;this.camera.position.set(h.x+Math.sin(angle)*5,3.0,h.z+Math.cos(angle)*5);this.camera.lookAt(h.x,.85,h.z);return}
-  const jitter=this.cameraMode==='fixed'&&this.fxEnabled&&this.shakeEnabled&&dt>0?Math.min(.045,this.shake*.24)*Math.sin(this.cameraClock*42):0;this.camera.position.set(this.focus.x+jitter,23,19+this.focus.z);this.camera.quaternion.copy(this.fixedCameraRotation);
+  if(this.inspectMode){const h=this.heroPosition||{x:0,z:0},angle=this.inspectAngle||0;this.camera.position.set(h.x+Math.sin(angle)*5,3.0,h.z+Math.cos(angle)*5);this.camera.lookAt(h.x,.85,h.z);return []}
+  const jitter=this.cameraMode==='fixed'&&this.fxEnabled&&this.shakeEnabled&&dt>0?Math.min(.045,this.shake*.24)*Math.sin(this.cameraClock*42):0;this.camera.position.set(this.focus.x+jitter,23,19+this.focus.z);this.camera.quaternion.copy(this.fixedCameraRotation);return audible;
  }
 
  render(){
