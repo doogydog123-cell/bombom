@@ -81,11 +81,21 @@ const routeCaches=new Map();
 function staticRoutes(r){
  let c=routeCaches.get(r);if(c)return c;
  const nodes=chapterNodes.filter(p=>!blocked('chapter1',p.x,p.z,r));
- c={nodes,edges:new Int8Array(nodes.length*nodes.length)};
+ c={nodes,edges:new Int8Array(nodes.length*nodes.length),targets:new Map()};
  if(routeCaches.size>=8)routeCaches.delete(routeCaches.keys().next().value);
  routeCaches.set(r,c);return c;
 }
 function routeClear(map,nodes,u,v,r,cache){
+ // Reuse exact directed visibility from a static node to an unchanged target.
+ // Bounded FIFO per radius; moving endpoints never reuse an approximate coordinate.
+ if(cache&&u>=2&&v===1){
+  const key=nodes[1].x+','+nodes[1].z;
+  let entries=cache.targets.get(key);
+  if(!entries){if(cache.targets.size>=8)cache.targets.delete(cache.targets.keys().next().value);cache.targets.set(key,entries=new Int8Array(cache.nodes.length));}
+  const known=entries[u-2];if(known)return known===1;
+  const ok=clearSegment(map,nodes[u].x,nodes[u].z,nodes[v].x,nodes[v].z,r);
+  entries[u-2]=ok?1:-1;return ok;
+ }
  if(!cache||u<2||v<2)return clearSegment(map,nodes[u].x,nodes[u].z,nodes[v].x,nodes[v].z,r);
  const k=(u-2)*cache.nodes.length+v-2,old=cache.edges[k];
  if(old)return old===1;
