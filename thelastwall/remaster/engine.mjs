@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-const models=['survivor','hero-lis','zombie','brute','crawler','zombie-arm'];
+import {NEW_MODELS,characterAsset} from './characters.mjs?v=09500';
+const models=['survivor','hero-lis','zombie','brute','crawler','zombie-arm',...NEW_MODELS];
 const props=['barrier','container','barrel','street','water-tower'];
 const weapons=['Axe','Guitar','Knife','Pistol','Rifle','Shotgun','SMG','Spear','WoodenBat_Barbed','WoodenBat_Saw'];
 const armed=new Set(['Pistol','Rifle','Shotgun','SMG']);
 const assetURL=id=>new URL('./assets/'+id+'.glb',import.meta.url).href;
-const living=(id)=>id==='survivor'||id==='hero-lis';
-import {clipFor,motionKey,oneShot} from './animation.mjs?v=0941';
+const living=(id)=>id==='survivor'||id==='hero-lis'||id==='hero-warden';
+import {clipFor,motionKey,oneShot} from './animation.mjs?v=09500';
 // Shared, rigid armor modules attached to the original animated bones.
 const armorStyles={light:[0x626e52,0x303d36,0x9a997f],heavy:[0x64727c,0x29343b,0xa6b0ad]};
 const armorSlots=[
@@ -103,7 +104,7 @@ function buildArmor(model,cache,fits=measureArmorFit(model)){
   const joint=nodes.get(bone);if(!joint)continue;
   for(const style of Object.keys(armorStyles)){
    const mesh=armorTemplate(style,slot,cache).clone(true);
-   mesh.name='armor_'+style+'_'+bone;mesh.position.set(...pos);
+   mesh.name='armor_'+style+'_'+bone;mesh.position.set(...pos);if(model.userData.generatedRig&&(slot==='shoulder'||slot==='shin'))mesh.position.y=-Math.abs(mesh.position.y);
    const fit=fits.get(bone);
    if(fit){
     // Bounded corrections: avoid expanding a shoulder pad to cover the whole arm.
@@ -156,7 +157,7 @@ export class BattleRenderer {
  }
  async load(progress=()=>{}){
   let done=0;await Promise.all([...models,...props].map(async id=>{
-   const gltf=await this.loader.loadAsync(assetURL(id));if(models.includes(id)){let skinned=0;gltf.scene.traverse(o=>{if(o.isSkinnedMesh)skinned++});if(!skinned||!gltf.animations.length)throw Error(id+': rig/animation missing')}
+   const gltf=NEW_MODELS.includes(id)?characterAsset(id):await this.loader.loadAsync(assetURL(id));if(models.includes(id)){let skinned=0;gltf.scene.traverse(o=>{if(o.isSkinnedMesh)skinned++});if(!skinned||!gltf.animations.length)throw Error(id+': rig/animation missing')}
    this.library.set(id,gltf);if(models.includes(id))this.armorFits.set(id,measureArmorFit(gltf.scene));progress(++done,models.length+props.length,id)
   }));
   this.setMap('outpost');
@@ -188,7 +189,7 @@ export class BattleRenderer {
   const source=this.library.get(s.model);if(!source)throw Error('Unknown model '+s.model);
   const cache=this.pool.get(s.model)||[];let item=cache.pop();this.pool.set(s.model,cache);
   if(!item){
-   const model=clone(source.scene),root=new THREE.Group();root.add(model);this.scene.add(root);
+   const model=clone(source.scene),root=new THREE.Group();model.userData.generatedRig=!!source.generated;root.add(model);this.scene.add(root);
    const mixer=new THREE.AnimationMixer(model),clips=new Map(source.animations.map(c=>[c.name,c]));
    const objects=new Map();model.traverse(o=>{if(weapons.includes(o.name))objects.set(o.name,o)});
    const scale=s.model==='brute'?1.2:1;model.scale.multiplyScalar(scale);
@@ -200,6 +201,22 @@ export class BattleRenderer {
  }
  release(id,item){this.live.delete(id);item.root.visible=false;item.mixer.stopAllAction();const cache=this.pool.get(item.kind)||[];cache.push(item);this.pool.set(item.kind,cache)}
  clear(){for(const [id,item] of this.live)this.release(id,item);this.effectLife=0;this.effects.visible=false;this.fxTime=0;this.shake=0;this.flash.visible=false;this.impact.visible=false;this.focus.set(0,0,0);this.warningRing.visible=false;this.slashTime=0;this.blastTime=0;this.slash.visible=false;this.blast.visible=false;for(const p of this.particles)p.t=0;this.sparks.geometry.setDrawRange(0,0)}
+ auditCharacters(){
+  const report={total:0,passed:0,failures:[],models:[]};
+  for(const model of NEW_MODELS){
+   const base={id:'character-audit',model,x:0,z:0,yaw:0,life:1,event:0,weapon:'Rifle',armor:'none'};
+   const item=this.acquire(base);
+   try{
+    let bones=0,vertices=0,skinned=0;item.model.traverse(o=>{if(o.isBone)bones++;if(o.isSkinnedMesh){skinned++;vertices+=o.geometry.getAttribute('position').count}});
+    report.models.push({model,bones,vertices,skinned,clips:[...item.clips.keys()]});
+    for(const state of ['idle','run','attack','hit','death']){
+     const sample={...base,state,event:++report.total,life:report.total,moving:state==='run'};this.setMotion(item,sample);let ok=skinned===1&&bones>10&&!!item.action;
+     for(let i=0;i<5;i++){item.mixer.update(i===0?0:(item.action?.getClip().duration||1)*.249);item.root.updateMatrixWorld(true);item.model.traverse(o=>{if(o.isBone&&!o.matrixWorld.elements.every(Number.isFinite))ok=false});}
+     if(ok)report.passed++;else report.failures.push(model+'/'+state);
+    }
+   }finally{this.release(base.id,item)}
+  }return report;
+ }
  equipmentReport(){
   const item=this.live.get('hero');if(!item)return null;
   return {hero:item.kind,weapon:item.weapon,weaponCount:item.objects.size,visibleWeapons:[...item.objects].filter(([,o])=>o.visible).map(([name])=>name),armor:item.armor,slots:item.armorModules.filter(p=>p.mesh.visible).map(p=>p.bone),fit:item.armorModules.filter(p=>p.mesh.visible).map(p=>({bone:p.bone,samples:p.fit?.count||0,scale:p.mesh.scale.toArray(),offset:p.mesh.position.toArray()})),clip:item.clip};
@@ -210,7 +227,7 @@ export class BattleRenderer {
   if(saved)this.live.delete('hero');
   const pos=new THREE.Vector3(),box=new THREE.Box3();
   try{
-   for(const model of ['survivor','hero-lis']){
+   for(const model of ['survivor','hero-lis','hero-warden']){
     const base={id:'gear-audit',model,x:0,z:0,yaw:0,life:1,event:0};
     const item=this.acquire(base);
     report.fitCoverage.push({model,slots:item.armorModules.filter(p=>p.style==='light').map(p=>({bone:p.bone,samples:p.fit?.count||0}))});
@@ -257,7 +274,7 @@ export class BattleRenderer {
  sync(snapshot,dt){
   this.tick++;const wanted=new Set(),h=snapshot.find(s=>s.id==='hero')||{x:0,z:0};this.heroPosition=h;const warning=snapshot.find(s=>s.variant==='boss'&&s.hp>0&&s.telegraph>0);this.warningRing.visible=!!warning;if(warning)this.warningRing.position.set(warning.x,.12,warning.z);
   for(const s of snapshot){wanted.add(s.id);let item=this.live.get(s.id);if(item&&item.kind!==s.model){this.release(s.id,item);item=null}if(!item)item=this.acquire(s);
-   const variant=s.variant||'normal';const scale=variant==='boss'?1.75:variant==='tank'?1.18:variant==='runner'?.88:1;item.root.scale.setScalar(scale);if(item.armorModules.length===0&&(variant==='boss'||variant==='tank'))item.armorModules=buildArmor(item.model,this.armorCache,this.armorFits.get(s.model));item.root.position.set(s.x,0,s.z);item.root.rotation.y=s.yaw||0;this.setMotion(item,s);
+   const variant=s.variant||'normal';const scale=s.model==='boss-new'?1.85:s.model==='tank-new'?1.15:s.model==='runner-new'?.95:variant==='boss'?1.75:variant==='tank'?1.18:variant==='runner'?.88:1;item.root.scale.setScalar(scale);if(!NEW_MODELS.includes(s.model)&&item.armorModules.length===0&&(variant==='boss'||variant==='tank'))item.armorModules=buildArmor(item.model,this.armorCache,this.armorFits.get(s.model));item.root.position.set(s.x,0,s.z);item.root.rotation.y=s.yaw||0;this.setMotion(item,s);
    item.kick=Math.max(0,item.kick-dt);item.model.position.z=-({Pistol:.045,Rifle:.075,Shotgun:.15,SMG:.035}[item.weapon]||0)*(item.kick/.11);item.acc+=dt;const d=Math.hypot(s.x-h.x,s.z-h.z),rate=s.id==='hero'||s.state==='death'||s.state==='hit'||d<5?1:d<9?2:4;
    if(this.tick%rate===0&&item.acc>0){item.mixer.update(item.acc);item.acc=0}
   }
