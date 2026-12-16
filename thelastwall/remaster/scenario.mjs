@@ -1,5 +1,5 @@
 // Independent combat prototype. No production save or account dependencies.
-import {mapData,towerPositions,blocked,clearSegment,relocate,moveActor,routePoint,towerShotClear,TOWER_HEIGHT} from './terrain.mjs?v=09913';
+import {mapData,towerPositions,blocked,clearSegment,relocate,moveActor,routePoint,towerShotClear,TOWER_HEIGHT} from './terrain.mjs?v=09914';
 import {CHAPTER_ONE} from './chapter1.mjs?v=09903';
 import {remasterDawn,remasterBuilding,baseReserve} from '../economy-0940.mjs?v=0940';
 export const LIMIT=200;
