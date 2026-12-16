@@ -1,3 +1,4 @@
+import {CombatFX,FX_PROFILES} from './combatfx.mjs?v=09700';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
@@ -139,7 +140,7 @@ function buildArmor(model,cache,fits=measureArmorFit(model)){
 export class BattleRenderer {
  constructor(host){
   this.host=host;this.loader=new GLTFLoader();this.library=new Map();this.live=new Map();this.pool=new Map();this.tick=0;this.armorCache=new Map();this.armorFits=new Map();
-  this.scene=new THREE.Scene();this.scene.background=new THREE.Color(0x283234);this.scene.fog=new THREE.Fog(0x283234,28,70);
+  this.scene=new THREE.Scene();this.combatFX=new CombatFX(this.scene);this.cameraClock=0;this.scene.background=new THREE.Color(0x283234);this.scene.fog=new THREE.Fog(0x283234,28,70);
   this.renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.2;host.append(this.renderer.domElement);
   this.camera=new THREE.OrthographicCamera(-15,15,15,-15,.1,100);this.zoom=1;this.camera.position.set(0,23,19);this.camera.lookAt(0,0,0);this.fixedCameraRotation=this.camera.quaternion.clone();
   this.coverRay=new THREE.Vector3();
@@ -280,7 +281,7 @@ export class BattleRenderer {
   item.root.visible=true;item.life=null;item.weapon=null;item.armor=null;item.clip=null;item.key=null;item.action=null;item.acc=0;item.event=null;item.kick=0;item.fade=null;item.model.position.z=0;item.mixer.stopAllAction();this.live.set(s.id,item);return item;
  }
  release(id,item){this.live.delete(id);item.root.visible=false;item.mixer.stopAllAction();const cache=this.pool.get(item.kind)||[];cache.push(item);this.pool.set(item.kind,cache)}
- clearEffects(){this.effectLife=0;this.effects.visible=false;this.fxTime=0;this.shake=0;this.flash.visible=false;this.impact.visible=false;this.warningRing.visible=false;this.slashTime=0;this.blastTime=0;this.slash.visible=false;this.blast.visible=false;for(const p of this.particles)p.t=0;this.sparks.geometry.setDrawRange(0,0)}
+ clearEffects(){this.combatFX.clear();this.effectLife=0;this.effects.visible=false;this.fxTime=0;this.shake=0;this.flash.visible=false;this.impact.visible=false;this.warningRing.visible=false;this.slashTime=0;this.blastTime=0;this.slash.visible=false;this.blast.visible=false;for(const p of this.particles)p.t=0;this.sparks.geometry.setDrawRange(0,0)}
  clear(){this.resetTurrets();for(const [id,item] of this.live)this.release(id,item);this.focus.set(0,0,0);this.clearEffects()}
  auditCharacters(){
   const report={total:0,passed:0,failures:[],models:[]};
@@ -381,22 +382,23 @@ export class BattleRenderer {
    if(!e.gun&&e.primary!==false){this.slashTime=.25;this.slash.position.set(e.x,.65,e.z);this.slash.rotation.set(-Math.PI/2,0,Math.PI/2-(e.yaw||0),'YXZ');this.slash.scale.setScalar(e.range||2)}
    for(let i=0;i<(e.killed?8:4);i++){const p=this.particles[this.particleCursor++%96],a=i*2.399963+this.tick*.13;p.x=e.tx;p.y=.7;p.z=e.tz;p.vx=Math.cos(a)*1.8;p.vz=Math.sin(a)*1.8;p.vy=1.2+(i%3)*.5;p.t=.26}
   }
-  this.slashTime=Math.max(0,this.slashTime-dt);this.slash.visible=this.slashTime>0;this.slash.material.opacity=.48*this.slashTime/.25;
+  this.slashTime=Math.max(0,this.slashTime-dt);this.slash.visible=this.slashTime>0;this.slash.material.opacity=.13*this.slashTime/.25;
   this.blastTime=Math.max(0,this.blastTime-dt);this.blast.visible=this.blastTime>0;this.blast.scale.setScalar(.3+3*(1-this.blastTime/.55));this.blast.material.opacity=.55*this.blastTime/.55;
   let count=0;for(const p of this.particles){if(p.t<=0)continue;p.t=Math.max(0,p.t-dt);if(!p.t)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vy-=6*dt;this.particlePositions.setXYZ(count++,p.x,p.y,p.z)}
   this.particlePositions.needsUpdate=true;this.sparks.geometry.setDrawRange(0,count);this.sparks.visible=count>0;
  }
  shots(events,dt){
-  this.updateSkillFX(events,dt);
+  this.updateSkillFX(events,dt);this.combatFX.update(events,dt,this.live.get('hero'),e=>this.muzzle(e),this.fxEnabled&&!this.inspectMode);
+  if(this.fxEnabled&&events.some(e=>e.source==='boss'))this.shake=Math.max(this.shake,.16);
   events=events.filter(e=>e.source!=='boss');
   const guns=events.filter(e=>e.gun);
   if(guns.length){let i=0;for(const e of guns.slice(-128)){const m=this.muzzle(e);this.shotBuffer.array.set([m.x,m.y,m.z,e.tx,.9,e.tz],i);i+=6}this.shotBuffer.needsUpdate=true;this.effects.geometry.setDrawRange(0,i/3);this.effectLife=.09}
-  if(events.length&&this.fxEnabled){const e=events[events.length-1],dx=e.tx-e.x,dz=e.tz-e.z,d=Math.hypot(dx,dz)||1;this.fxTime=.18;this.flash.position.copy(this.muzzle(e));this.flash.scale.setScalar(e.weapon==='Shotgun'?1.15:.65);this.flash.visible=e.gun;this.impact.position.set(e.tx,.04,e.tz);this.impact.material.color.set(e.killed?0xffe1a0:0xff7951);this.impact.visible=true;this.shake=Math.max(this.shake,e.boss&&e.killed?.25:e.source==='tower'?0:e.weapon==='Shotgun'?.10:.025);}
+  if(events.length&&this.fxEnabled){const e=events[events.length-1],dx=e.tx-e.x,dz=e.tz-e.z,d=Math.hypot(dx,dz)||1;this.fxTime=.18;this.flash.position.copy(this.muzzle(e));this.flash.scale.setScalar(e.weapon==='Shotgun'?1.15:.65);this.flash.visible=false;this.impact.position.set(e.tx,.04,e.tz);this.impact.material.color.set(e.killed?0xffe1a0:0xff7951);this.impact.visible=false;this.shake=Math.max(this.shake,e.boss&&e.killed?.18:FX_PROFILES[e.weapon]?.shake||0);}
   this.effectLife=Math.max(0,this.effectLife-dt);this.effects.visible=this.fxEnabled&&this.effectLife>0;this.effects.material.opacity=.65*this.effectLife/.09;
   this.fxTime=Math.max(0,this.fxTime-dt);this.flash.visible=this.fxEnabled&&this.flash.visible&&this.fxTime>.10;this.flash.material.opacity=Math.min(.55,Math.max(0,(this.fxTime-.10)/.08*.55));this.impact.visible=this.fxEnabled&&this.fxTime>0;this.impact.scale.setScalar(1+(.18-this.fxTime)*8);this.impact.material.opacity=.55*this.fxTime/.18;
-  this.shake=Math.max(0,this.shake-dt*.9);const h=this.heroPosition||{x:0,z:0},k=1-Math.exp(-dt*7);this.focus.x+=((this.cameraMode==='follow'?h.x:0)-this.focus.x)*k;this.focus.z+=((this.cameraMode==='follow'?h.z:0)-this.focus.z)*k;
+  this.cameraClock+=dt;this.shake=Math.max(0,this.shake-dt*.9);const h=this.heroPosition||{x:0,z:0},k=1-Math.exp(-dt*7);this.focus.x+=((this.cameraMode==='follow'?h.x:0)-this.focus.x)*k;this.focus.z+=((this.cameraMode==='follow'?h.z:0)-this.focus.z)*k;
   if(this.inspectMode){const h=this.heroPosition||{x:0,z:0},angle=this.inspectAngle||0;this.camera.position.set(h.x+Math.sin(angle)*5,3.0,h.z+Math.cos(angle)*5);this.camera.lookAt(h.x,.85,h.z);return}
-  const jitter=this.cameraMode==='fixed'&&this.fxEnabled&&this.shakeEnabled&&dt>0?this.shake*.25*Math.sin(this.tick*.7):0;this.camera.position.set(this.focus.x+jitter,23,19+this.focus.z);this.camera.quaternion.copy(this.fixedCameraRotation);
+  const jitter=this.cameraMode==='fixed'&&this.fxEnabled&&this.shakeEnabled&&dt>0?Math.min(.045,this.shake*.24)*Math.sin(this.cameraClock*42):0;this.camera.position.set(this.focus.x+jitter,23,19+this.focus.z);this.camera.quaternion.copy(this.fixedCameraRotation);
  }
 
  render(){
