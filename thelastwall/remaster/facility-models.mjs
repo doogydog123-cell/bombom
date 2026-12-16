@@ -9,6 +9,10 @@ export function facilityParts(kind){
    if(kind===0){for(const x of [-1,1])add(0x665440,.16,.12,3,x,.09,0);for(const z of [-1.15,-.55,.05,.65,1.25])add(0x8a7958,2.35,.09,.10,0,.05,z);add(0x8e7751,1.15,.30,.65,0,.24,1.1);add(0xceb166,.8,.15,.09,0,2.18,0);}
    if(kind===8){add(0x35453e,3.75,.14,2.9,0,.08,0);for(const x of [-1.35,1.35])add(0x35453e,.14,1.7,.16,x,.85,1.32);for(const z of [-.8,0,.8])add(0x9a9d82,3.3,.08,.08,0,1.98,z);add(0xd3c59b,.65,.19,.12,0,1.55,1.31);}
 
+ // Distinct silhouettes, muted military palette and modular surface details.
+ if(kind===1){add(0x8d927b,3.95,.12,3.35,0,2.56,0);for(const x of [-1.4,1.4])add(0x465450,.5,.32,.55,x,2.78,-.85);add(0xd1bb83,.48,.12,.12,0,1.95,1.66);}
+ if(kind===0){for(const x of [-1.07,1.07])add(0x484b43,.2,.55,.6,x,.35,-1.03);add(0x81816c,.75,.55,.7,0,.48,-1.1);for(const x of [-.72,.72])add(0xd0a454,.25,.25,.25,x,.48,1.5);}
+ if(kind===8){for(const x of [-1.52,1.52])add(0x46564d,.42,.3,.6,x,1.99,-.65);add(0xaab192,.95,.18,.11,0,1.82,1.35);add(0x817354,.56,.46,.5,-1.15,.24,1.62);}
  return rows;
 }
 export function towerStandParts(){
@@ -24,8 +28,8 @@ export function turretHeadParts(kind){
  return [{color:body,w:.85,h:.52,d:.85,x:0,y:0,z:0},{color:0x242d30,w:.26*barrelScale,h:.26*barrelScale,d:1.2,x:0,y:0,z:.86,cylinder:true,nearRadius:.13*barrelScale,farRadius:.105*barrelScale},{color:0x596a55,w:.15,h:.11,d:.08,x:.30,y:.22,z:.44}];
 }
 export function previewParts(kind,height=3.62){
- if([2,3,4].includes(kind))return [...towerStandParts(),...turretHeadParts(kind).map(p=>({...p,y:p.y+height}))];
- return facilityParts(kind);
+ if([2,3,4].includes(kind))return [...towerStandParts(),...turretHeadParts(kind).map(p=>({...p,y:p.y+height})),...turretDetailParts(kind).map(p=>({...p,y:p.y+height}))];
+ return [...facilityParts(kind),...facilityJoints(kind).flatMap(j=>j.parts.map(p=>({...p,x:p.x+j.x,y:p.y+j.y,z:p.z+j.z})))];
 }
 // Isometric preview projected from the same rigid part definitions, no image asset or second WebGL context.
 const project=([x,y,z])=>[(x-z)*.866,(x+z)*.43-y],depth=([x,y,z])=>x+z+y*.7;
@@ -48,4 +52,32 @@ export function facilityPreviewSVG(kind){
  const points=faces.flatMap(f=>f.points),minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]));
  const margin=.24,view=[minX-margin,minY-margin,maxX-minX+2*margin,maxY-minY+2*margin].map(n=>n.toFixed(3)).join(' ');
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+view+'" width="128" height="128">'+faces.sort((a,b)=>a.z-b.z).map(f=>'<polygon fill="'+f.fill+'" stroke="#283032" stroke-width=".025" stroke-linejoin="round" points="'+f.points.map(p=>p.map(n=>n.toFixed(3)).join(',')).join(' ')+'"/>').join('')+'</svg>';
+}
+
+// Rigid joints: local part positions relative to each named pivot.
+export function facilityJoints(kind){
+ const part=(color,w,h,d,x,y,z)=>({color,w,h,d,x,y,z});
+ if(kind===0)return [{name:'mineWinch',x:0,y:1.48,z:0,parts:[part(0x5e6560,1.25,.18,.18,0,0,0),part(0x92978a,.19,.74,.19,0,0,0),part(0xb18a46,.22,.22,.44,0,.34,0)]}];
+ if(kind===1)return [{name:'campAntenna',x:-1.2,y:2.65,z:-.7,parts:[part(0x777f71,.075,.78,.075,0,.39,0),part(0x9b9f88,.48,.055,.055,0,.78,0)]}];
+ if(kind===8)return [{name:'barracksDoor',x:0,y:.64,z:1.31,parts:[part(0x54675d,.88,1.14,.07,0,0,0),part(0x9c9a76,.075,.14,.08,.3,0,.05)]}];
+ return [];
+}
+export function turretDetailParts(kind){
+ const part=(color,w,h,d,x,y,z)=>({color,w,h,d,x,y,z});
+ if(kind===2)return [part(0x777d65,.27,.32,.48,-.47,-.04,.12),part(0x383f3d,.24,.14,.48,.49,.12,.08)];
+ if(kind===3)return [part(0x8e8566,.28,.42,.5,-.49,-.03,0),part(0x4a5046,.28,.42,.5,.49,-.03,0),part(0xa79a73,.60,.14,.28,0,.32,-.12)];
+ if(kind===4)return [part(0x82b7c8,.22,.43,.55,-.50,0,.05),part(0x82b7c8,.22,.43,.55,.50,0,.05),part(0x416477,.56,.14,.30,0,.32,-.1)];
+ return [];
+}
+export const BUILD_SECONDS=.55;
+export function constructionPose(elapsed){
+ const t=Math.max(0,Math.min(1,elapsed/BUILD_SECONDS));
+ return {scaleY:.12+.88*(1-(1-t)**3),done:t>=1};
+}
+export function jointPose(name,time,active){
+ const t=Number.isFinite(time)?time:0;
+ if(name==='mineWinch')return {rotationX:active?t*1.8:0,y:0};
+ if(name==='campAntenna')return {rotationY:active?Math.sin(t*.75)*.25:0,y:0};
+ if(name==='barracksDoor')return {rotationY:0,y:active?.08*(1+Math.sin(t*2)):0};
+ return {y:0};
 }
