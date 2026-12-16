@@ -23,12 +23,13 @@ export class CombatFX{
   const geo=new THREE.BufferGeometry();this.trailPositions=new THREE.Float32BufferAttribute(new Float32Array(20*18),3);this.trailPositions.setUsage(THREE.DynamicDrawUsage);geo.setAttribute('position',this.trailPositions);geo.setDrawRange(0,0);this.trail=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0xcce2ec,transparent:true,opacity:.45,side:THREE.DoubleSide,depthWrite:false}));this.trail.frustumCulled=false;this.root.add(this.trail);
   this.box=new THREE.Box3();this.center=new THREE.Vector3();this.tip=new THREE.Vector3();this.base=new THREE.Vector3();this.axis=new THREE.Vector3();this.world=new THREE.Vector3();this.localBox=new THREE.Box3();this.inverse=new THREE.Matrix4();this.bounds=new WeakMap();this.caseCursor=0;this.flashCursor=0;this.impactCursor=0;
  }
- clear(){for(const p of [...this.flashPool,...this.impactPool]){p.t=0;p.mesh.visible=false}for(const p of this.casePool)p.t=0;this.caseMesh.count=0;this.trails.length=0;this.trail.geometry.setDrawRange(0,0);this.lastWeapon=null;this.trailTime=0;this.pending.length=0;this.attackEvent=null;for(const p of this.dust)p.t=0;this.dustMesh.count=0}
+ clearVisuals(){for(const p of [...this.flashPool,...this.impactPool]){p.t=0;p.mesh.visible=false}for(const p of this.casePool)p.t=0;this.caseMesh.count=0;this.trails.length=0;this.trail.geometry.setDrawRange(0,0);this.lastWeapon=null;this.trailTime=0;for(const p of this.dust)p.t=0;this.dustMesh.count=0}
+ clear(){this.clearVisuals();this.pending.length=0}
  burst(e){
   const boss=e.source==='boss',death=e.killed,count=boss?32:death?12:5;
   const dx=e.tx-e.x,dz=e.tz-e.z,dir=Math.atan2(dx,dz);
   for(let i=0;i<count;i++){
-   const p=this.dust[this.dustCursor++%96],a=boss?i*Math.PI*2/count:dir+((i%7)-3)*.23;
+   const p=this.dust[this.dustCursor++%96],a=boss?i*Math.PI*2/count:dir+(i/(count-1)-.5)*1.1;
    const speed=boss?3.6:death?1.8:2.4;p.t=p.max=boss?.65:death?.48:.22;p.x=(e.tx??e.x)+Math.sin(a)*(boss?.55:0);p.y=boss?.09:.65;p.z=(e.tz??e.z)+Math.cos(a)*(boss?.55:0);
    p.vx=Math.sin(a)*speed;p.vz=Math.cos(a)*speed;p.vy=boss?.8:death?1.7:.7;p.size=boss?.17:death?.10:.045;
   }
@@ -60,19 +61,18 @@ export class CombatFX{
   this.trailPositions.needsUpdate=true;this.trail.geometry.setDrawRange(0,n);this.trail.material.color.setHex(p.color);this.trail.material.opacity=cap((this.trailTime||0)*2.5,.05,.48);
  }
  update(events,dt,item,muzzle,enabled){
-  if(!enabled){this.clear();this.root.visible=false;return events}this.root.visible=true;
   const ready=[];
   for(const e of events.slice(-48)){
    if(e.gun||e.source==='boss'||!HIT_PHASE[e.weapon]){ready.push(e);continue}
-   const action=item?.action,clip=action?.getClip(),phase=HIT_PHASE[e.weapon];
-   const duration=clip?.duration||.5,time=action?.time||0,rate=Math.max(.01,Math.abs(action?.getEffectiveTimeScale()||1));
-   this.pending.push({e,action,serial:item?.event,remaining:Math.min(.16,Math.max(0,(duration*phase-time)/rate))});
+   const action=item?.action;
+   if(!action){ready.push(e);continue}
+   this.pending.push({e,action,serial:item.event,hitTime:action.getClip().duration*HIT_PHASE[e.weapon]});
   }
   if(this.pending.length>96)ready.push(...this.pending.splice(0,this.pending.length-96).map(p=>p.e));
   this.pending=this.pending.filter(p=>{
-   p.remaining-=dt;
-   if(p.remaining<=0||item?.action!==p.action||item?.event!==p.serial){ready.push(p.e);return false}return true;
+   if(p.action.time>=p.hitTime||item?.action!==p.action||item?.event!==p.serial){ready.push(p.e);return false}return true;
   });
+  if(!enabled){if(this.root.visible)this.clearVisuals();this.root.visible=false;return ready}this.root.visible=true;
   for(const e of ready){this.impact(e);this.released++;if(e.gun&&e.primary!==false)this.fire(e,muzzle(e))}
   let dn=0;for(const p of this.dust){if(p.t<=0)continue;p.t=Math.max(0,p.t-dt);if(!p.t)continue;p.x+=p.vx*dt;p.z+=p.vz*dt;p.y=Math.max(.05,p.y+p.vy*dt);p.vy-=3*dt;this.dummy.position.set(p.x,p.y,p.z);this.dummy.rotation.set(0,0,0);this.dummy.scale.setScalar(p.size*(1+.8*(1-p.t/p.max))*Math.sqrt(p.t/p.max));this.dummy.updateMatrix();this.dustMesh.setMatrixAt(dn++,this.dummy.matrix)}
   this.dustMesh.count=dn;this.dustMesh.instanceMatrix.needsUpdate=true;this.dummy.scale.setScalar(1);
