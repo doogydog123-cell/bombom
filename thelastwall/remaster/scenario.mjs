@@ -40,13 +40,15 @@ export class Scenario {
  reset(){
   this.mode=this.mode||'mixed';this.time=0;this.shot=0;this.attackHold=0;this.serial=0;this.events=[];this.kills=0;this.wave=1;this.result='playing';this.intermission=0;this.hitCooldown=0;this.heroHit=0;this.upgradePending=false;this.towerLevel=0;this.towerKills=0;this.towerShots=0;this.towerTimers=[0,0];this.towerAim=[null,null];this.navTick=0;this.map=this.map||'outpost';this.bonuses={damage:1,rate:1,speed:1,guard:1,crit:0};this.skillCooldown=0;this.skillTime=0;this.skillModel=null;this.skillUses=0;this.upgrades=[];
   this.hero={id:'hero',model:'survivor',x:0,z:2,yaw:0,state:'idle',weapon:'Rifle',life:1,event:0,moving:false,hp:100,maxHP:100};
-  if(this.map==='chapter1'){[this.hero.x,this.hero.z]=CHAPTER_ONE.heroBorn;this.chapterIndex=0;this.chapterGold=0;this.chapterBuildings={};this.chapterBaseHP=0;this.chapterBaseMax=0;this.chapterPrep=false;this.allies=[];this.allySerial=0;this.allyTimer=0;this.allyBatch=0;this.allyTrained=0;this.allyKills=0;this.beginChapterStage();}else this.beginWave();
+  if(this.map==='chapter1'){[this.hero.x,this.hero.z]=CHAPTER_ONE.heroBorn;this.chapterIndex=0;this.chapterStageStarted=-1;this.chapterGold=0;this.chapterBuildings={};this.chapterBaseHP=0;this.chapterBaseMax=0;this.chapterPrep=false;this.allies=[];this.allySerial=0;this.allyTimer=0;this.allyBatch=0;this.allyTrained=0;this.allyKills=0;this.beginChapterStage();}else this.beginWave();
  }
  get towers(){return towerPositions(this.map)}
  setMap(id){this.map=id;this.towerAim=[null,null];this.towerTimers=[0,0];relocate(this.map,this.hero,.34);for(const e of this.enemies){relocate(this.map,e,radius(e));e.route=null}}
  get chapter(){return this.map==='chapter1'}
  get challenge(){return this.chapter||this.mode==='survival'}
  beginChapterStage(){
+  if(this.chapterStageStarted===this.chapterIndex)return;
+  this.chapterStageStarted=this.chapterIndex;
   this.enemies=[];this.stageTime=0;this.schedule=[];this.chapterSpawned=0;
   const stage=CHAPTER_ONE.stages[this.chapterIndex];
   this.chapterGold+=remasterDawn(this.chapterIndex,this.chapterBuildings);
