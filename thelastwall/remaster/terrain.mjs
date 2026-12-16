@@ -70,3 +70,22 @@ export function routePoint(map,a,target,r=.34){
  }
  if(prev[1]<0)return target;let p=1;while(prev[p]>0)p=prev[p];return nodes[p];
 }
+
+export function clearShot(map,x,y,z,tx,ty,tz){
+ const dx=tx-x,dy=ty-y,dz=tz-z;
+ for(const o of mapData(map).obstacles){
+  let lo=0,hi=1;
+  for(const [p,v,min,max] of [[x,dx,o.x-o.w/2,o.x+o.w/2],[y,dy,0,o.h],[z,dz,o.z-o.d/2,o.z+o.d/2]]){
+   if(Math.abs(v)<1e-9){if(p<min||p>max){lo=2;break}}
+   else{let a=(min-p)/v,b=(max-p)/v;if(a>b)[a,b]=[b,a];lo=Math.max(lo,a);hi=Math.min(hi,b);if(lo>hi)break}
+  }
+  if(lo<=hi&&hi>=0&&lo<=1)return false;
+ }
+ return true;
+}
+export const TOWER_HEIGHT=3.62;
+export const TOWER_BARREL=1.48;
+export function towerShotClear(map,t,e){
+ const dx=e.x-t.x,dz=e.z-t.z,dy=.9-TOWER_HEIGHT,d=Math.hypot(dx,dy,dz)||1,k=(TOWER_BARREL-.20)/d;
+ return clearShot(map,t.x+dx*k,TOWER_HEIGHT+dy*k,t.z+dz*k,e.x,.9,e.z);
+}
