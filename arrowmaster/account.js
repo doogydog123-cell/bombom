@@ -7,6 +7,7 @@ const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app);
 const gate=document.getElementById('bbGate'), status=document.getElementById('bbStatus'), msg=document.getElementById('bbMessage');
 let uid='',nickname='',revision=0,queued=null,lastPayload='',busy=false,ready=false,blocked=false,rankPending=true,worldRankPending=true,worldRankNext=0,lastWorldRankKey=null,conflict=false,inFlight=null,lastRankKey=null,cacheOK=true;
 const saveRef=()=>doc(db,'users',uid,'saves','arrowmaster'),rankRef=()=>doc(db,'arrowMasterRankings',uid),worldRankRef=()=>doc(db,'arrowMasterWorldRankings',uid),cacheKey=()=> 'bb:'+uid+':arrowmaster:pending-v1';
+let resetting=false;
 function account(){if(!uid||auth.currentUser?.uid!==uid)throw Error('계정 연결 해제');}
 function parse(payload){if(typeof payload!=='string'||payload.length>150000)throw Error('저장 크기 오류');const s=JSON.parse(payload);if(!Number.isInteger(s.stage)||s.stage<1||s.stage>13||!Number.isInteger(s.target)||s.target<1||s.target>s.stage||!Array.isArray(s.levels)||s.levels.length!==13||!s.levels.every((x,i)=>Number.isInteger(x)&&x>=1&&x<=[10,10,10,10,4,7,3,4,4,2,10,5,2][i])||!Array.isArray(s.up)||s.up.length!==6||!s.up.every(x=>Number.isSafeInteger(x)&&x>=1)||!Number.isFinite(s.gold)||s.gold<0||!Number.isFinite(s.gem)||s.gem<0||!Array.isArray(s.counts)||s.counts.length!==13||!Array.isArray(s.bonus)||s.bonus.length!==13)throw Error('저장 데이터 오류');return s;}
 function metric(payload){const s=parse(payload),stage=s.stage,level=s.levels[stage-1],cleared=stage===13&&s.clearEarth===true;return {stage,level,cleared,rankKey:stage*1000+(cleared?100:0)+level};}
@@ -24,14 +25,42 @@ function worldSaveMetric(m){return {world:m.world,worldStage:m.stage,worldLevel:
 function label(t){status.textContent=t;}
 function cache(){try{if(queued)localStorage.setItem(cacheKey(),JSON.stringify({revision,payload:queued,inFlight}));else localStorage.removeItem(cacheKey());cacheOK=true;}catch(_){cacheOK=false;}}
 function recoverPending(p,remote,rev){if(!p)return null;parse(p.payload);if(p.revision===rev)return p.payload;if(p.inFlight&&p.inFlight.base===p.revision&&rev===p.revision+1&&remote===p.inFlight.payload)return p.payload;return null;}
-function save(payload){if(!ready||blocked)return false;account();if(payload===lastPayload)return true;parse(payload);lastPayload=payload;queued=payload;cache();if(!cacheOK)label('⚠ 로컬 임시 저장 불가 · 계정 저장 대기');return true;}
-async function syncRank(m){await runTransaction(db,async tx=>{account();const old=await tx.get(rankRef());if(!old.exists()||old.data().rankKey!==m.rankKey){tx.set(rankRef(),{...m,nickname,updatedAt:serverTimestamp()});}});}
-async function syncWorldRank(m){await runTransaction(db,async tx=>{account();const old=await tx.get(worldRankRef());if(!old.exists()||old.data().rankKey!==m.rankKey){tx.set(worldRankRef(),{...m,nickname,updatedAt:serverTimestamp()});}});}
-async function flush(){if(!ready||blocked||busy)return;busy=true;try{account();if(queued){const payload=inFlight?.payload??queued,m=metric(payload),wm=worldMetric(payload),base=inFlight?.base??revision;inFlight={base,payload};cache();const n=await runTransaction(db,async tx=>{account();const old=await tx.get(saveRef());if((old.data()?.revision||0)!==base){if(old.data()?.payload===payload)return old.data().revision;throw Error('SAVE_CONFLICT');}tx.set(saveRef(),{payload,revision:base+1,...m,...worldSaveMetric(wm),updatedAt:serverTimestamp()});return base+1;});revision=n;inFlight=null;if(queued===payload)queued=null;cache();rankPending=rankPending||lastRankKey===null||m.rankKey!==lastRankKey;worldRankPending=worldRankPending||lastWorldRankKey===null||wm.rankKey!==lastWorldRankKey;}
+function save(payload){if(!ready||blocked||resetting)return false;account();if(payload===lastPayload)return true;parse(payload);lastPayload=payload;queued=payload;cache();if(!cacheOK)label('⚠ 로컬 임시 저장 불가 · 계정 저장 대기');return true;}
+async function syncRank(m){await runTransaction(db,async tx=>{account();const saved=await tx.get(saveRef());const old=await tx.get(rankRef());if(saved.data()?.revision!==revision||metric(saved.data().payload).rankKey!==m.rankKey)throw Error('SAVE_CONFLICT');if(!old.exists()||old.data().rankKey!==m.rankKey){tx.set(rankRef(),{...m,nickname,updatedAt:serverTimestamp()});}});}
+async function syncWorldRank(m){await runTransaction(db,async tx=>{account();const saved=await tx.get(saveRef());const old=await tx.get(worldRankRef());if(saved.data()?.revision!==revision||worldMetric(saved.data().payload).rankKey!==m.rankKey)throw Error('SAVE_CONFLICT');if(!old.exists()||old.data().rankKey!==m.rankKey){tx.set(worldRankRef(),{...m,nickname,updatedAt:serverTimestamp()});}});}
+async function flush(){if(!ready||blocked||busy||resetting)return;busy=true;try{account();if(queued){const payload=inFlight?.payload??queued,m=metric(payload),wm=worldMetric(payload),base=inFlight?.base??revision;inFlight={base,payload};cache();const n=await runTransaction(db,async tx=>{account();const old=await tx.get(saveRef());if((old.data()?.revision||0)!==base){if(old.data()?.payload===payload)return old.data().revision;throw Error('SAVE_CONFLICT');}tx.set(saveRef(),{payload,revision:base+1,...m,...worldSaveMetric(wm),updatedAt:serverTimestamp()});return base+1;});revision=n;inFlight=null;if(queued===payload)queued=null;cache();rankPending=rankPending||lastRankKey===null||m.rankKey!==lastRankKey;worldRankPending=worldRankPending||lastWorldRankKey===null||wm.rankKey!==lastWorldRankKey;}
 if(rankPending&&lastPayload&&!queued){try{const m=metric(lastPayload);await syncRank(m);lastRankKey=m.rankKey;rankPending=false;}catch(e){label('☁ 저장 완료 · 랭킹 연결 대기');}}
 if(worldRankPending&&lastPayload&&!queued&&Date.now()>=worldRankNext){try{const m=worldMetric(lastPayload);await syncWorldRank(m);lastWorldRankKey=m.rankKey;worldRankPending=false;worldRankNext=0;}catch(e){worldRankNext=Date.now()+60000;}}
 label(queued?(cacheOK?'☁ 저장 대기':'⚠ 임시 저장 불가 · 계정 저장 대기'):rankPending?'☁ 저장 완료 · 랭킹 연결 대기':'☁ 계정 저장 완료');
 }catch(e){if(e.message==='SAVE_CONFLICT'){blocked=true;conflict=true;gate.hidden=false;document.getElementById('game').inert=true;msg.textContent='다른 기기에서 저장이 변경됐습니다. 최신 계정 기록을 불러오려면 새로고침하세요.';}else label('⚠ 저장 재시도 중');console.warn(e);}finally{busy=false;}}
+// Reset only this game's cloud progress; never delete the shared account or nickname.
+async function resetProgress(payload){
+ if(!ready||blocked||resetting)throw Error('계정 연결 상태를 확인한 뒤 다시 시도하세요.');
+ account();const root=parse(payload),m=metric(payload),wm=worldMetric(payload);
+ if(m.rankKey!==1001||wm.rankKey!==101001||root.activeWorld!==1||Object.keys(root.worlds||{}).length||root.gold!==0||root.gem!==0||root.up.some(x=>x!==1)||root.counts.some(x=>x!==0))throw Error('초기 데이터 오류');
+ resetting=true;label('☁ 계정 초기화 중');
+ let committed=false;
+ try{
+  while(busy)await new Promise(resolve=>setTimeout(resolve,100));
+  if(blocked)throw Error('다른 기기에서 저장이 변경되었습니다. 새로고침하세요.');
+  account();const base=revision;
+  revision=await runTransaction(db,async tx=>{
+   account();const old=await tx.get(saveRef());
+   if((old.data()?.revision||0)!==base)throw Error('SAVE_CONFLICT');
+   tx.set(saveRef(),{payload,revision:base+1,...m,...worldSaveMetric(wm),updatedAt:serverTimestamp()});
+   return base+1;
+  });
+  committed=true;blocked=true;queued=null;inFlight=null;lastPayload=payload;cache();
+  // Rank writes use the already-committed save, just like ordinary synchronization.
+  const results=await Promise.allSettled([syncRank(m),syncWorldRank(wm)]);
+  const pending=results.some(r=>r.status==='rejected');
+  if(pending)console.warn('초기화 후 랭킹 동기화 대기',results);
+  return {rankPending:pending};
+ }catch(e){
+  if(!committed){label('⚠ 초기화 실패 · 기존 기록 유지');throw Error(e.message==='SAVE_CONFLICT'?'다른 기기에서 저장이 변경되었습니다. 새로고침하세요.':'초기화 저장 실패: '+(e.code||e.message));}
+  return {rankPending:true};
+ }finally{if(!committed)resetting=false;}
+}
 async function chooseName(){let n=await sharedName(db,uid);if(validName(n))return n;return new Promise(resolve=>{let d=document.createElement('dialog');d.className='bbDialog';d.innerHTML='<form><h2>공통 닉네임 설정</h2><p>한글·영문·숫자 1~8자. 한 번 정하면 변경할 수 없습니다.</p><input required maxlength="8" pattern="[가-힣A-Za-z0-9]{1,8}" autocomplete="off" aria-label="닉네임"><button>확정</button></form>';document.body.append(d);d.showModal();d.addEventListener('cancel',e=>e.preventDefault());d.querySelector('form').onsubmit=e=>{e.preventDefault();const v=d.querySelector('input').value.trim();if(!validName(v)||!confirm(v+' 닉네임으로 확정할까요? 변경할 수 없습니다.'))return;d.close();d.remove();resolve(v);};});}
 let rankOpen=false;
 function mergeRanks(legacy,combined){
@@ -51,4 +80,4 @@ async function openRank(){
  info.textContent='내 닉네임: '+nickname+' · '+(my?my+'위':'TOP 100 밖 또는 미등록')+(!items.length?' · 등록된 기록 없음':'')+(global&&worldRankPending?' · 내 통합 기록 동기화 대기':'');
  }catch(e){info.textContent='랭킹 연결 대기 · Firestore 규칙 확인 ('+(e.code||e.message)+')';}
 }
-try{await setPersistence(auth,browserLocalPersistence);let first=true;onAuthStateChanged(auth,async u=>{if(!first){if(!u||u.uid!==uid){blocked=true;location.replace('../');}return;}first=false;if(!u){location.replace('../');return;}uid=u.uid;try{const snap=await getDocFromServer(saveRef());let data=snap.data();revision=data?.revision||0;let payload=data?.payload||null;if(payload)parse(payload);try{const p=JSON.parse(localStorage.getItem(cacheKey())||'null');const pending=recoverPending(p,payload,revision);if(pending!==null){queued=pending;payload=pending;inFlight=null;cache();}else if(p)localStorage.removeItem(cacheKey());}catch(_){}nickname=await claimName(db,uid,await chooseName());account();window.arrowAccount={initial:payload,save,openRank,nickname};ready=true;const old=document.querySelector('script[type="application/x-bombom-game"]'),script=document.createElement('script');script.textContent=old.textContent;old.replaceWith(script);if(!window.arrowGameStarted)throw Error('게임 시작 오류');gate.hidden=true;document.getElementById('game').inert=false;document.getElementById('bbRank').onclick=openRank;label('☁ '+nickname+' · 연결 완료');void flush();setInterval(flush,15000);window.addEventListener('online',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden){window.arrowSaveNow?.();void flush();}});window.addEventListener('pagehide',()=>{window.arrowSaveNow?.();void flush();});}catch(e){ready=false;msg.textContent='계정 연결 실패: '+(e.code||e.message);}},e=>msg.textContent=e.message);}catch(e){msg.textContent=e.message;}
+try{await setPersistence(auth,browserLocalPersistence);let first=true;onAuthStateChanged(auth,async u=>{if(!first){if(!u||u.uid!==uid){blocked=true;location.replace('../');}return;}first=false;if(!u){location.replace('../');return;}uid=u.uid;try{const snap=await getDocFromServer(saveRef());let data=snap.data();revision=data?.revision||0;let payload=data?.payload||null;if(payload)parse(payload);try{const p=JSON.parse(localStorage.getItem(cacheKey())||'null');const pending=recoverPending(p,payload,revision);if(pending!==null){queued=pending;payload=pending;inFlight=null;cache();}else if(p)localStorage.removeItem(cacheKey());}catch(_){}nickname=await claimName(db,uid,await chooseName());account();window.arrowAccount={initial:payload,save,openRank,nickname,resetProgress};ready=true;const old=document.querySelector('script[type="application/x-bombom-game"]'),script=document.createElement('script');script.textContent=old.textContent;old.replaceWith(script);if(!window.arrowGameStarted)throw Error('게임 시작 오류');gate.hidden=true;document.getElementById('game').inert=false;document.getElementById('bbRank').onclick=openRank;label('☁ '+nickname+' · 연결 완료');void flush();setInterval(flush,15000);window.addEventListener('online',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden){window.arrowSaveNow?.();void flush();}});window.addEventListener('pagehide',()=>{window.arrowSaveNow?.();void flush();});}catch(e){ready=false;msg.textContent='계정 연결 실패: '+(e.code||e.message);}},e=>msg.textContent=e.message);}catch(e){msg.textContent=e.message;}
