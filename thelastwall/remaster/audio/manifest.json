@@ -1,0 +1,107 @@
+{
+  "pistol": {
+    "pack": "impact-sounds",
+    "original": "Audio/impactMetal_light_000.ogg",
+    "bytes": 4521
+  },
+  "rifle": {
+    "pack": "impact-sounds",
+    "original": "Audio/impactMetal_medium_001.ogg",
+    "bytes": 4107
+  },
+  "shotgun": {
+    "pack": "sci-fi-sounds",
+    "original": "Audio/explosionCrunch_000.ogg",
+    "bytes": 7698
+  },
+  "smg": {
+    "pack": "impact-sounds",
+    "original": "Audio/impactTin_medium_001.ogg",
+    "bytes": 4281
+  },
+  "axe": {
+    "pack": "rpg-audio",
+    "original": "Audio/chop.ogg",
+    "bytes": 4921
+  },
+  "knife": {
+    "pack": "rpg-audio",
+    "original": "Audio/knifeSlice.ogg",
+    "bytes": 6560
+  },
+  "spear": {
+    "pack": "rpg-audio",
+    "original": "Audio/drawKnife1.ogg",
+    "bytes": 5664
+  },
+  "guitar": {
+    "pack": "impact-sounds",
+    "original": "Audio/impactWood_heavy_000.ogg",
+    "bytes": 4131
+  },
+  "bat": {
+    "pack": "impact-sounds",
+    "original": "Audio/impactWood_medium_001.ogg",
+    "bytes": 4145
+  },
+  "saw": {
+    "pack": "impact-sounds",
+    "original": "Audio/impactMetal_heavy_000.ogg",
+    "bytes": 4144
+  },
+  "hit": {
+    "pack": "impact-sounds",
+    "original": "Audio/impactPunch_medium_000.ogg",
+    "bytes": 5189
+  },
+  "death": {
+    "pack": "impact-sounds",
+    "original": "Audio/impactSoft_heavy_000.ogg",
+    "bytes": 4320
+  },
+  "boss": {
+    "pack": "sci-fi-sounds",
+    "original": "Audio/lowFrequency_explosion_000.ogg",
+    "bytes": 6243
+  },
+  "tower": {
+    "pack": "sci-fi-sounds",
+    "original": "Audio/impactMetal_000.ogg",
+    "bytes": 4955
+  },
+  "step1": {
+    "pack": "impact-sounds",
+    "original": "Audio/footstep_concrete_000.ogg",
+    "bytes": 4133
+  },
+  "step2": {
+    "pack": "impact-sounds",
+    "original": "Audio/footstep_concrete_001.ogg",
+    "bytes": 4222
+  },
+  "equip": {
+    "pack": "rpg-audio",
+    "original": "Audio/metalClick.ogg",
+    "bytes": 6249
+  },
+  "click": {
+    "pack": "interface-sounds",
+    "original": "Audio/click_001.ogg",
+    "bytes": 3990
+  },
+  "upgrade": {
+    "pack": "digital-audio",
+    "original": "Audio/powerUp1.ogg",
+    "bytes": 8363
+  },
+  "victory": {
+    "pack": "interface-sounds",
+    "original": "Audio/confirmation_001.ogg",
+    "bytes": 4161
+  },
+  "defeat": {
+    "pack": "digital-audio",
+    "original": "Audio/lowDown.ogg",
+    "bytes": 5765
+  }
+}
