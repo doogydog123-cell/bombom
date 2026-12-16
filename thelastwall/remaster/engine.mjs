@@ -1,4 +1,4 @@
-import {facilityParts,towerStandParts,turretStyle,turretHeadParts} from './facility-models.mjs?v=09919';
+import {facilityParts,towerStandParts,turretStyle,turretHeadParts,facilityJoints,turretDetailParts,constructionPose,jointPose,BUILD_SECONDS} from './facility-models.mjs?v=09920';
 import {CombatFX,FX_PROFILES} from './combatfx.mjs?v=09916';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -242,24 +242,53 @@ export class BattleRenderer {
    const barrel=add(new THREE.CylinderGeometry(barrelSpec.farRadius,barrelSpec.nearRadius,barrelSpec.d,10),dark,barrelSpec.x,barrelSpec.y,barrelSpec.z);barrel.name='barrel';barrel.rotation.x=Math.PI/2;
    const muzzle=new THREE.Object3D();muzzle.name='muzzle';muzzle.position.set(0,0,TOWER_BARREL);gun.add(muzzle);
    const lamp=add(new THREE.BoxGeometry(lampSpec.w,lampSpec.h,lampSpec.d),new THREE.MeshBasicMaterial({color:lampSpec.color}),lampSpec.x,lampSpec.y,lampSpec.z);lamp.name='statusLamp';
-   turrets.push({pivot,stand,elevation,gun,muzzle,lamp,x,z,yaw:0,pitch:0,kick:0});
+   const details=new Map();
+   if(mode==='chapter1')for(const kind of [2,3,4]){
+    const g=new THREE.Group();g.name='turretDetail-'+kind;g.visible=kind===2;gun.add(g);details.set(kind,g);
+    for(const p of turretDetailParts(kind)){const m=new THREE.Mesh(new THREE.BoxGeometry(p.w,p.h,p.d),new THREE.MeshStandardMaterial({color:p.color,roughness:.75}));m.position.set(p.x,p.y,p.z);g.add(m)}
+   }
+   turrets.push({pivot,stand,elevation,gun,muzzle,lamp,details,x,z,yaw:0,pitch:0,kick:0,buildAge:BUILD_SECONDS,built:false});
   }
   const dummy=new THREE.Object3D();for(const [color,parts] of buckets){const mat=new THREE.MeshStandardMaterial({color,roughness:.94});const mesh=new THREE.InstancedMesh(geo,mat,parts.length);for(let i=0;i<parts.length;i++){const [x,y,z,w,h,d,yaw]=parts[i];dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,yaw,0);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)}mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();group.add(mesh)}
   group.userData.turrets=turrets;group.userData.staticCount=[...buckets.values()].reduce((n,a)=>n+a.length,0);group.userData.batches=buckets.size;this.turrets=turrets;this.resetTurrets();
  }
- updateChapterBuildings(buildings={},baseHP=0){
+ updateChapterBuildings(buildings={},baseHP=0,dt=0,prep=false,animate=true){
   if(this.mapMode!=='chapter1')return;
   const group=this.mapGroup,cache=group.userData.facilities;
-  for(const [slot,o] of cache)o.visible=!!buildings[slot]&&(Number(slot)!==511000||baseHP>0);
+  const delta=Math.max(0,Math.min(.05,Number(dt)||0));
+  this.facilityClock=(this.facilityClock||0)+delta;
   for(const b of Object.values(buildings)){
    if(b.slot===531000||cache.has(b.slot))continue;
-   const g=new THREE.Group();g.name='facility-'+b.kind;g.position.set(b.x,.14,b.z);group.add(g);cache.set(b.slot,g);
+   const g=new THREE.Group();g.name='facility-'+b.kind;g.position.set(b.x,.14,b.z);g.visible=false;g.userData.joints=[];g.userData.buildAge=BUILD_SECONDS;group.add(g);cache.set(b.slot,g);
    const parts=new Map();const add=(color,w,h,d,x,y,z)=>{if(!parts.has(color))parts.set(color,[]);parts.get(color).push([w,h,d,x,y,z]);};
    for(const p of facilityParts(b.kind))add(p.color,p.w,p.h,p.d,p.x,p.y,p.z);
    const unit=new THREE.BoxGeometry(1,1,1),dummy=new THREE.Object3D();for(const [color,rows] of parts){const mesh=new THREE.InstancedMesh(unit,new THREE.MeshStandardMaterial({color,roughness:.85}),rows.length);for(let i=0;i<rows.length;i++){const [w,h,d,x,y,z]=rows[i];dummy.scale.set(w,h,d);dummy.position.set(x,y,z);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)}mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();g.add(mesh)}
+   for(const spec of facilityJoints(b.kind)){
+    const joint=new THREE.Group();joint.name=spec.name;joint.position.set(spec.x,spec.y,spec.z);g.add(joint);g.userData.joints.push({joint,spec});
+    for(const p of spec.parts){const m=new THREE.Mesh(new THREE.BoxGeometry(p.w,p.h,p.d),new THREE.MeshStandardMaterial({color:p.color,roughness:.85}));m.position.set(p.x,p.y,p.z);joint.add(m)}
+   }
+  }
+  for(const [slot,g] of cache){
+   const visible=!!buildings[slot]&&(Number(slot)!==511000||baseHP>0);
+   if(visible&&!g.visible)g.userData.buildAge=prep&&animate?0:BUILD_SECONDS;
+   g.visible=visible;
+   if(!visible||!prep||!animate)g.userData.buildAge=BUILD_SECONDS;
+   else g.userData.buildAge=Math.min(BUILD_SECONDS,g.userData.buildAge+delta);
+   g.scale.y=constructionPose(g.userData.buildAge).scaleY;
+   if(visible)for(const {joint,spec} of g.userData.joints){
+    const pose=jointPose(spec.name,this.facilityClock,animate&&!prep);
+    joint.rotation.x=pose.rotationX||0;joint.rotation.y=pose.rotationY||0;joint.position.y=spec.y+pose.y;
+   }
   }
   const turret=buildings[531000],t=this.turrets?.[0];
-  if(t){t.pivot.visible=t.stand.visible=!!turret;if(turret&&t.style!==turret.kind){t.style=turret.kind;const body=t.gun.children[0],barrel=t.gun.children[1],style=turretStyle(t.style);body.material.color.setHex(style.body);barrel.scale.set(style.barrelScale,1,style.barrelScale);}}
+  if(t){
+   if(turret&&!t.built)t.buildAge=prep&&animate?0:BUILD_SECONDS;
+   t.built=!!turret;t.pivot.visible=t.stand.visible=t.built;
+   if(!t.built||!prep||!animate)t.buildAge=BUILD_SECONDS;
+   else t.buildAge=Math.min(BUILD_SECONDS,t.buildAge+delta);
+   const scale=constructionPose(t.buildAge).scaleY;t.stand.scale.y=scale;t.pivot.position.y=TOWER_HEIGHT*scale;t.pivot.scale.y=scale;
+   if(turret&&t.style!==turret.kind){t.style=turret.kind;const body=t.gun.children[0],barrel=t.gun.children[1],style=turretStyle(t.style);body.material.color.setHex(style.body);barrel.scale.set(style.barrelScale,1,style.barrelScale);for(const [kind,g] of t.details)g.visible=kind===t.style;}
+  }
  }
  resetTurrets(){for(const t of this.turrets||[]){t.yaw=0;t.pitch=0;t.pivot.rotation.y=0;t.elevation.rotation.x=0;t.kick=0;t.gun.position.z=0;t.lamp.material.color.setHex(0x596a55)}}
  updateTurrets(aim,timers,level,events,dt){
@@ -317,7 +346,7 @@ export class BattleRenderer {
  }
  release(id,item){this.live.delete(id);item.root.visible=false;this.scene.remove(item.root);item.mixer.stopAllAction();const cache=this.pool.get(item.kind)||[];cache.push(item);this.pool.set(item.kind,cache)}
  clearEffects(){this.combatFX.clear();this.effectLife=0;this.effects.visible=false;this.fxTime=0;this.shake=0;this.flash.visible=false;this.impact.visible=false;this.warningRing.visible=false;this.slashTime=0;this.blastTime=0;this.slash.visible=false;this.blast.visible=false;for(const p of this.particles)p.t=0;this.sparks.geometry.setDrawRange(0,0)}
- clear(){this.resetTurrets();for(const [id,item] of this.live)this.release(id,item);this.focus.set(0,0,0);this.previewFocus=null;this.needsCameraSnap=true;this.clearEffects()}
+ clear(){this.facilityClock=0;for(const group of this.mapLayouts?.values()||[]){for(const g of group.userData.facilities?.values()||[]){g.visible=false;g.scale.y=1;g.userData.buildAge=BUILD_SECONDS;}for(const t of group.userData.turrets||[]){t.built=false;t.buildAge=BUILD_SECONDS;t.stand.scale.y=1;t.pivot.scale.y=1;t.pivot.position.y=TOWER_HEIGHT;}}this.resetTurrets();for(const [id,item] of this.live)this.release(id,item);this.focus.set(0,0,0);this.previewFocus=null;this.needsCameraSnap=true;this.clearEffects()}
  auditCharacters(){
   const report={total:0,passed:0,failures:[],models:[]};
   for(const model of NEW_MODELS){
