@@ -4,6 +4,8 @@ import {CHAPTER_ONE} from './chapter1.mjs?v=09903';
 export const LIMIT=200;
 const radius=e=>e.variant==='boss'?.70:e.variant==='tank'?.46:.34;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// Production SOURCE6 hero attr 5 = 10 world units/s (UNIT37 = 5). The small sandbox retains its original speed.
+export function heroMoveSpeed(hero,chapter,bonuses,skillTime){const prototype=hero.model==='hero-lis'?4.6:hero.model==='hero-warden'?3.7:4;return prototype*(chapter?2.5:1)*(hero.armor==='heavy'?.86:1)*bonuses.speed*(skillTime>0&&hero.model==='hero-lis'?1.65:1);}
 const types=['zombie','zombie-arm','brute','crawler'];
 export const WEAPONS={
  Rifle:{range:10,interval:.36,damage:3,targets:1,gun:true},
@@ -129,7 +131,7 @@ export class Scenario {
   this.skillCooldown=Math.max(0,this.skillCooldown-dt);this.skillTime=Math.max(0,this.skillTime-dt);if(this.skillModel!==this.hero.model)this.skillTime=0;if(input.skill)this.activateSkill();
   if(this.chapter)this.spawnChapterDue(dt);
   this.time+=dt;this.navTick++;this.shot-=dt;this.attackHold=Math.max(0,this.attackHold-dt);this.hitCooldown=Math.max(0,this.hitCooldown-dt);this.heroHit=Math.max(0,this.heroHit-dt);
-  const h=this.hero,w=WEAPONS[h.weapon]||WEAPONS.Rifle,dx=Number(input.x)||0,dz=Number(input.z)||0,len=Math.hypot(dx,dz),speed=(h.model==='hero-lis'?4.6:h.model==='hero-warden'?3.7:4)*(h.armor==='heavy'?.86:1)*this.bonuses.speed*(this.skillTime>0&&h.model==='hero-lis'?1.65:1);
+  const h=this.hero,w=WEAPONS[h.weapon]||WEAPONS.Rifle,dx=Number(input.x)||0,dz=Number(input.z)||0,len=Math.hypot(dx,dz),speed=heroMoveSpeed(h,this.chapter,this.bonuses,this.skillTime);
   if(len){moveActor(this.map,h,dx/len*speed*dt,dz/len*speed*dt,.34,11);h.moveYaw=Math.atan2(dx,dz);h.yaw=h.moveYaw}
   h.moving=!!len;h.state=this.heroHit>0?'hit':this.attackHold>0?'attack':len?'run':'idle';
   if(this.intermission>0){this.intermission=Math.max(0,this.intermission-dt);if(this.intermission===0){this.wave++;this.beginWave()}return}
