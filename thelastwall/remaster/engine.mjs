@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-import {NEW_MODELS,characterAsset} from './characters.mjs?v=09500';
+import {NEW_MODELS,characterAsset} from './characters.mjs?v=09501';
 const models=['survivor','hero-lis','zombie','brute','crawler','zombie-arm',...NEW_MODELS];
 const props=['barrier','container','barrel','street','water-tower'];
 const weapons=['Axe','Guitar','Knife','Pistol','Rifle','Shotgun','SMG','Spear','WoodenBat_Barbed','WoodenBat_Saw'];
 const armed=new Set(['Pistol','Rifle','Shotgun','SMG']);
 const assetURL=id=>new URL('./assets/'+id+'.glb',import.meta.url).href;
 const living=(id)=>id==='survivor'||id==='hero-lis'||id==='hero-warden';
-import {clipFor,motionKey,oneShot} from './animation.mjs?v=09500';
+import {clipFor,motionKey,oneShot} from './animation.mjs?v=09501';
 // Shared, rigid armor modules attached to the original animated bones.
 const armorStyles={light:[0x626e52,0x303d36,0x9a997f],heavy:[0x64727c,0x29343b,0xa6b0ad]};
 const armorSlots=[
