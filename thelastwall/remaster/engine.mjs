@@ -4,7 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {NEW_MODELS,characterAsset} from './characters.mjs?v=09501';
 const models=['survivor','hero-lis','zombie','brute','crawler','zombie-arm',...NEW_MODELS];
-import {mapData,towerPositions,TOWER_HEIGHT,TOWER_BARREL,clearShot} from './terrain.mjs?v=09900';
+import {mapData,towerPositions,TOWER_HEIGHT,TOWER_BARREL,clearShot} from './terrain.mjs?v=09904';
 const props=['barrier','container','barrel','street','water-tower'];
 const weapons=['Axe','Guitar','Knife','Pistol','Rifle','Shotgun','SMG','Spear','WoodenBat_Barbed','WoodenBat_Saw'];
 const armed=new Set(['Pistol','Rifle','Shotgun','SMG']);

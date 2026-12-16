@@ -1,5 +1,5 @@
 // Independent combat prototype. No production save or account dependencies.
-import {mapData,towerPositions,blocked,clearSegment,relocate,moveActor,routePoint,towerShotClear,TOWER_HEIGHT} from './terrain.mjs?v=09900';
+import {mapData,towerPositions,blocked,clearSegment,relocate,moveActor,routePoint,towerShotClear,TOWER_HEIGHT} from './terrain.mjs?v=09904';
 import {CHAPTER_ONE} from './chapter1.mjs?v=09903';
 export const LIMIT=200;
 const radius=e=>e.variant==='boss'?.70:e.variant==='tank'?.46:.34;

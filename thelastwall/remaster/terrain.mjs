@@ -1,15 +1,20 @@
 // Single source of truth for rendered structures, collision and navigation.
 import {CHAPTER_ONE} from './chapter1.mjs';
 const border=CHAPTER_ONE.nav.outline;
-export function chapterInside(x,z){
- let inside=false;
- for(let i=0,j=border.length-1;i<border.length;j=i++){
-  const [a,b]=border[i],[c,d]=border[j];
-  if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)inside=!inside;
+// Exact ray-crossing test, indexed by integer z strip. No geometry quantization.
+const strips=new Map(), offsets=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4)]);
+for(let i=0,j=border.length-1;i<border.length;j=i++){
+ const [a,b]=border[i],[c,d]=border[j];if(b===d)continue;
+ const edge=[a,b,c,d];for(let k=Math.floor(Math.min(b,d));k<=Math.floor(Math.max(b,d));k++){
+  let bucket=strips.get(k);if(!bucket)strips.set(k,bucket=[]);bucket.push(edge);
  }
+}
+export function chapterInside(x,z){
+ let inside=false;const edges=strips.get(Math.floor(z));if(!edges)return false;
+ for(const [a,b,c,d] of edges)if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)inside=!inside;
  return inside;
 }
-function chapterClear(x,z,r=0){return chapterInside(x,z)&&(!r||[0,1,2,3,4,5,6,7].every(i=>chapterInside(x+Math.cos(i*Math.PI/4)*r,z+Math.sin(i*Math.PI/4)*r)))}
+function chapterClear(x,z,r=0){if(!chapterInside(x,z))return false;if(!r)return true;for(const [dx,dz] of offsets)if(!chapterInside(x+dx*r,z+dz*r))return false;return true}
 const chapterNodes=CHAPTER_ONE.nav.polys.map(p=>({x:p.reduce((s,v)=>s+v[0],0)/p.length,z:p.reduce((s,v)=>s+v[2],0)/p.length}));
 export const MAPS={
  chapter1:{name:CHAPTER_ONE.name,ground:0x72634d,road:0x81745b,obstacles:[],chapter:CHAPTER_ONE},
@@ -71,11 +76,28 @@ export function moveActor(map,a,dx,dz,r=.34,limit=11){
  if(clearSegment(map,ox,oz,x,oz,r)&&!blocked(map,x,oz,r))a.x=x;
  if(clearSegment(map,a.x,oz,a.x,z,r)&&!blocked(map,a.x,z,r))a.z=z;
 }
+// Cache only static chapter nodes and ordered visibility tests; actor endpoints stay exact.
+const routeCaches=new Map();
+function staticRoutes(r){
+ let c=routeCaches.get(r);if(c)return c;
+ const nodes=chapterNodes.filter(p=>!blocked('chapter1',p.x,p.z,r));
+ c={nodes,edges:new Int8Array(nodes.length*nodes.length)};
+ if(routeCaches.size>=8)routeCaches.delete(routeCaches.keys().next().value);
+ routeCaches.set(r,c);return c;
+}
+function routeClear(map,nodes,u,v,r,cache){
+ if(!cache||u<2||v<2)return clearSegment(map,nodes[u].x,nodes[u].z,nodes[v].x,nodes[v].z,r);
+ const k=(u-2)*cache.nodes.length+v-2,old=cache.edges[k];
+ if(old)return old===1;
+ const ok=clearSegment(map,nodes[u].x,nodes[u].z,nodes[v].x,nodes[v].z,r);
+ cache.edges[k]=ok?1:-1;return ok;
+}
 export function routePoint(map,a,target,r=.34){
  if(clearSegment(map,a.x,a.z,target.x,target.z,r))return target;
  // Visibility graph over expanded corners; shortest route avoids multi-wall traps.
  const nodes=[{x:a.x,z:a.z},{x:target.x,z:target.z}];
- if(map==='chapter1')nodes.push(...chapterNodes.filter(p=>!blocked(map,p.x,p.z,r)));
+ const cache=map==='chapter1'?staticRoutes(r):null;
+ if(cache)nodes.push(...cache.nodes);
  for(const o of mapData(map).obstacles){
   const x=o.w/2+r+.13,z=o.d/2+r+.13;
   for(const sx of [-1,1])for(const sz of [-1,1]){
@@ -86,7 +108,7 @@ export function routePoint(map,a,target,r=.34){
  const n=nodes.length,dist=Array(n).fill(Infinity),prev=Array(n).fill(-1),seen=Array(n).fill(false);dist[0]=0;
  for(let i=0;i<n;i++){let u=-1;for(let j=0;j<n;j++)if(!seen[j]&&(u<0||dist[j]<dist[u]))u=j;
   if(u<0||!Number.isFinite(dist[u])||u===1)break;seen[u]=true;
-  for(let v=1;v<n;v++){if(seen[v]||!clearSegment(map,nodes[u].x,nodes[u].z,nodes[v].x,nodes[v].z,r))continue;
+  for(let v=1;v<n;v++){if(seen[v]||!routeClear(map,nodes,u,v,r,cache))continue;
    const d=dist[u]+Math.hypot(nodes[u].x-nodes[v].x,nodes[u].z-nodes[v].z);if(d<dist[v]){dist[v]=d;prev[v]=u}}
  }
  if(prev[1]<0)return target;let p=1;while(prev[p]>0)p=prev[p];return nodes[p];
