@@ -1,0 +1,20 @@
+// node thelastwall/remaster/qa-production-render-09926.mjs
+import assert from 'node:assert/strict';
+import {worldPoint,cameraSpec,actorStyle,motionState} from '../production-render-09926.mjs';
+const w={minX:-20,maxZ:80},o={x:100,y:150},s=cameraSpec({...o,z:2},w,540,960);
+assert.equal(worldPoint(o,w).x,0);
+assert.equal(worldPoint(o,w).z,50);
+assert.equal(s.right,27);
+assert.ok(Math.abs(s.top/(s.top-s.bottom)-.49)<1e-10);
+assert.equal(actorStyle('hero',{},0,101).weapon,'Pistol');
+assert.equal(actorStyle('hero',{},1001,101),null);
+assert.equal(actorStyle('hero',{},0,201),null);
+assert.equal(actorStyle('unit',{}),null);
+assert.equal(actorStyle('enemy',{dummy:true}),null);
+assert.equal(actorStyle('enemy',{boss:true}).variant,'boss');
+const old={x:0,y:0,hp:10,cd:0};
+assert.equal(motionState({x:1,y:0,hp:10},old,'enemy',1).state,'run');
+assert.equal(motionState({x:0,y:0,hp:8},old,'enemy',1).state,'hit');
+assert.equal(motionState({x:0,y:0,hp:10,cd:1},old,'hero',1).state,'attack');
+assert.equal(motionState({x:0,y:0,hp:10,cd:1},old,'enemy',1).state,'idle');
+console.log('14 production rendering adapter assertions passed');
