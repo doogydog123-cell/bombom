@@ -1,7 +1,7 @@
 const gate=document.getElementById('lastwallCloudGate'), msg=document.getElementById('lastwallCloudMessage'), login=document.getElementById('lastwallCloudLogin'), reload=document.getElementById('lastwallCloudReload');
 const status=document.getElementById('lastwallCloudStatus');
 // Identify the deployed package separately from the actually initialized UX.
-const build='0.93.7',diagnostic={build,phase:'auth-loading',ui:null};
+const build='0.93.8',diagnostic={build,phase:'auth-loading',ui:null};
 window.__LASTWALL_BUILD__=diagnostic;
 document.title='최후의 방벽 | THE LAST WALL · v'+build;
 const gateBuild=document.createElement('p');gateBuild.id='lastwallBuildGate';gateBuild.textContent='빌드 v'+build+' · 로그인 후 게임 초기화';
@@ -93,6 +93,12 @@ try{
      diagnostic.ui='fallback';console.warn('Lastwall UX unavailable; using existing interface',e);
      for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent='v0.93.7 · UI 로딩 실패';
    }
+   try{
+     await import('./perf-0938.mjs?v=0938');
+     if(window.__LASTWALL_PERF__?.version!=='0.93.8')throw Error('Performance module did not initialize');
+     diagnostic.performance='0.93.8';
+     for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent=diagnostic.ui==='fallback'?'v0.93.8 · UI 로딩 실패':'v0.93.8';
+   }catch(e){diagnostic.performance='fallback';console.warn('Lastwall performance module unavailable; using original navigation',e)}
    if(blocked||auth.currentUser?.uid!==uid)throw Error('계정이 변경되었습니다');
    started=true;const original=saveAccount;saveAccount=function(){const r=original.apply(this,arguments);if(r!==false)label('기기 저장 완료 · 구글 동기화 대기');return r};
    if(saveAccount()===false)throw Error('기기 저장 실패');
