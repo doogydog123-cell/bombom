@@ -1,11 +1,12 @@
-import {facilityParts,towerStandParts,turretStyle,turretHeadParts,facilityJoints,turretDetailParts,constructionPose,jointPose,BUILD_SECONDS,facilityGroundPlan,WASTELAND_PALETTE} from './facility-models.mjs?v=09921';
+import {buildWastelandArt} from './wasteland-art.mjs?v=09922';
+import {facilityParts,towerStandParts,turretStyle,turretHeadParts,facilityJoints,turretDetailParts,constructionPose,jointPose,BUILD_SECONDS,facilityGroundPlan,WASTELAND_PALETTE,gableFaces} from './facility-models.mjs?v=09922';
 import {CombatFX,FX_PROFILES} from './combatfx.mjs?v=09916';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {NEW_MODELS,characterAsset} from './characters.mjs?v=09908';
 const models=['survivor','hero-lis','zombie','brute','crawler','zombie-arm',...NEW_MODELS];
-import {mapData,towerPositions,TOWER_HEIGHT,TOWER_BARREL,clearShot} from './terrain.mjs?v=09915';
+import {mapData,towerPositions,TOWER_HEIGHT,TOWER_BARREL,clearShot,chapterInside} from './terrain.mjs?v=09915';
 const props=['barrier','container','barrel','street','water-tower'];
 const weapons=['Axe','Guitar','Knife','Pistol','Rifle','Shotgun','SMG','Spear','WoodenBat_Barbed','WoodenBat_Saw'];
 const armed=new Set(['Pistol','Rifle','Shotgun','SMG']);
@@ -211,6 +212,18 @@ export class BattleRenderer {
     for(const a of [-1,1])for(const b of [-1,1]){corner(a*(w/2-.37),b*(d/2-.15),.44,.06);corner(a*(w/2-.15),b*(d/2-.37),.06,.44)}
     groundSlots.set(slot.id,{shadow,marks,plan:p});
    }
+   // Shared geometry and warm palette: decorative layers only, not collision geometry.
+   const art=buildWastelandArt(data.chapter,chapterInside);
+   group.userData.artCounts={patches:art.patches.length,rocks:art.rocks.length,debris:art.debris.length,tracks:art.tracks.length};
+   const decal=(rows,y,opacity)=>{
+    if(!rows.length)return;
+    const mesh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}),rows.length),dummy=new THREE.Object3D();
+    for(let i=0;i<rows.length;i++){const p=rows[i];dummy.position.set(p.x,y,p.z);dummy.rotation.set(-Math.PI/2,0,p.yaw);dummy.scale.set(p.w,p.d,1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,new THREE.Color(p.color))}
+    mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();group.add(mesh);
+   };
+   decal(art.patches,.004,.19);decal(art.tracks,.007,.28);
+   if(art.rocks.length){const mesh=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:0xffffff,roughness:1}),art.rocks.length),dummy=new THREE.Object3D();for(let i=0;i<art.rocks.length;i++){const p=art.rocks[i];dummy.position.set(p.x,p.h*.5,p.z);dummy.rotation.set(0,p.yaw,0);dummy.scale.set(p.w*.5,p.h*.5,p.d*.5);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,new THREE.Color(p.color))}mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();group.add(mesh)}
+   for(const p of art.debris)box(p.color,p.x,p.h*.5,p.z,p.w,p.h,p.d,p.yaw);
    group.userData.facilities=new Map();
   }else{
   box(data.ground,0,-.045,0,32,.08,32);
@@ -284,7 +297,12 @@ export class BattleRenderer {
    if(b.slot===531000||cache.has(b.slot))continue;
    const g=new THREE.Group();g.name='facility-'+b.kind;g.position.set(b.x,facilityGroundPlan(b.slot)?.baseY??.03,b.z);g.visible=false;g.userData.joints=[];g.userData.buildAge=BUILD_SECONDS;group.add(g);cache.set(b.slot,g);
    const parts=new Map();const add=(color,w,h,d,x,y,z)=>{if(!parts.has(color))parts.set(color,[]);parts.get(color).push([w,h,d,x,y,z]);};
-   for(const p of facilityParts(b.kind))add(p.color,p.w,p.h,p.d,p.x,p.y,p.z);
+   for(const p of facilityParts(b.kind)){
+    if(p.shape!=='gable'){add(p.color,p.w,p.h,p.d,p.x,p.y,p.z);continue;}
+    const positions=[];for(const f of gableFaces(p)){for(let i=1;i<f.points.length-1;i++)positions.push(...f.points[0],...f.points[i],...f.points[i+1]);}
+    const roofGeo=new THREE.BufferGeometry();roofGeo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));roofGeo.computeVertexNormals();
+    const roof=new THREE.Mesh(roofGeo,new THREE.MeshStandardMaterial({color:p.color,roughness:.92,side:THREE.DoubleSide}));roof.name='gableRoof';g.add(roof);
+   }
    const unit=new THREE.BoxGeometry(1,1,1),dummy=new THREE.Object3D();for(const [color,rows] of parts){const mesh=new THREE.InstancedMesh(unit,new THREE.MeshStandardMaterial({color,roughness:.91}),rows.length);for(let i=0;i<rows.length;i++){const [w,h,d,x,y,z]=rows[i];dummy.scale.set(w,h,d);dummy.position.set(x,y,z);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)}mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();g.add(mesh)}
    for(const spec of facilityJoints(b.kind)){
     const joint=new THREE.Group();joint.name=spec.name;joint.position.set(spec.x,spec.y,spec.z);g.add(joint);g.userData.joints.push({joint,spec});
@@ -322,7 +340,7 @@ export class BattleRenderer {
    t.lamp.material.color.setHex(!level?0x596a55:shot?0xffd080:timers[i]>.15?0xb16d3c:0x74d591);t.pivot.updateWorldMatrix(true,true);
   }
  }
- mapReport(){return {map:this.mapMode,structures:mapData(this.mapMode).obstacles.length,staticParts:this.mapGroup?.userData.staticCount||0,batches:this.mapGroup?.userData.batches||0,turrets:(this.turrets||[]).map(t=>({yaw:t.yaw,pitch:t.pitch,recoil:t.kick,indicator:t.lamp.material.color.getHex(),muzzle:t.muzzle.getWorldPosition(new THREE.Vector3()).toArray()}))}}
+ mapReport(){return {map:this.mapMode,structures:mapData(this.mapMode).obstacles.length,staticParts:this.mapGroup?.userData.staticCount||0,art:this.mapGroup?.userData.artCounts||null,batches:this.mapGroup?.userData.batches||0,turrets:(this.turrets||[]).map(t=>({yaw:t.yaw,pitch:t.pitch,recoil:t.kick,indicator:t.lamp.material.color.getHex(),muzzle:t.muzzle.getWorldPosition(new THREE.Vector3()).toArray()}))}}
  auditMaps(){
   const before=this.mapMode,report={total:0,passed:0,failures:[]},saved=new Map();
   for(const [id,group] of this.mapLayouts||[])saved.set(id,group.userData.turrets.map(t=>({yaw:t.yaw,pitch:t.pitch,kick:t.kick,color:t.lamp.material.color.getHex()})));
