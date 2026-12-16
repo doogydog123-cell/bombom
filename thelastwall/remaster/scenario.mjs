@@ -1,5 +1,5 @@
 // Independent combat prototype. No production save or account dependencies.
-import {mapData,towerPositions,blocked,clearSegment,relocate,moveActor,routePoint,towerShotClear,TOWER_HEIGHT} from './terrain.mjs?v=09601';
+import {mapData,towerPositions,blocked,clearSegment,relocate,moveActor,routePoint,towerShotClear,TOWER_HEIGHT} from './terrain.mjs?v=09602';
 export const LIMIT=200;
 const radius=e=>e.variant==='boss'?.70:e.variant==='tank'?.46:.34;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -46,7 +46,17 @@ export class Scenario {
    const e=this.enemies[i];if(e.hp<=0){e.state='death';e.wait-=dt;if(!this.challenge&&e.wait<=0)this.enemies[i]=this.spawn(i,e.life+1);continue}
    alive++;let x=h.x-e.x,z=h.z-e.z,d=Math.hypot(x,z);e.yaw=Math.atan2(x,z);e.attackTimer=Math.max(0,e.attackTimer-dt);
    if(e.variant==='boss'&&e.attackHold>0){e.attackHold=Math.max(0,e.attackHold-dt);e.state='attack';if(d<dist&&clearSegment(this.map,h.x,h.z,e.x,e.z,0)){dist=d;closest=e}continue}
-   if(e.variant==='boss'&&e.telegraph>0){e.telegraph=Math.max(0,e.telegraph-dt);e.state='idle';if(e.telegraph===0){e.state='attack';e.event=++this.serial;e.attackTimer=3;e.attackHold=1.05;this.events.push({source:'boss',weapon:'Shockwave',x:e.x,z:e.z,tx:e.x,tz:e.z,gun:false,primary:true});if(this.challenge&&Math.hypot(h.x-e.x,h.z-e.z)<=3.3)this.hurt(22);if(this.result==='defeat')return}if(d<dist&&clearSegment(this.map,h.x,h.z,e.x,e.z,0)){dist=d;closest=e}continue}
+   if(e.variant==='boss'&&e.telegraph>0){
+    e.telegraph=Math.max(0,e.telegraph-dt);e.state='idle';
+    const exposed=clearSegment(this.map,e.x,e.z,h.x,h.z,0);
+    if(e.telegraph===0){
+     e.state='attack';e.event=++this.serial;e.attackTimer=3;e.attackHold=1.05;
+     this.events.push({source:'boss',weapon:'Shockwave',x:e.x,z:e.z,tx:e.x,tz:e.z,gun:false,primary:true});
+     if(this.challenge&&d<=3.3&&exposed)this.hurt(22);
+     if(this.result==='defeat')return;
+    }
+    if(d<dist&&exposed){dist=d;closest=e}continue;
+   }
    if(e.variant==='boss'&&d<3.3&&e.attackTimer<=0&&clearSegment(this.map,h.x,h.z,e.x,e.z,0)){e.telegraph=.9;e.state='idle';if(d<dist&&clearSegment(this.map,h.x,h.z,e.x,e.z,0)){dist=d;closest=e}continue}
    if(e.wait>0){e.wait-=dt;e.state='hit'}
    else if(d>1.15||!clearSegment(this.map,h.x,h.z,e.x,e.z,0)){const v=e.variant==='boss'?.75:e.variant==='runner'?2.8:e.variant==='tank'?.85:e.model==='brute'?1: e.model==='crawler'?1.1:1.65;const r=radius(e);if(clearSegment(this.map,e.x,e.z,h.x,h.z,r)){e.route=null}else if(!e.route||Math.hypot(e.x-e.route.x,e.z-e.route.z)<.16||(this.navTick+i)%24===0){e.route=routePoint(this.map,e,h,r)}const dest=e.route||h,dx=dest.x-e.x,dz=dest.z-e.z,dd=Math.hypot(dx,dz);if(dd>.001){const travel=Math.min(e.route?dd:Math.max(0,dd-1.15),v*dt);moveActor(this.map,e,dx/dd*travel,dz/dd*travel,r,12);e.yaw=Math.atan2(dx,dz)}e.state='run'}
@@ -94,9 +104,18 @@ export class Scenario {
  }
  hurt(damage){const h=this.hero;if(this.hitCooldown>0)return;h.hp=Math.max(0,h.hp-damage*(h.armor==='heavy'?.65:h.armor==='light'?.85:1));this.hitCooldown=.5;h.event=++this.serial;h.state=h.hp>0?'hit':'death';this.heroHit=.18;if(h.hp<=0)this.result='defeat'}
  separate(dt){
-  const cells=new Map(),size=1.2;
+  const cells=new Map(),size=1.5;
   for(const e of this.enemies){if(e.hp<=0)continue;const x=Math.floor(e.x/size),z=Math.floor(e.z/size),key=x+','+z;let bucket=cells.get(key);if(!bucket)cells.set(key,bucket=[]);bucket.push(e)}
-  for(const [key,bucket] of cells){const [x,z]=key.split(',').map(Number);for(const e of bucket){let dx=0,dz=0;for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const other of cells.get((x+i)+','+(z+j))||[]){if(other===e)continue;let a=e.x-other.x,b=e.z-other.z,d=Math.hypot(a,b);if(d<.0001){a=e.id<other.id?-.01:.01;b=0;d=.01}if(d<.72){dx+=a/d*(.72-d);dz+=b/d*(.72-d)}}const v=Math.hypot(dx,dz);if(v>0){const step=Math.min(v*dt*3,dt*1.7);moveActor(this.map,e,dx/v*step,dz/v*step,radius(e),12)}}}
+  for(const [key,bucket] of cells){const [x,z]=key.split(',').map(Number);for(const e of bucket){
+   const r=radius(e);let dx=0,dz=0;
+   for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const other of cells.get((x+i)+','+(z+j))||[]){
+    if(other===e)continue;let a=e.x-other.x,b=e.z-other.z,d=Math.hypot(a,b);
+    if(d<.0001){a=e.id<other.id?-.01:.01;b=0;d=.01}
+    const gap=r+radius(other)+.04;
+    if(d<gap){dx+=a/d*(gap-d);dz+=b/d*(gap-d)}
+   }
+   const v=Math.hypot(dx,dz);if(v>0){const step=Math.min(v*dt*3,dt*1.7);moveActor(this.map,e,dx/v*step,dz/v*step,r,12)}
+  }}
  }
  snapshot(){return [this.hero,...this.enemies]}
  drain(){return this.events.splice(0)}
