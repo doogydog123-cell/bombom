@@ -78,6 +78,26 @@ try{
    }catch(e){diagnostic.lifecycle='fallback';console.warn('Lastwall lifecycle optimization unavailable; using original scripts',e)}
    try{for(let i=0;i<gameScripts.length;i++){const old=gameScripts[i],script=document.createElement('script');if(old.id){script.id=old.id;old.removeAttribute('id')}script.textContent=gameSources[i];old.replaceWith(script);if(bootError)throw bootError;}}finally{window.removeEventListener('error',onError)}
    if(typeof saveAccount!=='function'||typeof validSave96!=='function'||!account||saveBlocked96)throw Error('게임 저장 초기화 실패');
+   // Explicit QA opt-in only; normal operating game remains unchanged.
+   if(new URLSearchParams(location.search).get('economy')==='trial'){
+     try{
+       const {dawnLimit}=await import('./economy-0940.mjs?v=0940');
+       const previous=prepareStage;
+       prepareStage=function(...args){
+         const before=gold,run=activeRun,chapter=run?.chapter,round=si+1;
+         const natural=run&&!run.mode&&round>1?((base?.lv?SB[base.id]?.income||0:0)+buildings.reduce((n,b)=>n+(b.hp>0?SB[b.id]?.income||0:0),0)):0;
+         const result=previous.apply(this,args);
+         if(run&&!run.mode&&!run.settled&&phase==='day'&&chapter>=1&&chapter<=15&&Number.isFinite(before)&&Number.isFinite(gold)){
+           const raw=gold-before,gem=Math.max(0,sumSpecial14([30])*100);
+           const grant=dawnLimit(chapter,round,DATA.chapters[ci].stages.length,raw,gem,natural);
+           if(Number.isFinite(grant)&&grant<raw){gold=before+grant;note('경제 검수 · 이번 낮 보급 '+grant+'G (기존 '+raw+'G)');}
+           diagnostic.economyLast={chapter,round,raw,grant,natural};
+         }
+         return result;
+       };
+       diagnostic.economy='trial-0.94.0';gateBuild.textContent+=' · 경제 검수 모드';
+     }catch(e){diagnostic.economy='fallback';console.warn('Economy trial unavailable',e)}
+   }
    // Keep help accessible outside the scrolling content, with no asynchronous layout insertion.
    const helpTitle=document.getElementById('featureTitle'),helpClose=document.getElementById('closeFeature');
    if(helpTitle&&helpClose){
@@ -106,6 +126,7 @@ try{
      diagnostic.performance='0.93.8';
      for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent=diagnostic.lifecycle==='0.93.9'?(diagnostic.ui==='fallback'?'v0.93.9 · UI 로딩 실패':'v0.93.9'):(diagnostic.ui==='fallback'?'v0.93.8 · UI 로딩 실패':'v0.93.8 · 최적화 대체 모드');
    }catch(e){diagnostic.performance='fallback';console.warn('Lastwall performance module unavailable; using original navigation',e)}
+   if(diagnostic.economy==='trial-0.94.0'){document.title+=' · 경제 검수';for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent+=' · 경제 검수';}
    if(blocked||auth.currentUser?.uid!==uid)throw Error('계정이 변경되었습니다');
    started=true;const original=saveAccount;saveAccount=function(){const r=original.apply(this,arguments);if(r!==false)label('기기 저장 완료 · 구글 동기화 대기');return r};
    if(saveAccount()===false)throw Error('기기 저장 실패');

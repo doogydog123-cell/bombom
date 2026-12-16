@@ -1,0 +1,977 @@
+{
+  "scope": "9000 modeled campaign paths (15 chapters × 3 strategies × 100 seeds × 2 variants). No combat/destruction/gem simulation; source card weight and mapping approximation; support on. Defense policy skips cards; all strategies reserve cash for incomplete construction before buying upgrades.",
+  "checks": [
+    "chapter1 budget",
+    "chapter2 base income protected",
+    "chapter2 mine bonus",
+    "late mine marginal return",
+    "initial stacked support cap",
+    "gem bonus protected",
+    "no invented gold",
+    "remaster initial grant",
+    "mine investment",
+    "remaster 3 modeled paths",
+    "all chapters",
+    "chapter1 early completion reduced",
+    "mandatory base reserve across 8 affordable initial construction states"
+  ],
+  "report": [
+    {
+      "chapter": 1,
+      "slots": 4,
+      "rounds": 4,
+      "old": {
+        "avgFilled": [
+          0,
+          4,
+          4,
+          4
+        ],
+        "avgGold": [
+          0,
+          1,
+          2.4,
+          5.9
+        ],
+        "completedByRound2": 300,
+        "completedByLast": 300,
+        "avgUpgrades": 3.8,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      },
+      "trial": {
+        "avgFilled": [
+          0,
+          2,
+          3.3,
+          4
+        ],
+        "avgGold": [
+          0,
+          0.7,
+          0.7,
+          2.3
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 2.8,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      }
+    },
+    {
+      "chapter": 2,
+      "slots": 7,
+      "rounds": 5,
+      "old": {
+        "avgFilled": [
+          2.7,
+          5,
+          6.3,
+          7,
+          7
+        ],
+        "avgGold": [
+          0,
+          0.3,
+          1,
+          1,
+          0.3
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 2.3,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      },
+      "trial": {
+        "avgFilled": [
+          2.7,
+          4.7,
+          6,
+          7,
+          7
+        ],
+        "avgGold": [
+          0,
+          0.3,
+          1,
+          0.3,
+          1.7
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 1.3,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      }
+    },
+    {
+      "chapter": 3,
+      "slots": 9,
+      "rounds": 6,
+      "old": {
+        "avgFilled": [
+          3.3,
+          7.2,
+          8,
+          8.3,
+          8.7,
+          9
+        ],
+        "avgGold": [
+          0,
+          0.4,
+          0.7,
+          1.7,
+          1.7,
+          1.7
+        ],
+        "completedByRound2": 67,
+        "completedByLast": 300,
+        "avgUpgrades": 8.7,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      },
+      "trial": {
+        "avgFilled": [
+          3.3,
+          6,
+          7.7,
+          8,
+          8.3,
+          8.3
+        ],
+        "avgGold": [
+          0,
+          0.8,
+          1.2,
+          1,
+          1.9,
+          1.1
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 200,
+        "avgUpgrades": 5.5,
+        "completionByPolicy": {
+          "defense": 0,
+          "balanced": 100,
+          "economy": 100
+        }
+      }
+    },
+    {
+      "chapter": 4,
+      "slots": 9,
+      "rounds": 6,
+      "old": {
+        "avgFilled": [
+          3.3,
+          6.3,
+          8,
+          8.3,
+          8.7,
+          9
+        ],
+        "avgGold": [
+          0,
+          1.9,
+          0.8,
+          1.6,
+          1.7,
+          2
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 8.7,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      },
+      "trial": {
+        "avgFilled": [
+          3.3,
+          5.9,
+          7.7,
+          8,
+          8.3,
+          8.3
+        ],
+        "avgGold": [
+          0,
+          1.1,
+          1.2,
+          1,
+          1.8,
+          1.1
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 200,
+        "avgUpgrades": 5.5,
+        "completionByPolicy": {
+          "defense": 0,
+          "balanced": 100,
+          "economy": 100
+        }
+      }
+    },
+    {
+      "chapter": 5,
+      "slots": 9,
+      "rounds": 6,
+      "old": {
+        "avgFilled": [
+          3.3,
+          6.3,
+          8,
+          8.3,
+          8.7,
+          9
+        ],
+        "avgGold": [
+          0,
+          1.9,
+          0.8,
+          1.6,
+          1.7,
+          2
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 8.7,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      },
+      "trial": {
+        "avgFilled": [
+          3.3,
+          5.9,
+          7.7,
+          8,
+          8.3,
+          8.3
+        ],
+        "avgGold": [
+          0,
+          1.1,
+          1.2,
+          1,
+          1.8,
+          1.1
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 200,
+        "avgUpgrades": 5.5,
+        "completionByPolicy": {
+          "defense": 0,
+          "balanced": 100,
+          "economy": 100
+        }
+      }
+    },
+    {
+      "chapter": 6,
+      "slots": 9,
+      "rounds": 6,
+      "old": {
+        "avgFilled": [
+          5,
+          7,
+          9,
+          9,
+          9,
+          9
+        ],
+        "avgGold": [
+          2.7,
+          13.6,
+          0.7,
+          1.4,
+          1.2,
+          3.8
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 15.9,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      },
+      "trial": {
+        "avgFilled": [
+          3.7,
+          6.3,
+          8.3,
+          8.7,
+          9,
+          9
+        ],
+        "avgGold": [
+          1.3,
+          3.9,
+          1.8,
+          2.1,
+          1.7,
+          1.8
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 8.9,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      }
+    },
+    {
+      "chapter": 7,
+      "slots": 9,
+      "rounds": 6,
+      "old": {
+        "avgFilled": [
+          5,
+          7,
+          9,
+          9,
+          9,
+          9
+        ],
+        "avgGold": [
+          6.7,
+          19.6,
+          1.3,
+          1.7,
+          1.7,
+          5.6
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 18.3,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      },
+      "trial": {
+        "avgFilled": [
+          3.7,
+          6.3,
+          8.3,
+          8.7,
+          9,
+          9
+        ],
+        "avgGold": [
+          1.3,
+          3.9,
+          1.8,
+          2.1,
+          1.7,
+          1.8
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 8.9,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      }
+    },
+    {
+      "chapter": 8,
+      "slots": 10,
+      "rounds": 6,
+      "old": {
+        "avgFilled": [
+          5,
+          7,
+          10,
+          10,
+          10,
+          10
+        ],
+        "avgGold": [
+          6.7,
+          19.6,
+          2,
+          1.6,
+          3,
+          3.9
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 17.4,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      },
+      "trial": {
+        "avgFilled": [
+          3.7,
+          6.3,
+          9.3,
+          9.7,
+          10,
+          10
+        ],
+        "avgGold": [
+          1.3,
+          3.9,
+          1.2,
+          1.1,
+          1.6,
+          1.9
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 8.5,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      }
+    },
+    {
+      "chapter": 9,
+      "slots": 10,
+      "rounds": 6,
+      "old": {
+        "avgFilled": [
+          5,
+          7,
+          10,
+          10,
+          10,
+          10
+        ],
+        "avgGold": [
+          6.7,
+          19.6,
+          2,
+          1.6,
+          3,
+          3.9
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 17.4,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      },
+      "trial": {
+        "avgFilled": [
+          3.7,
+          6.3,
+          9.3,
+          9.7,
+          10,
+          10
+        ],
+        "avgGold": [
+          1.3,
+          3.9,
+          1.2,
+          1.1,
+          1.6,
+          1.9
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 8.5,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      }
+    },
+    {
+      "chapter": 10,
+      "slots": 9,
+      "rounds": 6,
+      "old": {
+        "avgFilled": [
+          5,
+          7,
+          9,
+          9,
+          9,
+          9
+        ],
+        "avgGold": [
+          10.7,
+          25.6,
+          2,
+          0.8,
+          1.5,
+          2.3
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 19.2,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      },
+      "trial": {
+        "avgFilled": [
+          3.7,
+          6.7,
+          8.7,
+          9,
+          9,
+          9
+        ],
+        "avgGold": [
+          1.3,
+          3.6,
+          1.9,
+          0.4,
+          1.6,
+          2.4
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 10.3,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      }
+    },
+    {
+      "chapter": 11,
+      "slots": 11,
+      "rounds": 6,
+      "old": {
+        "avgFilled": [
+          5,
+          8,
+          11,
+          11,
+          11,
+          11
+        ],
+        "avgGold": [
+          20.7,
+          39.8,
+          1.5,
+          0.6,
+          4.7,
+          5.4
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 22.7,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      },
+      "trial": {
+        "avgFilled": [
+          4.7,
+          7.7,
+          10.7,
+          11,
+          11,
+          11
+        ],
+        "avgGold": [
+          0,
+          4.4,
+          1.5,
+          0.8,
+          1.6,
+          1
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 10.8,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      }
+    },
+    {
+      "chapter": 12,
+      "slots": 9,
+      "rounds": 6,
+      "old": {
+        "avgFilled": [
+          5,
+          7,
+          9,
+          9,
+          9,
+          9
+        ],
+        "avgGold": [
+          30.7,
+          61.6,
+          3.9,
+          4.6,
+          9.3,
+          68.3
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 24,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      },
+      "trial": {
+        "avgFilled": [
+          4.7,
+          7,
+          9,
+          9,
+          9,
+          9
+        ],
+        "avgGold": [
+          0,
+          5,
+          1.4,
+          1.3,
+          1.1,
+          2.7
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 11.1,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      }
+    },
+    {
+      "chapter": 13,
+      "slots": 9,
+      "rounds": 6,
+      "old": {
+        "avgFilled": [
+          5,
+          7,
+          9,
+          9,
+          9,
+          9
+        ],
+        "avgGold": [
+          30.7,
+          61.6,
+          3.9,
+          4.6,
+          9.3,
+          68.3
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 24,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      },
+      "trial": {
+        "avgFilled": [
+          4.7,
+          7,
+          9,
+          9,
+          9,
+          9
+        ],
+        "avgGold": [
+          0,
+          5,
+          1.4,
+          1.3,
+          1.1,
+          2.7
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 11.1,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      }
+    },
+    {
+      "chapter": 14,
+      "slots": 10,
+      "rounds": 6,
+      "old": {
+        "avgFilled": [
+          5,
+          7,
+          10,
+          10,
+          10,
+          10
+        ],
+        "avgGold": [
+          30.7,
+          61.6,
+          0.8,
+          4.6,
+          5.4,
+          26.3
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 27,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      },
+      "trial": {
+        "avgFilled": [
+          4.7,
+          7,
+          10,
+          10,
+          10,
+          10
+        ],
+        "avgGold": [
+          0,
+          5,
+          1.3,
+          1.3,
+          1.7,
+          0.7
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 11.3,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      }
+    },
+    {
+      "chapter": 15,
+      "slots": 9,
+      "rounds": 6,
+      "old": {
+        "avgFilled": [
+          5,
+          8,
+          9,
+          9,
+          9,
+          9
+        ],
+        "avgGold": [
+          30.7,
+          59.8,
+          4,
+          4.7,
+          9.4,
+          68.4
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 24,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      },
+      "trial": {
+        "avgFilled": [
+          4.7,
+          7.7,
+          9,
+          9,
+          9,
+          9
+        ],
+        "avgGold": [
+          0,
+          4.4,
+          0.8,
+          2,
+          1.6,
+          1.8
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 11.2,
+        "completionByPolicy": {
+          "defense": 100,
+          "balanced": 100,
+          "economy": 100
+        }
+      }
+    }
+  ],
+  "remasterPaths": [
+    {
+      "first": "turret",
+      "rows": [
+        {
+          "round": 2,
+          "filled": 2,
+          "gold": 0
+        },
+        {
+          "round": 3,
+          "filled": 3,
+          "gold": 1
+        },
+        {
+          "round": 4,
+          "filled": 4,
+          "gold": 1
+        }
+      ]
+    },
+    {
+      "first": "barracks",
+      "rows": [
+        {
+          "round": 2,
+          "filled": 2,
+          "gold": 1
+        },
+        {
+          "round": 3,
+          "filled": 3,
+          "gold": 0
+        },
+        {
+          "round": 4,
+          "filled": 4,
+          "gold": 3
+        }
+      ]
+    },
+    {
+      "first": "save",
+      "rows": [
+        {
+          "round": 2,
+          "filled": 1,
+          "gold": 2
+        },
+        {
+          "round": 3,
+          "filled": 3,
+          "gold": 0
+        },
+        {
+          "round": 4,
+          "filled": 4,
+          "gold": 3
+        }
+      ]
+    }
+  ],
+  "priorRejectedTrial": {
+    "reason": "Fixed daily cap suppressed mine marginal return and chapter 2 completion.",
+    "chapter2": {
+      "chapter": 2,
+      "slots": 7,
+      "rounds": 5,
+      "old": {
+        "avgFilled": [
+          2.7,
+          5,
+          6.3,
+          7,
+          7
+        ],
+        "avgGold": [
+          0,
+          0.3,
+          1,
+          1,
+          0.3
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 300,
+        "avgUpgrades": 2.3
+      },
+      "trial": {
+        "avgFilled": [
+          2.7,
+          3.7,
+          4.7,
+          6,
+          6.3
+        ],
+        "avgGold": [
+          0,
+          1,
+          1,
+          0,
+          2
+        ],
+        "completedByRound2": 0,
+        "completedByLast": 100,
+        "avgUpgrades": 1
+      }
+    }
+  },
+  "remasterBaseReserve": {
+    "visited": 8,
+    "initialGold": 4,
+    "baseCost": 2,
+    "rule": "Optional purchases cannot consume the mandatory camp budget."
+  }
+}

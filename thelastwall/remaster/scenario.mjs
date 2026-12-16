@@ -1,6 +1,7 @@
 // Independent combat prototype. No production save or account dependencies.
 import {mapData,towerPositions,blocked,clearSegment,relocate,moveActor,routePoint,towerShotClear,TOWER_HEIGHT} from './terrain.mjs?v=09904';
 import {CHAPTER_ONE} from './chapter1.mjs?v=09903';
+import {remasterDawn,remasterBuilding,baseReserve} from '../economy-0940.mjs?v=0940';
 export const LIMIT=200;
 const radius=e=>e.variant==='boss'?.70:e.variant==='tank'?.46:.34;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -48,18 +49,19 @@ export class Scenario {
  beginChapterStage(){
   this.enemies=[];this.stageTime=0;this.schedule=[];this.chapterSpawned=0;
   const stage=CHAPTER_ONE.stages[this.chapterIndex];
-  this.chapterGold+=stage.startGold||0;
-  if(this.chapterIndex>0){for(const b of Object.values(this.chapterBuildings))this.chapterGold+=b.income||0;this.chapterPrep=true;}
+  this.chapterGold+=remasterDawn(this.chapterIndex,this.chapterBuildings);
+  if(this.chapterIndex>0)this.chapterPrep=true;
   for(const row of stage.spawn)for(let b=0;b<row.BatchCount;b++)for(let i=0;i<row.CountPerBatch[0];i++){
    const area=row.areas[0];this.schedule.push({time:row.Time+b*row.Interval,area,monster:row.MonsterId});
   }
   this.schedule.sort((a,b)=>a.time-b.time);this.stageTotal=this.schedule.length;
  }
- get chapterOptions(){return CHAPTER_ONE.slots.flatMap(s=>s.options.map(id=>({...CHAPTER_ONE.buildings[id],slot:s.id,x:s.x,z:s.z})))}
+ get chapterOptions(){return CHAPTER_ONE.slots.flatMap(s=>s.options.map(id=>(remasterBuilding({...CHAPTER_ONE.buildings[id],slot:s.id,x:s.x,z:s.z}))))}
+ chapterReserve(b){return baseReserve(b,this.chapterBuildings,this.chapterOptions.find(o=>o.slot===511000)?.price??2)}
  buildChapter(id){
   if(!this.chapter||!this.chapterPrep)return false;
   const b=this.chapterOptions.find(o=>o.id===id);
-  if(!b||this.chapterBuildings[b.slot]||this.chapterGold<b.price)return false;
+  if(!b||this.chapterBuildings[b.slot]||this.chapterGold<b.price+this.chapterReserve(b))return false;
   this.chapterGold-=b.price;this.chapterBuildings[b.slot]={...b};
   if(b.slot===511000){this.chapterBaseMax=b.hp;this.chapterBaseHP=b.hp}
   if(b.slot===531000){this.towerLevel=1;this.towerTimers=[0,0]}
