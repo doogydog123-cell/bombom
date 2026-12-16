@@ -28,13 +28,13 @@ export class Scenario {
   const angle=i*2.399963+life*.71,r=7+(i%7)*.63;
   const variant=(this.mode==='boss'&&i===0||this.challenge&&this.wave===5&&i===0)?'boss':i%7===0?'runner':i%5===0?'tank':'normal';
   const hp=variant==='boss'?60:variant==='tank'?12:variant==='runner'?4:6+(i%4===2?3:0);
-  return{id:'enemy-'+i,variant,model:variant==='boss'||variant==='tank'?'brute':variant==='runner'?'zombie-arm':types[i%4],x:Math.cos(angle)*r,z:Math.sin(angle)*r,yaw:angle+Math.PI,state:'run',hp,maxHP:hp,life,wait:0,event:0,attackTimer:0,telegraph:0};
+  return{id:'enemy-'+i,variant,model:variant==='boss'?'boss-new':variant==='tank'?'tank-new':variant==='runner'?'runner-new':types[i%4],x:Math.cos(angle)*r,z:Math.sin(angle)*r,yaw:angle+Math.PI,state:'run',hp,maxHP:hp,life,wait:0,event:0,attackTimer:0,telegraph:0,attackHold:0};
  }
  resize(n){this.count=clamp(Math.floor(Number(n)||1),1,LIMIT);this.reset()}
  step(dt,input={}){
   dt=clamp(Number(dt)||0,0,.05);if(!dt||this.result!=='playing'||this.upgradePending)return;
   this.time+=dt;this.shot-=dt;this.attackHold=Math.max(0,this.attackHold-dt);this.hitCooldown=Math.max(0,this.hitCooldown-dt);
-  const h=this.hero,w=WEAPONS[h.weapon]||WEAPONS.Rifle,dx=Number(input.x)||0,dz=Number(input.z)||0,len=Math.hypot(dx,dz),speed=(h.model==='hero-lis'?4.6:4)*(h.armor==='heavy'?.86:1)*this.bonuses.speed;
+  const h=this.hero,w=WEAPONS[h.weapon]||WEAPONS.Rifle,dx=Number(input.x)||0,dz=Number(input.z)||0,len=Math.hypot(dx,dz),speed=(h.model==='hero-lis'?4.6:h.model==='hero-warden'?3.7:4)*(h.armor==='heavy'?.86:1)*this.bonuses.speed;
   if(len){h.x=clamp(h.x+dx/len*speed*dt,-11,11);h.z=clamp(h.z+dz/len*speed*dt,-11,11);h.moveYaw=Math.atan2(dx,dz);h.yaw=h.moveYaw}
   h.moving=!!len;h.state=this.attackHold>0?'attack':len?'run':'idle';
   if(this.intermission>0){this.intermission=Math.max(0,this.intermission-dt);if(this.intermission===0){this.wave++;this.beginWave()}return}
@@ -42,8 +42,9 @@ export class Scenario {
   for(let i=0;i<this.enemies.length;i++){
    const e=this.enemies[i];if(e.hp<=0){e.state='death';e.wait-=dt;if(!this.challenge&&e.wait<=0)this.enemies[i]=this.spawn(i,e.life+1);continue}
    alive++;let x=h.x-e.x,z=h.z-e.z,d=Math.hypot(x,z);e.yaw=Math.atan2(x,z);e.attackTimer=Math.max(0,e.attackTimer-dt);
-   if(this.challenge&&e.variant==='boss'&&e.telegraph>0){e.telegraph=Math.max(0,e.telegraph-dt);e.state='idle';if(e.telegraph===0){e.state='attack';e.event=++this.serial;e.attackTimer=3;this.events.push({source:'boss',weapon:'Shockwave',x:e.x,z:e.z,tx:e.x,tz:e.z,gun:false,primary:true});if(Math.hypot(h.x-e.x,h.z-e.z)<=3.3)this.hurt(22);if(this.result==='defeat')return}continue}
-   if(this.challenge&&e.variant==='boss'&&d<3.3&&e.attackTimer<=0){e.telegraph=.9;e.state='idle';continue}
+   if(e.variant==='boss'&&e.attackHold>0){e.attackHold=Math.max(0,e.attackHold-dt);e.state='attack';if(d<dist){dist=d;closest=e}continue}
+   if(e.variant==='boss'&&e.telegraph>0){e.telegraph=Math.max(0,e.telegraph-dt);e.state='idle';if(e.telegraph===0){e.state='attack';e.event=++this.serial;e.attackTimer=3;e.attackHold=.9;this.events.push({source:'boss',weapon:'Shockwave',x:e.x,z:e.z,tx:e.x,tz:e.z,gun:false,primary:true});if(this.challenge&&Math.hypot(h.x-e.x,h.z-e.z)<=3.3)this.hurt(22);if(this.result==='defeat')return}if(d<dist){dist=d;closest=e}continue}
+   if(e.variant==='boss'&&d<3.3&&e.attackTimer<=0){e.telegraph=.9;e.state='idle';if(d<dist){dist=d;closest=e}continue}
    if(e.wait>0){e.wait-=dt;e.state='hit'}
    else if(d>1.15){const v=e.variant==='boss'?.75:e.variant==='runner'?2.8:e.variant==='tank'?.85:e.model==='brute'?1: e.model==='crawler'?1.1:1.65;const travel=Math.min(d-1.15,v*dt);e.x+=x/d*travel;e.z+=z/d*travel;e.state='run'}
    else {e.state='attack';if(this.challenge&&e.variant!=='boss'&&e.attackTimer<=0){e.attackTimer=e.variant==='boss'?1.5:1;if(this.hitCooldown<=0){const damage=e.variant==='boss'?16:e.variant==='tank'?8:4;h.hp=Math.max(0,h.hp-damage*(h.armor==='heavy'?.65:h.armor==='light'?.85:1));this.hitCooldown=.5;h.event=++this.serial;if(h.hp<=0){h.state='death';this.result='defeat';return}}}}
