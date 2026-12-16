@@ -2,7 +2,7 @@ import {CombatFX,FX_PROFILES} from './combatfx.mjs?v=09703';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
-import {NEW_MODELS,characterAsset} from './characters.mjs?v=09501';
+import {NEW_MODELS,characterAsset} from './characters.mjs?v=09908';
 const models=['survivor','hero-lis','zombie','brute','crawler','zombie-arm',...NEW_MODELS];
 import {mapData,towerPositions,TOWER_HEIGHT,TOWER_BARREL,clearShot} from './terrain.mjs?v=09904';
 const props=['barrier','container','barrel','street','water-tower'];
@@ -143,7 +143,7 @@ export class BattleRenderer {
   this.scene=new THREE.Scene();this.combatFX=new CombatFX(this.scene);this.cameraClock=0;this.scene.background=new THREE.Color(0x283234);this.scene.fog=new THREE.Fog(0x283234,28,70);
   this.renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.2;host.append(this.renderer.domElement);
   this.camera=new THREE.OrthographicCamera(-15,15,15,-15,.1,100);this.zoom=1.65;this.camera.position.set(0,23,19);this.camera.lookAt(0,0,0);this.fixedCameraRotation=this.camera.quaternion.clone();
-  this.coverRay=new THREE.Vector3();
+  this.coverRay=new THREE.Vector3();this.slotProject=new THREE.Vector3();this.previewFocus=null;
   this.heroCoverMarker=new THREE.Mesh(new THREE.RingGeometry(.26,.34,24),new THREE.MeshBasicMaterial({color:0xe8c766,side:THREE.DoubleSide,depthTest:false,depthWrite:false}));
   this.heroCoverMarker.rotation.x=-Math.PI/2;this.heroCoverMarker.renderOrder=20;this.heroCoverMarker.visible=false;this.scene.add(this.heroCoverMarker);
   this.scene.add(new THREE.HemisphereLight(0xe0e9ff,0x655440,2.2));const sun=new THREE.DirectionalLight(0xffe2ba,2.4);sun.position.set(-8,15,5);this.scene.add(sun);
@@ -289,7 +289,9 @@ export class BattleRenderer {
  }
  
  setQuality(mode){this.renderer.setPixelRatio(mode==='low'?1:Math.min(devicePixelRatio||1,mode==='high'?2:1.5));this.resize()}
- setZoom(v){this.zoom=Math.max(.7,Math.min(2.1,v));this.resize()}
+ setBuildFocus(slot){this.previewFocus=slot?{x:slot.x,z:slot.z}:null;if(slot){this.focus.set(slot.x,0,slot.z);this.camera.position.set(slot.x,23,19+slot.z);this.camera.quaternion.copy(this.fixedCameraRotation);this.camera.updateMatrixWorld(true);this.needsCameraSnap=false}else this.needsCameraSnap=true}
+  projectBuildSlot(slot){this.camera.updateMatrixWorld(true);const p=this.slotProject.set(slot.x,.4,slot.z).project(this.camera);return {x:(p.x+1)*50,y:(1-p.y)*50,visible:Math.abs(p.x)<.94&&Math.abs(p.y)<.94&&p.z>=-1&&p.z<=1}}
+  setZoom(v){this.zoom=Math.max(.7,Math.min(2.1,v));this.resize()}
  acquire(s){
   const source=this.library.get(s.model);if(!source)throw Error('Unknown model '+s.model);
   const cache=this.pool.get(s.model)||[];let item=cache.pop();this.pool.set(s.model,cache);
@@ -306,7 +308,7 @@ export class BattleRenderer {
  }
  release(id,item){this.live.delete(id);item.root.visible=false;this.scene.remove(item.root);item.mixer.stopAllAction();const cache=this.pool.get(item.kind)||[];cache.push(item);this.pool.set(item.kind,cache)}
  clearEffects(){this.combatFX.clear();this.effectLife=0;this.effects.visible=false;this.fxTime=0;this.shake=0;this.flash.visible=false;this.impact.visible=false;this.warningRing.visible=false;this.slashTime=0;this.blastTime=0;this.slash.visible=false;this.blast.visible=false;for(const p of this.particles)p.t=0;this.sparks.geometry.setDrawRange(0,0)}
- clear(){this.resetTurrets();for(const [id,item] of this.live)this.release(id,item);this.focus.set(0,0,0);this.needsCameraSnap=true;this.clearEffects()}
+ clear(){this.resetTurrets();for(const [id,item] of this.live)this.release(id,item);this.focus.set(0,0,0);this.previewFocus=null;this.needsCameraSnap=true;this.clearEffects()}
  auditCharacters(){
   const report={total:0,passed:0,failures:[],models:[]};
   for(const model of NEW_MODELS){
@@ -429,7 +431,8 @@ export class BattleRenderer {
   this.fxTime=Math.max(0,this.fxTime-dt);this.flash.visible=this.fxEnabled&&this.flash.visible&&this.fxTime>.10;this.flash.material.opacity=Math.min(.55,Math.max(0,(this.fxTime-.10)/.08*.55));this.impact.visible=this.fxEnabled&&this.fxTime>0;this.impact.scale.setScalar(1+(.18-this.fxTime)*8);this.impact.material.opacity=.55*this.fxTime/.18;
   this.cameraClock+=dt;this.shake=Math.max(0,this.shake-dt*.9);const h=this.heroPosition||{x:0,z:0},k=1-Math.exp(-dt*7);this.focus.x+=(((this.cameraMode==='follow'||this.mapMode==='chapter1')?h.x:0)-this.focus.x)*k;this.focus.z+=(((this.cameraMode==='follow'||this.mapMode==='chapter1')?h.z:0)-this.focus.z)*k;
   if(this.inspectMode){const h=this.heroPosition||{x:0,z:0},angle=this.inspectAngle||0;this.camera.position.set(h.x+Math.sin(angle)*5,3.0,h.z+Math.cos(angle)*5);this.camera.lookAt(h.x,.85,h.z);return []}
-  const jitter=this.cameraMode==='fixed'&&this.fxEnabled&&this.shakeEnabled&&dt>0?Math.min(.045,this.shake*.24)*Math.sin(this.cameraClock*42):0;this.camera.position.set(this.focus.x+jitter,23,19+this.focus.z);this.camera.quaternion.copy(this.fixedCameraRotation);return audible;
+  if(this.previewFocus){this.focus.set(this.previewFocus.x,0,this.previewFocus.z);this.camera.position.set(this.focus.x,23,19+this.focus.z);this.camera.quaternion.copy(this.fixedCameraRotation);return audible}
+   const jitter=this.cameraMode==='fixed'&&this.fxEnabled&&this.shakeEnabled&&dt>0?Math.min(.045,this.shake*.24)*Math.sin(this.cameraClock*42):0;this.camera.position.set(this.focus.x+jitter,23,19+this.focus.z);this.camera.quaternion.copy(this.fixedCameraRotation);return audible;
  }
 
  render(){

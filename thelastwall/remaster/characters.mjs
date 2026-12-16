@@ -1,5 +1,20 @@
 // Original procedural low-poly character meshes; rigid weighted skeletal skinning.
 import * as THREE from 'three';
+let detailAtlas;
+export function characterDetailAtlas(){
+ if(detailAtlas)return detailAtlas;
+ const size=128,pixels=new Uint8Array(size*size*4);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const band=Math.floor(y/32),v=y%32,n=((Math.imul(x+1,374761393)^Math.imul(y+1,668265263))>>>16)&31;
+  let a=238-n*.85;
+  if(band===0)a-=((x+v)%4===0?19:0)+(v===3||v===28?27:0);
+  if(band===1)a-=((x*3+v*5)%23<3?11:0);
+  if(band===2)a-=(v<3||v>28?35:0)+(x%32<2?24:0);
+  if(band===3)a-=((x%5===0||v%5===0)?16:0)+(v===5||v===26?19:0);
+  const i=(y*size+x)*4;pixels[i]=pixels[i+1]=pixels[i+2]=Math.max(150,Math.round(a));pixels[i+3]=255;
+ }
+ detailAtlas=new THREE.DataTexture(pixels,size,size,THREE.RGBAFormat);detailAtlas.colorSpace=THREE.NoColorSpace;detailAtlas.magFilter=THREE.LinearFilter;detailAtlas.minFilter=THREE.LinearMipmapLinearFilter;detailAtlas.generateMipmaps=true;detailAtlas.needsUpdate=true;return detailAtlas;
+}
 export const NEW_MODELS=['hero-warden','runner-new','tank-new','boss-new'];
 export function characterAsset(id){
  const hero=id==='hero-warden',runner=id==='runner-new',tank=id==='tank-new',boss=id==='boss-new';
@@ -43,18 +58,18 @@ export function characterAsset(id){
  }
  // Merge all geometry into a single skinned mesh with vertex colors.
  scene.updateMatrixWorld(true);
- const position=[],normal=[],color=[],skinIndex=[],skinWeight=[];
+ const position=[],normal=[],color=[],uv=[],skinIndex=[],skinWeight=[];
  const v=new THREE.Vector3(),n=new THREE.Vector3(),mat=new THREE.Matrix4(),nm=new THREE.Matrix3(),c=new THREE.Color();
  for(const p of parts){
-  const g=p.g.index?p.g.toNonIndexed():p.g,pa=g.getAttribute('position'),na=g.getAttribute('normal');
+  const g=p.g.index?p.g.toNonIndexed():p.g,pa=g.getAttribute('position'),na=g.getAttribute('normal'),ua=g.getAttribute('uv');
   mat.makeScale(p.sx,p.sy,p.sz);mat.setPosition(p.x,p.y,p.z);mat.premultiply(p.joint.matrixWorld);nm.getNormalMatrix(mat);c.setHex(palette[p.c]);
-  for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i).applyMatrix4(mat);n.fromBufferAttribute(na,i).applyMatrix3(nm).normalize();position.push(v.x,v.y,v.z);normal.push(n.x,n.y,n.z);color.push(c.r,c.g,c.b);skinIndex.push(bones.indexOf(p.joint),0,0,0);skinWeight.push(1,0,0,0)}
+  for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i).applyMatrix4(mat);n.fromBufferAttribute(na,i).applyMatrix3(nm).normalize();position.push(v.x,v.y,v.z);normal.push(n.x,n.y,n.z);const shade=.88+.12*Math.max(0,n.y*.5+.5);color.push(c.r*shade,c.g*shade,c.b*shade);uv.push(ua?ua.getX(i):.5,(p.c*32+2+(ua?ua.getY(i):.5)*27)/128);skinIndex.push(bones.indexOf(p.joint),0,0,0);skinWeight.push(1,0,0,0)}
   if(g!==p.g)g.dispose();p.g.dispose();
  }
  const geo=new THREE.BufferGeometry();
- for(const [key,val,size] of [['position',position,3],['normal',normal,3],['color',color,3],['skinWeight',skinWeight,4]])geo.setAttribute(key,new THREE.Float32BufferAttribute(val,size));
+ for(const [key,val,size] of [['position',position,3],['normal',normal,3],['color',color,3],['uv',uv,2],['skinWeight',skinWeight,4]])geo.setAttribute(key,new THREE.Float32BufferAttribute(val,size));
  geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(skinIndex,4));
- const mesh=new THREE.SkinnedMesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}));scene.add(mesh);scene.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));mesh.frustumCulled=false;
+ const mesh=new THREE.SkinnedMesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,map:characterDetailAtlas(),roughness:.76}));scene.add(mesh);scene.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));mesh.frustumCulled=false;
  if(hero){
   // Weapon meshes share the left-hand socket; independently authored silhouettes.
   const metal=new THREE.MeshStandardMaterial({color:0x717c80,roughness:.6,metalness:.25}),grip=new THREE.MeshStandardMaterial({color:0x303437,roughness:.9}),wood=new THREE.MeshStandardMaterial({color:0x9d7644,roughness:.9});
