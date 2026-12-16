@@ -48,11 +48,35 @@ export function characterAsset(id){
  for(const [key,val,size] of [['position',position,3],['normal',normal,3],['color',color,3],['skinWeight',skinWeight,4]])geo.setAttribute(key,new THREE.Float32BufferAttribute(val,size));
  geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(skinIndex,4));
  const mesh=new THREE.SkinnedMesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}));scene.add(mesh);scene.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));mesh.frustumCulled=false;
+ if(hero){
+  // Weapon meshes share the left-hand socket; independently authored silhouettes.
+  const metal=new THREE.MeshStandardMaterial({color:0x717c80,roughness:.6,metalness:.25}),grip=new THREE.MeshStandardMaterial({color:0x303437,roughness:.9}),wood=new THREE.MeshStandardMaterial({color:0x9d7644,roughness:.9});
+  const configs={Rifle:[.60,.10,1],Pistol:[.25,.08,1],Shotgun:[.68,.13,1],SMG:[.37,.09,1],Axe:[.68,.08,0],Guitar:[.66,.14,0],Knife:[.33,.06,0],Spear:[1.08,.055,0],WoodenBat_Barbed:[.68,.09,0],WoodenBat_Saw:[.66,.10,0]};
+  for(const [name,[length,width,gun]] of Object.entries(configs)){
+   const g=new THREE.Group();g.name=name;arms[0][2].add(g);g.position.set(0,-.035,0);
+   const add=(geometry,material,x,y,z)=>{const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);g.add(m);return m};
+   if(gun){
+    add(new THREE.BoxGeometry(width,length*.68,width*1.25),metal,0,-length*.23,0);
+    add(new THREE.CylinderGeometry(width*.28,width*.28,length*.4,8),metal,0,-length*.65,0);
+    add(new THREE.BoxGeometry(width*.62,length*.22,width*.75),grip,0,length*.04,-width*.7);
+    if(name!=='Pistol')add(new THREE.BoxGeometry(width*.85,length*.21,width),grip,0,length*.17,0);
+   }else{
+    add(new THREE.CylinderGeometry(width*.35,width*.42,length,8),wood,0,-length*.28,0);
+    const tip=-length*.70;
+    if(name==='Spear'||name==='Knife')add(new THREE.ConeGeometry(width*.95,length*.25,4),metal,0,tip,0).rotation.z=Math.PI;
+    else if(name==='Axe')add(new THREE.BoxGeometry(.25,.18,.065),metal,.075,tip,0);
+    else if(name==='Guitar'){add(new THREE.BoxGeometry(.28,.30,.10),wood,0,tip+.08,0);add(new THREE.BoxGeometry(.20,.14,.035),metal,0,tip+.08,.055)}
+    else{add(new THREE.CylinderGeometry(width*.8,width*.55,length*.46,8),wood,0,tip+.12,0);for(let k=0;k<4;k++)add(new THREE.ConeGeometry(.028,.08,4),metal,(k%2?1:-1)*width*.72,tip+k*.075,0).rotation.z=(k%2?-1:1)*Math.PI/2}
+   }g.visible=false;
+  }
+ }
  // Independently authored skeletal clips. Names match the engine's animation adapter.
  const clips=[],q=new THREE.Quaternion(),euler=new THREE.Euler();
  function clip(name,duration,poses){
   const times=[0,duration*.25,duration*.5,duration*.75,duration],tracks=[];
   for(const b of bones){const values=[];for(let i=0;i<5;i++){const r=poses(b.name,i)||[0,0,0];q.setFromEuler(euler.set(...r));values.push(q.x,q.y,q.z,q.w)}tracks.push(new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,values))}
+  if(name==='Death')tracks.push(new THREE.VectorKeyframeTrack('Hips.position',times,[0,.60,0,0,.52,0,0,.36,0,0,.20,0,0,.15,0]));
+  else tracks.push(new THREE.VectorKeyframeTrack('Hips.position',times,[0,.60,0,0,.60,0,0,.60,0,0,.60,0,0,.60,0]));
   clips.push(new THREE.AnimationClip(name,duration,tracks));
  }
  const wave=i=>Math.sin(i*Math.PI/2),side=n=>n.endsWith('L')?1:-1;
