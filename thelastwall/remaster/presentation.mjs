@@ -9,9 +9,9 @@ export class BattlefieldPresentation {
   this.renderer=renderer;this.canvas=document.createElement('canvas');this.canvas.className='battlePresentation';this.canvas.setAttribute('aria-hidden','true');host.append(this.canvas);this.ctx=this.canvas.getContext('2d');this.effects=Array.from({length:24},()=>({life:0}));this.cursor=0;this.revision=-1;this.gold=null;this.skill=0;this.lastDraw=-Infinity;this.clock=0;this.build=null;this.areas=[];this.areaRefresh=0;this.dirty=true;this.enabled=true;this.metrics={draws:0,active:0,areas:0,routes:0};
  }
  emit(kind,x,z,label='',duration=.65){if(!this.enabled||!Number.isFinite(x)||!Number.isFinite(z))return;const e=this.effects[this.cursor++%this.effects.length];Object.assign(e,{kind,x,z,label,life:duration,duration});}
- construction(b){if(!b)return;this.restoreBuild();this.emit('build',b.x,b.z,'건설 완료',.9);this.build={slot:b.slot,life:.65};this.dirty=true;}
+ construction(b){if(!b)return;this.restoreBuild();this.emit('build',b.x,b.z,b.name.replace(/^1레벨 /,'')+' 건설 완료',.9);this.build={slot:b.slot,life:.55};this.dirty=true;}
  reset(revision,gold,skill){for(const e of this.effects)e.life=0;this.restoreBuild();this.revision=revision;this.gold=gold;this.skill=skill;this.areas=[];this.areaRefresh=0;this.dirty=true;}
- restoreBuild(){if(this.build?.group)this.build.group.scale.y=1;this.build=null;}
+ restoreBuild(){this.build=null;}
  advance(sim,events,dt,revision,inspect,paused,enabled){
   if(this.revision!==revision)this.reset(revision,sim.chapter?sim.chapterGold:null,sim.skillUses);
   const wasEnabled=this.enabled;this.enabled=enabled&&!inspect;
@@ -23,7 +23,7 @@ export class BattlefieldPresentation {
   if(sim.skillUses>this.skill)this.emit('skill',sim.hero.x,sim.hero.z,'',.85);
   this.skill=sim.skillUses;
   if(!paused){let count=0;for(let i=events.length-1;i>=0&&count<6;i--){const e=events[i];if(e.source==='boss')continue;if(e.primary===false&&!e.killed)continue;this.emit(e.killed?'kill':'hit',e.tx,e.tz,'',e.killed?.5:.24);count++;}}
-  if(this.build){const b=this.build;const g=this.renderer.mapGroup?.userData?.facilities?.get(b.slot);if(g){b.group=g;b.life=Math.max(0,b.life-dt);const p=1-b.life/.65;g.scale.y=.1+.9*(1-Math.pow(1-p,3));}else b.life=Math.max(0,b.life-dt);if(b.life<=0)this.restoreBuild();}
+  if(this.build){this.build.life=Math.max(0,this.build.life-dt);if(this.build.life<=0)this.restoreBuild();}
   this.areaRefresh-=dt;if(sim.chapter&&(this.areaRefresh<=0||this.areaPrep!==sim.chapterPrep||this.areaWave!==sim.wave)){this.areas=collectSpawnAreas(sim.schedule,sim.stageTime,sim.chapterPrep);this.areaRefresh=.25;this.areaPrep=sim.chapterPrep;this.areaWave=sim.wave;}else if(!sim.chapter)this.areas=[];
  }
  draw(sim,now,inspect){
