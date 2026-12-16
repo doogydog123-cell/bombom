@@ -13,6 +13,11 @@ export function facilityParts(kind){
  if(kind===1){add(0x8d927b,3.95,.12,3.35,0,2.56,0);for(const x of [-1.4,1.4])add(0x465450,.5,.32,.55,x,2.78,-.85);add(0xd1bb83,.48,.12,.12,0,1.95,1.66);}
  if(kind===0){for(const x of [-1.07,1.07])add(0x484b43,.2,.55,.6,x,.35,-1.03);add(0x81816c,.75,.55,.7,0,.48,-1.1);for(const x of [-.72,.72])add(0xd0a454,.25,.25,.25,x,.48,1.5);}
  if(kind===8){for(const x of [-1.52,1.52])add(0x46564d,.42,.3,.6,x,1.99,-.65);add(0xaab192,.95,.18,.11,0,1.82,1.35);add(0x817354,.56,.46,.5,-1.15,.24,1.62);}
+ // Real roof profiles break the crate-like silhouette. Same geometry feeds cards and meshes.
+ const roof=(color,w,h,d,x,y,z)=>rows.push({color:weatheredColor(color),w,h,d,x,y,z,shape:'gable'});
+ if(kind===1){roof(0x68766b,3.92,.36,3.35,0,2.76,0);add(0x8b927d,.65,.20,.65,-1.2,2.99,-.65);}
+ if(kind===8){roof(0x7e8469,3.78,.64,2.92,0,2.18,0);add(0xb0a17a,.88,.13,.12,0,2.02,1.48);}
+ if(kind===0){roof(0x79725e,2.34,.42,1.5,0,2.39,-.36);add(0x8c8062,.12,.9,.12,-1,1.87,-.92);add(0x8c8062,.12,.9,.12,1,1.87,-.92);}
  return rows;
 }
 export function towerStandParts(){
@@ -39,6 +44,7 @@ export function facilityPreviewSVG(kind){
  const face=(points,color,f)=>faces.push({points:points.map(project),z:points.reduce((s,p)=>s+depth(p),0)/points.length,fill:shade(color,f)});
  for(const p of parts){
   const {x,y,z,w,h,d,color}=p;
+  if(p.shape==='gable'){for(const f of gableFaces(p))face(f.points,color,f.shade);continue;}
   if(p.cylinder){
    const near=[],far=[];for(let i=0;i<12;i++){const a=i*Math.PI/6;near.push([x+Math.cos(a)*p.nearRadius,y+Math.sin(a)*p.nearRadius,z-d/2]);far.push([x+Math.cos(a)*p.farRadius,y+Math.sin(a)*p.farRadius,z+d/2]);}
    for(let i=0;i<12;i++){const j=(i+1)%12;face([near[i],near[j],far[j],far[i]],color,.74+.22*(1+Math.sin(i*Math.PI/6))/2)}
@@ -96,4 +102,11 @@ export function facilityGroundPlan(slot){
  const width=2*Math.max(...parts.map(p=>Math.abs(p.x)+p.w/2))+.5;
  const depth=2*Math.max(...parts.map(p=>Math.abs(p.z)+p.d/2))+.5;
  return {width,depth,baseY:.03,shadowWidth:width,shadowDepth:depth};
+}
+
+// Six faces of a triangular-prism roof; clockwise winding viewed from outside.
+export function gableFaces(p){
+ const {x,y,z,w,h,d}=p,a=x-w/2,b=x+w/2,c=y-h/2,e=y+h/2,f=z-d/2,g=z+d/2;
+ const A=[a,c,f],B=[b,c,f],C=[x,e,f],D=[a,c,g],E=[b,c,g],F=[x,e,g];
+ return [{points:[A,C,B],shade:.77},{points:[D,E,F],shade:.86},{points:[A,D,F,C],shade:1},{points:[B,C,F,E],shade:.87},{points:[A,B,E,D],shade:.64}];
 }
