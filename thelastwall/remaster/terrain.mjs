@@ -118,8 +118,13 @@ export function routePoint(map,a,target,r=.34){
  const n=nodes.length,dist=Array(n).fill(Infinity),prev=Array(n).fill(-1),seen=Array(n).fill(false);dist[0]=0;
  for(let i=0;i<n;i++){let u=-1;for(let j=0;j<n;j++)if(!seen[j]&&(u<0||dist[j]<dist[u]))u=j;
   if(u<0||!Number.isFinite(dist[u])||u===1)break;seen[u]=true;
-  for(let v=1;v<n;v++){if(seen[v]||!routeClear(map,nodes,u,v,r,cache))continue;
-   const d=dist[u]+Math.hypot(nodes[u].x-nodes[v].x,nodes[u].z-nodes[v].z);if(d<dist[v]){dist[v]=d;prev[v]=u}}
+  for(let v=1;v<n;v++){if(seen[v])continue;
+   const d=dist[u]+Math.hypot(nodes[u].x-nodes[v].x,nodes[u].z-nodes[v].z);
+   // Only check visibility if this edge can improve the known distance.
+   // Preserve the strict comparison and iteration order, including ties.
+   if(d>=dist[v]||!routeClear(map,nodes,u,v,r,cache))continue;
+   dist[v]=d;prev[v]=u;
+  }
  }
  if(prev[1]<0)return target;let p=1;while(prev[p]>0)p=prev[p];return nodes[p];
 }
