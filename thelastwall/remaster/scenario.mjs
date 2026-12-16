@@ -1,5 +1,5 @@
 // Independent combat prototype. No production save or account dependencies.
-import {mapData,towerPositions,blocked,clearSegment,relocate,moveActor,routePoint} from './terrain.mjs?v=09600';
+import {mapData,towerPositions,blocked,clearSegment,relocate,moveActor,routePoint,towerShotClear,TOWER_HEIGHT} from './terrain.mjs?v=09601';
 export const LIMIT=200;
 const radius=e=>e.variant==='boss'?.70:e.variant==='tank'?.46:.34;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -24,7 +24,7 @@ export class Scenario {
   this.beginWave();
  }
  get towers(){return towerPositions(this.map)}
- setMap(id){this.map=id;this.towerAim=[null,null];relocate(this.map,this.hero,.34);for(const e of this.enemies){relocate(this.map,e,radius(e));e.route=null}}
+ setMap(id){this.map=id;this.towerAim=[null,null];this.towerTimers=[0,0];relocate(this.map,this.hero,.34);for(const e of this.enemies){relocate(this.map,e,radius(e));e.route=null}}
  get challenge(){return this.mode==='survival'}
  beginWave(){const n=this.challenge?Math.min(this.count,5+this.wave*3):this.count;this.enemies=Array.from({length:n},(_,i)=>this.spawn(i,this.wave))}
  spawn(i,life){
@@ -83,13 +83,13 @@ export class Scenario {
   for(const t of this.towers){
    this.towerTimers[t.id]=Math.max(0,this.towerTimers[t.id]-dt);
    let target=null,dist=10+this.towerLevel;
-   for(const e of this.enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-t.x,e.z-t.z);if(d<dist){dist=d;target=e}}
+   for(const e of this.enemies){if(e.hp<=0)continue;const d=Math.hypot(e.x-t.x,e.z-t.z);if(d<dist&&towerShotClear(this.map,t,e)){dist=d;target=e}}
    this.towerAim[t.id]=target?{x:target.x,z:target.z}:null;
    if(!target||this.towerTimers[t.id]>0)continue;
    this.towerTimers[t.id]=Math.max(.4,1.35-.15*this.towerLevel);
    this.hitEnemy(target,2+this.towerLevel);
    this.towerShots++;if(target.hp<=0)this.towerKills++;
-   this.events.push({x:t.x,y:3.7,z:t.z,tx:target.x,tz:target.z,weapon:'Tower',gun:true,killed:target.hp<=0,boss:target.variant==='boss',primary:true,source:'tower',towerId:t.id});
+   this.events.push({x:t.x,y:TOWER_HEIGHT,z:t.z,tx:target.x,tz:target.z,weapon:'Tower',gun:true,killed:target.hp<=0,boss:target.variant==='boss',primary:true,source:'tower',towerId:t.id});
   }
  }
  hurt(damage){const h=this.hero;if(this.hitCooldown>0)return;h.hp=Math.max(0,h.hp-damage*(h.armor==='heavy'?.65:h.armor==='light'?.85:1));this.hitCooldown=.5;h.event=++this.serial;h.state=h.hp>0?'hit':'death';this.heroHit=.18;if(h.hp<=0)this.result='defeat'}
