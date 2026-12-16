@@ -1,3 +1,4 @@
+import {earlyUltimate,chargeOnHit,ultimateReady} from './ultimate-source.mjs?v=09924';
 import {facilityObstacles,facilityClear,facilityMove,facilityRoute,facilityRelocate,perimeter} from './facility-collision.mjs?v=09923';
 // Independent combat prototype. No production save or account dependencies.
 import {mapData,towerPositions,blocked,clearSegment,relocate,moveActor,routePoint,towerShotClear,TOWER_HEIGHT} from './terrain.mjs?v=09915';
@@ -39,7 +40,7 @@ export const BOSS_PATTERNS=[
 export class Scenario {
  constructor(count=30){this.count=clamp(Math.floor(Number(count)||30),1,LIMIT);this.reset()}
  reset(){
-  this.mode=this.mode||'mixed';this.time=0;this.shot=0;this.attackHold=0;this.serial=0;this.events=[];this.damageEvents=[];this.facilityWalls=[];this.kills=0;this.wave=1;this.result='playing';this.intermission=0;this.hitCooldown=0;this.heroHit=0;this.upgradePending=false;this.towerLevel=0;this.towerKills=0;this.towerShots=0;this.towerTimers=[0,0];this.towerAim=[null,null];this.navTick=0;this.map=this.map||'outpost';this.bonuses={damage:1,rate:1,speed:1,guard:1,crit:0};this.skillCooldown=0;this.skillTime=0;this.skillModel=null;this.skillUses=0;this.upgrades=[];
+  this.mode=this.mode||'mixed';this.time=0;this.shot=0;this.attackHold=0;this.serial=0;this.events=[];this.damageEvents=[];this.facilityWalls=[];this.kills=0;this.wave=1;this.result='playing';this.intermission=0;this.hitCooldown=0;this.heroHit=0;this.upgradePending=false;this.towerLevel=0;this.towerKills=0;this.towerShots=0;this.towerTimers=[0,0];this.towerAim=[null,null];this.navTick=0;this.map=this.map||'outpost';this.bonuses={damage:1,rate:1,speed:1,guard:1,crit:0};this.ultimateEnergy=0;this.skillCooldown=0;this.skillTime=0;this.skillModel=null;this.skillUses=0;this.upgrades=[];
   this.hero={id:'hero',model:'survivor',x:0,z:2,yaw:0,state:'idle',weapon:'Rifle',life:1,event:0,moving:false,hp:100,maxHP:100};
   if(this.map==='chapter1'){[this.hero.x,this.hero.z]=CHAPTER_ONE.heroBorn;this.chapterIndex=0;this.chapterStageStarted=-1;this.chapterGold=0;this.chapterBuildings={};this.chapterBaseHP=0;this.chapterBaseMax=0;this.chapterPrep=false;this.allies=[];this.allySerial=0;this.allyTimer=0;this.allyBatch=0;this.allyTrained=0;this.allyKills=0;this.beginChapterStage();}else this.beginWave();
  }
@@ -183,7 +184,7 @@ export class Scenario {
   for(const e of targets){const trait=WEAPON_TRAITS[h.weapon]||{},distance=Math.hypot(e.x-h.x,e.z-h.z);let damage=w.damage*this.bonuses.damage;if(trait.rangeBonus&&distance>6)damage*=1.2;if(trait.execute&&e.hp/e.maxHP<=.35)damage*=1.45;if(trait.close&&distance<2.5)damage*=1.35;if(trait.pierce&&e!==closest)damage*=.85;if(trait.armorPierce&&e.variant==='tank')damage*=1.5;if(this.skillTime>0&&h.model==='survivor'&&w.gun)damage*=1.3;if(this.bonuses.crit&&((this.serial*2654435761>>>0)%100)<this.bonuses.crit*100)damage*=1.6;this.hitEnemy(e,damage);if(e.hp>0&&e.variant!=='boss'){if(trait.stagger)e.wait=Math.max(e.wait,trait.stagger);if(trait.slow)e.slow=1.2;if(trait.bleed)e.bleed=2;}this.events.push({x:h.x,z:h.z,tx:e.x,tz:e.z,weapon:h.weapon,range:w.range,yaw:h.yaw,gun:!!w.gun,killed:e.hp<=0,boss:e.variant==='boss',primary:e===closest});}
  }
  hitEnemy(e,damage){
-  const old=e.hp;e.hp=Math.max(0,old-damage);this.recordDamage(e,old-e.hp,'enemy');
+  const old=e.hp;if(old<=0||!(damage>0))return;e.hp=Math.max(0,old-damage);this.recordDamage(e,old-e.hp,'enemy');if(this.chapter&&e.hp<old)this.ultimateEnergy=chargeOnHit(this.ultimateEnergy);
   if(e.variant==='boss'&&e.hp>0&&(e.telegraph>0||e.attackHold>0))return;
   e.event=++this.serial;e.wait=e.hp>0?.12:1.8;e.state=e.hp<=0?'death':'hit';if(e.hp<=0)this.kills++;
  }
@@ -216,7 +217,9 @@ export class Scenario {
    this.events.push({x:t.x,y:TOWER_HEIGHT,z:t.z,tx:target.x,tz:target.z,weapon:'Tower',gun:true,killed:target.hp<=0,boss:target.variant==='boss',primary:true,source:'tower',towerId:t.id,towerKind:b?.kind,blastRadius:b?.kind===3?attack.blastRadius:0});
   }
  }
- activateSkill(){if(this.skillCooldown>0||this.result!=='playing'||this.upgradePending||this.intermission>0)return false;const h=this.hero,a=HERO_ABILITIES[h.model]||HERO_ABILITIES.survivor;this.skillModel=h.model;this.skillCooldown=a.cooldown;this.skillTime=a.duration;this.skillUses++;if(h.model==='hero-warden'){for(const e of this.enemies){if(e.hp<=0||Math.hypot(e.x-h.x,e.z-h.z)>3.2||!clearSegment(this.map,h.x,h.z,e.x,e.z,0))continue;this.hitEnemy(e,5*this.bonuses.damage);if(e.hp>0&&e.variant!=='boss')e.wait=.65;this.events.push({x:h.x,z:h.z,tx:e.x,tz:e.z,weapon:'Guitar',gun:false,killed:e.hp<=0,primary:false,source:'skill'})}}return true}
+ get canUseUltimate(){return this.chapter?ultimateReady(this):this.skillCooldown<=0&&this.result==='playing'&&!this.upgradePending&&!this.intermission}
+ activateEarlyUltimate(){if(!ultimateReady(this))return false;this.ultimateEnergy=0;this.skillUses++;const h=this.hero,attack=3*this.bonuses.damage;for(const e of this.enemies){if(e.hp<=0||Math.hypot(e.x-h.x,e.z-h.z)>=earlyUltimate.range)continue;this.hitEnemy(e,Math.max(1,Math.round(attack*earlyUltimate.coefficient)));this.events.push({x:h.x,z:h.z,tx:e.x,tz:e.z,weapon:'Ultimate',gun:false,killed:e.hp<=0,boss:e.variant==='boss',primary:false,source:'ultimate'})}this.events.push({x:h.x,z:h.z,tx:h.x,tz:h.z,weapon:'Ultimate',gun:false,primary:true,source:'ultimate',radius:earlyUltimate.range});return true}
+ activateSkill(){if(this.chapter)return this.activateEarlyUltimate();if(this.skillCooldown>0||this.result!=='playing'||this.upgradePending||this.intermission>0)return false;const h=this.hero,a=HERO_ABILITIES[h.model]||HERO_ABILITIES.survivor;this.skillModel=h.model;this.skillCooldown=a.cooldown;this.skillTime=a.duration;this.skillUses++;if(h.model==='hero-warden'){for(const e of this.enemies){if(e.hp<=0||Math.hypot(e.x-h.x,e.z-h.z)>3.2||!clearSegment(this.map,h.x,h.z,e.x,e.z,0))continue;this.hitEnemy(e,5*this.bonuses.damage);if(e.hp>0&&e.variant!=='boss')e.wait=.65;this.events.push({x:h.x,z:h.z,tx:e.x,tz:e.z,weapon:'Guitar',gun:false,killed:e.hp<=0,primary:false,source:'skill'})}}return true}
  hurt(damage){const h=this.hero;if(this.hitCooldown>0)return;const protection=this.skillTime>0?(h.model==='hero-lis'?.35:h.model==='hero-warden'?.45:1):1;const old=h.hp;h.hp=Math.max(0,h.hp-damage*this.bonuses.guard*protection*(h.armor==='heavy'?.65:h.armor==='light'?.85:1));this.recordDamage(h,old-h.hp,'friendly');this.hitCooldown=.5;h.event=++this.serial;h.state=h.hp>0?'hit':'death';this.heroHit=.18;if(h.hp<=0)this.result='defeat'}
  separate(dt){
   const cells=new Map(),size=1.5;
