@@ -1,0 +1,12 @@
+export function fitWall(box,outline,avoid,base,unit=5){
+ const nav=Array.isArray(outline)&&outline.length>=3,preferred=Math.atan2(box.y-base.y,box.x-base.x)+Math.PI/2,normal=a=>Math.atan2(Math.sin(2*a),Math.cos(2*a))/2;let best=null;
+ for(let i=0;i<72;i++){
+  const angle=normal(preferred+i*Math.PI/72),c=Math.cos(angle),s=Math.sin(angle),local=p=>({x:(p.x-box.x)*c+(p.y-box.y)*s,y:-(p.x-box.x)*s+(p.y-box.y)*c});let l=-box.rx,r=box.rx,full=false;
+  if(nav){const ps=outline.map(local),xs=[];for(let j=0;j<ps.length;j++){const a=ps[j],b=ps[(j+1)%ps.length];if((a.y>0)!==(b.y>0))xs.push(a.x-a.y*(b.x-a.x)/(b.y-a.y));}xs.sort((a,b)=>a-b);let found=false;for(let j=0;j+1<xs.length;j+=2){if(xs[j]<=0&&xs[j+1]>=0){l=xs[j]+unit*.25;r=xs[j+1]-unit*.25;found=true;break}}if(!found||l>=0||r<=0)continue;full=r-l<=unit*26;if(!full){l=Math.max(l,-box.rx);r=Math.min(r,box.rx)}}
+  const before=[l,r];for(const o of avoid){const p=local(o),ex=Math.abs(c)*o.rx+Math.abs(s)*o.ry+unit*1.4,ey=Math.abs(s)*o.rx+Math.abs(c)*o.ry+unit*1.4;if(Math.abs(p.y)>box.ry+ey)continue;const a=p.x-ex,b=p.x+ex;if(b<=l||a>=r)continue;if(a<=0&&b>=0){l=r=0;break}if(a>0)r=Math.min(r,a);else l=Math.max(l,b)}
+  if(r-l<unit*2.5||l>=0||r<=0)continue;full=full&&Math.abs(before[0]-l)<.001&&Math.abs(before[1]-r)<.001;const mid=(l+r)/2,score=(full?1000:0)+(full?-(r-l):Math.min(r-l,box.rx*2)*2)-Math.abs(mid)*.5-Math.abs(normal(angle-preferred))*unit*3;
+  if(!best||score>best.score)best={x:box.x+mid*c,y:box.y+mid*s,rx:(r-l)/2,ry:box.ry,angle,score,full};
+ }if(best){const {score,...out}=best;return out}return {...box,rx:Math.min(box.rx,unit*1.25),ry:Math.min(box.ry,unit*.6),angle:normal(preferred),full:false};
+}
+const limits={101:50,102:85,103:125,201:55,202:80,203:155,204:215,205:280,301:60,302:110};
+export function tuneEarlyWaves(id,events){const limit=limits[id],total=events.reduce((n,e)=>n+e.n,0);if(!limit||total<=limit)return events;const counts=new Map();for(const e of events)counts.set(e.id,(counts.get(e.id)||0)+e.n);const fixed=events.filter(e=>counts.get(e.id)===1).length,ratio=Math.max(0,(limit-fixed)/(total-fixed));let accum=0,used=0;const out=[];for(const e of events){if(counts.get(e.id)===1){out.push({...e});continue}accum+=e.n*ratio;const n=Math.round(accum)-used;used+=n;if(n>0)out.push({...e,n})}const result=[];let cursor=0;for(const e of out){if(counts.get(e.id)===1){result.push(e);continue}for(let j=0;j<e.n;j++){const t=Math.max(e.t,cursor);result.push({...e,t,n:1});cursor=t+1/6;}}return result.sort((a,b)=>a.t-b.t)}

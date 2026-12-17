@@ -1,0 +1,31 @@
+// Presentation only: screen-space priority and collision layout. No damage, RNG or save writes.
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+export const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+export function budgets(count,width){const dense=count>=180;return {bars:dense?Math.max(28,Math.min(72,Math.floor(width/9))):Math.max(40,Math.min(120,Math.floor(width/6))),damage:dense?12:width<450?18:30};}
+export function placeDetails(rows,width,height,limit,reserved=[]){
+ const grid=new Map(),cell=24,placed=[];const keys=r=>{const a=[];for(let y=Math.floor(r.y/cell);y<=Math.floor((r.y+r.h)/cell);y++)for(let x=Math.floor(r.x/cell);x<=Math.floor((r.x+r.w)/cell);x++)a.push(x+','+y);return a};
+ const add=r=>{for(const k of keys(r)){let list=grid.get(k);if(!list)grid.set(k,list=[]);list.push(r)}};for(const r of reserved)add(r);
+ const free=r=>r.x>=2&&r.y>=2&&r.x+r.w<=width-2&&r.y+r.h<=height-2&&!keys(r).some(k=>grid.get(k)?.some(o=>overlap(r,o)));
+ const sorted=rows.filter(r=>[r.x,r.y,r.w,r.h].every(Number.isFinite)&&r.w>0&&r.h>0&&r.x>=-r.w&&r.y>=-r.h&&r.x<width+r.w&&r.y<height+r.h).sort((a,b)=>b.priority-a.priority||a.distance-b.distance||a.seq-b.seq);
+ let bars=0,damage=0;for(const r of sorted){const isDamage=r.type==='damage';if(isDamage?damage>=limit.damage:bars>=limit.bars)continue;
+  // HP stays attached to its owner; floating text may shift upward only a small amount.
+  const offsets=isDamage?[0,-14,-28,-42]:r.priority>=80?[0,-9,9]:[0];let hit=null;for(const dy of offsets){const p={...r,y:r.y+dy};if(free(p)){hit=p;break}}if(!hit)continue;add(hit);placed.push(hit);if(isDamage)damage++;else bars++;
+ }return placed;
+}
+export function installCombatDetail(){
+ if(window.__LASTWALL_DETAIL_09934)return window.__LASTWALL_DETAIL_09934;
+ const diag={version:'0.99.34',frames:0,bars:0,damage:0,candidates:0,hidden:0,errors:0,layoutMs:0,criticalBars:0};
+ let collecting=false,screenScale=1,rows=[],seen=new Set(),seq=0,damageSeen=new Set();
+ const active=()=>collecting&&!!window.__LASTWALL_PRODUCTION_RENDER__?.enabled;
+ const bar=(o,x,y,w,h,color,kind,label='')=>{if(!active()||!o||!Number.isFinite(o.max)||o.max<=0||!Number.isFinite(o.hp)||o.hp<=0)return false;if(seen.has(o))return true;seen.add(o);const hp=clamp(o.hp/o.max,0,1),friendly=kind!=='enemy',important=kind==='hero'||kind==='base'||o.boss,priority=important?100:kind==='building'?85:o.elite?75:kind==='unit'?65:hp<1?50:20;
+  w=clamp(w,(important?30:kind==='building'?24:12)*screenScale,important?100:70);h=(important?5:kind==='building'||o.elite?4:3)*screenScale;const dist=Math.abs(x-CW37/2)+Math.abs(y-CH37*.49);const labelSize=Math.round(11*screenScale),labelH=label?labelSize+5:0,labelW=label?Math.max(w,label.length*labelSize+6):w;const top=y-labelH;rows.push({type:'bar',x:x-labelW/2-1,y:top-1,w:labelW+2,h:h+2+labelH,labelSize,labelH,bw:w,bh:h,barX:x-w/2,barY:y,hp,color:friendly?'#83d5a0':o.boss?'#ff8b72':color||'#ed756d',label,priority,distance:dist,seq:seq++});return true;};
+ window.__LWDETAIL_ACTIVE=active;
+ window.__LWDETAIL_BAR=bar;
+ // Ground contact marks: understated in crowds; preserve unmistakable boss and friendly cues.
+ window.__LWDETAIL_MARK=(o,k,p,r)=>{if(!active())return false;const hostile=k==='enemy',dense=enemy.length>=60,important=k==='hero'||o.boss,rx=Math.max(4,r*(important?1.0:.84)),ry=Math.max(2,r*.35);ctx.save();try{ctx.strokeStyle=hostile?'#e78b77':'#9bdcbe';ctx.lineWidth=important?2:1;ctx.globalAlpha=important?.94:dense?.43:.76;ctx.beginPath();if(!hostile||important||!dense){ctx.ellipse(p.x,p.y,rx,ry,0,0,Math.PI*2);}else{ctx.moveTo(p.x-rx*.55,p.y+ry);ctx.lineTo(p.x,p.y+ry+2);ctx.lineTo(p.x+rx*.55,p.y+ry);}ctx.stroke();if(important){ctx.beginPath();ctx.moveTo(p.x-3,p.y+ry+3);ctx.lineTo(p.x,p.y+ry+6);ctx.lineTo(p.x+3,p.y+ry+3);ctx.stroke()}}finally{ctx.restore()}return true};
+
+ window.__LWDETAIL_DAMAGE=f=>{if(!active())return false;if(!(f.life>0)||!Number.isFinite(f.x)||!Number.isFinite(f.y)||(!f.label46&&!Number.isFinite(f.value)))return true;const p=view37(f,12+(.55-f.life)*25),label=f.label46||((f.crit46?'치명 ':'')+Math.round(f.value));const high=!!(f.crit46||f.label46||f.ally47),size=Math.round((high?13:11)*screenScale),key=Math.round(p.x/12)+':'+Math.round(p.y/12)+':'+label;if(damageSeen.has(key))return true;damageSeen.add(key);const w=Math.min(140,Math.max(22,label.length*size*.8+8));rows.push({type:'damage',x:p.x-w/2,y:p.y-size-2,w,h:size+5,label,size,color:f.ally47?'#ff9e87':f.label46?'#bce9f0':f.crit46?'#ffd16a':'#ffedc4',priority:high?78:25,distance:Math.abs(p.x-CW37/2)+Math.abs(p.y-CH37*.49),seq:seq++});return true};
+ window.__LWDETAIL_FLUSH=()=>{if(!active())return;try{const start=performance.now(),limit=budgets(enemy.length,CW37),placed=placeDetails(rows,CW37,CH37,limit,[{x:CW37-126,y:10,w:118,h:107}]);diag.candidates=rows.length;diag.hidden=rows.length-placed.length;diag.bars=diag.damage=diag.criticalBars=0;ctx.save();try{ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.lineJoin='round';for(const r of placed){if(r.type==='bar'){const dy=r.y-(r.barY-r.labelH-1),y=r.barY+dy;ctx.fillStyle='#18221f';ctx.fillRect(r.barX-1,y-1,r.bw+2,r.bh+2);ctx.fillStyle='#39433b';ctx.fillRect(r.barX,y,r.bw,r.bh);ctx.fillStyle=r.color;ctx.fillRect(r.barX,y,r.bw*r.hp,r.bh);if(r.label){ctx.font=`600 ${r.labelSize}px system-ui`;ctx.lineWidth=3;ctx.strokeStyle='#19231f';ctx.strokeText(r.label,r.barX+r.bw/2,y-4);ctx.fillStyle='#f5e7c7';ctx.fillText(r.label,r.barX+r.bw/2,y-4)}diag.bars++;if(r.priority>=100)diag.criticalBars++;}else{ctx.font=`700 ${r.size}px system-ui`;ctx.lineWidth=3;ctx.strokeStyle='#17221f';ctx.strokeText(r.label,r.x+r.w/2,r.y+r.size);ctx.fillStyle=r.color;ctx.fillText(r.label,r.x+r.w/2,r.y+r.size);diag.damage++}}}finally{ctx.restore()}diag.layoutMs=performance.now()-start;}catch(e){diag.errors++;console.warn('Combat detail display',e)}};
+ const draw0=draw;draw=function(){rows.length=0;seen.clear();damageSeen.clear();seq=0;screenScale=Math.max(1,Math.min(2,CW37/Math.max(1,canvas.clientWidth)));collecting=!!activeRun&&!activeRun.settled&&(phase==='day'||phase==='night');diag.frames++;try{return draw0.apply(this,arguments)}finally{collecting=false;rows.length=0;seen.clear();damageSeen.clear()}};
+ window.__LASTWALL_DETAIL_09934=diag;return diag;
+}

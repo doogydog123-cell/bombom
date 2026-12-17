@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {WEAPONS,TOWERS,SKILLS,profileFor,artPathFor,frameBudget,EffectQueue,paintBurst,paintTracer} from '../combat-live-09932.mjs';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');const source=n=>JSON.parse(html.split('const '+n+'=')[1].split(';\n')[0]);let checks=0;const check=(a)=>{assert.ok(a);checks++};
+for(const w of source('SOURCE7').weapons){check(!!WEAPONS[w.id]);check(profileFor('weapon',w.id).tail>0)}
+for(const id of [2,3,4])check(!!TOWERS[id]);for(const id of Object.keys(SKILLS).map(Number)){for(let l=1;l<=8;l++){const p=profileFor('skill',id+l,l);check(p.evo===Math.max(0,l-5));check(p.life>0&&p.size>=SKILLS[id].size);if(l>=6)check(!!source('SOURCE19').cards[id+l])}}
+for(const [kind,ps] of [['weapon',WEAPONS],['building',TOWERS],['skill',SKILLS]])for(const id of Object.keys(ps).map(Number))for(const evo of [0,1,2,3]){const path=artPathFor(kind,id,evo);check(!!path&&existsSync(new URL('../assets/'+path+'.webp',import.meta.url)))}
+for(const n of [0,79,80,179,180,500])for(const w of [360,390,1366]){const b=frameBudget(n,w);check(b.events<=36&&b.shots<=64&&b.lines<=46)}
+const q=new EffectQueue(96);const hit={x:1,y:2,type:'hit',life:.2};check(!q.push({...hit,x:NaN},0));check(!q.push({...hit,life:-1},0));for(let i=0;i<500;i++)q.push(hit,0);check(q.rows.length===96);check(q.dropped===404);q.push({...hit,type:'ult',life:.56},0);for(let i=0;i<500;i++)q.push(hit,.01);const chosen=q.select(.02,12);check(chosen.length===12&&chosen.some(e=>e.type==='ult'));check(q.select(.25,12).length===1);check(q.select(.6,12).length===0);q.clear();check(q.rows.length===0);
+let depth=0,ops=0;const ctx=new Proxy({save(){depth++},restore(){depth--}}, {get(o,k){return o[k]??((...args)=>{assert.ok(args.filter(x=>typeof x==='number').every(Number.isFinite));ops++})}});
+for(const [kind,ps] of [['weapon',WEAPONS],['building',TOWERS],['skill',SKILLS]])for(const id of Object.keys(ps).map(Number))for(const type of ['fire','hit','area','death','ult']){const pr=profileFor(kind,id,8);paintBurst(ctx,{x:20,y:30},{type,profile:pr,crit:true,angle:.4,radius:type==='area'?24:0},.3,1.2);check(depth===0);check(paintTracer(ctx,{x:10,y:10},{x:20,y:20},pr));check(depth===0)}
+check(!paintTracer(ctx,{x:10,y:10},{x:10,y:10},WEAPONS[101]));console.log(JSON.stringify({checks,ops,weaponProfiles:12,towerProfiles:3,skillFamilies:10,cap:96,scope:'profiles, queue priority and expiry, frame budgets, finite paint operations; no GPU'}));

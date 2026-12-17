@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>최후의 방벽 · 영웅 도감</title><link rel="icon" href="data:,"><link rel="stylesheet" href="studio.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.min.js","three/addons/":"../vendor/three/examples/jsm/"}}</script>
+</head><body>
+<header><svg viewBox="0 0 36 40" width="32" fill="currentColor"><path d="M1 3h7v6h6V3h8v6h6V3h7v22L18 38 1 25zM8 16v6l10 8 10-8v-6l-10 8z" fill-rule="evenodd"/></svg><strong>최후의 방벽</strong><span>영웅 도감</span><small>LOCAL &nbsp; / &nbsp; 0.99.52</small></header>
+<main>
+<aside>
+<nav aria-label="등급 필터"></nav><div id="list"></div>
+</aside>
+<section>
+<div class="title">
+<div><small id="code"></small><h1></h1></div><b id="grade"></b><b id="element"></b>
+<div class="arrows"><button id="prev" aria-label="이전 영웅">‹</button><button id="next" aria-label="다음 영웅">›</button></div>
+</div>
+<div id="frames">
+<figure id="art"><label>원화 · SD</label><div id="pair"><img alt="초상화"><img id="sd" alt="SD"></div><img hidden id="extra" alt="REA 참고 자료"><button id="reference" hidden>REA 보기</button></figure>
+<figure id="stage"><label>3D 모델</label><div id="status" role="status"></div><small id="tips">드래그로 회전 · 휠 또는 두 손가락으로 확대</small></figure>
+</div>
+<footer>
+<select id="animation" aria-label="애니메이션"></select>
+<button id="play">일시정지</button>
+<button id="spin" aria-pressed="false">자동 회전</button>
+<button id="compare" aria-pressed="true">원화 비교</button>
+<label class="color">배경<input type="color" value="#253449" id="bg"></label>
+<div class="zoom"><button aria-label="축소" id="out">−</button><button id="home">초기화</button><button aria-label="확대" id="in">+</button></div>
+</footer>
+</section></main>
+<script type="module" src="studio.mjs"></script>
+</body></html>

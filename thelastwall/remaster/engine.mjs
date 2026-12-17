@@ -11,8 +11,9 @@ const props=['barrier','container','barrel','street','water-tower'];
 const weapons=['Axe','Guitar','Knife','Pistol','Rifle','Shotgun','SMG','Spear','WoodenBat_Barbed','WoodenBat_Saw'];
 const armed=new Set(['Pistol','Rifle','Shotgun','SMG']);
 const assetURL=id=>new URL('./assets/'+id+'.glb',import.meta.url).href;
-const living=(id)=>id==='survivor'||id==='hero-lis'||id==='hero-warden';
-import {clipFor,motionKey,oneShot} from './animation.mjs?v=09501';
+import {signature} from './hero-models951.mjs';
+const living=(id)=>signature(id)||id==='survivor'||id==='hero-lis'||id==='hero-warden';
+import {clipFor,motionKey,oneShot} from './animation.mjs?v=09951';
 // Shared, rigid armor modules attached to the original animated bones.
 const armorStyles={light:[0x626e52,0x303d36,0x9a997f],heavy:[0x64727c,0x29343b,0xa6b0ad]};
 const armorSlots=[
@@ -141,6 +142,7 @@ function buildArmor(model,cache,fits=measureArmorFit(model)){
 }
 export class BattleRenderer {
  constructor(host,{transparent=false}={}){
+  this.heroPending=new Map();this.heroFailed=new Set();this.heroCache=new Set();
   this.host=host;this.loader=new GLTFLoader();this.library=new Map();this.live=new Map();this.pool=new Map();this.tick=0;this.armorCache=new Map();this.armorFits=new Map();this.cullPoint=new THREE.Vector3();this.wanted=new Set();this.visibilityStats={visible:0,culled:0,mixerUpdates:0};
   this.scene=new THREE.Scene();this.combatFX=new CombatFX(this.scene);this.cameraClock=0;this.scene.background=new THREE.Color(0x283234);this.scene.fog=new THREE.Fog(0x283234,28,70);
   this.renderer=new THREE.WebGLRenderer({antialias:!transparent,alpha:transparent,powerPreference:'high-performance'});this.renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.2;host.append(this.renderer.domElement);
@@ -188,7 +190,7 @@ export class BattleRenderer {
    for(let i=0;i<1700;i++){const v=rand(),x=rand()*128,y=rand()*128;paint.fillStyle=v<.48?'rgba(48,40,28,.12)':'rgba(238,222,182,.15)';paint.fillRect(x,y,1+rand()*3,1+rand()*2)}
    for(let i=0;i<28;i++){const x=rand()*128,y=rand()*128;paint.strokeStyle='rgba(57,48,34,.16)';paint.beginPath();paint.moveTo(x,y);paint.lineTo(x+rand()*8-4,y+rand()*6-3);paint.stroke()}
    const texture=new THREE.CanvasTexture(tile);texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=Math.min(4,this.renderer.capabilities.getMaxAnisotropy());
-   const floor=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({color:WASTELAND_PALETTE.ground,map:texture,roughness:1,side:THREE.DoubleSide}));floor.rotation.x=-Math.PI/2;group.add(floor);
+   const floor=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({color:WASTELAND_PALETTE.ground,map:texture,roughness:1,side:THREE.DoubleSide}));floor.rotation.x=-Math.PI/2;group.add(floor);group.userData.floor=floor;
    // Model-derived, low-profile pads blend with the terrain rather than floating above it.
    const groundSlots=new Map();group.userData.groundSlots=groundSlots;
    const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;
@@ -371,6 +373,55 @@ export class BattleRenderer {
  setBuildFocus(slot){this.previewFocus=slot?{x:slot.x,z:slot.z}:null;if(slot){this.focus.set(slot.x,0,slot.z);this.camera.position.set(slot.x,23,19+slot.z);this.camera.quaternion.copy(this.fixedCameraRotation);this.camera.updateMatrixWorld(true);this.needsCameraSnap=false}else this.needsCameraSnap=true}
   projectBuildSlot(slot,updateMatrix=true){if(updateMatrix)this.camera.updateMatrixWorld(true);const p=this.slotProject.set(slot.x,slot.y??.4,slot.z).project(this.camera);return {x:(p.x+1)*50,y:(1-p.y)*50,visible:Math.abs(p.x)<.94&&Math.abs(p.y)<.94&&p.z>=-1&&p.z<=1}}
   setZoom(v){this.zoom=Math.max(.7,Math.min(2.1,v));this.resize()}
+ // Keep live plus recently used allies in a four-entry pool until battle teardown.
+ requestHero(name){
+  if(this.library.has(name)||this.heroPending.has(name)||this.heroFailed.has(name))return;
+  const ticket={};this.heroPending.set(name,ticket);
+  this.loader.loadAsync(assetURL(name)).then(asset=>{
+   if(this.heroPending.get(name)!==ticket)return;
+   let skin;asset.scene.traverse(o=>{if(o.isSkinnedMesh)skin=o});
+   const clips=new Set(asset.animations.map(c=>c.name));
+   if(!skin?.skeleton?.bones.length||!['Idle','Run','Idle_Gun','Run_Gun','HitReact','Death','Slash','Run_Slash'].every(c=>clips.has(c)))throw Error('missing hero rig or motion');
+   // Store only render data. GLTFParser can retain the source binary and its unused views.
+   this.library.set(name,{scene:asset.scene,animations:asset.animations});
+   this.heroCache.add(name);
+  }).catch(error=>{
+   if(this.heroPending.get(name)!==ticket)return;
+   this.heroFailed.add(name);console.warn('Hero fallback',name,error);
+  }).finally(()=>{if(this.heroPending.get(name)===ticket)this.heroPending.delete(name)});
+ }
+ dropHero(name){
+  for(const item of this.pool.get(name)||[]){
+   item.mixer.stopAllAction();item.mixer.uncacheRoot(item.model);
+   item.model.traverse(o=>o.skeleton?.dispose());
+  }
+  this.pool.delete(name);
+  const resources=new Set();
+  this.library.get(name)?.scene.traverse(o=>{
+   if(o.geometry)resources.add(o.geometry);
+   if(o.skeleton)resources.add(o.skeleton);
+   for(const mat of [].concat(o.material||[])){
+    resources.add(mat);
+    for(const t of Object.values(mat))if(t?.isTexture)resources.add(t);
+   }
+  });
+  resources.forEach(v=>v.dispose());
+  this.library.delete(name);this.heroCache.delete(name);
+ }
+ clearHeroes(){
+  this.heroPending.clear();this.heroFailed.clear();
+  for(const name of this.heroCache)this.dropHero(name);
+ }
+ heroReport(){
+  const info=this.renderer.info;
+  const live=[];
+  for(const item of this.live.values())if(item.signature){
+   let bonesFinite=true;
+   item.model.traverse(o=>{if(o.isBone&&!o.matrixWorld.elements.every(Number.isFinite))bonesFinite=false});
+   live.push({id:item.signature,model:item.kind,clip:item.clip,visible:item.root.visible,position:item.root.position.toArray(),yaw:item.root.rotation.y,armor:item.armor,actionTime:item.action?.time,bonesFinite,scale:item.root.scale.x});
+  }
+  return {loaded:[...this.heroCache],pending:[...this.heroPending.keys()],failed:[...this.heroFailed],live,memory:{...info.memory},calls:info.render.calls};
+ }
  acquire(s){
   const source=this.library.get(s.model);if(!source)throw Error('Unknown model '+s.model);
   const cache=this.pool.get(s.model)||[];let item=cache.pop();this.pool.set(s.model,cache);
@@ -379,15 +430,15 @@ export class BattleRenderer {
    const mixer=new THREE.AnimationMixer(model),clips=new Map(source.animations.map(c=>[c.name,c]));
    const objects=new Map();model.traverse(o=>{if(weapons.includes(o.name))objects.set(o.name,o)});
    const scale=s.model==='brute'?1.2:1;model.scale.multiplyScalar(scale);
-   const armorModules=living(s.model)?buildArmor(model,this.armorCache,this.armorFits.get(s.model)):[];
-   if(living(s.model)&&(objects.size!==weapons.length||armorModules.length!==12))throw Error(s.model+': equipment rig incomplete');
+   const armorModules=living(s.model)&&!signature(s.model)?buildArmor(model,this.armorCache,this.armorFits.get(s.model)):[];
+   if(living(s.model)&&!signature(s.model)&&(objects.size!==weapons.length||armorModules.length!==12))throw Error(s.model+': equipment rig incomplete');
    item={root,model,mixer,clips,objects,armorModules,armor:null,kind:s.model,action:null,clip:null,life:null,weapon:null,acc:0};
   }
   if(item.root.parent!==this.scene)this.scene.add(item.root);item.root.visible=true;item.onScreen=true;item.life=null;item.weapon=null;item.armor=null;item.clip=null;item.key=null;item.action=null;item.acc=0;item.event=null;item.kick=0;item.fade=null;item.model.position.z=0;item.mixer.stopAllAction();this.live.set(s.id,item);return item;
  }
  release(id,item){this.live.delete(id);item.root.visible=false;this.scene.remove(item.root);item.mixer.stopAllAction();const cache=this.pool.get(item.kind)||[];cache.push(item);this.pool.set(item.kind,cache)}
  clearEffects(){this.combatFX.clear();this.effectLife=0;this.effects.visible=false;this.fxTime=0;this.shake=0;this.flash.visible=false;this.impact.visible=false;this.warningRing.visible=false;this.slashTime=0;this.blastTime=0;this.slash.visible=false;this.blast.visible=false;for(const p of this.particles)p.t=0;this.sparks.geometry.setDrawRange(0,0)}
- clear(){this.facilityClock=0;for(const group of this.mapLayouts?.values()||[]){for(const site of group.userData.groundSlots?.values()||[]){site.shadow.visible=false;site.marks.visible=false;}for(const g of group.userData.facilities?.values()||[]){g.visible=false;g.scale.y=1;g.userData.buildAge=BUILD_SECONDS;}for(const t of group.userData.turrets||[]){t.built=false;t.buildAge=BUILD_SECONDS;t.stand.scale.y=1;t.pivot.scale.y=1;t.pivot.position.y=TOWER_HEIGHT;}}this.resetTurrets();for(const [id,item] of this.live)this.release(id,item);this.focus.set(0,0,0);this.previewFocus=null;this.needsCameraSnap=true;this.clearEffects()}
+ clear(){this.facilityClock=0;for(const group of this.mapLayouts?.values()||[]){for(const site of group.userData.groundSlots?.values()||[]){site.shadow.visible=false;site.marks.visible=false;}for(const g of group.userData.facilities?.values()||[]){g.visible=false;g.scale.y=1;g.userData.buildAge=BUILD_SECONDS;}for(const t of group.userData.turrets||[]){t.built=false;t.buildAge=BUILD_SECONDS;t.stand.scale.y=1;t.pivot.scale.y=1;t.pivot.position.y=TOWER_HEIGHT;}}this.resetTurrets();for(const [id,item] of this.live)this.release(id,item);this.clearHeroes();this.focus.set(0,0,0);this.previewFocus=null;this.needsCameraSnap=true;this.clearEffects()}
  auditCharacters(){
   const report={total:0,passed:0,failures:[],models:[]};
   for(const model of NEW_MODELS){
@@ -442,7 +493,8 @@ export class BattleRenderer {
   const newLife=item.life!==s.life;const weapon=living(s.model)?(s.weapon||'Rifle'):null;
   if(item.weapon!==weapon||newLife){for(const [name,obj] of item.objects)obj.visible=name===weapon;item.weapon=weapon}
   const armor=living(s.model)?(s.armor||'none'):(s.variant==='boss'||s.variant==='tank')?'heavy':'none';
-  if(item.armor!==armor||newLife){for(const part of item.armorModules)part.mesh.visible=part.style===armor;item.armor=armor}
+  const armorKey=s.armorParts?['helmet','vest','shoulder','shin'].map(k=>s.armorParts[k]||'none').join(':'):armor;
+  if(item.armor!==armorKey||newLife){for(const part of item.armorModules)part.mesh.visible=part.style===(s.armorParts?s.armorParts[part.slot]:armor);item.armor=armorKey}
   const chosen=clipFor(s,item.clips);if(!chosen)return;
   if(newLife){item.mixer.stopAllAction();item.action=null;item.clip=null;item.key=null;item.life=s.life;item.acc=0;item.event=null;item.kick=0;item.fade=null}
   if(s.state==='attack'&&armed.has(weapon)&&item.event!==s.event)item.kick=.11;
@@ -452,7 +504,7 @@ export class BattleRenderer {
   if(item.fade&&item.fade!==item.action){item.fade.stop();item.fade=null}
   const previous=item.action,next=item.mixer.clipAction(item.clips.get(chosen));
   if(previous===next)next.stop();
-  next.reset();next.stopFading();next.enabled=true;next.setEffectiveTimeScale(1);next.setEffectiveWeight(1);
+  next.reset();next.stopFading();next.enabled=true;next.setEffectiveTimeScale(s.signature?(s.state==='hit'?1.95:s.state==='attack'&&weapon==='Axe'?1.6:1):1);next.setEffectiveWeight(1);
   const one=oneShot(s,chosen);next.setLoop(one?THREE.LoopOnce:THREE.LoopRepeat,one?1:Infinity);next.clampWhenFinished=one;next.play();
   if(previous&&previous!==next){if(s.state==='death')previous.stop();else{previous.fadeOut(.10);next.fadeIn(.10);item.fade=previous}}
   item.action=next;item.clip=chosen;item.key=key;
@@ -465,13 +517,37 @@ export class BattleRenderer {
   }
   sync(snapshot,dt){
   this.tick++;if(this.needsCameraSnap&&!this.inspectMode){const hero=snapshot.find(s=>s.id==='hero');if(hero){const follow=this.cameraMode==='follow'||this.mapMode==='chapter1';this.focus.set(follow?hero.x:0,0,follow?hero.z:0);this.camera.position.set(this.focus.x,23,19+this.focus.z);this.camera.quaternion.copy(this.fixedCameraRotation);this.needsCameraSnap=false}}this.camera.updateMatrixWorld(true);const wanted=this.wanted;wanted.clear();const stats=this.visibilityStats;stats.visible=stats.culled=stats.mixerUpdates=0;const h=snapshot.find(s=>s.id==='hero')||{x:0,z:0};this.heroPosition=h;const warning=snapshot.find(s=>s.variant==='boss'&&s.hp>0&&s.telegraph>0);this.warningRing.visible=!!warning;if(warning){this.warningRing.position.set(warning.x,.12,warning.z);this.warningRing.scale.setScalar((warning.warningRadius||3.3)/3.3)}
-  for(const s of snapshot){wanted.add(s.id);let item=this.live.get(s.id);if(item&&item.kind!==s.model){this.release(s.id,item);item=null}if(!item)item=this.acquire(s);
+  for(let s of snapshot){
+   if(signature(s.model)&&!this.library.has(s.model)){
+    this.requestHero(s.model);
+    // One snapshot, one actor. Replace the fallback atomically once loading succeeds.
+    s={...s,model:s.signature===1001?'survivor':'hero-lis',armor:'none'};
+   }
+   wanted.add(s.id);let item=this.live.get(s.id);if(item&&item.kind!==s.model){this.release(s.id,item);item=null}if(!item)item=this.acquire(s);item.signature=s.signature;
    const variant=s.variant||'normal';const scale=s.model==='boss-new'?1.85:s.model==='tank-new'?1.15:s.model==='runner-new'?.95:variant==='boss'?1.75:variant==='tank'?1.18:variant==='runner'?.88:1;// Presentation only: keep relative actor sizes, collision and combat state independent.
-   item.root.scale.setScalar(scale*(this.inspectMode?1:1.25));if(!NEW_MODELS.includes(s.model)&&item.armorModules.length===0&&(variant==='boss'||variant==='tank'))item.armorModules=buildArmor(item.model,this.armorCache,this.armorFits.get(s.model));item.root.position.set(s.x,0,s.z);item.root.rotation.y=s.yaw||0;const visible=this.actorVisible(s),reentered=visible&&!item.onScreen;item.onScreen=visible;item.root.visible=visible;if(visible){stats.visible++;if(item.root.parent!==this.scene)this.scene.add(item.root)}else{stats.culled++;if(item.root.parent===this.scene)this.scene.remove(item.root)}this.setMotion(item,s);
+   item.root.scale.setScalar(scale*(this.inspectMode?1:1.25*(s.displayScale||1)));
+   if(item.tint948!==s.tint){
+    // Armor templates are shared. Tint only per-instance materials, restoring the defaults when pooled.
+    if(!item.palette948){
+     const palette=new Map();
+     for(const part of item.armorModules)part.mesh.traverse(o=>{
+      if(!o.isMesh||!o.material?.color)return;
+      const src=o.material;if(!palette.has(src))palette.set(src,src.clone());o.material=palette.get(src)
+     });
+     item.palette948=palette
+    }
+    for(const [src,mat] of item.palette948){mat.color.copy(src.color);if(s.tint)mat.color.lerp(new THREE.Color(s.tint),.52)}
+    item.tint948=s.tint
+   }
+   if(!NEW_MODELS.includes(s.model)&&item.armorModules.length===0&&(variant==='boss'||variant==='tank'))item.armorModules=buildArmor(item.model,this.armorCache,this.armorFits.get(s.model));item.root.position.set(s.x,s.ground??0,s.z);item.root.rotation.y=s.yaw||0;const visible=this.actorVisible(s),reentered=visible&&!item.onScreen;item.onScreen=visible;item.root.visible=visible;if(visible){stats.visible++;if(item.root.parent!==this.scene)this.scene.add(item.root)}else{stats.culled++;if(item.root.parent===this.scene)this.scene.remove(item.root)}this.setMotion(item,s);
    item.kick=Math.max(0,item.kick-dt);item.model.position.z=-({Pistol:.045,Rifle:.075,Shotgun:.15,SMG:.035}[item.weapon]||0)*(item.kick/.11);item.acc+=dt;const d=Math.hypot(s.x-h.x,s.z-h.z),rate=s.id==='hero'||s.state==='death'||s.state==='hit'||d<5?1:d<9?2:4;
    if((reentered||this.tick%(visible?rate:16)===0)&&item.acc>0){item.mixer.update(item.acc);item.acc=0;stats.mixerUpdates++}
   }
   for(const [id,item] of this.live)if(!wanted.has(id))this.release(id,item);
+  if(this.heroCache.size>4){
+   const used=new Set(Array.from(this.live.values(),item=>item.kind));
+   for(const name of this.heroCache)if(!used.has(name))this.dropHero(name);
+  }
  }
  muzzle(e){
   if(e.source==='tower'){const t=this.turrets?.[e.towerId];return t?t.muzzle.getWorldPosition(this.muzzlePoint):this.muzzlePoint.set(e.x,e.y||3.7,e.z);}
@@ -524,5 +600,5 @@ export class BattleRenderer {
   }
   this.renderer.render(this.scene,this.camera);return{calls:this.renderer.info.render.calls,triangles:this.renderer.info.render.triangles,actors:this.live.size,...this.visibilityStats,pooled:[...this.pool.values()].reduce((a,b)=>a+b.length,0)};
  }
- dispose(){this.observer.disconnect();for(const item of [...this.live.values(),...[...this.pool.values()].flat()]){item.mixer.stopAllAction();item.mixer.uncacheRoot(item.model)}const disposed=new Set();const disposeNode=o=>{for(const v of [o.geometry,...(Array.isArray(o.material)?o.material:[o.material])])if(v&&!disposed.has(v)){disposed.add(v);if(v.isMaterial)for(const t of Object.values(v))if(t?.isTexture&&!disposed.has(t)){disposed.add(t);t.dispose()}v.dispose?.()}};this.scene.traverse(disposeNode);for(const item of [...this.live.values(),...[...this.pool.values()].flat()]){if(item.root.parent!==this.scene)item.root.traverse(disposeNode);item.model.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose?.()})}for(const group of this.mapLayouts?.values()||[])group.traverse(disposeNode);this.renderer.dispose();this.renderer.domElement.remove()}
+ dispose(){this.observer.disconnect();for(const [id,item] of this.live)if(signature(item.kind))this.release(id,item);this.clearHeroes();for(const item of [...this.live.values(),...[...this.pool.values()].flat()]){item.mixer.stopAllAction();item.mixer.uncacheRoot(item.model)}const disposed=new Set();const disposeNode=o=>{for(const v of [o.geometry,...(Array.isArray(o.material)?o.material:[o.material])])if(v&&!disposed.has(v)){disposed.add(v);if(v.isMaterial)for(const t of Object.values(v))if(t?.isTexture&&!disposed.has(t)){disposed.add(t);t.dispose()}v.dispose?.()}};this.scene.traverse(disposeNode);for(const item of [...this.live.values(),...[...this.pool.values()].flat()]){if(item.root.parent!==this.scene)item.root.traverse(disposeNode);item.model.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose?.()})}for(const group of this.mapLayouts?.values()||[])group.traverse(disposeNode);this.renderer.dispose();this.renderer.domElement.remove()}
 }

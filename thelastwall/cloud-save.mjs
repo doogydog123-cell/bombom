@@ -1,7 +1,7 @@
 const gate=document.getElementById('lastwallCloudGate'), msg=document.getElementById('lastwallCloudMessage'), login=document.getElementById('lastwallCloudLogin'), reload=document.getElementById('lastwallCloudReload');
 const status=document.getElementById('lastwallCloudStatus');
 // Identify the deployed package separately from the actually initialized UX.
-const build='0.93.9',diagnostic={build,phase:'auth-loading',ui:null};
+const build='0.99.39-local',diagnostic={build,phase:'auth-loading',ui:null};
 window.__LASTWALL_BUILD__=diagnostic;
 document.title='최후의 방벽 | THE LAST WALL · v'+build;
 const gateBuild=document.createElement('p');gateBuild.id='lastwallBuildGate';gateBuild.textContent='빌드 v'+build+' · 로그인 후 게임 초기화';
@@ -113,7 +113,7 @@ try{
    // Optional UX enhancement: keep the existing game bootable if the UI module cannot load.
    diagnostic.phase='ui-loading';
    try{
-     await import('./ui-ux125.js?v=0937');
+     await import('./ui-ux125.js?v=09933');
      if(document.querySelector('#lobby h1 small')?.textContent!=='v0.93.7 UX')throw Error('UI version marker missing');
      diagnostic.ui='0.93.7';
    }catch(e){
@@ -130,9 +130,17 @@ try{
    if(blocked||auth.currentUser?.uid!==uid)throw Error('계정이 변경되었습니다');
    started=true;const original=saveAccount;saveAccount=function(){const r=original.apply(this,arguments);if(r!==false)label('기기 저장 완료 · 구글 동기화 대기');return r};
    if(saveAccount()===false)throw Error('기기 저장 실패');
-   diagnostic.phase=diagnostic.ui==='fallback'?'ready-fallback':'ready';gate.hidden=true;document.body.classList.remove('lastwall-cloud-locked');status.hidden=false;label('구글 계정 연결 완료');
+   await import('./production-render-09939.mjs?v=09939').then(m=>{m.installProductionRender();diagnostic.productionRender='0.99.39-local';for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent='v0.99.39 LOCAL'}).catch(e=>{diagnostic.productionRender='fallback';console.warn('Lastwall production renderer not installed',e)});
+   try{const {installRemasterUI}=await import('./ui-remaster-09930.mjs?v=09930');installRemasterUI();diagnostic.remasterUI='0.99.30';for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent='v0.99.39 LOCAL'}catch(e){diagnostic.remasterUI='fallback';console.warn('Lastwall UI fallback',e)}
+
    // Optional production render bridge: no authentication or persistence changes.
-   void import('./production-render-09926.mjs?v=09926').then(m=>{m.installProductionRender();diagnostic.productionRender='0.99.26'}).catch(e=>{diagnostic.productionRender='fallback';console.warn('Lastwall production renderer not installed',e)});
+
+   try{const {installSkillUI}=await import('./ui-skills-09931.mjs?v=09931');installSkillUI();diagnostic.skillUI='0.99.31';for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent='v0.99.39 LOCAL'}catch(e){diagnostic.skillUI='fallback';console.warn('Lastwall skill UI fallback',e)}
+   try{const {installCombatLive}=await import('./combat-live-09932.mjs?v=09934');installCombatLive();diagnostic.combatFX='0.99.32'}catch(e){diagnostic.combatFX='fallback';console.warn('Lastwall combat FX fallback',e)}
+   try{const {installCombatDetail}=await import('./combat-detail-09934.mjs?v=09934');installCombatDetail();diagnostic.detail='0.99.34'}catch(e){diagnostic.detail='fallback';console.warn('Combat detail fallback',e)}
+   try{const {installVisualUI36}=await import('./ui-visual-09936.mjs');installVisualUI36();diagnostic.visual='0.99.36'}catch(e){diagnostic.visual='fallback';console.warn('Visual UI fallback',e)}
+   try{const {installRestore37}=await import('./ui-restore-09937.mjs');installRestore37();diagnostic.restore='0.99.37'}catch(e){diagnostic.restore='fallback';console.warn('Feature restoration fallback',e)}
+   diagnostic.phase=diagnostic.ui==='fallback'?'ready-fallback':'ready';gate.hidden=true;document.body.classList.remove('lastwall-cloud-locked');status.hidden=false;label('구글 계정 연결 완료');
    setInterval(()=>{void sync()},8000);document.addEventListener('visibilitychange',()=>{if(document.hidden)void sync()});void sync();
  }
  a.onAuthStateChanged(auth,user=>{
