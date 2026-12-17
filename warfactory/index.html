@@ -225,5 +225,6 @@ function layoutMenu(){if(!tab||!S)return;let short=viewH<300,veryShort=viewH<190
 window.layoutBattleMenu=layoutMenu;const refresh032=refresh;refresh=function(){refresh032();if(!S)return;renderHeroDock();layoutMenu()};const showTab032=showTab;showTab=function(k){if(k!==tab&&k){menuSub[k]='main'}showTab032(k);if(k)layoutMenu()};
 
 factionCards();renderMeta();
+import('../bombom-home.js?v=1').then(({installHome})=>installHome({local:true,warning:'캠페인 성장 및 장비 기록을 저장합니다. 진행 중인 전투는 저장되지 않습니다.',save:()=>{saveMeta();if(!storeOK)throw Error('기기 저장 실패')}})).catch(console.error);
 
 </script></body></html>

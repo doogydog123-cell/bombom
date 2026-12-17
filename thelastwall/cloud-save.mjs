@@ -1,3 +1,4 @@
+import {installHome,waitIdle} from '../bombom-home.js?v=1';
 const gate=document.getElementById('lastwallCloudGate'), msg=document.getElementById('lastwallCloudMessage'), login=document.getElementById('lastwallCloudLogin'), reload=document.getElementById('lastwallCloudReload');
 const status=document.getElementById('lastwallCloudStatus');
 // Identify the deployed package separately from the actually initialized UX.
@@ -110,7 +111,7 @@ try{
    started=true;
    const versionLabel='v'+build+(diagnostic.economy==='trial-0.94.0'?' · 경제 검수':' · 리메이크');
    for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent=versionLabel;
-   diagnostic.phase='ready';gate.hidden=true;document.body.classList.remove('lastwall-cloud-locked');status.hidden=false;label('구글 계정 연결 완료');
+   installHome({ready:()=>started&&!blocked,warning:'기존 계정 저장 방식으로 저장합니다. 진행 중인 전투의 재개는 보장되지 않습니다.',save:async()=>{await waitIdle(()=>writing);if(blocked||auth.currentUser?.uid!==uid)throw Error('계정 저장을 확인하지 못했습니다. 네트워크 또는 저장 충돌 상태를 확인해 주세요.');if(saveAccount()===false)throw Error('기기 저장 실패');const target=read(key);await sync();if(!target||remoteRaw!==target||blocked)throw Error('계정 저장을 확인하지 못했습니다. 네트워크 또는 저장 충돌 상태를 확인해 주세요.')}});diagnostic.phase='ready';gate.hidden=true;document.body.classList.remove('lastwall-cloud-locked');status.hidden=false;label('구글 계정 연결 완료');
    setInterval(()=>{void sync()},8000);document.addEventListener('visibilitychange',()=>{if(document.hidden)void sync()});void sync();
  }
  a.onAuthStateChanged(auth,user=>{

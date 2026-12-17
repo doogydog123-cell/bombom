@@ -1,3 +1,4 @@
+import {installHome,waitIdle} from '../bombom-home.js?v=1';
 import {sharedName,claimName,validName} from '../shared-nickname.js?v=1';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -64,3 +65,4 @@ async function checkName(){
 $('gateRetry').onclick=()=>{if(user)checkName();else location.reload()};
 $('nameOlympic').onsubmit=async e=>{e.preventDefault();const name=$('nickOlympic').value.trim().normalize('NFC');if(!validName(name)){$('gateMessage').textContent='한글·영문·숫자 1~8자만 입력하세요.';return}const btn=$('nameOlympic').querySelector('button');btn.disabled=true;try{nickname=await claimName(db,user.uid,name);await enter()}catch(e){$('gateMessage').textContent='닉네임 저장 실패 · 다시 시도하세요.'}finally{btn.disabled=false}};
 onAuthStateChanged(auth,u=>{if(!u){ready=false;location.replace('../index.html');return}if(user&&user.uid!==u.uid){ready=false;location.reload();return}if(user)return;user=u;checkName()},()=>{$('gateMessage').textContent='로그인 확인 실패 · 게임 목록에서 다시 로그인하세요.';$('gateRetry').hidden=false});
+installHome({ready:()=>ready,warning:"완료한 경기의 기록을 저장합니다. 진행 중인 경기는 재개되지 않습니다.",save:async()=>{await waitIdle(()=>busy);if(auth.currentUser?.uid!==user.uid)throw Error('계정 저장을 확인하지 못했습니다. 네트워크 또는 저장 충돌 상태를 확인해 주세요.');if(!changed(game.records()))throw Error('기기 기록 저장 실패');await flush();if(dirty)throw Error('계정 저장을 확인하지 못했습니다. 네트워크 또는 저장 충돌 상태를 확인해 주세요.')}});

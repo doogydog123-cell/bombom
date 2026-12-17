@@ -1,3 +1,4 @@
+import {installHome,waitIdle} from '../bombom-home.js?v=1';
 import {sharedName,claimName} from '../shared-nickname.js?v=1';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -69,3 +70,5 @@ $('olRankClose').onclick=()=>{$('olRank').hidden=true;++loadSeq;};
 $('olRankRefresh').onclick=loadRanking;
 window.addEventListener('keydown',e=>{if(!$('olGate').hidden||!$('olRank').hidden){e.stopImmediatePropagation();if(e.key==='Escape'&&!$('olRank').hidden){e.preventDefault();$('olRankClose').click();}}},true);
 window.addEventListener('online',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden){backup();flush();}});window.addEventListener('pagehide',()=>{if(current()){backup();flush();}});setInterval(flush,15000);
+
+installHome({ready:()=>current()&&!conflict,warning:"완료한 스테이지의 진행 기록을 저장합니다.",save:async()=>{await waitIdle(()=>busy);if(!current()||conflict)throw Error('계정 저장을 확인하지 못했습니다. 네트워크 또는 저장 충돌 상태를 확인해 주세요.');const before=revision;if(dirty){await flush();if(revision<=before||conflict||!current())throw Error('계정 저장을 확인하지 못했습니다. 네트워크 또는 저장 충돌 상태를 확인해 주세요.')}}});

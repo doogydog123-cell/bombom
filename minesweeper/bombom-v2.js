@@ -1,3 +1,4 @@
+import {installHome,waitIdle} from '../bombom-home.js?v=1';
 import {sharedName,claimName} from '../shared-nickname.js?v=1';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -30,7 +31,7 @@ async function flushRank(){
  if(!active||!user||!best||rankBusy||best.rankKey<=confirmed)return;
  rankBusy=true; const candidate=best;
  try{
-  const canonical=await claimName(db,user.uid,n);
+  const canonical=await claimName(db,user.uid,nickname);
   const ref=doc(rankCollection,user.uid);
   const saved=await runTransaction(db,async tx=>{
    const snap=await tx.get(ref),old=snap.data();
@@ -152,3 +153,5 @@ onAuthStateChanged(auth,async u=>{
  if(auth.currentUser?.uid!==u.uid)return;
  await checkName();
 },()=>{$('loginMessage').textContent='로그인 확인 실패. 게임 목록에서 다시 로그인하세요.'});
+
+installHome({ready:()=>active&&!!game,warning:"현재까지 기록된 진행·설정과 최고 기록을 저장합니다.",save:async()=>{if(!cloudReady)throw Error('계정 저장을 확인하지 못했습니다. 네트워크 또는 저장 충돌 상태를 확인해 주세요.');await waitIdle(()=>prefsBusy||rankBusy);game.savePersistentData();queueRank(game);const target=best?.rankKey??-1;await flushPrefs();await flushRank();if(prefsDirty||confirmed<target||auth.currentUser?.uid!==user.uid)throw Error('계정 저장을 확인하지 못했습니다. 네트워크 또는 저장 충돌 상태를 확인해 주세요.')}});
