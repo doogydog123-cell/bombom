@@ -15,7 +15,7 @@ function checkSave39(st){
  if(st.guests.some(g=>!integer(g.id)||!num(g.sat)||!num(g.wait)||!g.path.every(point)||!num(g.visits)||g.visits<0))return false;
  if(st.workers!==undefined&&(!Array.isArray(st.workers)||st.workers.some(w=>!w||!integer(w.id)||!num(w.x)||!num(w.y)||!num(w.wait)||!Array.isArray(w.path)||!w.path.every(point))))return false;
  if(!['income','expense','visitors'].every(k=>st.total[k]>=0&&st.ledger[k]>=0))return false;
- return Math.abs(st.cash-(CFG.initialCash+st.total.income-st.total.expense))<.01;
+ return bankValid110(st)&&Math.abs(st.cash-(CFG.initialCash+st.total.income-st.total.expense+(st.bank110?.drawn||0)-(st.bank110?.paid||0)))<.01;
 }
 function decodeSave32(raw){if(!raw)return null;try{let st=JSON.parse(raw);if(!validate(st)||!Number.isInteger(st.tick)||st.tick<0||!Number.isFinite(st.rp)||st.rp<0||!Number.isInteger(st.staff)||st.staff<1||st.staff>8||!Array.isArray(st.log)||!Array.isArray(st.effects)||!Array.isArray(st.goalClaimed)||!st.ledger||!st.total||!['income','expense','visitors','satSum'].every(k=>Number.isFinite(st.total[k])&&Number.isFinite(st.ledger[k]))||st.guests.some(g=>!g||!Array.isArray(g.path)||!Array.isArray(g.used)||!Number.isFinite(g.wallet)||!Number.isFinite(g.x)||!Number.isFinite(g.y)))return null;if(!checkSave39(st))return null;return migrate(st)}catch(e){return null}}
 let restored36=false;
