@@ -1,0 +1,7 @@
+{
+  "indexes": [
+    {"collectionGroup":"players","queryScope":"COLLECTION","fields":[{"fieldPath":"rankKey","order":"DESCENDING"},{"fieldPath":"updatedAt","order":"ASCENDING"}]},
+    {"collectionGroup":"players","queryScope":"COLLECTION","fields":[{"fieldPath":"rankKey","order":"ASCENDING"},{"fieldPath":"updatedAt","order":"ASCENDING"}]}
+  ],
+  "fieldOverrides": []
+}

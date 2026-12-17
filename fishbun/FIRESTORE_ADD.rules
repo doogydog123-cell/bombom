@@ -1,0 +1,30 @@
+    // 붕어빵 타이쿤 3 — 기존 documents 블록 안에 추가 (다른 규칙 유지)
+    match /fishbunRankings/{board}/players/{uid} {
+      allow read: if request.auth != null
+        && board in ['normal', 'burning', 'rush', 'diary', 'training'];
+
+      function validFishbunRank() {
+        let d = request.resource.data;
+        return board in ['normal', 'burning', 'rush', 'diary', 'training']
+          && d.keys().hasAll(['nickname','score','stage','rankKey','updatedAt'])
+          && d.keys().hasOnly(['nickname','score','stage','rankKey','updatedAt'])
+          && d.nickname is string
+          && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$')
+          && d.nickname == get(/databases/$(database)/documents/users/$(uid)).data.nickname
+          && d.score is int && d.score >= 0 && d.score < 1000000000
+          && d.stage is int && d.rankKey is int
+          && ((board == 'diary' && d.stage >= 1 && d.stage <= 18
+            && d.rankKey == d.stage * 1000000000 + d.score)
+            || (board != 'diary' && d.stage == 0 && d.score > 0
+            && d.rankKey == d.score))
+          && d.updatedAt is timestamp && d.updatedAt == request.time;
+      }
+
+      allow create: if request.auth != null && request.auth.uid == uid
+        && validFishbunRank();
+      allow update: if request.auth != null && request.auth.uid == uid
+        && validFishbunRank()
+        && request.resource.data.rankKey > resource.data.rankKey
+        && request.resource.data.nickname == resource.data.nickname;
+      allow delete: if false;
+    }
