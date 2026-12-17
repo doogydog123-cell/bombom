@@ -656,4 +656,10 @@ function qaUpdate(){if(!$('qaRows'))return;let p95=a=>a.length?[...a].sort((a,b)
 function closePanel(){panelTouch=null;panelHoldUntil=0;currentPanel='';$('dialog').classList.remove('open');save()};document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{cancelAim();currentPanel=b.dataset.panel;if(currentPanel==='world')fieldPage=Math.floor((Math.min(s.config.wave,100)-1)/10);panelKey='';$('dialog').classList.add('open');renderPanel()});$('dialog').onclick=e=>{if(e.target===$('dialog'))closePanel()};addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();});window.__lab={get state(){return E.snapshot(s)},get account(){return G.snapshot(a)},get camera(){return cam},get samples(){return rafSamples.slice()},get costs(){return simCosts.slice()},get feedback(){return feedback.slice()}};;Object.defineProperty(window.__lab,'visual',{get:()=>({...visualStats,renderCosts:visualStats.renderCosts.slice()})});document.addEventListener('pointerdown',()=>{if(sound)unlockAudio();},{capture:true,passive:true});
 
 gate();
+// Native home control: use this build's independent local-save and settlement guards.
+import('../bombom-home.js?v=1').then(({installHome})=>installHome({
+ local:true,
+ ready:()=>loaded&&canWrite&&!storageBlocked&&!settling&&!debt()&&!portrait(),
+ save:()=>{if(!save())throw Error('기기 저장 실패 또는 정산 진행 중');}
+})).catch(console.error);
 </script></body></html>
