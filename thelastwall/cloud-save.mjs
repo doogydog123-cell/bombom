@@ -1,7 +1,7 @@
 const gate=document.getElementById('lastwallCloudGate'), msg=document.getElementById('lastwallCloudMessage'), login=document.getElementById('lastwallCloudLogin'), reload=document.getElementById('lastwallCloudReload');
 const status=document.getElementById('lastwallCloudStatus');
 // Identify the deployed package separately from the actually initialized UX.
-const build='0.99.39-local',diagnostic={build,phase:'auth-loading',ui:null};
+const build='0.99.57',diagnostic={build,phase:'auth-loading',ui:null};
 window.__LASTWALL_BUILD__=diagnostic;
 document.title='최후의 방벽 | THE LAST WALL · v'+build;
 const gateBuild=document.createElement('p');gateBuild.id='lastwallBuildGate';gateBuild.textContent='빌드 v'+build+' · 로그인 후 게임 초기화';
@@ -62,20 +62,12 @@ try{
    }
    if(local!==null){put(key,local);put(key+'.mirror96',local)}
    put(meta,String(revision));window.__lastwallStorageKey=key;
-   // Suppress the legacy 300 ms inline hint before its first paint.
-   const hintCss=document.createElement('style');
-   hintCss.id='lastwallStableHelp921';
-   hintCss.textContent='#featureBody .growthHint95{display:none!important}#lastwallGearHelp921{flex:0 0 auto;white-space:nowrap;min-height:32px;padding:4px 8px;font-size:12px;margin-left:auto}';
-   document.head.append(hintCss);
    // Run original classic scripts in source order only after auth and hydration.
-   let bootError=null;const onError=e=>{bootError=e.error||Error(e.message)};window.addEventListener('error',onError);
+   let bootError=null;const onError=e=>{bootError=e.error||Error(e.message)};
    const gameScripts=Array.from(document.querySelectorAll('script[data-lastwall-game]'));
    let gameSources=gameScripts.map(script=>script.textContent);
-   try{
-     const optimization=await import('./perf-0939.mjs?v=0939');
-     gameSources=optimization.prepare(gameSources);
-     diagnostic.lifecycle='0.93.9';
-   }catch(e){diagnostic.lifecycle='fallback';console.warn('Lastwall lifecycle optimization unavailable; using original scripts',e)}
+   const {prepare}=await import('./perf-0939.mjs');
+   gameSources=prepare(gameSources);diagnostic.lifecycle='0.93.9';window.addEventListener('error',onError);
    try{for(let i=0;i<gameScripts.length;i++){const old=gameScripts[i],script=document.createElement('script');if(old.id){script.id=old.id;old.removeAttribute('id')}script.textContent=gameSources[i];old.replaceWith(script);if(bootError)throw bootError;}}finally{window.removeEventListener('error',onError)}
    if(typeof saveAccount!=='function'||typeof validSave96!=='function'||!account||saveBlocked96)throw Error('게임 저장 초기화 실패');
    // Explicit QA opt-in only; normal operating game remains unchanged.
@@ -98,49 +90,27 @@ try{
        diagnostic.economy='trial-0.94.0';gateBuild.textContent+=' · 경제 검수 모드';
      }catch(e){diagnostic.economy='fallback';console.warn('Economy trial unavailable',e)}
    }
-   // Keep help accessible outside the scrolling content, with no asynchronous layout insertion.
-   const helpTitle=document.getElementById('featureTitle'),helpClose=document.getElementById('closeFeature');
-   if(helpTitle&&helpClose){
-     const help=document.createElement('button');
-     help.id='lastwallGearHelp921';help.type='button';help.textContent='? 도움말';help.hidden=true;
-     help.setAttribute('aria-label','장비 성장 도움말');
-     help.onclick=()=>alert('장비 성장 안내\n\n부위 또는 보유 장비를 선택하고 착용 버튼을 누르세요.\n착용한 장비는 강화 비용과 능력치를 확인한 후 강화하세요.\n장비가 부족하면 성장 지원 또는 무료 보급을 확인하세요.');
-     helpClose.before(help);
-     const refreshHelp=()=>{help.hidden=featureKind6!=='gear'};
-     new MutationObserver(refreshHelp).observe(helpTitle,{childList:true,characterData:true,subtree:true});
-     refreshHelp();
-   }
-   // Optional UX enhancement: keep the existing game bootable if the UI module cannot load.
+   // Same module order as the validated 0.99.56 local build. Do not silently load legacy modules.
    diagnostic.phase='ui-loading';
-   try{
-     await import('./ui-ux125.js?v=09933');
-     if(document.querySelector('#lobby h1 small')?.textContent!=='v0.93.7 UX')throw Error('UI version marker missing');
-     diagnostic.ui='0.93.7';
-   }catch(e){
-     diagnostic.ui='fallback';console.warn('Lastwall UX unavailable; using existing interface',e);
-     for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent='v0.93.7 · UI 로딩 실패';
-   }
-   try{
-     await import('./perf-0938.mjs?v=0938');
-     if(window.__LASTWALL_PERF__?.version!=='0.93.8')throw Error('Performance module did not initialize');
-     diagnostic.performance='0.93.8';
-     for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent=diagnostic.lifecycle==='0.93.9'?(diagnostic.ui==='fallback'?'v0.93.9 · UI 로딩 실패':'v0.93.9'):(diagnostic.ui==='fallback'?'v0.93.8 · UI 로딩 실패':'v0.93.8 · 최적화 대체 모드');
-   }catch(e){diagnostic.performance='fallback';console.warn('Lastwall performance module unavailable; using original navigation',e)}
-   if(diagnostic.economy==='trial-0.94.0'){document.title+=' · 경제 검수';for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent+=' · 경제 검수';}
+   await import('./ui-ux-09948.js?v=09952');diagnostic.ui='0.99.48';
+   await import('./perf-nav-09940.mjs?v=09940');diagnostic.performance='0.99.40';
+   const {installProductionRender}=await import('./production-render-09949.mjs?v=09956');installProductionRender();
+   const {installRemasterUI}=await import('./ui-remaster-09930.mjs');installRemasterUI();diagnostic.productionRender='0.99.56';diagnostic.remasterUI='0.99.30';
+   const {installSkillUI}=await import('./ui-skills-09931.mjs');installSkillUI();diagnostic.skillUI='0.99.31';
+   const {installCombatLive}=await import('./combat-live-09932.mjs');installCombatLive();diagnostic.combatFX='0.99.32';
+   const {installCombatDetail}=await import('./combat-detail-09934.mjs');installCombatDetail();diagnostic.detail='0.99.34';
+   const {installVisualUI36}=await import('./ui-visual-09936.mjs');installVisualUI36();diagnostic.visual='0.99.36';
+   const {installRestore37}=await import('./ui-restore-09940.mjs?v=09940');installRestore37();diagnostic.restore='0.99.40';
+   const {installRoute40}=await import('./ai-route-09940.mjs?v=09956');installRoute40();diagnostic.route='0.99.56';
+   const {installFlow43}=await import('./ui-flow-09946.mjs?v=09952');installFlow43();diagnostic.flow='0.99.46';
+   await import('./team950.mjs?v=09952');diagnostic.team='0.99.50';
    if(blocked||auth.currentUser?.uid!==uid)throw Error('계정이 변경되었습니다');
-   started=true;const original=saveAccount;saveAccount=function(){const r=original.apply(this,arguments);if(r!==false)label('기기 저장 완료 · 구글 동기화 대기');return r};
+   const original=saveAccount;saveAccount=function(){const r=original.apply(this,arguments);if(r!==false)label('기기 저장 완료 · 구글 동기화 대기');return r};
    if(saveAccount()===false)throw Error('기기 저장 실패');
-   await import('./production-render-09939.mjs?v=09939').then(m=>{m.installProductionRender();diagnostic.productionRender='0.99.39-local';for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent='v0.99.39 LOCAL'}).catch(e=>{diagnostic.productionRender='fallback';console.warn('Lastwall production renderer not installed',e)});
-   try{const {installRemasterUI}=await import('./ui-remaster-09930.mjs?v=09930');installRemasterUI();diagnostic.remasterUI='0.99.30';for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent='v0.99.39 LOCAL'}catch(e){diagnostic.remasterUI='fallback';console.warn('Lastwall UI fallback',e)}
-
-   // Optional production render bridge: no authentication or persistence changes.
-
-   try{const {installSkillUI}=await import('./ui-skills-09931.mjs?v=09931');installSkillUI();diagnostic.skillUI='0.99.31';for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent='v0.99.39 LOCAL'}catch(e){diagnostic.skillUI='fallback';console.warn('Lastwall skill UI fallback',e)}
-   try{const {installCombatLive}=await import('./combat-live-09932.mjs?v=09934');installCombatLive();diagnostic.combatFX='0.99.32'}catch(e){diagnostic.combatFX='fallback';console.warn('Lastwall combat FX fallback',e)}
-   try{const {installCombatDetail}=await import('./combat-detail-09934.mjs?v=09934');installCombatDetail();diagnostic.detail='0.99.34'}catch(e){diagnostic.detail='fallback';console.warn('Combat detail fallback',e)}
-   try{const {installVisualUI36}=await import('./ui-visual-09936.mjs');installVisualUI36();diagnostic.visual='0.99.36'}catch(e){diagnostic.visual='fallback';console.warn('Visual UI fallback',e)}
-   try{const {installRestore37}=await import('./ui-restore-09937.mjs');installRestore37();diagnostic.restore='0.99.37'}catch(e){diagnostic.restore='fallback';console.warn('Feature restoration fallback',e)}
-   diagnostic.phase=diagnostic.ui==='fallback'?'ready-fallback':'ready';gate.hidden=true;document.body.classList.remove('lastwall-cloud-locked');status.hidden=false;label('구글 계정 연결 완료');
+   started=true;
+   const versionLabel='v'+build+(diagnostic.economy==='trial-0.94.0'?' · 경제 검수':' · 리메이크');
+   for(const t of document.querySelectorAll('#lobby h1 small,#battle h1 small,#start105 .version105'))t.textContent=versionLabel;
+   diagnostic.phase='ready';gate.hidden=true;document.body.classList.remove('lastwall-cloud-locked');status.hidden=false;label('구글 계정 연결 완료');
    setInterval(()=>{void sync()},8000);document.addEventListener('visibilitychange',()=>{if(document.hidden)void sync()});void sync();
  }
  a.onAuthStateChanged(auth,user=>{
