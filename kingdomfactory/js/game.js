@@ -1659,7 +1659,7 @@ let cloudHold951=false;
 let saveOwner241=false,savePending241=true,saveLeaving241=false,releaseSave241=null,saveBlock248=null;
 let game,loadedAt54=0,settledThrough158=0,hiddenAt54=0,storageSeen61=null,conflict61=false,storageUsable61=true,invalidSave61=false,externalConflict233=false,saveProblem210='';try{let raw=localStorage.getItem(KF.store);storageSeen61=raw;let data=raw===null?null:JSON.parse(raw);if(raw!==null){if(!data||typeof data!=='object'||Array.isArray(data))throw Error('invalid save root');loadedAt54=Number(data.savedAt54)||0;settledThrough158=Math.max(0,loadedAt54,Number.isFinite(data.settledThrough158)?data.settledThrough158:0);delete data.savedAt54;delete data.settledThrough158;}game=raw===null?new KF.Game():KF.Game.restore(data)}catch(e){game=new KF.Game();setSaveStatus210('저장 불러오기 실패',true);if(storageSeen61!==null){conflict61=true;invalidSave61=true;}else storageUsable61=false}
 const Graphics222=(()=>{
- const key='kingdom-factory-graphics-v1';let prefs={profile:'old',quality:'high'},status='설정 저장 가능';
+ const key='kingdom-factory-graphics-v1';let prefs={profile:'new',quality:'high'},status='설정 저장 가능';
  try{const raw=localStorage.getItem(key);if(raw!==null){const v=JSON.parse(raw);if(v&&['old','new'].includes(v.profile)&&['high','light'].includes(v.quality))prefs={profile:v.profile,quality:v.quality};else status='그래픽 설정 기본값 사용';}}catch(e){status='그래픽 설정 불러오기 불가';}
  function remember(patch){prefs={...prefs,...patch};try{localStorage.setItem(key,JSON.stringify(prefs));status='그래픽 설정 저장됨';}catch(e){status='그래픽 설정 저장 실패 · 이번 실행에만 적용';}sync();}
  function sync(){const el=document.getElementById('graphicsSave222');if(el)text147(el,status);}
