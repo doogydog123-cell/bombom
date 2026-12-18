@@ -598,7 +598,7 @@
             // Bounded star pool and reusable entity geometries.
             const starPool=[];let starCreated=0,starReused=0;
             const platformPool=new Map();let platformCreated=0,platformReused=0;
-            function releaseEntity(ent){scene.remove(ent.mesh);if(ent.type==='star'&&starPool.length<128)starPool.push(ent.mesh);if(ent.type==='platform'){const i=platforms.indexOf(ent);if(i>=0)platforms.splice(i,1);let pool=platformPool.get(ent.key);if(!pool){pool=[];platformPool.set(ent.key,pool);}if(pool.length<6)pool.push(ent.mesh);}}
+            function releaseEntity(ent){scene.remove(ent.mesh);if(ent.mark31)ent.mesh.remove(ent.mark31);if(ent.type==='star'&&starPool.length<128)starPool.push(ent.mesh);if(ent.type==='platform'){const i=platforms.indexOf(ent);if(i>=0)platforms.splice(i,1);let pool=platformPool.get(ent.key);if(!pool){pool=[];platformPool.set(ent.key,pool);}if(pool.length<6)pool.push(ent.mesh);}}
             function clearEntities(){while(entities.length)releaseEntity(entities.pop());clearFx();}
             // Fixed-size GPU particle pool. CPU uploads initial state only on emission;
             // the vertex shader advances the effect using a single clock uniform.
@@ -638,12 +638,18 @@
             function prop15Geometry(key){let g=PROP15_CACHE.get(key);if(g)return g;const d=PROP15_DATA[key];const bytes=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(bytes(d.p).buffer),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(bytes(d.n).buffer),3));const rgb=bytes(d.c),linear=new Float32Array(rgb.length);for(let i=0;i<rgb.length;i++){const a=rgb[i]/255;linear[i]=a<=.04045?a/12.92:Math.pow((a+.055)/1.055,2.4);}g.setAttribute('color',new THREE.BufferAttribute(linear,3));g.computeBoundingSphere();PROP15_CACHE.set(key,g);return g;}
             function prop15(g,key,w,h,l,x=0,y=0,z=0){const o=new THREE.Mesh(prop15Geometry(key),prop15Mat);o.position.set(x,y,z);o.scale.set(w,h,l);g.add(o);return o;}
             function prop15Roof(g,kind,h,l){const w=2.20;const count=kind==='crate'?Math.max(1,Math.round(l/2.6)):kind==='container'?Math.max(1,Math.round(l/7)):Math.max(1,Math.round(l/8));const segment=l/count;const top=Math.min(.075,h*.10);for(let i=0;i<count;i++){const z=-l/2+segment*(i+.5);prop15(g,kind,w-.035,h-top+.012,segment-.045,0,0,z);}const cap=kind==='crate'?roofMat.wood:kind==='container'?roofMat.steel:roofMat.roof;propBox(g,cap,w,top,l,0,h-top/2,0);}
-            const skillCoinMats26={jump:toon(0x55d9ff),slide:toon(0xb68bff)};
+            // v0.1.31: lighting-independent pickup/action signage. Shared textures, no per-frame canvas work.
+            const skillCoinMats26={jump:new THREE.MeshBasicMaterial({color:0x0078e8,toneMapped:false}),slide:new THREE.MeshBasicMaterial({color:0xa000e8,toneMapped:false})};
+            const pickupBadges31=new Map();
+            function badge31(label,kind){const key=kind+'|'+label;if(pickupBadges31.has(key))return pickupBadges31.get(key);const c=document.createElement('canvas');c.width=256;c.height=112;const ctx=c.getContext('2d');const colors={good:['#063c2a','#5dff9d'],bad:['#a00020','#ffda49'],jump:['#003b8d','#72e7ff'],slide:['#5d087c','#ffd0ff'],actionJump:['#00458d','#fff171'],actionSlide:['#9b2600','#fff171']};const [bg,edge]=colors[kind];ctx.fillStyle='#090d16';ctx.fillRect(0,0,256,112);ctx.fillStyle=edge;ctx.fillRect(5,5,246,102);ctx.fillStyle=bg;ctx.fillRect(13,13,230,86);ctx.font='bold 43px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffffff';ctx.fillText(label,128,57,218);const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;const mat=new THREE.SpriteMaterial({map:tex,depthTest:false,depthWrite:false,toneMapped:false});pickupBadges31.set(key,mat);return mat;}
+            function mark31(e,label,kind,y,w=1.7){const sp=new THREE.Sprite(badge31(label,kind));sp.position.set(0,y,0);sp.scale.set(w,w*112/256,1);sp.renderOrder=12;sp.visible=false;e.mesh.add(sp);e.mark31=sp;return e;}
+            const powerLabels31={rocket:'＋ 로켓',board:'＋ 보드',shoes:'＋ 신발',gold2:'＋ 2배',key:'＋ 열쇠',cache:'＋ 보물',magnet:'＋ 자석',shield:'＋ 방패',giant:'＋ 거대',slow:'＋ 감속',double:'＋ 점수'};
+            const badLabels31={ice:'! 빙결',confuse:'! 혼란',seal:'! 봉인',curse:'! 저주'};
             let skillStreak26=0,skillWindow26=0,skillNotice26=0,skillText26='';
             function resetSkillStreak26(){skillStreak26=skillWindow26=0;}
             function noticeSkill26(text){skillText26=text;skillNotice26=1.5;}
             function skillCoinEligible26(e,feet,slide,ground,giant,flying){return !e.skillAction||(!giant&&!flying&&(e.skillAction==='jump'?(!ground&&feet>.98):(ground&&slide)));}
-            function skillCoin26(lane,z,action,value=2){const e=spawnStarLine(lane,z,1,action==='jump'?2.75:.58,2.6)[0];e.skillAction=action;e.coinValue=value;const m=e.mesh.children[0];m.material=skillCoinMats26[action];m.scale.set(.86,.99,.29);return e;}
+            function skillCoin26(lane,z,action,value=2){const e=spawnStarLine(lane,z,1,action==='jump'?2.75:.58,2.6)[0];e.skillAction=action;e.coinValue=value;const m=e.mesh.children[0];m.material=skillCoinMats26[action];m.scale.set(.95,1.08,.34);return mark31(e,(action==='jump'?'↑':'↓')+' ×'+value,action,m.position.y+.75,1.48);}
             function spawnStarLine(lane, zStart, count, height, spacing) {
                 const step = spacing || 2.5, result=[];
                 for (let i = 0; i < count; i++) {
@@ -691,7 +697,7 @@
                 }
                 mesh.position.y = 1.25;
                 g.add(mesh);
-                addEntity(g, type, lane, zPos);
+                mark31(addEntity(g, type, lane, zPos),powerLabels31[type],'good',2.32,1.85);
             }
 
             function spawnObstacleLow(lane,zPos,baseY=0){const g=new THREE.Group();prop15(g,'barrier',2.15,.95,.56);g.position.y=baseY;return addEntity(g,'low',lane,zPos,{baseY});}
@@ -843,22 +849,23 @@
             function phaseTitle30(p){return p>difficulty26.length?'무한 도전 · '+(p-14):difficultyFor26()[p-1][3];}
             let sidePlan30=null,nextSide30=1200,sideActive30=false,sideBlend30=0,sideFault30=false;
             let debuff30='',debuffLeft30=0;
-            const DEBUFF30={ice:{name:'빙결 · 이동 둔화',duration:3,color:0x49cbe9},confuse:{name:'혼란 · 좌우 반전',duration:3,color:0xd17cf5},seal:{name:'봉인 · 회피 보너스 정지',duration:4,color:0xe66a8e},curse:{name:'저주 · 코인 손실',duration:0,color:0xff7856}};
+            const DEBUFF30={ice:{name:'빙결 · 이동 둔화',duration:3,color:0x0086ef},confuse:{name:'혼란 · 좌우 반전',duration:3,color:0xa600e8},seal:{name:'봉인 · 회피 보너스 정지',duration:4,color:0xf00045},curse:{name:'저주 · 코인 손실',duration:0,color:0xe43b00}};
             const hazardRed30=toon(0xef4659),hazardDark30=toon(0x4e3449),hazardWhite30=toon(0xffe0cb),birdBody30=toon(0x467f9c),birdWing30=toon(0x264967),birdBeak30=toon(0xf5b65e);
-            const debuffMats30=Object.fromEntries(Object.entries(DEBUFF30).map(([k,v])=>[k,toon(v.color)]));
+            const debuffMats30=Object.fromEntries(Object.entries(DEBUFF30).map(([k,v])=>[k,new THREE.MeshBasicMaterial({color:v.color,toneMapped:false})]));const debuffRing31=new THREE.MeshBasicMaterial({color:0xff142d,toneMapped:false});const sideJump31=new THREE.MeshBasicMaterial({color:0x0069d9,toneMapped:false});const sideSlide31=new THREE.MeshBasicMaterial({color:0xe94b00,toneMapped:false});
             function reset30(){sidePlan30=null;nextSide30=1200;sideActive30=false;sideBlend30=0;sideFault30=false;sideView30=false;debuff30='';debuffLeft30=0;}
             function debuffDirection30(){return reverseTimer>0||debuff30==='confuse'&&debuffLeft30>0;}
             function takeDebuff30(kind){if(debuffLeft30>0||reverseTimer>0||skillProtected26())return false;const d=DEBUFF30[kind];if(!d)return false;if(kind==='curse'){const loss=Math.min(starsCollected,Math.max(1,Math.min(12,Math.ceil(starsCollected*.12))));starsCollected-=loss;noticeSkill26('저주 · -'+loss+' 코인');}else{debuff30=kind;debuffLeft30=d.duration;noticeSkill26(d.name);}resetSkillStreak26();sfx.playWarning();return true;}
-            function spawnDebuff30(kind,lane,z){const g=new THREE.Group(),m=debuffMats30[kind],core=new THREE.Mesh(geo('OctahedronGeometry',.56,0),m);core.position.y=1.25;g.add(core);const ring=new THREE.Mesh(geo('TorusGeometry',.70,.065,8,24),hazardRed30);ring.position.y=1.25;g.add(ring);propBox(g,hazardWhite30,.13,.43,.13,0,1.38,.48);propBox(g,hazardWhite30,.13,.13,.13,0,1.04,.48);return addEntity(g,'debuff30',lane,z,{debuffKind30:kind});}
+            function spawnDebuff30(kind,lane,z){const g=new THREE.Group(),m=debuffMats30[kind],core=new THREE.Mesh(geo('OctahedronGeometry',.56,0),m);core.position.y=1.25;g.add(core);const ring=new THREE.Mesh(geo('TorusGeometry',.77,.105,8,24),debuffRing31);ring.position.y=1.25;g.add(ring);propBox(g,hazardWhite30,.13,.43,.13,0,1.38,.48);propBox(g,hazardWhite30,.13,.13,.13,0,1.04,.48);return mark31(addEntity(g,'debuff30',lane,z,{debuffKind30:kind}),badLabels31[kind],'bad',2.38,1.95);}
             function debuffRow30(z,open,level,n){const risky=(open+1)%3;const keys=level>=5?['ice','confuse','seal','curse']:['ice','seal','curse'];spawnDebuff30(keys[n%keys.length],risky,z);spawnStarLine(open,z+8,4,1,3);spawnStarLine(risky,z+13,3,1,3);skillCoin26(risky,z-4,'jump',3);for(let j=0;j<6;j++)spawnStarLine(open,z-35-j*45,2,1,3);spawnStarLine(open,z-270,1,1,3);}
             function birdRow30(z,level,n){const open=n%2===0?0:2,lo=open===0?1:0,hi=lo+1;const g=new THREE.Group(),body=new THREE.Group();g.add(body);body.position.y=1.83;const b=new THREE.Mesh(geo('SphereGeometry',.55,12,8),birdBody30);b.scale.set(.52,.64,1.05);body.add(b);const head=new THREE.Mesh(geo('SphereGeometry',.26,10,8),birdBody30);head.position.set(0,.13,.53);body.add(head);const beak=new THREE.Mesh(geo('ConeGeometry',.15,.36,5),birdBeak30);beak.rotation.x=Math.PI/2;beak.position.set(0,.08,.83);body.add(beak);const wings=[];for(const sign of [-1,1]){const w=new THREE.Group();w.position.x=sign*.16;const wing=new THREE.Mesh(geo('SphereGeometry',1,10,6),birdWing30);wing.scale.set(.56,.09,.30);wing.position.x=sign*.43;w.add(wing);body.add(w);wings.push(w);}const e=addEntity(g,'bird30',lo,z,{bird30:body,wings30:wings,lo30:lo,hi30:hi,phase30:n*.73,sweepSpeed30:Math.min(3.1,2+Math.max(0,level-2)*.12),contactDepth:1.05});spawnStarLine(open,z+6,4,1,3);return e;}
             function dropRow30(z,lane){const g=new THREE.Group(),rock=new THREE.Mesh(geo('DodecahedronGeometry',.70,1),roofMat.steelDark);rock.scale.set(1.10,.90,1);g.add(rock);rock.position.y=6;const mark=new THREE.Mesh(geo('TorusGeometry',.79,.095,8,28),hazardRed30);mark.rotation.x=-Math.PI/2;mark.position.y=.07;g.add(mark);const center=new THREE.Mesh(geo('CylinderGeometry',.62,.62,.045,20),hazardDark30);center.position.y=.035;g.add(center);const e=addEntity(g,'drop30',lane,z,{rock30:rock,mark30:mark,contactDepth:1.18});return e;}
             function stepHazard30(e,dt){if(e.type==='bird30'){e.phase30+=dt*e.sweepSpeed30;const f=.5+.5*Math.sin(e.phase30);e.mesh.position.x=LANES[e.lo30]+(LANES[e.hi30]-LANES[e.lo30])*f;e.bird30.position.y=1.86+.12*Math.sin(e.phase30*1.8);for(let i=0;i<2;i++)e.wings30[i].rotation.z=(i?1:-1)*(.24+.54*Math.sin(e.phase30*8));}else if(e.type==='drop30'){const z=e.mesh.position.z,t=Math.max(0,Math.min(1,(z+42)/28));e.rock30.position.y=.68+5.4*(1-t*t);e.mark30.visible=z<0;e.rock30.rotation.z=t*.32;}}
             function contactHazard30(e,dx,y,slide,giant){const top=y+(slide?1:2.2)*(giant?1.7:1);if(e.type==='bird30'){const h=e.bird30.position.y;return dx<1.10+(giant?.2:0)&&y<h+.38&&top>h-.38;}if(e.type==='drop30'){const h=e.rock30.position.y;return dx<1.08+(giant?.2:0)&&y<h+.61&&top>h-.61;}return false;}
-            function sideRows30(z,level,n){const count=level>=9?9:8;for(let j=0;j<count;j++){const action=(n+j)%2?'slide':'jump';const row=z-j*43;const e=action==='jump'?spawnObstacleLow(1,row):spawnObstacleHigh(1,row);e.sideRow30=action;e.skillHazard26=action;skillCoin26(1,row,action,j===count-1?5:2);if(j<count-1)spawnStarLine(1,row-18,2,1,3);}}
-            function sideProof30(batch){const rows=batch.filter(e=>e.sideRow30).sort((a,b)=>b.mesh.position.z-a.mesh.position.z);if(!rows.length)return null;const result=[];for(let i=0;i<rows.length;i++){const e=rows[i],z=-e.mesh.position.z;if(e.lane!==1||!['jump','slide'].includes(e.sideRow30)||(i&&z+rows[i-1].mesh.position.z<42))return null;result.push({lane:1,start:z-2,end:z+2});}return result;}
+            function sideRows30(z,level,n){const count=level>=9?9:8;for(let j=0;j<count;j++){const action=(n+j)%2?'slide':'jump';const row=z-j*43;const e=action==='jump'?spawnObstacleLow(1,row):spawnObstacleHigh(1,row);e.sideRow30=action;e.skillHazard26=action;e.mesh.children[e.mesh.children.length-1].material=action==='jump'?sideJump31:sideSlide31;mark31(e,action==='jump'?'↑ 점프':'↓ 슬라이드',action==='jump'?'actionJump':'actionSlide',action==='jump'?1.75:3.8,2.55);skillCoin26(1,row,action,j===count-1?5:2);if(j<count-1)spawnStarLine(1,row-18,2,1,3);}}
+            function sideProof30(batch){const rows=batch.filter(e=>e.sideRow30).sort((a,b)=>b.mesh.position.z-a.mesh.position.z);if(!rows.length||batch.some(e=>hazardTypes.has(e.type)&&!e.sideRow30))return null;const result=[];for(let i=0;i<rows.length;i++){const e=rows[i],z=-e.mesh.position.z;if(e.lane!==1||!['jump','slide'].includes(e.sideRow30)||e.type!==(e.sideRow30==='jump'?'low':'high')||(i&&z+rows[i-1].mesh.position.z<42))return null;result.push({lane:1,start:z-2,end:z+2});}return result;}
+            function spawnAllowed31(){return !sidePlan30&&!sideActive30&&sideBlend30<=.02;}
             function sideTick30(){if(!sidePlan30)return;const t=routeTravel;if(!sideActive30&&t>=sidePlan30.start){sideActive30=true;sideFault30=false;debuff30='';debuffLeft30=0;reverseTimer=0;currentLane=1;targetX=0;noticeSkill26('SIDE RUN · 점프 / 슬라이딩');sfx.playPhaseUp();}if(sideActive30&&t>=sidePlan30.end){sideActive30=false;sidePlan30=null;if(!sideFault30){awardCoins(8,0);noticeSkill26('SIDE RUN 완료 · +8 코인');}else noticeSkill26('SIDE RUN 완료');}}
-            function sideHUD30(){const h=$('side-hud30'),d=$('debuff-hud30');h.hidden=!sideActive30;d.hidden=debuffLeft30<=0;if(!d.hidden)d.textContent='⚠ '+DEBUFF30[debuff30].name+' '+debuffLeft30.toFixed(1)+'s';if(!h.hidden){let next=null;for(const e of entities)if(e.sideRow30&&e.mesh.position.z<.9&&(!next||e.mesh.position.z>next.mesh.position.z))next=e;h.textContent=next?'SIDE RUN · '+(next.sideRow30==='jump'?'↑ 점프':'↓ 슬라이딩'):'SIDE RUN · 마지막 구간';}}
+            function sideHUD30(){const h=$('side-hud30'),d=$('debuff-hud30');const entering=!sideActive30&&sidePlan30&&sidePlan30.start-routeTravel<=28;const exiting=!sideActive30&&sideBlend30>.02;h.hidden=!(sideActive30||entering||exiting);d.hidden=debuffLeft30<=0;if(!d.hidden)d.textContent='⚠ '+DEBUFF30[debuff30].name+' '+debuffLeft30.toFixed(1)+'s';if(h.hidden)return;if(entering){h.textContent='SIDE RUN 준비 · 중앙 레인 자동 진입';return;}if(exiting){h.textContent='정면 복귀 · 다음 장애물 준비';return;}let next=null;for(const e of entities)if(e.sideRow30&&!e.hit&&e.mesh.position.z<-.9&&(!next||e.mesh.position.z>next.mesh.position.z))next=e;h.textContent=next?'SIDE RUN · '+(next.sideRow30==='jump'?'↑ 점프':'↓ 슬라이딩')+' · '+Math.max(0,Math.round(-next.mesh.position.z*.55))+'m':'SIDE RUN · 안전 복귀 구간';}
 
             function tierAt(d){const table=difficultyFor26();let i=0;while(i+1<table.length&&d>=table[i+1][0])i++;return i;}
             function paceAt(d){const table=difficultyFor26(),i=tierAt(d),a=table[i],b=table[i+1];return b?a[1]+(b[1]-a[1])*Math.max(0,Math.min(1,(d-a[0])/(b[0]-a[0]))):a[1];}
@@ -958,7 +965,7 @@
                     routeAudit.rejected++;while(entities.length>before)releaseEntity(entities.pop());platformPatterns=savedPatterns;gimmickCount=savedGimmicks;
                 }
                 if(proof===null){routeAudit.fallback++;spawnStarLine(1,-LOOKAHEAD,5,1,3);batch=entities.slice(before);proof=[];}
-                const gap=runMode.fixed?difficulty[tierAt(distance)][2]:Math.max(54,difficultyFor26()[tierAt(distance)][2]-7);
+                const sideBatch31=batch.some(e=>e.sideRow30);const gap=sideBatch31?124:runMode.fixed?difficulty[tierAt(distance)][2]:Math.max(54,difficultyFor26()[tierAt(distance)][2]-7);
                 // If a charging enemy would reach early, shift the entire pattern back.
                 // Maintain the previous committed exit window, even with speed buffs.
                 if(routeAudit.accepted>0&&proof.length){const shift=Math.max(0,routeAudit.lastEnd-routeTravel+gap-proof[0].start);if(shift>0){for(const e of batch)e.mesh.position.z-=shift;proof=certify(batch);}}
@@ -970,7 +977,7 @@
                 platformReserve=Math.max(0,far+gap+4-LOOKAHEAD);
                 routeAudit.accepted++;routeAudit.last=proof.map(g=>({lane:g.lane,start:routeTravel+g.start,end:routeTravel+g.end}));routeAudit.lastEnd=routeTravel+far;
                 for(const e of batch)e.routeId=routeAudit.accepted;
-                if(batch.some(e=>e.sideRow30)){const rows=batch.filter(e=>e.sideRow30);sidePlan30={start:routeTravel-Math.max(...rows.map(e=>e.mesh.position.z))-43,end:routeTravel-Math.min(...rows.map(e=>e.mesh.position.z))+9};nextSide30=distance+1800;}
+                if(batch.some(e=>e.sideRow30)){const rows=batch.filter(e=>e.sideRow30);sidePlan30={start:routeTravel-Math.max(...rows.map(e=>e.mesh.position.z))-72,end:routeTravel-Math.min(...rows.map(e=>e.mesh.position.z))+35};nextSide30=distance+1800;}
 
             }
             const crackPitMat25=toon(0x262b37);
@@ -1695,7 +1702,7 @@ $('menu-shop').onclick=openShop;$('go-shop').onclick=openShop;$('shop-close').on
                     if (boostTimer > 0) speedMult *= 1.7;
                     if (feverTimer > 0) speedMult *= 1.25;
                     if (slowTimer > 0) speedMult *= 0.5;
-                    const currentSpeed = Math.min(sideActive30?24:SPEED_CAP,speed * speedMult);
+                    const currentSpeed = Math.min(sideActive30||sideBlend30>.02?24:SPEED_CAP,speed * speedMult);
                     const dz = currentSpeed * dt;routeTravel+=dz;
 
                     const scoreMult = (doubleTimer > 0 ? 2 : 1) * (feverTimer > 0 ? 2 : 1) * (reverseTimer > 0 ? 1.5 : 1);
@@ -1747,7 +1754,7 @@ $('menu-shop').onclick=openShop;$('go-shop').onclick=openShop;$('shop-close').on
                     // 엔티티 스폰 타이머
                     platformReserve=Math.max(0,platformReserve-dz);
                     spawnTimer -= dt;
-                    if (spawnTimer <= 0 && platformReserve<=0) {
+                    if (spawnTimer <= 0 && platformReserve<=0 && spawnAllowed31()) {
                         spawnPattern();
                         spawnTimer = .12;
                     }
@@ -1803,6 +1810,7 @@ $('menu-shop').onclick=openShop;$('go-shop').onclick=openShop;$('shop-close').on
                             ent.mesh.rotation.y += dt * 3.0;
                         }
 
+                        if(ent.mark31)ent.mark31.visible=ent.mesh.position.z<2&&ent.mesh.position.z>-(ent.sideRow30?64:48)&&!(sideActive30&&ent.skillAction);
                         // 자석 효과로 별 끌어오기
                         if (ent.type === 'star' && !ent.skillAction && magnetTimer > 0 && (rocketTimer<=0||ent.flightOnly) && ent.mesh.position.z > -18 && ent.mesh.position.z < 2) {
                             ent.mesh.position.x += (player.position.x - ent.mesh.position.x) * dt * 11;
@@ -1986,7 +1994,7 @@ $('menu-shop').onclick=openShop;$('go-shop').onclick=openShop;$('shop-close').on
             let lastThumb20=-1,staticJournal20=false;
             const studioBg14=new THREE.Color(0x405968);
             function drawFrame(dt){syncTrack();syncScenery();fxMat.uniforms.uTime.value=fxClock;fxMat.uniforms.uPixel.value=renderer.getPixelRatio();camera.updateProjectionMatrix();const begin=performance.now();const shopBg=scene.background,shopFog=scene.fog;if(gameState==='SHOP'){scene.background=studioBg14;scene.fog=null;}try{renderer.render(scene,camera);}finally{if(gameState==='SHOP'){scene.background=shopBg;scene.fog=shopFog;}}renderCPU=performance.now()-begin;
-                if(!qa.hidden&&perfElapsed>=.5){const a=Array.from(perfFrames.subarray(0,perfCount)).sort((x,y)=>x-y);const avg=a.reduce((x,y)=>x+y,0)/Math.max(1,a.length);const tail=a.slice(Math.floor(a.length*.99));const low=tail.reduce((x,y)=>x+y,0)/Math.max(1,tail.length);const i=renderer.info;qa.textContent=['v0.1.30 · MOBILE / GPU QA',`State ${gameState} | samples ${perfCount}`,`W${activeWorld+1} | scenery batches ${(worldBatches.get(activeWorld)||[]).length} | cached worlds ${worldBatches.size}`,`FPS ${ (1000/Math.max(avg,.01)).toFixed(1)}  |  1% low ${(1000/Math.max(low,.01)).toFixed(1)}`,`P95 ${(a[Math.floor((a.length-1)*.95)]||0).toFixed(1)} ms  |  CPU submit ${renderCPU.toFixed(1)} ms`,`Draw calls ${i.render.calls}  |  Triangles ${i.render.triangles}`,`GPU geometries ${i.memory.geometries}  |  textures ${i.memory.textures}`,`Track batches ${trackBatches.length}  |  bones ${bones.length} | asset rig`,`Entities ${entities.length}  |  star reuse ${starReused}/${starCreated+starReused}`,`FX slots ${FX_CAP}  |  emitted ${fxEmitted}`,`Roof ${platforms.length} | reuse ${platformReused}/${platformCreated+platformReused} | height ${supportY.toFixed(2)}`,`Roof run ${roofDistance.toFixed(1)}m | Gimmicks ${gimmickCount} | Sim 120 Hz | DPR ${renderer.getPixelRatio().toFixed(2)}`,`Power R ${rocketTimer.toFixed(1)} | B ${boardTimer.toFixed(1)} | G+ ${extraGoldCoins+Math.floor(extraGoldDistance/10)}`,`Routes ${routeAudit.accepted} | Rejected ${routeAudit.rejected} | Fallback ${routeAudit.fallback} | Tier ${currentPhase}/9`].join('\n');perfElapsed=0;}}
+                if(!qa.hidden&&perfElapsed>=.5){const a=Array.from(perfFrames.subarray(0,perfCount)).sort((x,y)=>x-y);const avg=a.reduce((x,y)=>x+y,0)/Math.max(1,a.length);const tail=a.slice(Math.floor(a.length*.99));const low=tail.reduce((x,y)=>x+y,0)/Math.max(1,tail.length);const i=renderer.info;qa.textContent=['v0.1.31 · MOBILE / GPU QA',`State ${gameState} | samples ${perfCount}`,`W${activeWorld+1} | scenery batches ${(worldBatches.get(activeWorld)||[]).length} | cached worlds ${worldBatches.size}`,`FPS ${ (1000/Math.max(avg,.01)).toFixed(1)}  |  1% low ${(1000/Math.max(low,.01)).toFixed(1)}`,`P95 ${(a[Math.floor((a.length-1)*.95)]||0).toFixed(1)} ms  |  CPU submit ${renderCPU.toFixed(1)} ms`,`Draw calls ${i.render.calls}  |  Triangles ${i.render.triangles}`,`GPU geometries ${i.memory.geometries}  |  textures ${i.memory.textures}`,`Track batches ${trackBatches.length}  |  bones ${bones.length} | asset rig`,`Entities ${entities.length}  |  star reuse ${starReused}/${starCreated+starReused}`,`FX slots ${FX_CAP}  |  emitted ${fxEmitted}`,`Roof ${platforms.length} | reuse ${platformReused}/${platformCreated+platformReused} | height ${supportY.toFixed(2)}`,`Roof run ${roofDistance.toFixed(1)}m | Gimmicks ${gimmickCount} | Sim 120 Hz | DPR ${renderer.getPixelRatio().toFixed(2)}`,`Power R ${rocketTimer.toFixed(1)} | B ${boardTimer.toFixed(1)} | G+ ${extraGoldCoins+Math.floor(extraGoldDistance/10)}`,`Routes ${routeAudit.accepted} | Rejected ${routeAudit.rejected} | Fallback ${routeAudit.fallback} | Tier ${currentPhase}/9`].join('\n');perfElapsed=0;}}
             document.addEventListener('visibilitychange',()=>{lastTime=performance.now();simDebt=0;resetTouch20();perfCount=0;perfIndex=0;});
             function animate(now) {
                 requestAnimationFrame(animate);
@@ -2050,7 +2058,7 @@ $('menu-shop').onclick=openShop;$('go-shop').onclick=openShop;$('shop-close').on
 
                 sideBlend30+=((gameState==='PLAYING'&&sideActive30?1:0)-sideBlend30)*(1-Math.exp(-dt*5));
                 if(sideBlend30<.002)sideBlend30=0;else if(sideBlend30>.998)sideBlend30=1;
-                sideView30=sideBlend30>.30;const sideRadius=Math.max(23,18/(Math.tan(camera.fov*Math.PI/360)*Math.max(.35,camera.aspect)));const blend=sideBlend30;
+                sideView30=sideBlend30>.08;const sideRadius=Math.max(23,18/(Math.tan(camera.fov*Math.PI/360)*Math.max(.35,camera.aspect)));const blend=sideBlend30;
                 camera.position.set(camX*(1-blend)+sideRadius*blend,camY*(1-blend)+4.8*blend,camZ*(1-blend)-10*blend);
                 camera.lookAt(player.position.x*.3*(1-blend),(1.6+cameraElevation*.72+Math.max(0,playerY-cameraElevation)*(rocketTimer>0||flightLanding?.60:.25))*(1-blend)+(1.65+Math.max(0,playerY-2)*.35)*blend,-10);
                 camera.rotation.z = cameraTilt*(1-blend);
