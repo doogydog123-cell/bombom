@@ -18,6 +18,7 @@ const placements={
  suika:[{host:'#headerTools',reuse:true}],
  arrowmaster:[{host:'#hud .bbControls',reuse:true}],
  arrowmaster2:[{host:'#app>header'}],
+ apartment:[{host:'#bbApartmentControls'}],
  onsen:[{host:'.app>header .row',replace:true,className:'settingsButton35'}],
  hyperolympic:[{host:'#main>header .row'},{host:'#game .gamehead',before:'#back'},{host:'#ranking .gamehead'}],
  thelastwall:[{host:'#lobby .lobby-head'},{host:'#maptools37'}],
