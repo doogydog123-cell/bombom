@@ -1,0 +1,23 @@
+    // Kingdom Factory — client-submitted beta leaderboard, not server-verified gameplay.
+    match /kingdomFactoryRankings/{uid} {
+      allow read: if request.auth != null;
+      function validKingdomRank() {
+        let d = request.resource.data;
+        let p = get(/databases/$(database)/documents/users/$(uid)).data;
+        let s = getAfter(/databases/$(database)/documents/users/$(uid)/saves/kingdomfactory-profile-v1).data;
+        return d.keys().hasAll(['nickname','bestWave','rankKey','version','updatedAt'])
+          && d.keys().hasOnly(['nickname','bestWave','rankKey','version','updatedAt'])
+          && d.nickname is string && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$')
+          && d.nickname == p.nickname
+          && d.bestWave is int && d.bestWave >= 1 && d.bestWave <= 1000000
+          && d.rankKey is int && d.rankKey == d.bestWave
+          && d.version == '0.9.51-b1'
+          && s.bestWave == d.bestWave && s.version == d.version
+          && s.updatedAt == request.time && d.updatedAt == request.time;
+      }
+      allow create: if request.auth != null && request.auth.uid == uid && validKingdomRank();
+      allow update: if request.auth != null && request.auth.uid == uid && validKingdomRank()
+        && request.resource.data.bestWave > resource.data.bestWave;
+      allow delete: if false;
+    }
+
