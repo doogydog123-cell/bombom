@@ -1,0 +1,28 @@
+{
+  "original_source_sha": "6c097389c915707882f555178b8a55c821bed9c8",
+  "method": "GitHub connector fetched pinned original game.js; executed instrumented engine with mocked DOM, timers and visual effects. Source not downloaded to local browser.",
+  "anchors": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "syntax": "PASS",
+  "tests": [
+    "duplicate coordinate counts only one removal",
+    "locked candy not counted as removed",
+    "one frosting layer",
+    "actual five match creation",
+    "direct fish successful move",
+    "invalid direct fish no credit",
+    "successful special swap",
+    "bomb normal not pair",
+    "bonus excluded",
+    "preplacement no creation event"
+  ],
+  "passed": 10
+}

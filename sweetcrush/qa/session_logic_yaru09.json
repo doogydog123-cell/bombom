@@ -1,0 +1,20 @@
+{
+  "passed": 15,
+  "tests": [
+    "fresh no extra stock before unlock",
+    "common inventory stable across actions",
+    "events counted once, bonus ignored, finished attempt ignored",
+    "streak progression 1 to 5 only frontier",
+    "failure and abandoned run reset streak",
+    "continue before terminal result preserves single run",
+    "start selection cancellation does not consume",
+    "attendance from same stock and duplicate rejection",
+    "serialized dev state resumes with consumed stock",
+    "legacy migration preserves prior stock and stars",
+    "event batch chunking preserves 1001 events",
+    "KST day rollover uses shared inventory",
+    "all 20 unlock gifts one time through progression",
+    "replay of preceding stage cannot rebuild frontier streak",
+    "stage 1000 replay cannot rebuild streak"
+  ]
+}

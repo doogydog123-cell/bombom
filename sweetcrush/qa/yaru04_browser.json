@@ -1,0 +1,669 @@
+{
+  "screens": [
+    {
+      "width": 320,
+      "height": 568,
+      "tests": [
+        [
+          "plus5",
+          true
+        ],
+        [
+          "lock protected",
+          true
+        ],
+        [
+          "wrap",
+          true
+        ],
+        [
+          "stripe",
+          true
+        ],
+        [
+          "brush",
+          true
+        ],
+        [
+          "freeze start",
+          true
+        ],
+        [
+          "freeze no repeat",
+          true
+        ],
+        [
+          "freeze duration",
+          true
+        ],
+        [
+          "timer resumes",
+          true
+        ],
+        [
+          "shuffle charge",
+          true
+        ],
+        [
+          "fish charge",
+          true
+        ],
+        [
+          "cross charge",
+          true
+        ],
+        [
+          "continue offered",
+          true
+        ],
+        [
+          "continue",
+          true
+        ],
+        [
+          "continue once",
+          true
+        ],
+        [
+          "reset",
+          true
+        ],
+        [
+          "cancel no charge",
+          true
+        ],
+        [
+          "no horizontal overflow",
+          true
+        ],
+        [
+          "64 cells",
+          true
+        ]
+      ],
+      "scrollHeight": 830
+    },
+    {
+      "width": 360,
+      "height": 640,
+      "tests": [
+        [
+          "plus5",
+          true
+        ],
+        [
+          "lock protected",
+          true
+        ],
+        [
+          "wrap",
+          true
+        ],
+        [
+          "stripe",
+          true
+        ],
+        [
+          "brush",
+          true
+        ],
+        [
+          "freeze start",
+          true
+        ],
+        [
+          "freeze no repeat",
+          true
+        ],
+        [
+          "freeze duration",
+          true
+        ],
+        [
+          "timer resumes",
+          true
+        ],
+        [
+          "shuffle charge",
+          true
+        ],
+        [
+          "fish charge",
+          true
+        ],
+        [
+          "cross charge",
+          true
+        ],
+        [
+          "continue offered",
+          true
+        ],
+        [
+          "continue",
+          true
+        ],
+        [
+          "continue once",
+          true
+        ],
+        [
+          "reset",
+          true
+        ],
+        [
+          "cancel no charge",
+          true
+        ],
+        [
+          "no horizontal overflow",
+          true
+        ],
+        [
+          "64 cells",
+          true
+        ]
+      ],
+      "scrollHeight": 858
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "tests": [
+        [
+          "plus5",
+          true
+        ],
+        [
+          "lock protected",
+          true
+        ],
+        [
+          "wrap",
+          true
+        ],
+        [
+          "stripe",
+          true
+        ],
+        [
+          "brush",
+          true
+        ],
+        [
+          "freeze start",
+          true
+        ],
+        [
+          "freeze no repeat",
+          true
+        ],
+        [
+          "freeze duration",
+          true
+        ],
+        [
+          "timer resumes",
+          true
+        ],
+        [
+          "shuffle charge",
+          true
+        ],
+        [
+          "fish charge",
+          true
+        ],
+        [
+          "cross charge",
+          true
+        ],
+        [
+          "continue offered",
+          true
+        ],
+        [
+          "continue",
+          true
+        ],
+        [
+          "continue once",
+          true
+        ],
+        [
+          "reset",
+          true
+        ],
+        [
+          "cancel no charge",
+          true
+        ],
+        [
+          "no horizontal overflow",
+          true
+        ],
+        [
+          "64 cells",
+          true
+        ]
+      ],
+      "scrollHeight": 850
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "tests": [
+        [
+          "plus5",
+          true
+        ],
+        [
+          "lock protected",
+          true
+        ],
+        [
+          "wrap",
+          true
+        ],
+        [
+          "stripe",
+          true
+        ],
+        [
+          "brush",
+          true
+        ],
+        [
+          "freeze start",
+          true
+        ],
+        [
+          "freeze no repeat",
+          true
+        ],
+        [
+          "freeze duration",
+          true
+        ],
+        [
+          "timer resumes",
+          true
+        ],
+        [
+          "shuffle charge",
+          true
+        ],
+        [
+          "fish charge",
+          true
+        ],
+        [
+          "cross charge",
+          true
+        ],
+        [
+          "continue offered",
+          true
+        ],
+        [
+          "continue",
+          true
+        ],
+        [
+          "continue once",
+          true
+        ],
+        [
+          "reset",
+          true
+        ],
+        [
+          "cancel no charge",
+          true
+        ],
+        [
+          "no horizontal overflow",
+          true
+        ],
+        [
+          "64 cells",
+          true
+        ]
+      ],
+      "scrollHeight": 932
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "tests": [
+        [
+          "plus5",
+          true
+        ],
+        [
+          "lock protected",
+          true
+        ],
+        [
+          "wrap",
+          true
+        ],
+        [
+          "stripe",
+          true
+        ],
+        [
+          "brush",
+          true
+        ],
+        [
+          "freeze start",
+          true
+        ],
+        [
+          "freeze no repeat",
+          true
+        ],
+        [
+          "freeze duration",
+          true
+        ],
+        [
+          "timer resumes",
+          true
+        ],
+        [
+          "shuffle charge",
+          true
+        ],
+        [
+          "fish charge",
+          true
+        ],
+        [
+          "cross charge",
+          true
+        ],
+        [
+          "continue offered",
+          true
+        ],
+        [
+          "continue",
+          true
+        ],
+        [
+          "continue once",
+          true
+        ],
+        [
+          "reset",
+          true
+        ],
+        [
+          "cancel no charge",
+          true
+        ],
+        [
+          "no horizontal overflow",
+          true
+        ],
+        [
+          "64 cells",
+          true
+        ]
+      ],
+      "scrollHeight": 1024
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "tests": [
+        [
+          "plus5",
+          true
+        ],
+        [
+          "lock protected",
+          true
+        ],
+        [
+          "wrap",
+          true
+        ],
+        [
+          "stripe",
+          true
+        ],
+        [
+          "brush",
+          true
+        ],
+        [
+          "freeze start",
+          true
+        ],
+        [
+          "freeze no repeat",
+          true
+        ],
+        [
+          "freeze duration",
+          true
+        ],
+        [
+          "timer resumes",
+          true
+        ],
+        [
+          "shuffle charge",
+          true
+        ],
+        [
+          "fish charge",
+          true
+        ],
+        [
+          "cross charge",
+          true
+        ],
+        [
+          "continue offered",
+          true
+        ],
+        [
+          "continue",
+          true
+        ],
+        [
+          "continue once",
+          true
+        ],
+        [
+          "reset",
+          true
+        ],
+        [
+          "cancel no charge",
+          true
+        ],
+        [
+          "no horizontal overflow",
+          true
+        ],
+        [
+          "64 cells",
+          true
+        ]
+      ],
+      "scrollHeight": 501
+    },
+    {
+      "width": 1366,
+      "height": 768,
+      "tests": [
+        [
+          "plus5",
+          true
+        ],
+        [
+          "lock protected",
+          true
+        ],
+        [
+          "wrap",
+          true
+        ],
+        [
+          "stripe",
+          true
+        ],
+        [
+          "brush",
+          true
+        ],
+        [
+          "freeze start",
+          true
+        ],
+        [
+          "freeze no repeat",
+          true
+        ],
+        [
+          "freeze duration",
+          true
+        ],
+        [
+          "timer resumes",
+          true
+        ],
+        [
+          "shuffle charge",
+          true
+        ],
+        [
+          "fish charge",
+          true
+        ],
+        [
+          "cross charge",
+          true
+        ],
+        [
+          "continue offered",
+          true
+        ],
+        [
+          "continue",
+          true
+        ],
+        [
+          "continue once",
+          true
+        ],
+        [
+          "reset",
+          true
+        ],
+        [
+          "cancel no charge",
+          true
+        ],
+        [
+          "no horizontal overflow",
+          true
+        ],
+        [
+          "64 cells",
+          true
+        ]
+      ],
+      "scrollHeight": 969
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "tests": [
+        [
+          "plus5",
+          true
+        ],
+        [
+          "lock protected",
+          true
+        ],
+        [
+          "wrap",
+          true
+        ],
+        [
+          "stripe",
+          true
+        ],
+        [
+          "brush",
+          true
+        ],
+        [
+          "freeze start",
+          true
+        ],
+        [
+          "freeze no repeat",
+          true
+        ],
+        [
+          "freeze duration",
+          true
+        ],
+        [
+          "timer resumes",
+          true
+        ],
+        [
+          "shuffle charge",
+          true
+        ],
+        [
+          "fish charge",
+          true
+        ],
+        [
+          "cross charge",
+          true
+        ],
+        [
+          "continue offered",
+          true
+        ],
+        [
+          "continue",
+          true
+        ],
+        [
+          "continue once",
+          true
+        ],
+        [
+          "reset",
+          true
+        ],
+        [
+          "cancel no charge",
+          true
+        ],
+        [
+          "no horizontal overflow",
+          true
+        ],
+        [
+          "64 cells",
+          true
+        ]
+      ],
+      "scrollHeight": 1080
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,14 @@
+{
+  "scope": "mocked engine DOM fixture only",
+  "passed": true,
+  "checks": [
+    "attendance and shared inventory",
+    "pre-stage placement and debit",
+    "20 tutorial seen flags",
+    "legacy debit",
+    "new +5 debit",
+    "actual event bridge and bonus exclusion",
+    "finish and progression",
+    "no browser errors"
+  ]
+}
