@@ -124,6 +124,8 @@ export function characterAsset(id){
   return null;
  };
  clip('Idle',1.5,idle);clip('Run',runner?.48:.78,walk);clip('Run_Arms',runner?.48:.78,walk);
+ if(!hero){clip('Cast',1.25,(n,i)=>n.startsWith('UpperArm')?[-[.3,1.5,2.05,1.3,.3][i],0,-side(n)*[.12,.4,.7,.32,.12][i]]:n.startsWith('LowerArm')?[-[.1,.8,.35,.6,.1][i],0,0]:n==='Torso'?[[0,-.18,-.10,.22,0][i],0,0]:n==='Head'?[[0,-.12,0,.10,0][i],0,0]:idle(n,i));
+ clip('Charge',.7,(n,i)=>n==='Torso'?[.38,0,0]:n.startsWith('UpperArm')?[-.9+wave(i)*.25,0,-side(n)*.14]:walk(n,i));}
  clip('Punch',boss?1.05:.65,punch);clip('Slash',.65,(n,i)=>melee(false,n,i));clip('Stab',.55,(n,i)=>melee(true,n,i));
  clip('HitReact',.36,(n,i)=>n==='Torso'?[-[0,.30,.12,.04,0][i],0,0]:idle(n,i));
  clip('Death',.9,(n,i)=>n==='Hips'?[-Math.PI/2*i/4,0,0]:n.startsWith('UpperArm')?[0,0,-side(n)*.38]:hero&&n==='HandL'?[-[1.30,.92,.48,.18,.08][i],0,0]:null);

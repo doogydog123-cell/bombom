@@ -108,6 +108,7 @@
       const price=SOURCE6.levels[k+'_'+lv]?.cost;
       detail.append(cur?button('강화 +'+(lv+1),()=>act(()=>upgrade6(k),gear),!canGear92(k)||saveBlocked96):button('착용',()=>act(()=>equip6(chosen.id),gear),saveBlocked96));
       detail.append(el('small','',fmtAttr6(chosen.q.attr)+(cur?' · 착용 중'+(price?' · 강화 '+cost6(price):''):' · 비교 '+Math.round(score*100)+'%')));
+      const milestones=equipmentMilestone78(k,lv).filter(([id,v])=>v);if(milestones.length)detail.append(el('small','gearMilestone78','장비 강화 구간 추가 효과 · '+milestones.map(([id,v])=>(SOURCE11.attrs[id]||('능력치 '+id))+' +'+(v*100).toFixed(2)+'%').join(' / ')+(cur?'':' · 착용 시 적용')));
       if(cur){const b=button('해제',()=>{confirm124('장비 해제',slotNames6[k]+' 장비를 해제할까요?','해제',()=>act(()=>unequip6(k),gear))},saveBlocked96);detail.append(b)}
     }
     if(chosen&&window.__LWOpenGearDetail942){window.__LWOpenGearDetail942(detail,chosen.q.name,()=>{selected=0;gear()});}
@@ -337,9 +338,9 @@
     function esc(e){if(e.key==='Escape'){e.preventDefault();close()}else if(e.key==='Tab'){e.preventDefault();ok.focus()}}
     const ok=button('확인',close,false,'primary');panel.append(el('strong','',newHeroes.length?'영웅 획득 · '+newHeroes.join(', '):'보상 획득!'),loot,ok);overlay.append(panel);overlay.onclick=e=>{if(e.target===overlay)close()};document.body.append(overlay);document.addEventListener('keydown',esc);ok.focus();
   }
-  function takeRewards(fn,render,confirmed=false){
-    if(!confirmed&&starterEligible94()&&((signReady25()&&signSlot946()===8)||SOURCE30.rows.some(q=>[2203,2208].includes(q.id)&&ready30(q)))&&['early25','beginner30','uxquests125'].includes(active)){
-      confirm124('첫 영웅 선택 가능','카드를 먼저 받으면 무료 선택이 종료됩니다. 취소 후 장비 → 영웅에서 먼저 선택할 수 있어요.','계속 받기',()=>takeRewards(fn,render,true));return
+  function takeRewards(fn,render,confirmed=false,all=false){
+    if(!confirmed&&heroChoiceRisk80()&&(all||['early25','beginner30','uxquests125'].includes(active))){
+      confirm124('첫 영웅 선택 가능','카드를 먼저 받으면 무료 선택이 종료됩니다. 취소 후 장비 → 영웅에서 먼저 선택할 수 있어요.','계속 받기',()=>takeRewards(fn,render,true,all));return
     }
     if(claiming||!inLobby9()||saveBlocked96)return;
     claiming=true;const known={...account.heroStars},before={...account.bag};
@@ -370,6 +371,7 @@
       {title:'출석 · '+(signIndex+1)+'일차',done:!signReady25()&&unlocked6(4),ready:signReady25(),desc:signIndex===8?'레전드 둠셰이드-린다':'하루 1회',loot:SOURCE25.sign[signIndex],claim:()=>sign25()}
     ];
     if(heroOpen8()&&!e.hero)rows.push({title:'첫 영웅 보급 선물',ready:true,loot:SOURCE25.heroGift,claim:()=>heroGift25()});
+    for(const id of [58001,58003]){const q=SOURCE30.goods[id],ready=freeGearReady30(id),left=Math.max(0,Math.ceil((q.seconds*1000-(Date.now()-(account.beginner30.free[id]||0)))/60000));rows.push({title:(id===58001?'초보':'고급')+' 정기 무료 장비 보급',ready,desc:!unlocked6(2)||maxClear10()<3?'챕터 3 클리어 후 해금':ready?'무료 1회 · 무작위 장비':left+'분 후 다시 수령',loot:[],claim:()=>freeGear30(id)});}
     for(const q of SOURCE25.event.filter(q=>q.type===179&&playable.has(q.params[0])))rows.push({title:'챕터 '+q.params[0]+' 돌파',done:!!e.event[q.id],ready:eventReady25(q),desc:'28일 성장 이벤트',loot:q.reward,claim:()=>claimEvent25(q.id)});
     return rows;
   }
@@ -442,7 +444,7 @@
     sc.classList.add('rwDetail935');if(k==='early25')calendar946(sc);
     rewardHeader936(fixed,k,k==='economy72'?(rewardPeriod==='daily'?'매일 00:00 KST 초기화':rewardPeriod==='weekly'?'월요일 00:00 KST 초기화':'영구 업적'):group.desc,n,()=>{if(k==='economy72'){for(const r of detailRows(k))if(r.ready)r.claim()}else group.claim()},render);
     rewardNav936(k);
-    if(k==='economy72'){const tabs=el('div','ux125tabs');for(const [v,t] of [['daily','일일'],['weekly','주간'],['achievement','업적']])tabs.append(button(t,()=>{rewardPeriod=v;sc.scrollTop=0;render()},false,v===rewardPeriod?'on':''));fixed.append(tabs)}
+    if(k==='economy72'){const tabs=el('div','ux125tabs');for(const [v,t] of [['daily','일일'],['weekly','주간'],['achievement','업적']]){const count=v==='achievement'?ACH72.filter(q=>ready72(v,q.id)).length:(v==='daily'?[...DAILY72,task72('daily','bonus')]:WEEK72).filter(q=>ready72(v,q[0])).length;const b=button('',()=>{rewardPeriod=v;sc.scrollTop=0;render()},false,v===rewardPeriod?'on':'');b.append(el('span','',t));if(count)b.append(el('strong','periodCount115',String(count)));b.setAttribute('aria-label',t+' · 수령 가능 '+count+'개');b.setAttribute('aria-pressed',String(v===rewardPeriod));tabs.append(b)}fixed.append(tabs)}
     if(k==='tutorial69'&&account.tutorial69.claims.unlock)fixed.append(button('빈 칸에 지원 장비 착용',()=>act(()=>fill69(),render),equipped69()===6||saveBlocked96));
     const list=rows.filter(r=>!r.done||rewardDone).sort((a,b)=>Number(b.ready)-Number(a.ready)||Number(a.done)-Number(b.done));
     for(const r of list){
@@ -780,19 +782,19 @@
     info.append(el('strong','',rwNames[k]),el('small','',subtitle));
     head.append(prev,info,el('span','rewardCount936',n+'개'),next);fixed.append(head);
     const actions=el('div','ux125actions'),total=questRows().reduce((a,r)=>a+(r.n||0),0);
-    actions.append(button('현재 받기 ('+n+')',()=>takeRewards(claim,render),!n||saveBlocked96,'rwGold'),button('전체 받기 ('+total+')',()=>takeRewards(claimAll936,render),!total||saveBlocked96,'rwGold'));fixed.append(actions);
+    actions.append(button('현재 받기 ('+n+')',()=>takeRewards(claim,render),!n||saveBlocked96,'rwGold'),button('전체 받기 ('+total+')',()=>takeRewards(claimAll936,render,false,true),!total||saveBlocked96,'rwGold'));fixed.append(actions);
   }
   function boxes936(){
     const {fixed,sc}=frame('box11','보상 상자');
     const rows=[...Object.keys(SOURCE11.packs).map(Number).filter(id=>account.bag[id]>0).map(id=>({id,n:account.bag[id],title:nameItem(id),pack:true,ready:true})),...SOURCE11.boxes.filter(q=>account.bag[q.id]>0).map(q=>({id:q.id,n:account.bag[q.id],title:q.name,loot:q.reward,ready:conditionMet(q.cond)===true}))];
-    rewardHeader936(fixed,'box11','상자는 직접 개봉합니다',0,()=>{},boxes936);rewardNav936('box11');
+    rewardHeader936(fixed,'box11','보유 상자 '+number51(rows.reduce((a,r)=>a+r.n,0))+'개 · 직접 개봉',0,()=>{},boxes936);fixed.querySelector('.ux125actions button')?.remove();fixed.querySelector('.rewardCount936')?.remove();fixed.querySelector('.rewardHead936')?.classList.add('boxHead115');rewardNav936('box11');
     // The generic reward count excludes optional randomized box openings.
     const grid=el('div','boxGrid936');
     for(const r of rows){const card=el('div','boxTile936');
       card.append(img('assets/chest.webp','',''),el('strong','',r.title),el('small','','보유 '+number51(r.n)+'개'));
       if(r.loot)card.append(rewardLoot(r.loot));
       card.append(button(r.ready?(r.pack?'모두 개봉':'개봉'):'조건 미충족',()=>takeRewards(()=>{lastBox11=(r.pack?openPack11(r.id,Math.min(10000,account.bag[r.id]||0)):openBox11(r.id))||[]},boxes936),!r.ready||saveBlocked96,'rwGold'));grid.append(card)}
-    sc.append(rows.length?grid:el('p','rwEmpty','개봉할 보상 상자가 없습니다.'));restore('box11',sc);
+    sc.append(rows.length?grid:el('p','rwEmpty','개봉할 보상 상자가 없습니다.'));const route=el('details','challengeHistory936 boxRoute115');route.id='boxRoute80';route.append(el('summary','','레벨 보물상자 획득 안내'));const info=el('div','rwInfo');info.append(el('small','','최초 상자 지급 경로 미확인 · 보유 상자만 개봉 가능'));for(const q of levelBoxRoutes80())info.append(el('small','','Lv. '+q.level+' · '+q.status+(q.count?' ('+q.count+'개)':'')));route.append(info);sc.append(route);sc.append(button('강화 재료 관리',()=>materials81('eng')));restore('box11',sc);
   }
   function challengeTabs936(k,fixed){
     const tabs=el('div','ux125tabs');for(const [id,t] of [['tower70','도전의 탑'],['raid71','보스 레이드']]){
@@ -832,10 +834,10 @@
     const l=ledger71(),d=RAID71.find(x=>x.id===raidPick936)||RAID71.find(raidOpen71)||RAID71[0];raidPick936=d.id;
     const idx=RAID71.indexOf(d),r=l.records[d.id],pct=Math.floor(r.best*100/d.hp),allowed=canRaid71(d.id)&&!saveBlocked96;
     const section=el('div','challengePage936'),record=el('div','challengeLine936');
-    record.append(el('strong','','오늘 반복 보상 '+l.used+' / '+RAID71_DAILY),button('안내',()=>window.__LWInfo40('무료 입장 · 100초 · 10% 이상 피해 시 반복 보상\n25/50/75/100% 최초 기록 보상\n도전 횟수 무제한 · 포기 시 보상 없음\n자정(KST) 반복 보상 초기화')));fixed.append(record);
+    record.append(el('strong','','오늘 반복 보상 남은 횟수 '+Math.max(0,RAID71_DAILY-l.used)+' / '+RAID71_DAILY+'회'),button('안내',()=>window.__LWInfo40('무료 입장 · 100초 · 10% 이상 피해 시 반복 보상\n25/50/75/100% 최초 기록 보상\n도전 횟수 무제한 · 포기 시 보상 없음\n자정(KST) 반복 보상 초기화')));fixed.append(record);
     const art=challengeArt936('menus095/tower.webp','enemies/'+(15+Math.abs(d.mon)%5)+'.webp',d.name),chip=rewardChip936('최초 보상 최대',d.bonus*5);
-    chip.append(el('small','','반복 최대 '+number51(Math.floor(d.daily*1.5))+' / 회'));art.append(chip);
-    const label=el('div','challengeTitle936');label.append(el('strong','',d.name),el('small','',raidOpen71(d)?'도전 가능':'챕터 '+d.gate+' 클리어 후 해금'));art.append(label);fixed.append(art);
+    chip.append(el('small','',l.used>=RAID71_DAILY?'오늘 반복 보상 소진':'반복 최대 '+number51(Math.floor(d.daily*1.5))+' / 회'));art.append(chip);
+    const label=el('div','challengeTitle936');label.append(el('strong','',d.name),el('small','',raidOpen71(d)?(l.used>=RAID71_DAILY?'도전 가능 · 반복 보상 없음':'도전 가능'):'챕터 '+d.gate+' 클리어 후 해금'));art.append(label);fixed.append(art);
     const nav=el('div','challengeActions936'),select=id=>{raidPick936=id;pref936('raid',id);raid936()};
     nav.append(button('‹ 이전',()=>select(RAID71[idx-1].id),idx===0),button(allowed?'레이드 도전':'잠금',()=>{if(canRaid71(d.id)&&!saveBlocked96)enterRaid71(d.id)},!allowed,'rwGold'),button('다음 ›',()=>select(RAID71[idx+1].id),idx===RAID71.length-1));fixed.append(nav);
     const metrics=el('div','challengeMetrics936');detailText936(metrics,'보스 HP',number51(d.hp));detailText936(metrics,'최고 피해',pct+'%');section.append(metrics);
@@ -990,8 +992,8 @@
       const types=[...new Set(full.map(q=>q.type))];if(engType937!==-1&&!types.includes(engType937))engType937=0;
       const enter=id=>{engType937=id;engPick937=0;pref936('engPage943',id);positions.set(k,0);research937(k)};
       if(engType937===0){
-        const bar=el('div','engOverview943');bar.append(el('strong','','건물 연구 · '+types.length+'종'),button('전체 연구',()=>enter(-1)));fixed.append(bar);
-        const grid=el('div','engCategory943');for(const id of types){const group=full.filter(q=>q.type===id),q=group[0],ready=group.filter(q=>canResearch937(levelRow11(kind,q.id),open)).length,levels=group.reduce((n,q)=>n+levelRow11(kind,q.id).lv,0);const b=button('',()=>enter(id),false,'engCard943');b.append(img(researchImage937(q,true),'',q.name),el('strong','',q.name.split(' ')[0]),el('small','', '연구 '+group.length+'종 · Lv. '+levels));if(ready)b.append(el('i','ux125dot'));b.append(el('span','state946',ready?'연구 가능 '+ready+'종':'상세 보기'));grid.append(b)}sc.append(grid);restore(k,sc);syncNav937();return;
+        const bar=el('div','engOverview943');bar.append(el('strong','','건물 연구 · '+types.length+'종'),button('전체 연구',()=>enter(-1)),button('재료 관리',()=>materials81('eng')));fixed.append(bar);const note=el('details','researchNote113');note.append(el('summary','','건물 연구 재료 안내'),el('p','','보유 건물 조각팩은 보상 상자에서 개봉할 수 있습니다. 건물 수집 보상과 건물 보급권 지급 경로는 아직 미지원 또는 미확인 상태입니다.'));
+        const grid=el('div','engCategory943');for(const id of types){const group=full.filter(q=>q.type===id),q=group[0],ready=group.filter(q=>canResearch937(levelRow11(kind,q.id),open)).length,levels=group.reduce((n,q)=>n+levelRow11(kind,q.id).lv,0);const b=button('',()=>enter(id),false,'engCard943');b.append(img(researchImage937(q,true),'',q.name),el('strong','',q.name.split(' ')[0]),el('small','', '연구 '+group.length+'종 · Lv. '+levels));if(ready)b.append(el('i','ux125dot'));b.append(el('span','state946',ready?'연구 가능 '+ready+'종':'상세 보기'));grid.append(b)}sc.append(grid,note);restore(k,sc);syncNav937();return;
       }
       const bar=el('div','engOverview943');bar.append(button('‹ 건물 목록',()=>enter(0)),el('strong','',engType937===-1?'전체 연구':full.find(q=>q.type===engType937).name.split(' ')[0]));fixed.append(bar);
     }
@@ -1015,7 +1017,7 @@
     const tabs=el('div','ux125actions');
     tabs.append(button(readyOnly937[k]?'전체 보기':'강화 가능만',()=>{readyOnly937[k]=!readyOnly937[k];sc.scrollTop=0;research937(k)},false,readyOnly937[k]?'on':''));
     if(!eng)tabs.append(button('돌파·보급',()=>showFeatures('star16')),button('연계 효과',()=>showFeatures('effects18')));
-    else tabs.append(button('성벽 안내',()=>window.__LWInfo40('톱니 성벽은 가까운 적을 베고, 얼음 성벽은 6초마다 25% 확률로 적을 얼립니다. 일부 건물 고유 능력은 아직 적용되지 않습니다.')));
+    else tabs.append(button('재료 관리',()=>materials81('eng')),button('전투 효과',()=>{if(!current)return;const a=engineeringEffects82(current.id);window.__LWInfo40(current.name+' Lv. '+a.lv+' · '+(a.lines.length?a.lines.join(' / '):'연결된 고유 전투 효과 없음')+' · 설정 능력 ID '+a.abilities.length+'개 · 시설 연결 '+a.mapped+'개. 일부 원본 특수 효과 미확인 또는 근사 구현. 공통 능력치 별도.')},!current),button('성벽 안내',()=>window.__LWInfo40('톱니 성벽은 가까운 적을 베고, 얼음 성벽은 6초마다 25% 확률로 적을 얼립니다. 일부 건물 고유 능력은 아직 적용되지 않습니다.')));
     fixed.append(tabs);
     const grid=el('div','researchGrid937');
     for(const q of list){const r=levelRow11(kind,q.id),b=button('',()=>select(q),false,'researchTile937'+(q===current?' on':''));b.setAttribute('aria-pressed',String(q===current));b.append(img(researchImage937(q,eng),'',q.name),el('strong','',q.name),el('small','',eng&&r.lv===0?'미해금':'Lv. '+r.lv));if(canResearch937(r,open))b.append(el('i','ux125dot'));grid.append(b)}
@@ -1039,30 +1041,50 @@
     }else if(supplyTab933==='buy'){
       for(const grade of GRADES68){const q=quote68(grade,slot68);if(!q)continue;const c=card(SOURCE6.equip[q.id].name+' Lv.'+q.lv,gradeOpen68(grade)?cost6([[10002,q.price]]):'챕터 '+GATE68[GRADES68.indexOf(grade)]+' 클리어 후 해금');c.prepend(gearArt96(SOURCE6.equip[q.id]));c.append(button('상세·구매',()=>{const box=el('div','detail944');box.append(delta51(preview68(slot68,q.id),statsPreview51(slot68,account.equipment[slot68])),button('확정 구매 · '+q.price+' 다이아',()=>{const id=buyGear68(grade,slot68);if(id){last68='구매 완료: '+nameItem(id);wallet();close944();render()}},!gradeOpen68(grade)||!canPay9([[10002,q.price]])||saveBlocked96));modal944(SOURCE6.equip[q.id].name,box)}));grid.append(c)}
     }else{
-      const ids=Object.keys(account.bag).map(Number).filter(id=>account.bag[id]>0&&SOURCE6.equip[id]?.type===slot68);for(const id of ids){const p=mergePlan68(id);if(!p)continue;const q=SOURCE6.equip[id],c=card(q.name+' Lv.'+q.lv,'→ '+nameItem(p.target));c.prepend(gearArt96(q));c.append(button('합성하기',()=>confirm124('장비 합성',cost6(p.cost),'합성',()=>{const v=mergeGear68(id);if(v){last68='승급 완료: '+nameItem(v);wallet();render()}})));grid.append(c)}if(!grid.children.length)grid.append(el('p','ux125empty','현재 합성 가능한 '+slotNames6[slot68]+' 없음'));
+      const rows=mergeCandidates100().filter(p=>p.slot===slot68);for(const p of rows){const id=p.id,q=SOURCE6.equip[id],c=card(q.name+' Lv.'+q.lv,'→ '+nameItem(p.target));c.prepend(gearArt96(q));const fmt=(a,b)=>number51(a)+' → '+number51(b);const preview=el('small','', '공격 '+fmt(p.now[1],p.after[1])+' · HP '+fmt(p.now[0],p.after[0])+' · 방어 '+fmt(p.now[2],p.after[2]));preview.dataset.mergePreview100='1';c.append(preview,el('small','',p.equipped?'장착 장비 승급':'결과 장비 장착 시 예상'),el('small','','재료: '+p.cost.map(([i,n])=>SOURCE6.equip[i].name+' Lv.'+SOURCE6.equip[i].lv+' × '+n).join(' / ')),button('합성하기',()=>confirm124('장비 합성',cost6(p.cost),'합성',()=>{const fresh=mergePlan68(id);if(!fresh||JSON.stringify(fresh.cost)!==JSON.stringify(p.cost)||fresh.target!==p.target||saveBlocked96){render();return;}const v=mergeGear68(id);if(v){last68='승급 완료: '+nameItem(v);wallet();render()}}),!!saveBlocked96));grid.append(c)}if(!grid.children.length)grid.append(el('p','ux125empty','현재 합성 가능한 '+slotNames6[slot68]+' 없음'));
     }
-    sc.append(grid);const bottom=el('div','status944');bottom.textContent=last68||'장비 성장 기록 · 보급 '+account.gear68.draws+'회 · 합성 '+account.gear68.merged+'회';bottom.title=bottom.textContent;fixed.append(bottom);fixed.append(button('장비 착용·강화',()=>showFeatures('gear')));sc.scrollTop=positions.get(k+':'+supplyTab933)||0;syncNav937();
+    sc.append(grid);const bottom=el('details','supplyStatus114');bottom.append(el('summary','','장비 성장 기록 · 보급 '+account.gear68.draws+'회 · 합성 '+account.gear68.merged+'회'),el('p','',last68||'최근 보급·합성 기록 없음'));sc.append(bottom);fixed.append(button('장비 착용·강화',()=>showFeatures('gear')));sc.scrollTop=positions.get(k+':'+supplyTab933)||0;syncNav937();
   }
   let modalNode944=null,modalFocus944=null;
   function close944(){modalNode944?.remove();modalNode944=null;document.removeEventListener('keydown',esc944);if(modalFocus944?.isConnected)modalFocus944.focus()}
   function esc944(e){if(e.key==='Escape'){e.preventDefault();close944()}}
   function modal944(title,content,retain=false){if(retain&&modalNode944?.isConnected){const box=modalNode944.querySelector('.rwModalBox'),top=box.scrollTop,focused=document.activeElement?.textContent;box.replaceChildren(el('strong','',title),content,button('닫기',close944));const match=[...box.querySelectorAll('button')].find(b=>!b.disabled&&b.textContent===focused);(match||box.lastChild).focus({preventScroll:true});box.scrollTop=top;return}close944();modalFocus944=document.activeElement;const d=el('div','rwModal modal944'),box=el('div','rwModalBox');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');box.append(el('strong','',title),content,button('닫기',close944));d.append(box);document.body.append(d);modalNode944=d;d.onclick=e=>{if(e.target===d)close944()};document.addEventListener('keydown',esc944);box.lastChild.focus()}
+  let materialFilter81='owned';
+  function materials81(kind='eng',retain=false,message=''){
+    if(!inLobby9())return;const eng=kind==='eng',panel=el('div','detail944 materialPanel81'),all=materialRows81(kind),packs=materialPacks81(kind),eligible=all.filter(r=>r.supported),available=eligible.filter(r=>r.sources.length).length;
+    const tabs=el('div','row');tabs.append(button('건물 조각',()=>materials81('eng',true),false,eng?'on':''),button('스킬 조각',()=>materials81('skill',true),false,!eng?'on':''));panel.append(tabs,el('small','',eng?'연구 '+eligible.length+'종 · 확인된 조각팩 대상 '+available+'종 · 건물 보급권 '+number51(account.bag[41515]||0)+'장 (사용처 미확인)':'영구 강화 조각은 등급 카드와 별 승급 조각과 별도입니다.'));
+    if(message)panel.append(el('strong','',message));
+    for(const p of packs){const c=el('div','researchCost937');c.append(el('span','',p.name+' × '+number51(p.count)+' · '+p.leaves.length+'종'));for(const n of [1,10])c.append(button(n+'개 개봉',()=>{const out=openPack11(p.id,n);if(out){wallet();materials81(kind,true,'개봉 완료 · '+cost6(out))}},p.count<n||saveBlocked96));panel.append(c)}
+    const filters=el('div','row');for(const [id,label] of [['owned','보유 재료'],['ready','강화 가능'],['all','전체']])filters.append(button(label,()=>{materialFilter81=id;materials81(kind,true)},false,id===materialFilter81?'on':''));panel.append(filters);
+    let list=all.filter(r=>materialFilter81==='all'||(materialFilter81==='owned'?r.owned>0:r.ready));if(!list.length)panel.append(el('p','rwEmpty','표시할 재료가 없습니다. 전체에서 확인하세요.'));
+    for(const r of list){const card=el('section','card944');card.append(el('strong','',r.name+' · Lv. '+r.lv),el('small','','보유 '+number51(r.owned)+'개'+(r.needed?' / 필요 '+number51(r.needed)+'개':'')+' · '+r.status),el('small','',r.sources.length?'확인된 보상팩: '+r.sources.map(p=>p.name).join(' / '):'확인된 조각팩 수급 경로 없음'));if(r.cost.length)card.append(el('small','','강화 비용: '+cost6(r.cost)));if(r.supported)card.append(button('1회 강화',()=>{if(materialUpgrade81(kind,r.id)){wallet();if(eng)research937('eng11');else skills944();materials81(kind,true,r.name+' 강화 완료')}},!r.ready,'rwGold'));panel.append(card)}
+    modal944(eng?'건물 연구 재료':'스킬 영구 강화 재료',panel,retain);
+  }
   function skills944(){
     const k='skill11',{fixed,sc}=frame(k,'스킬');sc.dataset.skillLayout945='1';if(!skillOpen11()){sc.append(el('p','ux125empty','챕터 1 클리어 후 해금'));syncNav937();return}skillGift16();
     const rank=['','','탁월','엘리트','에픽','레전드','신화'],all=SOURCE11.skills.filter(q=>levelRow11('skill',q.id).row),used=new Set(),grid=el('div','skillGrid944');
     function detail(q,id,retain=false){const panel=el('div','detail944'),r=q?levelRow11('skill',q.id):null,grades=SOURCE16.grade[id]||[],grade=account.skillGrade16[id]||1,n=account.skillStar16[id]||0,g=grade16(id,grade),next=grade16(id,grade+1),row=SOURCE16.stars[id+'_'+n];const title=q?.name||grades[0]?.name||'스킬';
       const refresh=()=>{const top=sc.scrollTop;positions.set(k,top);wallet();skills944();detail(q,id,true)};if(q){panel.append(img(researchImage937(q,false),'skillArt944',title),el('strong','','영구 강화 Lv. '+r.lv),el('small','',descAttrs11(r.row.attr)));if(r.next)panel.append(el('small','','다음: '+descAttrs11(r.next.attr)),button('강화 · '+cost6(r.row.cost),()=>{if(upgrade11('skill',q.id))refresh()},!canResearch937(r,true)))}
-      if(grades.length){panel.append(el('strong','',g?rank[grade]+' · '+n+'/'+g.max+'성':'미활성화'));if(row)panel.append(el('small','',descAttrs11(row.attr)));if(next)panel.append(button((g?'등급 돌파':'활성화')+' · '+cost6(next.cost),()=>{if(promote16(+id))refresh()},!canPay9(next.cost)||saveBlocked96));if(g&&n<g.max&&row?.cost.length)panel.append(button('별 승급 · '+cost6(row.cost),()=>{if(upgradeStar16(+id))refresh()},!canPay9(row.cost)||saveBlocked96));for(const a of grades.filter(a=>a.rarity<=grade)){const item=a.cost[0][0],c=SOURCE16.convert[item];if(c&&account.bag[item]>0)panel.append(button(nameItem(item)+' → 조각 '+c[1],()=>{if(convertSkill16(item))refresh()}))}}
+      if(grades.length){const material=skillMaterials81(id);panel.append(el('small','','별 승급 조각 '+number51(material.starOwned)+'개 · 영구 강화 조각과 별도'),el('strong','',g?rank[grade]+' · '+n+'/'+g.max+'성':'미활성화'));if(row)panel.append(el('small','',descAttrs11(row.attr)));if(next)panel.append(button((g?'등급 돌파':'활성화')+' · '+cost6(next.cost),()=>{if(promote16(+id))refresh()},!canPay9(next.cost)||saveBlocked96));if(g&&n<g.max&&row?.cost.length)panel.append(button('별 승급 · '+cost6(row.cost),()=>{if(upgradeStar16(+id))refresh()},!canPay9(row.cost)||saveBlocked96));for(const a of grades.filter(a=>a.rarity<=grade)){const item=a.cost[0][0],c=SOURCE16.convert[item];if(c&&account.bag[item]>0)panel.append(button(nameItem(item)+' → 별 승급 조각 '+c[1],()=>{if(convertSkill16(item))refresh()},saveBlocked96))}}
       if(q){const effects=Object.values(SOURCE19.cards||{}).filter(a=>a.name===q.name&&a.star>=6&&a.desc);if(effects.length){panel.append(el('strong','','각성 효과'));for(const a of effects)panel.append(el('small','','Lv.'+a.star+' · '+a.desc))}}modal944(title,panel,retain)
     }
     function tile(q,id){const g=grade16(id,account.skillGrade16[id]),n=account.skillStar16[id]||0,r=q?levelRow11('skill',q.id):null,title=q?.name||SOURCE16.grade[id]?.[0]?.name||'스킬',b=button('',()=>detail(q,id),false,'skillTile944');if(q)b.append(img(researchImage937(q,false),'',title));b.append(el('strong','',title),el('small','',r?'Lv. '+r.lv:'등급 스킬'),el('small','',g?rank[g.rarity]+' · '+n+'성':'미활성화'));if(!saveBlocked96&&((r&&canResearch937(r,true))||canPay9(grade16(id,(account.skillGrade16[id]||1)+1)?.cost||[[0,1]])||(g&&n<g.max&&SOURCE16.stars[id+'_'+n]?.cost?.length&&canPay9(SOURCE16.stars[id+'_'+n].cost))))b.append(el('i','ux125dot'));grid.append(b)}
     for(const q of all){const id=Object.keys(SOURCE16.grade).find(id=>SOURCE16.grade[id][0]?.name===q.name)||'';if(id)used.add(id);tile(q,id)}for(const id of Object.keys(SOURCE16.grade))if(!used.has(id))tile(null,id);
-    const bar=el('div','engOverview943');bar.append(el('strong','','스킬 성장 · '+all.length+'종'),el('small','state946','● 성장 가능'),button('연계 효과',()=>showFeatures('effects18')));fixed.append(bar);sc.append(grid);const draw=el('div','draw944');draw.append(el('strong','','스킬 보급권 '+number51(account.bag[41514]||0)+'개'));for(const n of [1,10])draw.append(button(n+'회 보급',()=>{const r=drawSkill16(n);if(r){recentSupply16=r;wallet();skills944();rewardModal(r)}},!canPay9([[41514,n]])||saveBlocked96,'rwGold'));root.append(draw);restore(k,sc);syncNav937();
+    const bar=el('div','engOverview943');bar.append(el('strong','','스킬 성장 · '+all.length+'종'),el('small','state946','● 성장 가능'),button('연계 효과',()=>showFeatures('effects18')),button('재료 관리',()=>materials81('skill')));fixed.append(bar);sc.append(grid);const draw=el('div','draw944');draw.append(el('strong','','스킬 보급권 '+number51(account.bag[41514]||0)+'개'));for(const n of [1,10])draw.append(button(n+'회 보급',()=>{const r=drawSkill16(n);if(r){recentSupply16=r;wallet();skills944();rewardModal(r)}},!canPay9([[41514,n]])||saveBlocked96,'rwGold'));root.append(draw);restore(k,sc);syncNav937();
   }
 
+  // v0.99.114: independent base growth menu; uses the original eligible rows and purchase function.
+  function growth114(){
+    const k='growth',{fixed,sc}=frame(k,'영구 성장'),a=stats6(),done=Object.keys(account.growth).length,rows=SOURCE6.evo.filter(growthEligible6);
+    fixed.append(compactHeader937('기지 · 영구 성장','머니로 공격력·HP 등 영구 능력치 강화','growth'));
+    const metrics=el('div','baseMetrics114');for(const [t,v] of [['공격력',a[3]],['최대 HP',a[2]],['방어력',a[4]]]){const c=el('div');c.append(el('small','',t),el('strong','',number51(v)));metrics.append(c)}fixed.append(metrics);
+    const line=el('div','baseProgress114');line.append(el('strong','','성장 '+done+' / '+SOURCE6.evo.length),el('small','','개별 구매 가능 '+rows.filter(q=>canPay9(q.cost)&&!saveBlocked96).length+'종 · 머니 '+number51(account.bag[10001]||0)));fixed.append(line);
+    const grid=el('div','baseGrid114');for(const q of rows){const c=el('section','baseCard114');c.append(el('strong','',q.name),el('small','',fmtAttr6(q.attr)),el('small','',cost6(q.cost)),button('성장',()=>{if(!inLobby9()||saveBlocked96||!growthEligible6(q)||!canPay9(q.cost))return;act(()=>buyGrowth6(q.id),growth114)},saveBlocked96||!canPay9(q.cost),'rwGold'));grid.append(c)}sc.append(rows.length?grid:el('p','rwEmpty','현재 구매 가능한 성장 없음 · 유저 레벨을 올리세요.'));
+    const note=el('details','baseNote114');note.append(el('summary','','무기·성장 해금 안내'),el('p','','유저 레벨이 오르면 새 항목이 열립니다. 기본 무기 · '+SOURCE6.weapons.find(w=>w.default===1).name+' · 2발 연속 사격 / 0.8초 기본 주기. 챕터 6 클리어 후 다른 무기도 사용할 수 있습니다.'));sc.append(note);restore(k,sc);syncNav937();
+  }
   const prior937=showFeatures;
   showFeatures=function(k){
-    if(k==='gear68')return supply944();if(k==='skill11'||k==='star16')return skills944();if(k==='eng11')return safe936(()=>research937(k),()=>prior937(k));
+    if(k==='growth')return growth114();if(k==='gear68')return supply944();if(k==='skill11'||k==='star16')return skills944();if(k==='eng11')return safe936(()=>research937(k),()=>prior937(k));
     const out=prior937(k);
     if(['break','awake17'].includes(k))markGroup936(1);if(k==='effects18')markGroup936(4);
     if(growthSet937.has(k)||challengeSet937.has(k))queueMicrotask(syncNav937);
@@ -1074,6 +1096,7 @@
   const repairSkill945=()=>{if(repairSkillQueued945)return;repairSkillQueued945=true;queueMicrotask(()=>{repairSkillQueued945=false;if(viewEl.hidden||!['skill11','star16'].includes(featureKind6))return;if(featureKind6==='star16'||!root.querySelector(':scope > .ux125scroll[data-skill-layout945="1"]'))skills944()})};
   new MutationObserver(repairSkill945).observe(root,{childList:true});
   menu68=supply944;
+  window.__LWMerge100=()=>{supplyTab933='merge';const rows=mergeCandidates100();if(rows.length)slot68=rows[0].slot;pref936('supply',supplyTab933);supply944();};
   for(const g of [1,3,4,5])if(tabs86[g])tabs86[g].onclick=()=>showFeatures(last941[g]);
   
   for(const [id,k] of [['navEng11','eng11'],['navSkill11','skill11'],['navGear68','gear68'],['navShop','shop'],['navExplore12','explore12'],['navWeapons','weapons'],['navGrowth','growth'],['navGem10','gem10']]){const b=$(id);if(b)b.onclick=()=>showFeatures(k)}

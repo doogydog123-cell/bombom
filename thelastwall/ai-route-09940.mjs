@@ -38,7 +38,7 @@ export function installRoute40(){
   // Replan only after sustained lack of progress, throttle expensive searches across the horde.
   if(now-m.since>.65&&now>=m.retry&&(now<lastSearch||now-lastSearch>=.06)){
    lastSearch=now;m.retry=now+1.1;audit.searches++;
-   const reach=(p,t)=>{const actor={...p,boss:e.boss,profile:e.profile},range=hostileRange37(actor,t),aim=hostileAim37(p,t);return inAttackRange64(actor,t,range)&&navLine42(p,aim)&&!obs.some(o=>o.obj!==t&&segmentBox38(p,aim,o,0))};
+   const reach=(p,t)=>{const actor={...p,boss:e.boss,profile:e.profile,sourceStop58:e.sourceStop58},range=hostileRange37(actor,t),aim=hostileAim37(p,t);return inAttackRange64(actor,t,range)&&navLine42(p,aim)&&!obs.some(o=>o.obj!==t&&segmentBox38(p,aim,o,0))};
    // Preserve target if possible, otherwise use any reachable live ally/building, prioritising blocking walls.
    const others=allies5().filter(t=>t!==goal&&t.hp>0).sort((a,b)=>Number(b.kind===5)-Number(a.kind===5)||dist(e,a)-dist(e,b));
    let route=reachableApproach(e,[goal],nav42,free,clear,reach);if(!route)route=reachableApproach(e,others,nav42,free,clear,reach);

@@ -27,6 +27,14 @@ export function installVisualUI36(){
  #battle.hud81.ux299 .battle50{top:112px!important;max-width:min(260px,calc(100% - 75px))!important;left:9px!important;right:auto!important}
  #battle.hud81.ux299:has(#boss47:not([hidden])) .battle50,#battle.hud81.ux299:has(#event49:not([hidden])) .battle50{top:158px!important}
  @media(min-width:760px){#battle.hud81.ux299 .top81{max-width:460px}#battle.hud81.ux299 #banner{top:12px!important;left:12px!important;max-width:200px!important}#battle.hud81.ux299 .battle50{top:58px!important}}
+ /* RC2: keep the narrow-screen wave summary, boss meter and transient notice on separate rows. */
+ #battle.hud81.ux299:has(#boss47:not([hidden])) #event49{top:136px!important}
+ @media(max-width:759px){
+  #battle.hud81.ux299 #banner{top:94px!important;max-width:calc(100% - 18px)!important}
+  #battle.hud81.ux299 #boss47{top:136px!important}
+  #battle.hud81.ux299 #event49{top:130px!important}
+  #battle.hud81.ux299:has(#boss47:not([hidden])) #event49{top:174px!important}
+ }
  @media(prefers-reduced-motion:reduce){#lobby button,#battle button{transition:none!important}}
  `;document.head.append(css);
  const icons=[['장비','gear'],['영웅','hero'],['보상 센터','chest'],['보상','chest'],['성장','guide'],['진행','guide'],['챕터','chapter'],['순찰','patrol']];

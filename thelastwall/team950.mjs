@@ -1,6 +1,6 @@
 // One simulation per stage. All timers advance with the game clock, including pauses.
 const hues=['','#ff9267','#8cdeff','#ceacff','#ffdf89','#6df4cc'];
-const spec=spec947(),point=p=>({x:p.x,y:p.y}),near=(p,r)=>enemy.filter(e=>e.hp>0&&dist(p,e)<=r).sort((a,b)=>dist(p,a)-dist(p,b));
+const spec=spec947(),point=p=>({x:p.x,y:p.y}),near=(p,r)=>enemy.filter(e=>pickable75(e)&&dist(p,e)<=r).sort((a,b)=>dist(p,a)-dist(p,b));
 const keyFor=id=>SOURCE8.hero[id].organize[0]-1;
 const triggerNames=['운석비','크러시','폭렬 표창','자기폭풍','폭발 불꽃','에너지 충격','에너지 충격','폭발 불꽃','추가 운석','얼음 산탄','개틀링','얼음 산탄','분열 칼날','미사일','폭렬 표창','관통 사격','분열 칼날','운석비','크러시','자기폭풍','타워 레이저','불꽃 타격','빙창','회전 칼날','번개 체인','미사일','병사 강화','충전','연쇄 표창','얼음 실드'];
 function clear(){
@@ -275,7 +275,7 @@ function tick(dt){
 }
 const fire=fireUnit18;
 fireUnit18=function(u,t,...args){
- const pierce=u.gunner947===1016?enemy.filter(e=>e!==t&&e.hp>0&&segmentDistance(e,u,{x:2*t.x-u.x,y:2*t.y-u.y})<9):[];
+ const pierce=u.gunner947===1016?enemy.filter(e=>e!==t&&pickable75(e)&&segmentDistance(e,u,{x:2*t.x-u.x,y:2*t.y-u.y})<9):[];
  const result=fire(u,t,...args);
  for(const e of pierce)hit14(e,damage(u.atk,1,e.def||0,dmgBonus),u.x,u.y,'skill',1504000,{team947:true});
  return result
@@ -291,19 +291,49 @@ function paint(){
  ensure();if(!members.length)return;
  ctx.save();
  try{
-  const scale=clamp(CW37/(ctx.canvas.getBoundingClientRect().width||CW37),.7,3);
-  let row=0;
+  // RC2: the canvas companion labels must reserve the actual HTML HUD area.
+  // No simulation values, timers or targeting are changed.
+  const rect=ctx.canvas.getBoundingClientRect(),scale=clamp(CW37/(rect.width||CW37),.7,3);
+  const rows=[];
   for(const m of members){
    const p=view37(m),dead=m.hp<=0;
    if(!dead&&p.x>0&&p.x<CW37&&p.y>0&&p.y<CH37)continue;
    const arrow=['→','↘','↓','↙','←','↖','↑','↗'][(Math.round(Math.atan2(p.y-CH37/2,p.x-CW37/2)*4/Math.PI)+8)%8];
    const mode={advance:'전진',flank:'측면 이동',dodge:'회피',retreat:'후퇴',kite:'거리 확보',chase:'추격',fire:'교전',ready:'준비'};
    const label=dead?m.name+' · 다음 웨이브 부활':arrow+' '+m.name+' · '+(mode[m.mode]||'대기');
+   rows.push({m,dead,label});
+  }
+  if(rows.length){
    ctx.save();ctx.scale(scale,scale);ctx.font='bold 12px sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
-   const y=117+row++*25,w=Math.ceil(ctx.measureText(label).width)+18;
-   ctx.fillStyle='#101e29de';ctx.beginPath();ctx.roundRect(9,y,w,22,7);ctx.fill();
-   ctx.fillStyle=dead?'#ffc9bd':m.hue;ctx.fillText(label,18,y+11);
-   if(!dead){ctx.fillRect(16,y+20,(w-14)*clamp(m.hp/m.max,0,1),2)}
+   const sx=CW37/(rect.width||CW37)/scale,sy=CH37/(rect.height||CH37)/scale;
+   const blocks=[];
+   for(const el of [document.querySelector('#battle .top81'),$('banner'),$('boss47'),$('event49'),$('battleCoach50'),$('toast47'),$('maptools37'),$('livePad09927'),$('skillDock47'),$('controls')]){
+    if(!el||el.hidden)continue;
+    const r=el.getBoundingClientRect();if(!r.width||!r.height||getComputedStyle(el).visibility==='hidden')continue;
+    blocks.push({l:(r.left-rect.left)*sx,r:(r.right-rect.left)*sx,t:(r.top-rect.top)*sy,b:(r.bottom-rect.top)*sy});
+   }
+   const width=CW37/scale,height=CH37/scale,gap=4,h=22;
+   const w=Math.min(width-18,Math.max(...rows.map(o=>Math.ceil(ctx.measureText(o.label).width)+18)));
+   // Prefer the original left column. On a short landscape screen try an
+   // adjacent column instead of covering a visible alert or touch control.
+   const occupied=blocks.slice();
+   const fit=(x,start)=>{let y=start;for(let pass=0;pass<=occupied.length;pass++){
+    const hits=occupied.filter(o=>x<o.r+gap&&x+w>o.l-gap&&y<o.b+gap&&y+h>o.t-gap);
+    if(!hits.length)return y;
+    y=Math.max(...hits.map(o=>o.b+gap));
+   }return y};
+   for(const {m,dead,label} of rows){
+    let x=9,y=fit(x,117);
+    if(y+h>height-8){for(let col=9+w+gap;col+w<=width-8;col+=w+gap){const next=fit(col,117);if(next+h<=height-8){x=col;y=next;break}}}
+    // Extremely short screens may have no unobstructed space; keep the
+    // label visible without expanding the canvas or hiding the event.
+    if(y+h>height-8)y=fit(x,Math.max(0,height-h-8));
+    if(y+h>height-8)continue;
+    ctx.fillStyle='#101e29de';ctx.beginPath();ctx.roundRect(x,y,w,h,7);ctx.fill();
+    ctx.fillStyle=dead?'#ffc9bd':m.hue;ctx.fillText(label,x+9,y+11,w-18);
+    if(!dead){ctx.fillRect(x+7,y+20,(w-14)*clamp(m.hp/m.max,0,1),2)}
+    occupied.push({l:x,r:x+w,t:y,b:y+h});
+   }
    ctx.restore()
   }
 
