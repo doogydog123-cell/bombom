@@ -413,6 +413,9 @@ let isBusy = false;
 let gameOver = false;
 
 let selectedCell = null;
+const FISH_DOUBLE_TAP_MS = 420;
+let lastFishTap = null;
+let fishTapCandidate = null;
 let dragStartCell = null;
 let dragStartPos = null;
 let dragPreview = null; // { from: {r,c}, to: {r,c}, ratio: 0..1, dir: 'up'|'down'|'left'|'right' }
@@ -546,6 +549,8 @@ function initStage(stageId) {
   hideClearCelebration();
   updateBonusUI(false);
   selectedCell = null;
+  lastFishTap = null;
+  fishTapCandidate = null;
   dragStartCell = null;
   dragStartPos = null;
   dragPreview = null;
@@ -816,6 +821,12 @@ function findAllMatches(swapPosA = null, swapPosB = null) {
 }
 
 /* -------------------- 7. 힌트 탐색 시스템 -------------------- */
+function isDirectFish(r, c) {
+  const candy = board[r]?.[c];
+  return !!candy && candy.special === SPECIAL.FISH && !candy.mystery &&
+    !lockGrid[r][c] && frostingGrid[r][c] === 0;
+}
+
 function findPossibleMoves() {
   const validPairs = [];
 
@@ -844,6 +855,12 @@ function findPossibleMoves() {
       if (r + 1 < ROWS && testSwapAndCheck(r, c, r + 1, c)) {
         validPairs.push([{ r, c }, { r: r + 1, c }]);
       }
+    }
+  }
+  // Direct activation also counts as a legal move.
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      if (isDirectFish(r, c)) validPairs.push([{ r, c }]);
     }
   }
   return validPairs;
@@ -883,8 +900,31 @@ function shuffleBoard(showText = true) {
 }
 
 /* -------------------- 8. 스왑, 특수 콤보, 연쇄 폭발 로직 -------------------- */
+async function activateFish(r, c) {
+  if (isBusy || gameOver || isBonusMode || activeBooster || movesLeft <= 0 || !isDirectFish(r, c)) return;
+  isBusy = true;
+  cancelPointerTap();
+  selectedCell = null;
+  hintCells = [];
+  idleTimer = 0;
+  comboCount = 0;
+  movesLeft--;
+  try {
+    updateComboHUD();
+    updateHUD();
+    await destroyCells([{ r, c }], false);
+    await processBoardCascade();
+    await advanceGimmicks();
+    checkEndGameConditions();
+  } finally {
+    if (!isBonusMode) isBusy = false;
+  }
+}
+
 async function attemptSwap(r1, c1, r2, c2) {
   if (isBusy || gameOver) return;
+  lastFishTap = null;
+  fishTapCandidate = null;
   const candyA = board[r1][c1];
   const candyB = board[r2][c2];
   if (!candyA || !candyB || lockGrid[r1][c1] || lockGrid[r2][c2] || Math.abs(r1-r2)+Math.abs(c1-c2)!==1) return;
@@ -1470,6 +1510,8 @@ async function applyGravityAndRefill() {
 /* -------------------- 9. 인게임 부스터 아이템 로직 -------------------- */
 function toggleBooster(type) {
   if (isBusy || gameOver || !campaign.granted[type]) return;
+  lastFishTap = null;
+  fishTapCandidate = null;
   if (boosters[type] <= 0) {
     spawnFloatingText(COLS / 2, ROWS / 2, '아이템을 모두 사용했어요!', '#ff3366', 20);
     return;
@@ -1951,11 +1993,19 @@ function getCellFromPointer(clientX, clientY) {
 
 function handlePointerDown(e) {
   sound.init();
-  if (isBusy || gameOver || isBonusMode) return;
+  fishTapCandidate = null;
+  if (isBusy || gameOver || isBonusMode || (e.touches ? e.touches.length !== 1 : e.button !== 0)) {
+    cancelPointerTap();
+    return;
+  }
 
   const pt = e.touches ? e.touches[0] : e;
   const cell = getCellFromPointer(pt.clientX, pt.clientY);
-  if (!cell) return;
+  if (!cell) { cancelPointerTap(); return; }
+  const candy = board[cell.r][cell.c];
+  if (activeBooster || !isDirectFish(cell.r, cell.c) ||
+      !lastFishTap || lastFishTap.candy !== candy ||
+      lastFishTap.r !== cell.r || lastFishTap.c !== cell.c) lastFishTap = null;
 
   if (activeBooster === 'hammer' || activeBooster === 'bomb' || activeBooster === 'wheel') {
     handleBoosterClickOnCell(cell.r, cell.c);
@@ -1979,6 +2029,9 @@ function handlePointerDown(e) {
     }
   }
   selectedCell = cell;
+  if (!activeBooster && isDirectFish(cell.r, cell.c)) {
+    fishTapCandidate = { ...cell, candy };
+  }
 }
 
 function handlePointerMove(e) {
@@ -1993,6 +2046,9 @@ function handlePointerMove(e) {
     return;
   }
 
+  // A drag, even one returning to its origin, is not a tap.
+  fishTapCandidate = null;
+  lastFishTap = null;
   let targetR = dragStartCell.r;
   let targetC = dragStartCell.c;
   let dir = 'right';
@@ -2022,7 +2078,9 @@ function handlePointerMove(e) {
   };
 }
 
-function handlePointerUp() {
+function handlePointerUp(e) {
+  const tap = fishTapCandidate;
+  fishTapCandidate = null;
   if (dragStartCell && dragPreview && !isBusy && !gameOver && !isBonusMode) {
     const { from, to, ratio } = dragPreview;
     dragStartCell = null;
@@ -2036,6 +2094,32 @@ function handlePointerUp() {
     }
   }
 
+  dragStartCell = null;
+  dragStartPos = null;
+  dragPreview = null;
+
+  const pt = e.changedTouches ? e.changedTouches[0] : e;
+  const cell = pt && getCellFromPointer(pt.clientX, pt.clientY);
+  if (!tap || !cell || cell.r !== tap.r || cell.c !== tap.c ||
+      (e.touches ? e.touches.length !== 0 : e.button !== 0) ||
+      isBusy || gameOver || isBonusMode || activeBooster || movesLeft <= 0 ||
+      !isDirectFish(tap.r, tap.c) || board[tap.r][tap.c] !== tap.candy) {
+    lastFishTap = null;
+    return;
+  }
+  const now = performance.now();
+  if (lastFishTap && lastFishTap.candy === tap.candy &&
+      lastFishTap.r === tap.r && lastFishTap.c === tap.c &&
+      now - lastFishTap.time <= FISH_DOUBLE_TAP_MS) {
+    lastFishTap = null;
+    return activateFish(tap.r, tap.c);
+  }
+  lastFishTap = { ...tap, time: now };
+}
+
+function cancelPointerTap() {
+  lastFishTap = null;
+  fishTapCandidate = null;
   dragStartCell = null;
   dragStartPos = null;
   dragPreview = null;
@@ -2054,7 +2138,8 @@ canvas.addEventListener('touchmove', (e) => {
   handlePointerMove(e);
 }, { passive: false });
 window.addEventListener('touchend', handlePointerUp);
-window.addEventListener('touchcancel', handlePointerUp);
+window.addEventListener('touchcancel', cancelPointerTap);
+window.addEventListener('blur', cancelPointerTap);
 
 /* -------------------- 14. 보드 & 캔디 렌더링 -------------------- */
 function drawBoard(dt) {
