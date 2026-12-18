@@ -1,0 +1,14 @@
+{
+  "nodeDefinitions": "identical",
+  "worldData": "identical",
+  "route": "identical",
+  "timingCases": 200,
+  "purchased": 38,
+  "saveRoundtrip": "pass",
+  "legacySave": "pass",
+  "burnDamage": [
+    45,
+    53.1
+  ],
+  "burnRatio": 1.18
+}
