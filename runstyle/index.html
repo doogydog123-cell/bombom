@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>RUN & STYLE · Cartoon v0.1.23</title>
+    <title>RUN & STYLE · Cartoon v0.1.24</title>
     <style>
 /*! tailwindcss v4.1.10 | MIT License | https://tailwindcss.com */
 @layer properties;
@@ -1349,6 +1349,9 @@ html,body{touch-action:auto;overscroll-behavior:none}html.wardrobe-open,body.war
 #qa-toggle{display:none!important}body.ras-diagnostics #qa-toggle{display:block!important}#qa-panel{z-index:60!important}#pet-open{background:#e0eee5;color:#285b59;border:1px solid #b9d4cb;border-radius:10px;padding:5px 9px;font-size:12px;font-weight:900;min-height:34px;white-space:nowrap}#pet-sheet[hidden]{display:none!important}.pet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.pet-card{background:#e7efe5;border:1px solid #c6d9cf;border-radius:14px;padding:10px;display:grid;gap:6px;text-align:center;align-content:start}.pet-card img{width:100%;height:105px;object-fit:contain}.pet-card strong{font-size:16px}.pet-card small{color:#48636b;font-size:11px}.pet-card button,#pet-none{background:#f5c65e;color:#503a1f;border:1px solid #cb963d;border-radius:10px;min-height:38px;font-weight:900;padding:5px}.pet-card button:disabled{opacity:.65}#pet-hud{position:absolute;left:10px;bottom:112px;padding:7px 10px;background:#173541ed;border:1px solid #ffffff55;color:white;border-radius:10px;font-size:12px;font-weight:800;min-width:115px;pointer-events:none}#pet-hud[hidden]{display:none!important}#pet-hud progress{display:block;width:100%;height:6px;accent-color:#ffce65;margin-top:4px}.pet-note{font-size:12px;color:#4e666c}#pet-status{font-size:12px;font-weight:700;color:#385d5a}#pet-open:disabled{opacity:.5}
 @media(max-width:400px) and (orientation:portrait){#start-screen:not(.hidden){grid-template-rows:46px minmax(0,1fr) 44px!important;padding:6px 8px!important;gap:5px!important}.home-main{grid-template-rows:minmax(128px,1fr) minmax(0,1.18fr)!important;gap:5px!important}.home-destination{padding:6px!important;gap:4px!important}.home-destination #world-picker{min-height:62px!important}.home-mode,#start-btn{min-height:34px!important;padding:4px 7px!important}.home-nav{padding-right:0!important;gap:4px!important}#start-screen .home-nav{height:44px;min-height:0;align-self:stretch;margin:0 auto!important}#start-screen .home-nav button{min-height:0!important;height:42px!important;padding:2px!important;gap:1px!important;line-height:1.1;font-size:10px}.home-nav .nav-art{width:23px;height:23px}.home-nav .nav-art svg{width:17px;height:17px}.avatar-caption{top:5px!important;left:8px!important}.avatar-caption strong{font-size:13px!important}.home-main .menu-gender{bottom:4px!important}.home-main .menu-gender button{min-height:25px!important}.shop-panel{display:flex!important;flex-direction:column!important}.shop-items{flex:1 1 0!important;min-height:50px!important;overflow-y:auto!important}.shop-panel>*:not(.shop-items){flex-shrink:0!important}.shop-panel #shop-description{max-height:30px;overflow:auto}.pet-card img{height:75px}}
 </style>
+<style>
+#mode-open small{white-space:normal;line-height:1.2;font-size:10px}#mode-hud{white-space:normal;line-height:1.3}#mode-hud.contract-done{background:#215e4c;color:#fff3c9;border:1px solid #a0d8a9}#go-contract{margin:0 0 8px;padding:7px 9px;border-radius:10px;background:#e4eee9;color:#30574d;font-size:12px;font-weight:800;line-height:1.35}#go-contract.contract-win{background:#f9e7b9;color:#6b4b19}#go-contract[hidden]{display:none}
+</style>
 </head>
 <body class="text-white">
     <!-- 3D 캔버스 -->
@@ -1490,7 +1493,7 @@ html,body{touch-action:auto;overscroll-behavior:none}html.wardrobe-open,body.war
 
     <!-- YARU 11.7: visual home, single-screen responsive layout -->
     <main id="start-screen" class="fixed inset-0 z-30" aria-label="RUN & STYLE 홈">
-      <header class="home-top"><div class="home-brand"><h1>RUN<span>&amp;</span>STYLE</h1><small>카툰 러닝 어드벤처 · v0.1.23</small></div><div class="home-wallet"><span class="coin-dot">G</span><b id="menu-gold">0</b></div></header>
+      <header class="home-top"><div class="home-brand"><h1>RUN<span>&amp;</span>STYLE</h1><small>카툰 러닝 어드벤처 · v0.1.24</small></div><div class="home-wallet"><span class="coin-dot">G</span><b id="menu-gold">0</b></div></header>
       <div class="home-main">
         <section id="home-avatar" aria-label="현재 캐릭터"><div class="avatar-caption"><small>MY RUNNER</small><strong>나만의 모험가</strong><div id="menu-title" class="ch-equipped-title" hidden></div></div><div class="gender-switch menu-gender" role="group" aria-label="캐릭터 선택"><button id="menu-male" aria-pressed="true">남성</button><button id="menu-female" aria-pressed="false">여성</button></div></section>
         <section class="home-destination" aria-label="출발 준비">
@@ -1538,7 +1541,7 @@ html,body{touch-action:auto;overscroll-behavior:none}html.wardrobe-open,body.war
             </div>
 
             <div id="go-mode"></div><div class="gold-result">이번 모험 <b id="go-gold">+0 G</b> · 보유 <b id="go-wallet">0</b> G<div id="go-clear-bonus" hidden style="margin-top:4px;font-weight:800;color:#94601e"></div></div>
-            <div class="ch-menu-row"><button id="go-shop" class="cartoon-secondary">외형 상점</button><button id="go-challenge" class="cartoon-secondary">모험 기록 <b id="ch-ready-go" hidden></b></button></div>
+            <div id="go-contract" hidden></div><div class="ch-menu-row"><button id="go-shop" class="cartoon-secondary">외형 상점</button><button id="go-challenge" class="cartoon-secondary">모험 기록 <b id="ch-ready-go" hidden></b></button></div>
             <button id="retry-btn" class="btn-glow cursor-pointer w-full rounded-2xl bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 py-3.5 text-lg font-black text-[#140d04] tracking-wider">
                 다시 달리기
             </button>
