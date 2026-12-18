@@ -1,0 +1,279 @@
+{
+  "route": [
+    1,
+    4,
+    10,
+    11,
+    15,
+    20,
+    21,
+    25,
+    30,
+    31,
+    35,
+    40,
+    41,
+    45,
+    50,
+    51,
+    55,
+    60,
+    61,
+    65,
+    70,
+    71,
+    75,
+    80,
+    81,
+    83,
+    85,
+    86,
+    89,
+    90,
+    91,
+    95,
+    100
+  ],
+  "unit": "PASS",
+  "seed": 42,
+  "complete": true,
+  "events": [
+    {
+      "stage": 1,
+      "oldWave": 1,
+      "sec": 65.52,
+      "gold": 9,
+      "attempts": 1
+    },
+    {
+      "stage": 2,
+      "oldWave": 4,
+      "sec": 268.46,
+      "gold": 83,
+      "attempts": 2
+    },
+    {
+      "stage": 3,
+      "oldWave": 10,
+      "sec": 575.36,
+      "gold": 437,
+      "attempts": 3
+    },
+    {
+      "stage": 4,
+      "oldWave": 11,
+      "sec": 589.99,
+      "gold": 575,
+      "attempts": 4
+    },
+    {
+      "stage": 5,
+      "oldWave": 15,
+      "sec": 645.65,
+      "gold": 492,
+      "attempts": 5
+    },
+    {
+      "stage": 6,
+      "oldWave": 20,
+      "sec": 913.31,
+      "gold": 895,
+      "attempts": 6
+    },
+    {
+      "stage": 7,
+      "oldWave": 21,
+      "sec": 922.96,
+      "gold": 904,
+      "attempts": 7
+    },
+    {
+      "stage": 8,
+      "oldWave": 25,
+      "sec": 938.01,
+      "gold": 2028,
+      "attempts": 8
+    },
+    {
+      "stage": 9,
+      "oldWave": 30,
+      "sec": 1389.33,
+      "gold": 1791,
+      "attempts": 9
+    },
+    {
+      "stage": 10,
+      "oldWave": 31,
+      "sec": 1400.12,
+      "gold": 2883,
+      "attempts": 10
+    },
+    {
+      "stage": 11,
+      "oldWave": 35,
+      "sec": 1414.33,
+      "gold": 4105,
+      "attempts": 11
+    },
+    {
+      "stage": 12,
+      "oldWave": 40,
+      "sec": 1888.24,
+      "gold": 5350,
+      "attempts": 12
+    },
+    {
+      "stage": 13,
+      "oldWave": 41,
+      "sec": 1902.17,
+      "gold": 6071,
+      "attempts": 13
+    },
+    {
+      "stage": 14,
+      "oldWave": 45,
+      "sec": 2267.84,
+      "gold": 4820,
+      "attempts": 14
+    },
+    {
+      "stage": 15,
+      "oldWave": 50,
+      "sec": 3243.72,
+      "gold": 4126,
+      "attempts": 15
+    },
+    {
+      "stage": 16,
+      "oldWave": 51,
+      "sec": 3258.24,
+      "gold": 4229,
+      "attempts": 16
+    },
+    {
+      "stage": 17,
+      "oldWave": 55,
+      "sec": 3466.8,
+      "gold": 17025,
+      "attempts": 17
+    },
+    {
+      "stage": 18,
+      "oldWave": 60,
+      "sec": 4333.86,
+      "gold": 13443,
+      "attempts": 18
+    },
+    {
+      "stage": 19,
+      "oldWave": 61,
+      "sec": 4344.23,
+      "gold": 9332,
+      "attempts": 19
+    },
+    {
+      "stage": 20,
+      "oldWave": 65,
+      "sec": 4368.07,
+      "gold": 29188,
+      "attempts": 20
+    },
+    {
+      "stage": 21,
+      "oldWave": 70,
+      "sec": 4900.35,
+      "gold": 22953,
+      "attempts": 21
+    },
+    {
+      "stage": 22,
+      "oldWave": 71,
+      "sec": 4913.49,
+      "gold": 32340,
+      "attempts": 22
+    },
+    {
+      "stage": 23,
+      "oldWave": 75,
+      "sec": 4935.24,
+      "gold": 17767,
+      "attempts": 23
+    },
+    {
+      "stage": 24,
+      "oldWave": 80,
+      "sec": 5242.75,
+      "gold": 340161,
+      "attempts": 24
+    },
+    {
+      "stage": 25,
+      "oldWave": 81,
+      "sec": 5253.44,
+      "gold": 24350,
+      "attempts": 25
+    },
+    {
+      "stage": 26,
+      "oldWave": 83,
+      "sec": 5270.03,
+      "gold": 45044,
+      "attempts": 26
+    },
+    {
+      "stage": 27,
+      "oldWave": 85,
+      "sec": 5281.36,
+      "gold": 90194,
+      "attempts": 27
+    },
+    {
+      "stage": 28,
+      "oldWave": 86,
+      "sec": 5297.65,
+      "gold": 116197,
+      "attempts": 28
+    },
+    {
+      "stage": 29,
+      "oldWave": 89,
+      "sec": 5309.05,
+      "gold": 160198,
+      "attempts": 29
+    },
+    {
+      "stage": 30,
+      "oldWave": 90,
+      "sec": 5455.55,
+      "gold": 450470,
+      "attempts": 30
+    },
+    {
+      "stage": 31,
+      "oldWave": 91,
+      "sec": 5466.46,
+      "gold": 149033,
+      "attempts": 31
+    },
+    {
+      "stage": 32,
+      "oldWave": 95,
+      "sec": 5476.46,
+      "gold": 246899,
+      "attempts": 32
+    },
+    {
+      "stage": 33,
+      "oldWave": 100,
+      "sec": 5548.08,
+      "gold": 894377,
+      "attempts": 33
+    }
+  ],
+  "simSeconds": 5548.08,
+  "attempts": 33,
+  "wallSeconds": 12.180553783999999,
+  "finalWave": 100,
+  "browser": "PASS: mock storage, compact HUD, stage navigation, manual bypass, auto retry, page errors 0",
+  "saveCodec": "PASS"
+}
