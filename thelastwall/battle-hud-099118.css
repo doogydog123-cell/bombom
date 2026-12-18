@@ -28,7 +28,18 @@ html #autoTravel118{position:fixed;z-index:10050;inset:0;display:flex;flex-direc
 #autoTravel118 strong{font-size:clamp(20px,5vw,32px);color:#ffe3a5}#autoTravel118 small{font-size:15px;color:#e9e3d3}#autoTravel118 b{font-size:clamp(52px,14vw,94px);line-height:1.2;font-variant-numeric:tabular-nums;color:#ffd789;text-shadow:0 3px 6px #000}
 #autoTravel118 button{background:#354b3c;border:1px solid #d7b273;color:#fff2ce;min-height:44px;padding:8px 18px;border-radius:9px;font-size:14px;margin-top:12px}
 #modal.skill81 #choices button.autoRec118{border-color:#ffd17a!important;box-shadow:inset 0 0 0 1px #e5ac4f,0 0 9px #e8b75748!important;position:relative}
-#modal.skill81 #choices button.autoRec118::before{content:'추천';position:absolute;top:4px;right:5px;padding:2px 5px;font-size:10px;background:#8c5b27;color:#fff2cf;border-radius:4px;border:1px solid #f0ca7a;z-index:2}
+/* Compact recommendation: keep the number shortcut's own ::before. The name's
+   absolutely positioned badge uses the card as its containing block. */
+#modal.skill81 #choices button[data-skill-id112]{position:relative;padding-top:29px!important}
+#modal.skill81 #choices button[data-skill-id112] > .skillName81{position:static}
+#modal.skill81 #choices button[data-skill-id112].autoRec118 > .skillName81::after{content:'추천';position:absolute;inset:5px 6px auto auto;display:inline-flex;align-items:center;justify-content:center;width:max-content;min-width:0;max-width:calc(100% - 36px);box-sizing:border-box;padding:2px 6px;font-size:11px;font-weight:750;line-height:1.2;white-space:nowrap;background:linear-gradient(#735326,#43321c);color:#ffe4a0;border-radius:5px;border:1px solid #d4ad60;box-shadow:0 1px 2px #0005;pointer-events:none;z-index:2}
+@media(max-width:400px),(max-height:540px){
+ #modal.skill81 #choices button[data-skill-id112]{grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto;min-height:94px;padding:28px 9px 9px!important;gap:4px 10px}
+ #modal.skill81 #choices button[data-skill-id112] > .skillIcon81{width:44px;height:44px;grid-row:1/3;grid-column:1;align-self:center}
+ #modal.skill81 #choices button[data-skill-id112] > .skillName81{grid-column:2;grid-row:1}
+ #modal.skill81 #choices button[data-skill-id112] > .skillDesc81{grid-column:2;grid-row:2}
+}
+
 @media(max-width:600px){
  html #battle.hud81.ux299 #auto,html #battle.hud81.ux299 #speed{width:65px!important;font-size:11px!important}
  html #battle.hud81.ux299 #autoMode118{right:77px;width:70px;font-size:11px}
