@@ -591,9 +591,9 @@
                   [geo('BoxGeometry',.95,7.5,.95),matPillar,[[-(LANE_WIDTH*1.5+2.1),3.6],[LANE_WIDTH*1.5+2.1,3.6]]],
                   [geo('OctahedronGeometry',.38,0),matTorch,[[-(LANE_WIDTH*1.5+1.6),5.6],[LANE_WIDTH*1.5+1.6,5.6]]]
                 ];
-                for(const [geometry,material,offsets] of specs){const mesh=new THREE.InstancedMesh(geometry,material,TRACK_SEGMENT_COUNT*offsets.length);cartoonize(mesh);mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.frustumCulled=false;scene.add(mesh);trackBatches.push({mesh,offsets});}
+                for(const [geometry,material,offsets] of specs){const mesh=new THREE.InstancedMesh(geometry,material,TRACK_SEGMENT_COUNT*offsets.length);cartoonize(mesh);mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.frustumCulled=false;scene.add(mesh);trackBatches.push({mesh,offsets,foreground:material===matPillar||material===matTorch});}
             }
-            let lastTrackSync18=null;function syncTrack(){const stamp=trackSegments.map(seg=>seg.position.z).join('|');if(stamp===lastTrackSync18)return;lastTrackSync18=stamp;for(const {mesh,offsets} of trackBatches){let n=0;for(const seg of trackSegments)for(const [x,y] of offsets){trackMatrix.makeTranslation(x,y,seg.position.z);mesh.setMatrixAt(n++,trackMatrix);}mesh.instanceMatrix.needsUpdate=true;}}
+            let lastTrackSync18=null;function syncTrack(){const stamp=sideView30+'|'+trackSegments.map(seg=>seg.position.z).join('|');if(stamp===lastTrackSync18)return;lastTrackSync18=stamp;for(const {mesh,offsets,foreground} of trackBatches){let n=0;for(const seg of trackSegments)for(const [x,y] of offsets){if(sideView30&&foreground&&x>0)continue;trackMatrix.makeTranslation(x,y,seg.position.z);mesh.setMatrixAt(n++,trackMatrix);}mesh.count=n;mesh.instanceMatrix.needsUpdate=true;}}
             function initTrack(){if(!trackBatches.length)buildTrack();if(!trackSegments.length)for(let i=0;i<TRACK_SEGMENT_COUNT;i++)trackSegments.push({position:{z:0}});for(let i=0;i<TRACK_SEGMENT_COUNT;i++)trackSegments[i].position.z=12-i*TRACK_SEGMENT_LENGTH;syncTrack();}
             // Bounded star pool and reusable entity geometries.
             const starPool=[];let starCreated=0,starReused=0;
@@ -641,7 +641,7 @@
             // v0.1.31: lighting-independent pickup/action signage. Shared textures, no per-frame canvas work.
             const skillCoinMats26={jump:new THREE.MeshBasicMaterial({color:0x0078e8,toneMapped:false}),slide:new THREE.MeshBasicMaterial({color:0xa000e8,toneMapped:false})};
             const pickupBadges31=new Map();
-            function badge31(label,kind){const key=kind+'|'+label;if(pickupBadges31.has(key))return pickupBadges31.get(key);const c=document.createElement('canvas');c.width=256;c.height=112;const ctx=c.getContext('2d');const colors={good:['#063c2a','#5dff9d'],bad:['#a00020','#ffda49'],jump:['#003b8d','#72e7ff'],slide:['#5d087c','#ffd0ff'],actionJump:['#00458d','#fff171'],actionSlide:['#9b2600','#fff171']};const [bg,edge]=colors[kind];ctx.fillStyle='#090d16';ctx.fillRect(0,0,256,112);ctx.fillStyle=edge;ctx.fillRect(5,5,246,102);ctx.fillStyle=bg;ctx.fillRect(13,13,230,86);ctx.font='bold 43px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffffff';ctx.fillText(label,128,57,218);const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;const mat=new THREE.SpriteMaterial({map:tex,depthTest:false,depthWrite:false,toneMapped:false});pickupBadges31.set(key,mat);return mat;}
+            function badge31(label,kind){const key=kind+'|'+label;if(pickupBadges31.has(key))return pickupBadges31.get(key);const c=document.createElement('canvas');c.width=256;c.height=112;const ctx=c.getContext('2d');const colors={good:['#063c2a','#5dff9d'],bad:['#a00020','#ffda49'],jump:['#003b8d','#72e7ff'],slide:['#5d087c','#ffd0ff'],actionJump:['#072b68','#f9eb64'],actionSlide:['#8a2200','#ffe078']};const [bg,edge]=colors[kind];ctx.fillStyle='#090d16';ctx.fillRect(0,0,256,112);ctx.fillStyle=edge;ctx.fillRect(5,5,246,102);ctx.fillStyle=bg;ctx.fillRect(13,13,230,86);ctx.font='bold 43px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffffff';ctx.fillText(label,128,57,218);const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;const mat=new THREE.SpriteMaterial({map:tex,depthTest:false,depthWrite:false,toneMapped:false,fog:false});pickupBadges31.set(key,mat);return mat;}
             function mark31(e,label,kind,y,w=1.7){const sp=new THREE.Sprite(badge31(label,kind));sp.position.set(0,y,0);sp.scale.set(w,w*112/256,1);sp.renderOrder=12;sp.visible=false;e.mesh.add(sp);e.mark31=sp;return e;}
             const powerLabels31={rocket:'＋ 로켓',board:'＋ 보드',shoes:'＋ 신발',gold2:'＋ 2배',key:'＋ 열쇠',cache:'＋ 보물',magnet:'＋ 자석',shield:'＋ 방패',giant:'＋ 거대',slow:'＋ 감속',double:'＋ 점수'};
             const badLabels31={ice:'! 빙결',confuse:'! 혼란',seal:'! 봉인',curse:'! 저주'};
@@ -742,19 +742,51 @@
             function spawnPlatform(kind,lane,front,h,l){const key=[kind,h,l].join(':');const pool=platformPool.get(key);let g=pool&&pool.pop();if(g)platformReused++;else{g=platformModel(kind,h,l);platformCreated++;}g.position.set(0,0,0);g.rotation.set(0,0,0);g.visible=true;const e=addEntity(g,'platform',lane,front-l/2,{kind,h,length:l,key,width:2.20});platforms.push(e);return e;}
             function surfaceHeight(e,x,z,advance=0){if(Math.abs(x-e.mesh.position.x)>e.width/2)return null;const d=z-(e.mesh.position.z+advance);if(d < -e.length/2-1e-7||d > e.length/2+1e-7)return null;return e.kind==='ramp'?Math.max(0,Math.min(e.h,e.h*(.5-d/e.length))):e.h;}
             function surfaceAt(x,advance=0,ceiling=Infinity){let y=0,ent=null;for(const e of platforms){const h=surfaceHeight(e,x,0,advance);if(h!==null&&h<=ceiling+1e-7&&h>=y){y=h;ent=e;}}return {y,ent};}
-            function advanceVertical(dt,dz,oldX){const oldY=playerY;const prev=surfaceAt(oldX,0,oldY+.055);const next=surfaceAt(player.position.x,dz,oldY+Math.max(.055,dz*.27+.035));
-                if(isGrounded){const canStep=next.y>=oldY-.12&&(next.y<=oldY+.055||(prev.ent&&prev.ent.kind==='ramp'&&next.ent&&next.ent.lane===prev.ent.lane&&next.y-oldY<=dz*prev.ent.h/prev.ent.length+.035&&Math.abs(next.ent.h-prev.ent.h)<.001)||(next.ent&&next.ent.kind==='ramp'&&next.y-oldY<=dz*next.ent.h/next.ent.length+.035&&Math.abs(player.position.x-next.ent.mesh.position.x)<next.ent.width/2&&surfaceHeight(next.ent,oldX,0,0)!==null)|| (next.ent&&next.ent.kind==='ramp'&&oldY<.055&&next.y<=dz*next.ent.h/next.ent.length+.035));
-                    if(canStep){playerY=next.y;playerVY=0;supportY=next.y;}else{isGrounded=false;playerVY=0;supportY=0;}
+            // v0.1.32 lab: continuous support sampling; platform contact remains solid after guard use.
+            function advanceVertical(dt,dz,oldX){
+                const endX=player.position.x, n=Math.max(1,Math.ceil(dt*120),Math.ceil(dz/.22),Math.ceil(Math.abs(endX-oldX)/.12));
+                const step=dt/n, travel=dz/n;
+                for(let i=0;i<n;i++){
+                    const x0=oldX+(endX-oldX)*i/n,x1=oldX+(endX-oldX)*(i+1)/n,oldY=playerY;
+                    const prev=surfaceAt(x0,travel*i,oldY+.055);
+                    const next=surfaceAt(x1,travel*(i+1),oldY+Math.max(.055,travel*.27+.035));
+                    if(isGrounded){
+                        const rise=next.y-oldY, slope=prev.ent&&prev.ent.kind==='ramp'?prev.ent.h/prev.ent.length:0;
+                        const sameRamp=next.ent&&next.ent===prev.ent&&next.ent.kind==='ramp';
+                        const seam=prev.ent&&next.ent&&prev.ent.kind==='ramp'&&next.ent.lane===prev.ent.lane&&Math.abs(next.ent.h-prev.ent.h)<.001;
+                        const start=next.ent&&next.ent.kind==='ramp'&&oldY<.055&&next.y<=travel*next.ent.h/next.ent.length+.035;
+                        if(rise>=-.12&&(rise<=.055||((sameRamp||seam)&&rise<=travel*slope+.035)||start)){
+                            playerY=next.y;playerVY=0;supportY=next.y;
+                        }else{isGrounded=false;playerVY=0;supportY=0;}
+                    }
+                    if(!isGrounded){
+                        const ny=playerY+playerVY*step+.5*GRAVITY*step*step;playerVY+=GRAVITY*step;
+                        const landing=surfaceAt(x1,travel*(i+1),oldY+.035);
+                        if(playerVY<=0&&ny<=landing.y){playerY=landing.y;playerVY=0;isGrounded=true;supportY=landing.y;}else playerY=Math.max(0,ny);
+                    }
+                    if(isGrounded&&supportY>.15)roofDistance+=travel*.55;
                 }
-                if(!isGrounded){playerVY+=GRAVITY*dt;let ny=oldY+playerVY*dt;if(playerVY<=0){const landing=surfaceAt(player.position.x,dz,oldY+.035);if(ny<=landing.y){ny=landing.y;playerVY=0;isGrounded=true;supportY=landing.y;}}playerY=Math.max(0,ny);}
-                if(isGrounded&&supportY>.15)roofDistance+=dz*.55;
                 player.position.y=playerY;
             }
-            function hitPlatform(e,oldZ){const near=Math.min(Math.abs(e.mesh.position.z),Math.abs(oldZ))<=e.length/2+.28|| (oldZ<0&&e.mesh.position.z>0);if(!near||Math.abs(player.position.x-e.mesh.position.x)>e.width/2+.23)return false;
-                const h=surfaceHeight(e,Math.max(e.mesh.position.x-e.width/2,Math.min(e.mesh.position.x+e.width/2,player.position.x)),Math.max(e.mesh.position.z-e.length/2,Math.min(e.mesh.position.z+e.length/2,0)));if(h===null||h<.08||playerY>=h-.065)return false;
-                // Do not collide with the side of one's own walkable slope/roof.
-                if(e.hit)return false;if(invulnTimer>0||giantTimer>0||boostTimer>0||feverTimer>0){e.hit=true;return false;}
-                e.hit=true;if(consumeGuard()){invulnTimer=1.2;shakeIntensity=.45;sfx.playShieldBreak();spawnParticles(player.position.clone(),0x34d399,14,8);return false;}triggerGameOver();return true;
+            function hitPlatform(e,oldZ){
+                const z=e.mesh.position.z,half=e.length/2;
+                const near=Math.min(oldZ,z)<=half+.28&&Math.max(oldZ,z)>=-half-.28;
+                const dx=Math.abs(player.position.x-e.mesh.position.x);
+                if(!near||z>half+1e-7||dx>e.width/2+.23)return false;
+                const h=surfaceHeight(e,Math.max(e.mesh.position.x-e.width/2,Math.min(e.mesh.position.x+e.width/2,player.position.x)),Math.max(z-half,Math.min(z+half,0)));
+                if(h===null||h<.08||playerY>=h-.065)return false;
+                // A guard absorbs damage once, but never disables the solid surface.
+                const protectedNow=invulnTimer>0||giantTimer>0||boostTimer>0||feverTimer>0;
+                if(!protectedNow&&!e.hit){
+                    if(!consumeGuard()){triggerGameOver();return true;}
+                    invulnTimer=1.2;shakeIntensity=.45;sfx.playShieldBreak();spawnParticles(player.position.clone(),0x34d399,14,8);
+                }
+                e.hit=true;
+                // Only resolve upwards when the feet are actually inside the footprint.
+                // At the edge we retain guard state and resolve upon entry, not on empty air.
+                const solid=surfaceHeight(e,player.position.x,0);
+                if(solid!==null&&playerY<solid){playerY=solid;player.position.y=solid;playerVY=0;supportY=solid;isGrounded=true;}
+                return false;
             }
             function spawnRoofRoute(front,kind,lane,first=false){const height=kind==='crate'?1.05:1.85;const rampLen=9,roofLen=kind==='crate'?8:24;spawnPlatform('ramp',lane,front,height,rampLen);spawnPlatform(kind,lane,front-rampLen,height,roofLen);spawnStarLine(lane,front-rampLen-2,kind==='crate'?3:(!first&&currentPhase>=3?5:8),height+1.0,2.6);if(!first&&kind!=='crate'&&currentPhase>=3)spawnStarLine(lane,front-rampLen-17,1,height+2.35,2.6);
                 if(!first&&kind!=='crate'){const other=lane===0?1:lane===2?1:2;spawnPlatform(kind==='train'?'container':'train',other,front-rampLen-5,height,18);spawnStarLine(other,front-rampLen-7,5,height+1,2.6);}
@@ -840,6 +872,10 @@
             ];
             let routeSeed=1,routeTravel=0,routeAudit={accepted:0,rejected:0,fallback:0,last:[],lastEnd:0};
             function patternRandom(){routeSeed=(Math.imul(routeSeed,1664525)+1013904223)>>>0;return routeSeed/4294967296;}
+            function int37(lo,hi){return lo+Math.floor(patternRandom()*(hi-lo+1));}
+            function range37(lo,hi){return lo+(hi-lo)*patternRandom();}
+            function pick37(pool){return pool[int37(0,pool.length-1)];}
+            function shuffle37(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=int37(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;}
             function initRoutes(seed){routeSeed=(seed>>>0)||1;routeTravel=0;routeAudit={accepted:0,rejected:0,fallback:0,last:[],lastEnd:0};}
             // v0.1.26: fixed-seed and competitive score modes retain their old course/economy.
             const difficulty26=[[0,24,64,'기본 조작 · 기술 코인'],[75,27,62,'돌진 장애물'],[170,30,60,'연속 회피'],[300,33,59,'복합 경로'],[500,36,58,'챌린지 구간'],[800,39,57,'고속 복합'],[1200,42,56,'전문가'],[1800,45,55,'극한 도전'],[2600,46,54,'마스터'],[3500,46,54,'마스터 II'],[4500,46,54,'마스터 III'],[6000,46,54,'그랜드 마스터'],[8000,46,54,'레전드'],[10000,46,54,'초월']];
@@ -848,24 +884,152 @@
             function phaseAt30(d){return newRoute26()&&d>=12000?15+Math.floor((d-12000)/2000):tierAt(d)+1;}
             function phaseTitle30(p){return p>difficulty26.length?'무한 도전 · '+(p-14):difficultyFor26()[p-1][3];}
             let sidePlan30=null,nextSide30=1200,sideActive30=false,sideBlend30=0,sideFault30=false;
+            let sideWarn36="",sideVelocity36=24;
             let debuff30='',debuffLeft30=0;
             const DEBUFF30={ice:{name:'빙결 · 이동 둔화',duration:3,color:0x0086ef},confuse:{name:'혼란 · 좌우 반전',duration:3,color:0xa600e8},seal:{name:'봉인 · 회피 보너스 정지',duration:4,color:0xf00045},curse:{name:'저주 · 코인 손실',duration:0,color:0xe43b00}};
             const hazardRed30=toon(0xef4659),hazardDark30=toon(0x4e3449),hazardWhite30=toon(0xffe0cb),birdBody30=toon(0x467f9c),birdWing30=toon(0x264967),birdBeak30=toon(0xf5b65e);
             const debuffMats30=Object.fromEntries(Object.entries(DEBUFF30).map(([k,v])=>[k,new THREE.MeshBasicMaterial({color:v.color,toneMapped:false})]));const debuffRing31=new THREE.MeshBasicMaterial({color:0xff142d,toneMapped:false});const sideJump31=new THREE.MeshBasicMaterial({color:0x0069d9,toneMapped:false});const sideSlide31=new THREE.MeshBasicMaterial({color:0xe94b00,toneMapped:false});
-            function reset30(){sidePlan30=null;nextSide30=1200;sideActive30=false;sideBlend30=0;sideFault30=false;sideView30=false;debuff30='';debuffLeft30=0;}
+            function reset30(){sideWarn36='';sideVelocity36=24;sidePlan30=null;nextSide30=1200;sideActive30=false;sideBlend30=0;sideFault30=false;sideView30=false;debuff30='';debuffLeft30=0;}
             function debuffDirection30(){return reverseTimer>0||debuff30==='confuse'&&debuffLeft30>0;}
             function takeDebuff30(kind){if(debuffLeft30>0||reverseTimer>0||skillProtected26())return false;const d=DEBUFF30[kind];if(!d)return false;if(kind==='curse'){const loss=Math.min(starsCollected,Math.max(1,Math.min(12,Math.ceil(starsCollected*.12))));starsCollected-=loss;noticeSkill26('저주 · -'+loss+' 코인');}else{debuff30=kind;debuffLeft30=d.duration;noticeSkill26(d.name);}resetSkillStreak26();sfx.playWarning();return true;}
             function spawnDebuff30(kind,lane,z){const g=new THREE.Group(),m=debuffMats30[kind],core=new THREE.Mesh(geo('OctahedronGeometry',.56,0),m);core.position.y=1.25;g.add(core);const ring=new THREE.Mesh(geo('TorusGeometry',.77,.105,8,24),debuffRing31);ring.position.y=1.25;g.add(ring);propBox(g,hazardWhite30,.13,.43,.13,0,1.38,.48);propBox(g,hazardWhite30,.13,.13,.13,0,1.04,.48);return mark31(addEntity(g,'debuff30',lane,z,{debuffKind30:kind}),badLabels31[kind],'bad',2.38,1.95);}
             function debuffRow30(z,open,level,n){const risky=(open+1)%3;const keys=level>=5?['ice','confuse','seal','curse']:['ice','seal','curse'];spawnDebuff30(keys[n%keys.length],risky,z);spawnStarLine(open,z+8,4,1,3);spawnStarLine(risky,z+13,3,1,3);skillCoin26(risky,z-4,'jump',3);for(let j=0;j<6;j++)spawnStarLine(open,z-35-j*45,2,1,3);spawnStarLine(open,z-270,1,1,3);}
-            function birdRow30(z,level,n){const open=n%2===0?0:2,lo=open===0?1:0,hi=lo+1;const g=new THREE.Group(),body=new THREE.Group();g.add(body);body.position.y=1.83;const b=new THREE.Mesh(geo('SphereGeometry',.55,12,8),birdBody30);b.scale.set(.52,.64,1.05);body.add(b);const head=new THREE.Mesh(geo('SphereGeometry',.26,10,8),birdBody30);head.position.set(0,.13,.53);body.add(head);const beak=new THREE.Mesh(geo('ConeGeometry',.15,.36,5),birdBeak30);beak.rotation.x=Math.PI/2;beak.position.set(0,.08,.83);body.add(beak);const wings=[];for(const sign of [-1,1]){const w=new THREE.Group();w.position.x=sign*.16;const wing=new THREE.Mesh(geo('SphereGeometry',1,10,6),birdWing30);wing.scale.set(.56,.09,.30);wing.position.x=sign*.43;w.add(wing);body.add(w);wings.push(w);}const e=addEntity(g,'bird30',lo,z,{bird30:body,wings30:wings,lo30:lo,hi30:hi,phase30:n*.73,sweepSpeed30:Math.min(3.1,2+Math.max(0,level-2)*.12),contactDepth:1.05});spawnStarLine(open,z+6,4,1,3);return e;}
+            function birdRow30(z,level,n,side=false){const open=n%2===0?0:2,lo=side?1:open===0?1:0,hi=side?1:lo+1;const g=new THREE.Group(),body=new THREE.Group();g.add(body);body.position.y=1.83;const b=new THREE.Mesh(geo('SphereGeometry',.55,12,8),birdBody30);b.scale.set(.52,.64,1.05);body.add(b);const head=new THREE.Mesh(geo('SphereGeometry',.26,10,8),birdBody30);head.position.set(0,.13,.53);body.add(head);const beak=new THREE.Mesh(geo('ConeGeometry',.15,.36,5),birdBeak30);beak.rotation.x=Math.PI/2;beak.position.set(0,.08,.83);body.add(beak);const wings=[];for(const sign of [-1,1]){const w=new THREE.Group();w.position.x=sign*.16;const wing=new THREE.Mesh(geo('SphereGeometry',1,10,6),birdWing30);wing.scale.set(.56,.09,.30);wing.position.x=sign*.43;w.add(wing);body.add(w);wings.push(w);}const e=addEntity(g,'bird30',lo,z,{bird30:body,wings30:wings,lo30:lo,hi30:hi,phase30:n*.73,sweepSpeed30:Math.min(3.1,2+Math.max(0,level-2)*.12),contactDepth:1.05});if(!side)spawnStarLine(open,z+6,4,1,3);return e;}
             function dropRow30(z,lane){const g=new THREE.Group(),rock=new THREE.Mesh(geo('DodecahedronGeometry',.70,1),roofMat.steelDark);rock.scale.set(1.10,.90,1);g.add(rock);rock.position.y=6;const mark=new THREE.Mesh(geo('TorusGeometry',.79,.095,8,28),hazardRed30);mark.rotation.x=-Math.PI/2;mark.position.y=.07;g.add(mark);const center=new THREE.Mesh(geo('CylinderGeometry',.62,.62,.045,20),hazardDark30);center.position.y=.035;g.add(center);const e=addEntity(g,'drop30',lane,z,{rock30:rock,mark30:mark,contactDepth:1.18});return e;}
             function stepHazard30(e,dt){if(e.type==='bird30'){e.phase30+=dt*e.sweepSpeed30;const f=.5+.5*Math.sin(e.phase30);e.mesh.position.x=LANES[e.lo30]+(LANES[e.hi30]-LANES[e.lo30])*f;e.bird30.position.y=1.86+.12*Math.sin(e.phase30*1.8);for(let i=0;i<2;i++)e.wings30[i].rotation.z=(i?1:-1)*(.24+.54*Math.sin(e.phase30*8));}else if(e.type==='drop30'){const z=e.mesh.position.z,t=Math.max(0,Math.min(1,(z+42)/28));e.rock30.position.y=.68+5.4*(1-t*t);e.mark30.visible=z<0;e.rock30.rotation.z=t*.32;}}
             function contactHazard30(e,dx,y,slide,giant){const top=y+(slide?1:2.2)*(giant?1.7:1);if(e.type==='bird30'){const h=e.bird30.position.y;return dx<1.10+(giant?.2:0)&&y<h+.38&&top>h-.38;}if(e.type==='drop30'){const h=e.rock30.position.y;return dx<1.08+(giant?.2:0)&&y<h+.61&&top>h-.61;}return false;}
-            function sideRows30(z,level,n){const count=level>=9?9:8;for(let j=0;j<count;j++){const action=(n+j)%2?'slide':'jump';const row=z-j*43;const e=action==='jump'?spawnObstacleLow(1,row):spawnObstacleHigh(1,row);e.sideRow30=action;e.skillHazard26=action;e.mesh.children[e.mesh.children.length-1].material=action==='jump'?sideJump31:sideSlide31;mark31(e,action==='jump'?'↑ 점프':'↓ 슬라이드',action==='jump'?'actionJump':'actionSlide',action==='jump'?1.75:3.8,2.55);skillCoin26(1,row,action,j===count-1?5:2);if(j<count-1)spawnStarLine(1,row-18,2,1,3);}}
-            function sideProof30(batch){const rows=batch.filter(e=>e.sideRow30).sort((a,b)=>b.mesh.position.z-a.mesh.position.z);if(!rows.length||batch.some(e=>hazardTypes.has(e.type)&&!e.sideRow30))return null;const result=[];for(let i=0;i<rows.length;i++){const e=rows[i],z=-e.mesh.position.z;if(e.lane!==1||!['jump','slide'].includes(e.sideRow30)||e.type!==(e.sideRow30==='jump'?'low':'high')||(i&&z+rows[i-1].mesh.position.z<42))return null;result.push({lane:1,start:z-2,end:z+2});}return result;}
-            function spawnAllowed31(){return !sidePlan30&&!sideActive30&&sideBlend30<=.02;}
-            function sideTick30(){if(!sidePlan30)return;const t=routeTravel;if(!sideActive30&&t>=sidePlan30.start){sideActive30=true;sideFault30=false;debuff30='';debuffLeft30=0;reverseTimer=0;currentLane=1;targetX=0;noticeSkill26('SIDE RUN · 점프 / 슬라이딩');sfx.playPhaseUp();}if(sideActive30&&t>=sidePlan30.end){sideActive30=false;sidePlan30=null;if(!sideFault30){awardCoins(8,0);noticeSkill26('SIDE RUN 완료 · +8 코인');}else noticeSkill26('SIDE RUN 완료');}}
-            function sideHUD30(){const h=$('side-hud30'),d=$('debuff-hud30');const entering=!sideActive30&&sidePlan30&&sidePlan30.start-routeTravel<=28;const exiting=!sideActive30&&sideBlend30>.02;h.hidden=!(sideActive30||entering||exiting);d.hidden=debuffLeft30<=0;if(!d.hidden)d.textContent='⚠ '+DEBUFF30[debuff30].name+' '+debuffLeft30.toFixed(1)+'s';if(h.hidden)return;if(entering){h.textContent='SIDE RUN 준비 · 중앙 레인 자동 진입';return;}if(exiting){h.textContent='정면 복귀 · 다음 장애물 준비';return;}let next=null;for(const e of entities)if(e.sideRow30&&!e.hit&&e.mesh.position.z<-.9&&(!next||e.mesh.position.z>next.mesh.position.z))next=e;h.textContent=next?'SIDE RUN · '+(next.sideRow30==='jump'?'↑ 점프':'↓ 슬라이딩')+' · '+Math.max(0,Math.round(-next.mesh.position.z*.55))+'m':'SIDE RUN · 안전 복귀 구간';}
+            // Isolated side-run lab: shared assets/physics, single longitudinal track.
+            const SIDE32_TRANSITION=.86, SIDE32_CAP=52, SIDE36_WARN=3;
+            function sideSpeed32(speed,mult){return Math.min(SIDE32_CAP,Math.max(42,speed*1.12)*mult);}
+            function sidePace36(speed,mult,b){const t=b*b*(3-2*b),v=Math.min(SPEED_CAP,speed*mult);return v+(sideSpeed32(speed,mult)-v)*t;}
+            function sideWarning36(plan,active,travel,velocity){if(!plan)return null;const remain=(active?plan.end:plan.start)-travel;if(remain<=0)return null;return {direction:active?'long':'side',seconds:Math.max(1,Math.ceil(remain/Math.max(1,velocity))),ready:remain<=velocity*SIDE36_WARN};}
+            // Side course uses intended arrival positions, including independent obstacle speeds.
+            function sideArrival35(z,ratio=0,start=48){const d=-z;return d>start?d-start+start/(1+ratio):d/(1+ratio);}
+            function sideSpawnZ35(arrival,ratio=0,start=48){return -(arrival+start*ratio/(1+ratio));}
+            function sideRows30(z,level,n){
+                const count=int37(4,level>=8?9:7);let cursor=-z+int37(0,28);
+                const paceMat35={jump:sideJump31,slide:sideSlide31};
+                function make(kind,at,group,motion=null){
+                    let e,action='jump',base=0,ratio=0;
+                    if(kind==='roof'){base=1.65;const len=pick37([26,28,30]),roof=pick37([theme().roof,theme().roof,'bus','container','train']);spawnPlatform('ramp',1,-at,base,9);spawnPlatform(roof,1,-at-9,base,len);const onRoof=at+int37(19,22);if(patternRandom()<.35){e=spawnObstacleHigh(1,-onRoof,base);action='slide';}else e=spawnObstacleLow(1,-onRoof,base);}
+                    else if(kind==='spring'){e=spawnSpring(1,-at);action='spring';}
+                    else if(kind==='low'||kind==='lowPair')e=spawnObstacleLow(1,-at);
+                    else if(kind==='high'){e=spawnObstacleHigh(1,-at);action='slide';}
+                    else if(kind==='bird'){e=birdRow30(-at,level,int37(0,9999),true);e.phase30=range37(0,Math.PI*2);e.sweepSpeed30=range37(1.6,3.1);action='slide';}
+                    else if(kind==='drop'){e=dropRow30(-at,1);}
+                    else if(kind==='fast'||kind==='slow'||kind==='rollPair'){
+                        ratio=motion??(kind==='fast'?range37(.25,.58):range37(-.25,-.08));e=spawnTrap23(pick37(['stoneRoll','spikeRoll']),1,sideSpawnZ35(at,ratio));e.sideMotion35=ratio;
+                    }else{e=spawnTrap23(kind,1,-at);if(kind==='laserBar')action='slide';}
+                    if(e.trap23)e.phase23=range37(0,Math.PI*2);e.sideRow30=action;e.sideKind35=kind;e.sideGroup32=group;if(action!=='spring')e.skillHazard26=action;
+                    // Preserve the original models. Expose the gate/barrier face in the side view.
+                    if(e.type==='low'||e.type==='high'){
+                        e.mesh.rotation.y=Math.PI/2;e.contactDepth=1.32;
+                        const y=e.type==='low'?.83:1.65;
+                        propBox(e.mesh,paceMat35[action],2.13,.12,.58,0,y,0);
+                    }
+                    // Side-facing signs distinguish timing and action, not just colour.
+                    const label=ratio>0?'↑ 돌진':ratio<0?'↑ 느림':kind==='laserBar'?'↓ 이동 레이저':kind==='bird'?'↓ 비행 장애물':kind==='drop'?'↑ 낙하물':kind==='spring'?'↑ 스프링':action==='jump'?'↑ 점프':'↓ 슬라이드';
+                    if(kind!=='rollPair')mark31(e,label,action==='slide'?'actionSlide':'actionJump',base+(action==='slide'?3.55:2.35),3.3);
+                    if(action!=='spring'&&kind!=='lowPair'&&kind!=='rollPair'){
+                        const c=skillCoin26(1,ratio? -at:e.mesh.position.z,action,kind==='fast'?3:2);c.mesh.position.y=base;
+                    }
+                    return e;
+                }
+                let previous='';
+                for(let j=0;j<count;j++){
+                    const start=entities.length;let at=cursor;
+                    const special=patternRandom();
+                    const simple=['low','high','fast','slow','floorSpike','laserBar',...(level>=2?['bird','drop']:[])];let first=pick37([...simple,'roof','spring'].filter(k=>k!==previous));previous=first;
+                    let pat=[first];
+                    if(first!=='roof'&&first!=='spring'){
+                        const length=int37(1,level>=4?4:3);
+                        for(let k=1;k<length;k++)pat.push(pick37(simple));
+                        if(first==='low'&&special<.25)pat.splice(1,0,'lowPair');
+                        if(level>=2&&(first==='fast'||first==='slow')&&special<.50)pat.splice(1,0,'rollPair');
+                    }
+                    let prior=null;
+                    for(let k=0;k<pat.length;k++){
+                        const kind=pat[k];
+                        if(k){const min=prior.sideRow30==='slide'?25:kind==='high'||kind==='laserBar'||kind==='bird'?32:44;at+=kind==='lowPair'?4:kind==='rollPair'?range37(.2,1.4):min+int37(0,12);}
+                        prior=make(kind,at,j,kind==='rollPair'?(prior.sideMotion35>0?range37(-.25,-.08):range37(.25,.58)):null);
+                    }
+                    for(const part of entities.slice(start))part.sideGroup32=j;
+                    const tail=at+(first==='roof'?39:first==='spring'?54:0);
+                    spawnStarLine(1,-tail-int37(9,15),int37(2,5),1,range37(2.4,3.4));
+                    cursor=tail+int37(first==='spring'?70:56,first==='spring'?94:80);
+                }
+            }
+
+            function sideProof30(batch){
+                const rows=batch.filter(e=>e.sideRow30),haz=batch.filter(e=>hazardTypes.has(e.type));
+                if(!rows.length||haz.some(e=>e.lane!==1||!Number.isInteger(e.sideGroup32)))return null;
+                const ids=[...new Set(rows.map(e=>e.sideGroup32))];
+                const groups=ids.map(id=>{const parts=haz.filter(e=>e.sideGroup32===id).map(hazardInterval),spring=rows.some(e=>e.sideGroup32===id&&e.sideRow30==='spring');return {lane:1,start:Math.min(...parts.map(p=>p.start)),end:Math.max(...parts.map(p=>p.end))+(spring?SIDE32_CAP*1.12:0)};}).sort((a,b)=>a.start-b.start);
+                if(groups.some((g,i)=>!Number.isFinite(g.start)||!Number.isFinite(g.end)||(i&&g.start-groups[i-1].end<39)))return null;
+                for(const id of ids){const r=rows.filter(e=>e.sideGroup32===id).sort((a,b)=>sideArrival35(a.mesh.position.z,a.sideMotion35||0)-sideArrival35(b.mesh.position.z,b.sideMotion35||0));if(r.length>5)return null;for(let i=1;i<r.length;i++){const a=r[i-1],b=r[i],gap=sideArrival35(b.mesh.position.z,b.sideMotion35||0)-sideArrival35(a.mesh.position.z,a.sideMotion35||0);const min=a.sideRow30==='slide'?24:b.sideRow30==='slide'?31:43;if(b.sideKind35==='rollPair'){if(!a.sideMotion35||a.sideMotion35*b.sideMotion35>=0||gap<0||gap>1.5)return null;}else if(b.sideKind35==='lowPair'?a.sideRow30!=='jump'||gap<3.9||gap>4.1:gap<min)return null;}}
+                return groups;
+            }
+            function spawnAllowed31(){return !sidePlan30&&!sideActive30&&sideBlend30<=.001;}
+            function sideTick30(dt){
+                if(sidePlan30){const t=routeTravel;
+                    if(!sideActive30&&t>=sidePlan30.start){sideWarn36='';sideActive30=true;sideFault30=false;currentLane=1;targetX=0;noticeSkill26('SIDE RUN · W/Space 점프 · S 슬라이드');sfx.playPhaseUp();}
+                    if(sideActive30&&t>=sidePlan30.end){sideWarn36='';sideActive30=false;sidePlan30=null;nextSide30=distance+int37(650,1200);if(!sideFault30){awardCoins(8,0);noticeSkill26('SIDE RUN 완료 · +8 코인');}else noticeSkill26('SIDE RUN 완료');}
+                }
+                sideBlend30=Math.max(0,Math.min(1,sideBlend30+(sideActive30?1:-1)*dt/SIDE32_TRANSITION));
+            }
+            // Camera is solved from the avatar screen anchor, not a fixed world pivot.
+            function sideFrame32(b,camX,camY,targetY,fov,aspect,elevation,px=0,feet=0,scale=1){
+                const t=b*b*(3-2*b),mix=(a,b)=>a+(b-a)*t;
+                const tanV=Math.tan(fov*Math.PI/360),tanH=tanV*Math.max(.25,aspect);
+                const anchor=[px,feet+1.15*scale,0];
+                const base=[camX,camY,8.5],aim=[camX*.55,targetY,-10];
+                const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0);
+                const unit=a=>{const n=Math.hypot(...a);return a.map(v=>v/n);};
+                const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+                const f0=unit(sub(aim,base)),r0=unit(cross(f0,[0,1,0])),u0=cross(r0,f0),rel=sub(anchor,base);
+                const d0=Math.max(.5,dot(rel,f0));
+                const nx0=dot(rel,r0)/(d0*tanH),ny0=dot(rel,u0)/(d0*tanV);
+                const yaw=mix(Math.atan2(-f0[0],-f0[2]),Math.PI/2),pitch=mix(Math.asin(-f0[1]),.075);
+                const f=[-Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)],r=unit(cross(f,[0,1,0])),u=cross(r,f);
+                // Use less horizontal world span on narrow screens, without stretching canvas.
+                const width=Math.max(24,aspect*14.2);
+                const sideDepth=Math.max(width/(2*tanH),12.6/(2*tanV));
+                const nx=mix(Math.max(-.62,Math.min(.62,nx0)),-.60),ny=mix(Math.max(-.54,Math.min(.45,ny0)),-.24);
+                let d=mix(d0,sideDepth);
+                // Fit conservative avatar bounds, including giant/airborne states, with a roll margin.
+                for(const xx of [-.70,.70])for(const yy of [-1.15,1.45])for(const zz of [-.65,.65]){
+                    const v=[xx*scale,yy*scale,zz*scale],q=dot(v,f),h=dot(v,r),k=dot(v,u);
+                    for(const sign of [-1,1])d=Math.max(d,(sign*h-.88*tanH*q)/(tanH*(.88-sign*nx)),(sign*k-.88*tanV*q)/(tanV*(.88-sign*ny)),.5-q);
+                }
+                const c=anchor.map((v,i)=>v-d*f[i]-nx*d*tanH*r[i]-ny*d*tanV*u[i]);
+                const target=c.map((v,i)=>v+d*f[i]);
+                return {x:c[0],y:c[1],z:c[2],tx:target[0],ty:target[1],tz:target[2],t};
+            }
+            function sideHUD30(){
+                const h=$('side-hud30'),d=$('debuff-hud30'),w=$('side-warning36'),cue=$('side-action36');
+                const warning=sideWarning36(sidePlan30,sideActive30,routeTravel,sideVelocity36);
+                const entering=warning?.direction==='side'&&(warning.ready||sideWarn36==='side'),exiting=!sideActive30&&sideBlend30>.02;
+                w.hidden=!(warning&&(warning.ready||sideWarn36===warning.direction));
+                if(!w.hidden){const side=warning.direction==='side';$('side-warning-title36').textContent=side?'곧 횡이동으로 변경 됩니다!':'곧 종이동으로 변경 됩니다!';$('side-warning-keys36').textContent=side?'W / SPACE 점프 · S 슬라이딩':'A / D 좌우 이동 · W / SPACE 점프';$('side-warning-time36').textContent=warning.seconds+'초';}
+                h.hidden=!(sideActive30||entering||exiting);d.hidden=debuffLeft30<=0;
+                if(!d.hidden)d.textContent='⚠ '+DEBUFF30[debuff30].name+' '+debuffLeft30.toFixed(1)+'s';
+                cue.hidden=!sideActive30||sideBlend30<.85;
+                if(h.hidden)return;
+                if(entering){h.textContent='SIDE RUN 준비';return;}
+                if(exiting){h.textContent='정면 복귀 · A/D 좌우 이동';return;}
+                h.textContent='SIDE RUN · W / SPACE 점프 · S 슬라이딩';
+                if(cue.hidden)return;
+                const next=entities.filter(e=>e.sideRow30&&!e.hit&&!e.skillDone26&&e.mesh.position.z<-.25).map(e=>({e,d:sideArrival35(e.mesh.position.z,e.sideMotion35||0)})).sort((a,b)=>a.d-b.d).slice(0,2);
+                if(!next.length||next[0].d/Math.max(1,sideVelocity36)>3.2){cue.hidden=true;return;}
+                const {e,d:gap}=next[0],action=e.sideRow30,slide=action==='slide';
+                cue.dataset.action=slide?'slide':'jump';
+                $('side-action-icon36').textContent=slide?'↓':'↑';
+                $('side-action-title36').textContent=action==='spring'?'스프링':slide?'슬라이딩':'점프';
+                $('side-action-key36').textContent=action==='spring'?'자동 도약':slide?'S / ↓':'W / SPACE / ↑';
+                $('side-action-time36').textContent=Math.max(0,gap*.55).toFixed(0)+'m';
+                $('side-action-next36').textContent=next[1]?(next[1].e.sideKind35==='rollPair'&&next[1].d-gap<1.6?'동시 접근 · 한 번에 점프':'다음: '+(next[1].e.sideRow30==='slide'?'↓ 슬라이딩':next[1].e.sideRow30==='spring'?'↑ 스프링':'↑ 점프')):'';
+            }
+
 
             function tierAt(d){const table=difficultyFor26();let i=0;while(i+1<table.length&&d>=table[i+1][0])i++;return i;}
             function paceAt(d){const table=difficultyFor26(),i=tierAt(d),a=table[i],b=table[i+1];return b?a[1]+(b[1]-a[1])*Math.max(0,Math.min(1,(d-a[0])/(b[0]-a[0]))):a[1];}
@@ -888,27 +1052,33 @@
                 const e=action==='jump'?spawnObstacleLow(lane,z):spawnObstacleHigh(lane,z);e.skillHazard26=action;skillCoin26(lane,z,action,value);
                 if(level>=2)spawnObstacleWall(other,z);spawnStarLine(open,z+3,3,1,2.6);}
             function rollRow26(z,level,open){const lane=(open+1)%3,other=(open+2)%3;chargingRoll26(patternRandom()<.5?'stoneRoll':'spikeRoll',lane,z,level);if(level>=3)spawnObstacleHigh(other,z);spawnStarLine(open,z+3,3,1,2.6);}
-            function candidate26(level,z,l,r){const n=routeAudit.accepted;
-                if(n===0){skillRow26(-70,0,l,'jump');return;}
-                if(n===1){skillRow26(z,0,l,'slide');return;}
-                if(n===2){rollRow26(z,0,l);return;}
-                if(n===3){spawnRoofRoute(z,theme().roof,l,true);return;}
-                if(level>=6&&distance>=nextSide30&&!sidePlan30&&!sideActive30){sideRows30(z,level,n);return;}
-                if(level>=3&&(n===6||n%9===4)){debuffRow30(z,l,level,n);return;}
-                if(level>=2&&(n===4||n%8===3)){birdRow30(z,level,n);return;}
-                if(level>=5&&(n%5===1||n%8===5)){dropRow30(z,(l+1)%3);spawnStarLine(l,z+5,4,1,3);if(level>=8)skillRow26(z-54,level,l,'slide',3);return;}
-                if(level>=9&&n%10===7){birdRow30(z,level,n);const safe=n%2===0?0:2;dropRow30(z-64,(safe+1)%3);spawnStarLine(safe,z-61,3,1,3);skillRow26(z-128,level,safe,'jump',3);if(level>=12)skillRow26(z-192,level,safe,'slide',5);return;}
-                if(level>=4&&n%11===9){for(let j=0,open=l;j<3;j++){skillRow26(z-j*58,level,open,j%2?'slide':'jump',3);open=(open+1)%3;}return;}
-                const challenge=level>=3&&n%6===5;
-                if(challenge){const count=level>=11?5:level>=6?4:3;for(let j=0;j<count;j++)skillRow26(z-j*48,level,l,j%2?'slide':'jump',j===count-1?5:2);return;}
-                if(n%7===6){spawnStarLine(l,z,8,1,3.2);return;}
-                if(r<.35){const count=level>=5?3:level>=1?2:1;let open=l;for(let j=0;j<count;j++){skillRow26(z-j*55,level,open,(n+j)%2?'slide':'jump',level>=4?3:2);if(level>=3&&j+1<count)open=open===1?(patternRandom()<.5?0:2):1;}return;}
-                if(r<.55){rollRow26(z,level,l);if(level>=2)skillRow26(z-55,level,l,(n%2)?'jump':'slide');return;}
-                if(r<.68){const pool=theme().pool;spawnGimmick(pool[Math.floor(patternRandom()*pool.length)],z,l);return;}
-                if(r<.78){spawnWorldFeature(z,l);return;}
-                if(r<.86){spawnRoofRoute(z,theme().roof,l);return;}
-                if(r<.93){const pool=runMode.noGuard?['shoes','gold2','magnet','slow','double']:['board','shoes','gold2','rocket','key','magnet','shield','giant','slow','double'];const k=pool[Math.floor(patternRandom()*pool.length)];spawnPowerup(l,z,k);if(k==='key')spawnPowerup(l,z-22,'cache');spawnStarLine(l,z-5,4,1,3);return;}
-                if(level>=2&&r<.965){spawnLegacyPattern();return;}if(level>=2){trapPattern23(z,level,l);return;}spawnBasicRow(z,level,l);
+            function candidate26(level,z,l,r){
+                if(distance>=nextSide30&&!sidePlan30&&!sideActive30){sideRows30(z,level,routeAudit.accepted);return;}
+                z-=int37(0,25);
+                if(r<.10){spawnStarLine(l,z,int37(5,10),1,range37(2.5,4.2));return;}
+                if(r<.18){const pool=runMode.noGuard?['shoes','gold2','magnet','slow','double']:['board','shoes','gold2','rocket','key','magnet','shield','giant','slow','double'];const k=pick37(pool);spawnPowerup(l,z,k);if(k==='key')spawnPowerup(l,z-int37(20,30),'cache');spawnStarLine(l,z-5,int37(3,6),1,range37(2.4,3.4));return;}
+                if(r<.28){spawnRoofRoute(z,pick37([theme().roof,theme().roof,'crate','container','train','bus']),l);return;}
+                if(r<.39){spawnGimmick(pick37([...theme().pool,...gimmickTypes]),z,l);return;}
+                if(r<.44){spawnWorldFeature(z,l);return;}
+                if(level>=2&&r<.49){const e=birdRow30(z,level,int37(0,9999));e.phase30=range37(0,Math.PI*2);e.sweepSpeed30=range37(1.6,3.1);return;}
+                if(level>=1&&r<.55){spawnLegacyPattern(z);return;}
+                const count=int37(1,level>=7?5:level>=2?3:2);let at=-z,open=l;
+                for(let j=0;j<count;j++){
+                    if(j){if(patternRandom()<.55)open=pick37([0,1,2].filter(k=>Math.abs(k-open)<=1));at+=int37(52,82);}
+                    const lanes=shuffle37([0,1,2].filter(k=>k!==open));const n=level>=2&&patternRandom()<.78?2:1;
+                    const motionPair=level>=2&&n===2&&patternRandom()<.30;
+                    for(let k=0;k<n;k++){
+                        const lane=lanes[k],a=at+int37(-3,3),kind=motionPair?'roll':pick37(level>=3?['low','high','wall','roll','floorSpike','laserBar','drop','moving','debuff']:['low','high','wall','roll','floorSpike']);let e;
+                        if(kind==='roll'){const ratio=motionPair?(k?range37(.25,.58):range37(-.25,-.08)):range37(-.25,.58);e=spawnTrap23(pick37(['stoneRoll','spikeRoll']),lane,sideSpawnZ35(a,ratio));e.sideMotion35=ratio;e.skillHazard26='jump';e.phase23=range37(0,Math.PI*2);mark31(e,ratio>.15?'↑ 돌진':ratio<-.08?'↑ 느림':'↑ 점프','actionJump',2.35,2.5);}
+                        else if(kind==='drop')e=dropRow30(-a,lane);
+                        else if(kind==='debuff')e=spawnDebuff30(pick37(level>=5?['ice','confuse','seal','curse']:['ice','seal','curse']),lane,-a);
+                        else if(kind==='moving'){e=spawnObstacleLow(lane,-a);e.type='moving';e.movePhase=range37(0,Math.PI*2);e.moveSpeed=range37(1.4,3.0);e.obstacleHeight=.95;e.contactHalf=1.075;}
+                        else if(kind==='low'||kind==='high'){e=kind==='low'?spawnObstacleLow(lane,-a):spawnObstacleHigh(lane,-a);e.skillHazard26=kind==='low'?'jump':'slide';if(patternRandom()<.65)skillCoin26(lane,-a,e.skillHazard26,int37(2,level>=4?4:3));}
+                        else if(kind==='wall')e=spawnObstacleWall(lane,-a);
+                        else e=spawnTrap23(kind,lane,-a);
+                    }
+                    spawnStarLine(open,-at+int37(3,7),int37(2,5),1,range37(2.4,3.5));
+                }
             }
             function trapStep23(e,dt){e.phase23+=dt;const o=e.trap23,t=e.phase23;if(e.type==='spikeRoll')o.rotation.x=t*5;else if(e.type==='floorSpike')o.position.y=-.73+.73*Math.max(0,Math.min(1,(e.mesh.position.z+17)/9));else if(e.type==='laserBar')o.position.y=1.83+.22*Math.sin(t*2.2);else o.rotation.x=t*3.5;}
             function trapContact23(e,x,y,slide){if(Math.abs(x-e.mesh.position.x)>1.02)return false;const top=y+(slide?1:2.2);if(e.type==='laserBar'){const h=e.trap23.position.y;return y<h+.13&&top>h-.13;}const h=e.type==='floorSpike'?Math.max(0,.78+e.trap23.position.y):e.type==='spikeRoll'?1.30:1.54;return h>.06&&y<h&&top>0;}
@@ -917,6 +1087,7 @@
             const hazardTypes=new Set(['bird30','drop30','debuff30','platform','low','high','wall','moving','chariot','crackedTile','stompBox','pendulum','swapGate','jumpPad','boostPad',...TRAPS23]);
             function hazardInterval(e){
                 if(!hazardTypes.has(e.type))return null;
+                if(e.sideMotion35){const depth=collisionDepth25(e),r=e.sideMotion35;return {start:sideArrival35(e.mesh.position.z+depth,r),end:sideArrival35(e.mesh.position.z-depth,r),mask:1<<e.lane};}
                 const half=e.type==='platform'?e.length/2+.65:e.type==='chariot'?3.3:e.type==='crackedTile'?3.0:2.0;
                 return {start:-e.mesh.position.z-half-(e.charge26?20:e.type==='chariot'&&e.routeCharge?20:0),end:-e.mesh.position.z+half,mask:e.type==='bird30'?((1<<e.lo30)|(1<<e.hi30)):(1<<e.lane)};
             }
@@ -965,10 +1136,10 @@
                     routeAudit.rejected++;while(entities.length>before)releaseEntity(entities.pop());platformPatterns=savedPatterns;gimmickCount=savedGimmicks;
                 }
                 if(proof===null){routeAudit.fallback++;spawnStarLine(1,-LOOKAHEAD,5,1,3);batch=entities.slice(before);proof=[];}
-                const sideBatch31=batch.some(e=>e.sideRow30);const gap=sideBatch31?124:runMode.fixed?difficulty[tierAt(distance)][2]:Math.max(54,difficultyFor26()[tierAt(distance)][2]-7);
+                const sideBatch31=batch.some(e=>e.sideRow30);const gap=sideBatch31?int37(120,150):newRoute26()?int37(54,82):runMode.fixed?difficulty[tierAt(distance)][2]:Math.max(54,difficultyFor26()[tierAt(distance)][2]-7);
                 // If a charging enemy would reach early, shift the entire pattern back.
                 // Maintain the previous committed exit window, even with speed buffs.
-                if(routeAudit.accepted>0&&proof.length){const shift=Math.max(0,routeAudit.lastEnd-routeTravel+gap-proof[0].start);if(shift>0){for(const e of batch)e.mesh.position.z-=shift;proof=certify(batch);}}
+                if((routeAudit.accepted>0||sideBatch31)&&proof.length){const shift=Math.max(0,routeAudit.lastEnd-routeTravel+gap-proof[0].start,sideBatch31?86+SPEED_CAP*SIDE36_WARN+8-proof[0].start:0);if(shift>0){for(const e of batch)e.mesh.position.z-=shift;proof=certify(batch);}}
                 let far=0;
                 for(const e of batch){const h=hazardInterval(e);far=Math.max(far,h?h.end:-e.mesh.position.z+2);
                     if(e.type==='jumpPad')far=Math.max(far,-e.mesh.position.z+SPEED_CAP*1.12+3);}
@@ -977,15 +1148,14 @@
                 platformReserve=Math.max(0,far+gap+4-LOOKAHEAD);
                 routeAudit.accepted++;routeAudit.last=proof.map(g=>({lane:g.lane,start:routeTravel+g.start,end:routeTravel+g.end}));routeAudit.lastEnd=routeTravel+far;
                 for(const e of batch)e.routeId=routeAudit.accepted;
-                if(batch.some(e=>e.sideRow30)){const rows=batch.filter(e=>e.sideRow30);sidePlan30={start:routeTravel-Math.max(...rows.map(e=>e.mesh.position.z))-72,end:routeTravel-Math.min(...rows.map(e=>e.mesh.position.z))+35};nextSide30=distance+1800;}
+                if(batch.some(e=>e.sideRow30)){sidePlan30={start:routeTravel+proof[0].start-86,end:routeTravel+Math.max(far,proof[proof.length-1].end)+52};nextSide30=Infinity;}
 
             }
             const crackPitMat25=toon(0x262b37);
-            function spawnLegacyPattern() {
-                const zBase = -115;
+            function spawnLegacyPattern(zBase=-115) {
                 // First run shows the new mechanic immediately. Later routes never start
                 // on top of an already queued pattern; reserve longitudinal space.
-                if(platformPatterns===0){spawnRoofRoute(-66,'container',1,true);return;}
+                if(platformPatterns===0&&zBase===-115){spawnRoofRoute(-66,'container',1,true);return;}
                 if(currentPhase>=3&&patternRandom()<.42){const pool=currentPhase===2?gimmickTypes.filter(k=>k!=='pendulum'&&k!=='slalom'):gimmickTypes;spawnGimmick(pool[Math.floor(patternRandom()*pool.length)],zBase,Math.floor(patternRandom()*3));return;}
                 // Prevent overlapping long sequences. Longest legacy pattern reserves 30 units.
                 reservePattern(30);
@@ -1505,7 +1675,7 @@ $('menu-shop').onclick=openShop;$('go-shop').onclick=openShop;$('shop-close').on
                 invulnTimer = 0;
 
                 currentPhase = 1;
-                rankSeed23=runMode.seed??((Math.random()*4294967296)>>>0);initRoutes(rankSeed23);if(runMode.id==='ghost'){runTrace.push([0,0,0,0,0]);if(ghostReplay)ensureGhost();}
+                rankSeed23=runMode.seed??((Math.random()*4294967296)>>>0);initRoutes(rankSeed23);if(newRoute26())nextSide30=int37(1000,1400);if(runMode.id==='ghost'){runTrace.push([0,0,0,0,0]);if(ghostReplay)ensureGhost();}
                 cameraTilt = 0;
                 windTiltTimer = 0;
                 windTiltTarget = 0;
@@ -1536,7 +1706,7 @@ $('menu-shop').onclick=openShop;$('go-shop').onclick=openShop;$('shop-close').on
                 if(!settled){settled=true;const reward=runMode.practice?0:earnedGold(),clearBonus=firstClearGold12(profile,runMode,distance),next=activeWorld+1,was=next<WORLDS.length&&worldUnlocked(next,profile.worldRecords),result=modeResult(runMode,distance,score,runMode.id==='gold'?legacyGold12(distance,starsCollected,extraGoldDistance,extraGoldCoins):reward,modeCompleted);let newMode=false,contractBonus=0,contractFailed=false;
                     if(!runMode.practice){if(['endless','tour'].includes(runMode.id))recordWorld(profile.worldRecords,activeWorld,distance,score);recordJournal(profile.journal,{...runJournal,distance:Math.floor(distance),coins:starsCollected,runs:distance>=ECONOMY12.qualifiedRun?1:0,roof:Math.floor(roofDistance)});profile.gold=jadd(profile.gold,jadd(reward,clearBonus));const beforeContractGold=profile.gold;contractBonus=contractSettle25(profile,runMode,contractRun25,contractStats25());profile.gold=jadd(profile.gold,contractBonus);newMode=recordMode(profile.modes,runMode,result);rankResult21(runMode,result,modeClock,modeCompleted);if(runMode.id==='ghost'&&runTrace.length>1&&runTrace.length<3600&&modeClock<=719.8&&(!ghostReplay||distance>ghostReplay.distance))profile.modes.ghosts[activeWorld]={seed:runMode.seed,distance:Math.floor(distance),trace:runTrace};if(!saveProfile()&&contractBonus){profile.gold=beforeContractGold;profile.worldContracts[activeWorld]--;contractFailed=true;contractBonus=0;refreshWallet();}}
                     $('go-mode').textContent=MODES.find(m=>m[0]===runMode.id)[2]+(manual?' · 중도 정산':modeCompleted?' · 목표 달성!':newMode?' · 새 모드 기록!':runMode.practice?' · 기록 및 골드 없음':'');$('go-gold').textContent='+'+jadd(jadd(reward,clearBonus),contractBonus).toLocaleString()+' G';contractResult25(contractRun25,contractBonus,contractFailed);$('go-clear-bonus').hidden=!clearBonus;$('go-clear-bonus').textContent=clearBonus?'✦ 월드 첫 달성 +'+clearBonus.toLocaleString()+' G':'';if(!runMode.practice&&(petRun23!=='none'||rankLag23||manual||(runMode.id==='time'&&!modeCompleted)||distance<100))$('go-mode').textContent+=' · 온라인 기록 제외';if(saveError)$('go-mode').textContent+=' · 저장 실패';$('go-world').textContent=next<WORLDS.length&&!was&&worldUnlocked(next,profile.worldRecords)?'새 월드 해금! '+WORLDS[next].name:runMode.practice?'연습 모드': 'W'+(activeWorld+1)+' · '+theme().name;}
-                $('mode-hud').hidden=true;$('skill-hud26').hidden=true;$('side-hud30').hidden=true;$('debuff-hud30').hidden=true;sideActive30=false;if(ghostAvatar)ghostAvatar.root.visible=false;
+                $('mode-hud').hidden=true;$('skill-hud26').hidden=true;$('side-hud30').hidden=true;$('debuff-hud30').hidden=true;$('side-warning36').hidden=true;$('side-action36').hidden=true;sideActive30=false;if(ghostAvatar)ghostAvatar.root.visible=false;
                 if(modeCompleted)sfx.playFever();else sfx.playCrash();
                 shakeIntensity = modeCompleted?.2:.85;
                 spawnParticles(player.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xf43f5e, 24, 12);
@@ -1564,7 +1734,7 @@ $('menu-shop').onclick=openShop;$('go-shop').onclick=openShop;$('shop-close').on
             // ===== 입력 처리 (PC 키보드 + 모바일 스와이프 홀드) =====
             function moveLeft() {
                 if (gameState !== 'PLAYING') return;
-                if(sideActive30)return;const dir = debuffDirection30() ? 1 : -1;
+                if(sideActive30||sideBlend30>.001)return;const dir = debuffDirection30() ? 1 : -1;
                 const next = currentLane + dir;
                 if (next >= 0 && next <= 2) {
                     currentLane = next;
@@ -1574,7 +1744,7 @@ $('menu-shop').onclick=openShop;$('go-shop').onclick=openShop;$('shop-close').on
             }
             function moveRight() {
                 if (gameState !== 'PLAYING') return;
-                if(sideActive30)return;const dir = debuffDirection30() ? -1 : 1;
+                if(sideActive30||sideBlend30>.001)return;const dir = debuffDirection30() ? -1 : 1;
                 const next = currentLane + dir;
                 if (next >= 0 && next <= 2) {
                     currentLane = next;
@@ -1678,7 +1848,7 @@ $('menu-shop').onclick=openShop;$('go-shop').onclick=openShop;$('shop-close').on
             
             function starReach(y,feet,slide,giant){const scale=giant?1.7:1;return y+.42>=feet+.035 && y-.38<=feet+(slide?1.0:2.20)*scale;}
             function simulate(dt){
-                    modeClock+=dt;debuffLeft30=Math.max(0,debuffLeft30-dt);if(!debuffLeft30)debuff30='';sideTick30();skillWindow26=Math.max(0,skillWindow26-dt);if(!skillWindow26)skillStreak26=0;skillNotice26=Math.max(0,skillNotice26-dt);
+                    modeClock+=dt;debuffLeft30=Math.max(0,debuffLeft30-dt);if(!debuffLeft30)debuff30='';sideTick30(dt);skillWindow26=Math.max(0,skillWindow26-dt);if(!skillWindow26)skillStreak26=0;skillNotice26=Math.max(0,skillNotice26-dt);
                     stompTimer=Math.max(0,stompTimer-dt);tickPower9(dt);
                     if(touchSlideUntil>0){touchSlideUntil=Math.max(0,touchSlideUntil-dt);if(touchSlideUntil===0&&!touchSlideActive)setSlideHold(false);}
                     // 버프/타이머 감소
@@ -1702,7 +1872,10 @@ $('menu-shop').onclick=openShop;$('go-shop').onclick=openShop;$('shop-close').on
                     if (boostTimer > 0) speedMult *= 1.7;
                     if (feverTimer > 0) speedMult *= 1.25;
                     if (slowTimer > 0) speedMult *= 0.5;
-                    const currentSpeed = Math.min(sideActive30||sideBlend30>.02?24:SPEED_CAP,speed * speedMult);
+                    const currentSpeed = sidePace36(speed,speedMult,sideBlend30);
+                    sideVelocity36=currentSpeed;
+                    const warning36=sideWarning36(sidePlan30,sideActive30,routeTravel,currentSpeed);
+                    if(warning36?.ready&&sideWarn36!==warning36.direction){sideWarn36=warning36.direction;sfx.playWarning();}
                     const dz = currentSpeed * dt;routeTravel+=dz;
 
                     const scoreMult = (doubleTimer > 0 ? 2 : 1) * (feverTimer > 0 ? 2 : 1) * (reverseTimer > 0 ? 1.5 : 1);
@@ -1765,7 +1938,7 @@ $('menu-shop').onclick=openShop;$('go-shop').onclick=openShop;$('shop-close').on
                         const oldZ=ent.mesh.position.z;
 
                         // 이동
-                        if(ent.charge26){if(!ent.warned26&&oldZ>-88){ent.warned26=true;sfx.playWarning();}ent.warning26.visible=oldZ<0;ent.mesh.position.z+=rollAdvance26(oldZ,dz,ent.charge26,ent.chargeStart26);}else if (ent.type === 'chariot') {
+                        if(ent.sideMotion35){if(ent.sideMotion35>0&&!ent.warned26&&oldZ>-65){ent.warned26=true;sfx.playWarning();}ent.mesh.position.z+=rollAdvance26(oldZ,dz,ent.sideMotion35,48);}else if(ent.charge26){if(!ent.warned26&&oldZ>-88){ent.warned26=true;sfx.playWarning();}ent.warning26.visible=oldZ<0;ent.mesh.position.z+=rollAdvance26(oldZ,dz,ent.charge26,ent.chargeStart26);}else if (ent.type === 'chariot') {
                             if(ent.routeCharge){if(!ent.warned&&oldZ>-92){ent.warned=true;sfx.playWarning();}ent.warning.visible=oldZ<0;}
                             ent.mesh.position.z += dz * (ent.routeCharge&&oldZ<=-46?1:1.55);
                         } else {
@@ -1781,7 +1954,7 @@ $('menu-shop').onclick=openShop;$('go-shop').onclick=openShop;$('shop-close').on
                             continue;
                         }
 
-                        if(ent.trap23)trapStep23(ent,dt*(ent.charge26&&oldZ>=-ent.chargeStart26?1+ent.charge26:1));if(ent.type==='bird30'||ent.type==='drop30')stepHazard30(ent,dt);if(ent.type==='debuff30')ent.mesh.rotation.y+=dt*1.9;
+                        if(ent.trap23)trapStep23(ent,dt*(ent.sideMotion35&&oldZ>=-48?1+ent.sideMotion35:ent.charge26&&oldZ>=-ent.chargeStart26?1+ent.charge26:1));if(ent.type==='bird30'||ent.type==='drop30')stepHazard30(ent,dt);if(ent.type==='debuff30')ent.mesh.rotation.y+=dt*1.9;
                         // 균열 타일 붕괴
                         if (ent.type === 'crackedTile') {
                             if (ent.mesh.position.z > -24 && !ent.falling) {
@@ -1807,7 +1980,7 @@ $('menu-shop').onclick=openShop;$('go-shop').onclick=openShop;$('shop-close').on
                         if(ent.type==='pendulum'){ent.phase+=dt*2.6;ent.angle=Math.sin(ent.phase)*.65;ent.pivot.rotation.z=ent.angle;}
                         // 아이템 회전
                         if (power9Mats[ent.type] || ent.type === 'star' || ent.type === 'magnet' || ent.type === 'shield' || ent.type === 'giant' || ent.type === 'slow' || ent.type === 'double') {
-                            ent.mesh.rotation.y += dt * 3.0;
+                            if(sideActive30&&ent.type==='star')ent.mesh.rotation.y=Math.PI/2+.22*Math.sin(fxClock*4);else ent.mesh.rotation.y += dt * 3.0;
                         }
 
                         if(ent.mark31)ent.mark31.visible=ent.mesh.position.z<2&&ent.mesh.position.z>-(ent.sideRow30?64:48)&&!(sideActive30&&ent.skillAction);
@@ -1823,7 +1996,7 @@ $('menu-shop').onclick=openShop;$('go-shop').onclick=openShop;$('shop-close').on
                         const dxAbs = Math.abs(ent.mesh.position.x - player.position.x);
 
                         if (!ent.hit && sweptDepth25(oldZ,ent.mesh.position.z-player.position.z,zHit)) {
-                            if(ent.type==='debuff30'&&dxAbs<1.12&&rocketTimer<=0&&!flightLanding&&starReach(1.25,playerY,isSliding,giantTimer>0)){ent.hit=true;if(takeDebuff30(ent.debuffKind30))spawnParticles(ent.mesh.position.clone().add(new THREE.Vector3(0,1,0)),DEBUFF30[ent.debuffKind30].color,12,6);releaseEntity(ent);entities.splice(i,1);continue;}else if((ent.type==='bird30'||ent.type==='drop30')&&contactHazard30(ent,dxAbs,playerY,isSliding,giantTimer>0)||ent.trap23&&trapContact23(ent,player.position.x,playerY,isSliding)){ent.hit=true;if(giantTimer>0||boostTimer>0||feverTimer>0){score+=50*scoreMult;sfx.playSmash();releaseEntity(ent);entities.splice(i,1);continue;}if(invulnTimer<=0){if(consumeGuard()){invulnTimer=1.2;sfx.playShieldBreak();}else triggerGameOver();}} else if (power9Mats[ent.type] && dxAbs<1.30 && rocketTimer<=0 && !flightLanding && starReach(ent.mesh.children[0].position.y+ent.mesh.position.y,playerY,isSliding,giantTimer>0)) {
+                            if(ent.type==='debuff30'&&dxAbs<1.12&&rocketTimer<=0&&!flightLanding&&starReach(1.25,playerY,isSliding,giantTimer>0)){ent.hit=true;if(takeDebuff30(ent.debuffKind30))spawnParticles(ent.mesh.position.clone().add(new THREE.Vector3(0,1,0)),DEBUFF30[ent.debuffKind30].color,12,6);releaseEntity(ent);entities.splice(i,1);continue;}else if((ent.type==='bird30'||ent.type==='drop30')&&contactHazard30(ent,dxAbs,playerY,isSliding,giantTimer>0)||ent.trap23&&trapContact23(ent,player.position.x,playerY,isSliding)){if(ent.sideRow30)sideFault30=true;ent.hit=true;if(giantTimer>0||boostTimer>0||feverTimer>0){score+=50*scoreMult;sfx.playSmash();releaseEntity(ent);entities.splice(i,1);continue;}if(invulnTimer<=0){if(consumeGuard()){invulnTimer=1.2;sfx.playShieldBreak();}else triggerGameOver();}} else if (power9Mats[ent.type] && dxAbs<1.30 && rocketTimer<=0 && !flightLanding && starReach(ent.mesh.children[0].position.y+ent.mesh.position.y,playerY,isSliding,giantTimer>0)) {
                                 if(takePower9(ent.type)){if(ent.type==='cache')runJournal.treasure++;else if(ent.type!=='key')runJournal.power++;ent.hit=true;sfx.playPowerup();spawnParticles(ent.mesh.position.clone().add(new THREE.Vector3(0,1,0)),power9Colors[ent.type],14,7);releaseEntity(ent);entities.splice(i,1);continue;}
                             } else if (ent.type === 'star' && (rocketTimer<=0||ent.flightOnly) && skillCoinEligible26(ent,playerY,isSliding,isGrounded,giantTimer>0,rocketTimer>0||flightLanding) && dxAbs < (magnetTimer>0&&!ent.skillAction?1.65:1.32) && ((magnetTimer>0&&!ent.skillAction) || starReach(ent.mesh.children[0].position.y+ent.mesh.position.y,playerY,isSliding,giantTimer>0))) {
                                 ent.hit = true;
@@ -1994,7 +2167,7 @@ $('menu-shop').onclick=openShop;$('go-shop').onclick=openShop;$('shop-close').on
             let lastThumb20=-1,staticJournal20=false;
             const studioBg14=new THREE.Color(0x405968);
             function drawFrame(dt){syncTrack();syncScenery();fxMat.uniforms.uTime.value=fxClock;fxMat.uniforms.uPixel.value=renderer.getPixelRatio();camera.updateProjectionMatrix();const begin=performance.now();const shopBg=scene.background,shopFog=scene.fog;if(gameState==='SHOP'){scene.background=studioBg14;scene.fog=null;}try{renderer.render(scene,camera);}finally{if(gameState==='SHOP'){scene.background=shopBg;scene.fog=shopFog;}}renderCPU=performance.now()-begin;
-                if(!qa.hidden&&perfElapsed>=.5){const a=Array.from(perfFrames.subarray(0,perfCount)).sort((x,y)=>x-y);const avg=a.reduce((x,y)=>x+y,0)/Math.max(1,a.length);const tail=a.slice(Math.floor(a.length*.99));const low=tail.reduce((x,y)=>x+y,0)/Math.max(1,tail.length);const i=renderer.info;qa.textContent=['v0.1.31 · MOBILE / GPU QA',`State ${gameState} | samples ${perfCount}`,`W${activeWorld+1} | scenery batches ${(worldBatches.get(activeWorld)||[]).length} | cached worlds ${worldBatches.size}`,`FPS ${ (1000/Math.max(avg,.01)).toFixed(1)}  |  1% low ${(1000/Math.max(low,.01)).toFixed(1)}`,`P95 ${(a[Math.floor((a.length-1)*.95)]||0).toFixed(1)} ms  |  CPU submit ${renderCPU.toFixed(1)} ms`,`Draw calls ${i.render.calls}  |  Triangles ${i.render.triangles}`,`GPU geometries ${i.memory.geometries}  |  textures ${i.memory.textures}`,`Track batches ${trackBatches.length}  |  bones ${bones.length} | asset rig`,`Entities ${entities.length}  |  star reuse ${starReused}/${starCreated+starReused}`,`FX slots ${FX_CAP}  |  emitted ${fxEmitted}`,`Roof ${platforms.length} | reuse ${platformReused}/${platformCreated+platformReused} | height ${supportY.toFixed(2)}`,`Roof run ${roofDistance.toFixed(1)}m | Gimmicks ${gimmickCount} | Sim 120 Hz | DPR ${renderer.getPixelRatio().toFixed(2)}`,`Power R ${rocketTimer.toFixed(1)} | B ${boardTimer.toFixed(1)} | G+ ${extraGoldCoins+Math.floor(extraGoldDistance/10)}`,`Routes ${routeAudit.accepted} | Rejected ${routeAudit.rejected} | Fallback ${routeAudit.fallback} | Tier ${currentPhase}/9`].join('\n');perfElapsed=0;}}
+                if(!qa.hidden&&perfElapsed>=.5){const a=Array.from(perfFrames.subarray(0,perfCount)).sort((x,y)=>x-y);const avg=a.reduce((x,y)=>x+y,0)/Math.max(1,a.length);const tail=a.slice(Math.floor(a.length*.99));const low=tail.reduce((x,y)=>x+y,0)/Math.max(1,tail.length);const i=renderer.info;qa.textContent=['RUN & STYLE 0.1.37 · MOBILE / GPU QA',`State ${gameState} | samples ${perfCount}`,`W${activeWorld+1} | scenery batches ${(worldBatches.get(activeWorld)||[]).length} | cached worlds ${worldBatches.size}`,`FPS ${ (1000/Math.max(avg,.01)).toFixed(1)}  |  1% low ${(1000/Math.max(low,.01)).toFixed(1)}`,`P95 ${(a[Math.floor((a.length-1)*.95)]||0).toFixed(1)} ms  |  CPU submit ${renderCPU.toFixed(1)} ms`,`Draw calls ${i.render.calls}  |  Triangles ${i.render.triangles}`,`GPU geometries ${i.memory.geometries}  |  textures ${i.memory.textures}`,`Track batches ${trackBatches.length}  |  bones ${bones.length} | asset rig`,`Entities ${entities.length}  |  star reuse ${starReused}/${starCreated+starReused}`,`FX slots ${FX_CAP}  |  emitted ${fxEmitted}`,`Roof ${platforms.length} | reuse ${platformReused}/${platformCreated+platformReused} | height ${supportY.toFixed(2)}`,`Roof run ${roofDistance.toFixed(1)}m | Gimmicks ${gimmickCount} | Sim 120 Hz | DPR ${renderer.getPixelRatio().toFixed(2)}`,`Power R ${rocketTimer.toFixed(1)} | B ${boardTimer.toFixed(1)} | G+ ${extraGoldCoins+Math.floor(extraGoldDistance/10)}`,`Routes ${routeAudit.accepted} | Rejected ${routeAudit.rejected} | Fallback ${routeAudit.fallback} | Tier ${currentPhase}/9`].join('\n');perfElapsed=0;}}
             document.addEventListener('visibilitychange',()=>{lastTime=performance.now();simDebt=0;resetTouch20();perfCount=0;perfIndex=0;});
             function animate(now) {
                 requestAnimationFrame(animate);
@@ -2056,12 +2229,15 @@ $('menu-shop').onclick=openShop;$('go-shop').onclick=openShop;$('shop-close').on
                     shakeIntensity = Math.max(0, shakeIntensity - dt * 2.4);
                 }
 
-                sideBlend30+=((gameState==='PLAYING'&&sideActive30?1:0)-sideBlend30)*(1-Math.exp(-dt*5));
-                if(sideBlend30<.002)sideBlend30=0;else if(sideBlend30>.998)sideBlend30=1;
-                sideView30=sideBlend30>.08;const sideRadius=Math.max(23,18/(Math.tan(camera.fov*Math.PI/360)*Math.max(.35,camera.aspect)));const blend=sideBlend30;
-                camera.position.set(camX*(1-blend)+sideRadius*blend,camY*(1-blend)+4.8*blend,camZ*(1-blend)-10*blend);
-                camera.lookAt(player.position.x*.3*(1-blend),(1.6+cameraElevation*.72+Math.max(0,playerY-cameraElevation)*(rocketTimer>0||flightLanding?.60:.25))*(1-blend)+(1.65+Math.max(0,playerY-2)*.35)*blend,-10);
-                camera.rotation.z = cameraTilt*(1-blend);
+                const frame32=sideFrame32(sideBlend30,camX,camY,1.6+cameraElevation*.72+Math.max(0,playerY-cameraElevation)*(rocketTimer>0||flightLanding?.60:.25),camera.fov,camera.aspect,cameraElevation,player.position.x,playerY,player.scale.y);
+                sideView30=frame32.t>.06;
+                camera.position.set(frame32.x,frame32.y,frame32.z);
+                // lookAt solves the upright world-space orientation. Never overwrite an
+                // Euler component: near a 90-degree yaw that component carries horizon alignment.
+                camera.up.set(0,1,0);
+                camera.lookAt(frame32.tx,frame32.ty,frame32.tz);
+                const bank34=cameraTilt*(1-frame32.t);
+                if(Math.abs(bank34)>1e-7)camera.rotateZ(bank34);
 
                 sunRing.rotation.z += dt * 0.25;
                 drawFrame(dt);
