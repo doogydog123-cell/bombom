@@ -1,0 +1,60 @@
+{
+  "locked": {
+    "title": "정령 성장",
+    "locked": true,
+    "footer": [
+      "growth",
+      "gear",
+      "spirit",
+      "relic",
+      "settings",
+      "world"
+    ]
+  },
+  "equipment": "forge + upgrade tab PASS",
+  "growth": {
+    "title": "강화 · 스킬트리",
+    "art": 6,
+    "tabs": [
+      "궁술",
+      "특수",
+      "사냥터",
+      "유물·장비"
+    ]
+  },
+  "combat": {
+    "wave": 111,
+    "fire": 2,
+    "shock": 1,
+    "draw": 2,
+    "casts": [
+      2,
+      2
+    ],
+    "helper": false,
+    "fps": 56,
+    "fx": {
+      "shot": 4,
+      "hit": 0,
+      "drawShot": 24,
+      "drawHit": 0,
+      "audio": 0
+    }
+  },
+  "mobile": {
+    "button": [
+      698.796875,
+      266.5,
+      119.203125,
+      29
+    ],
+    "panel": [
+      8,
+      44,
+      828,
+      300
+    ],
+    "visible": true
+  },
+  "errors": []
+}
