@@ -1,7 +1,7 @@
 const gate=document.getElementById('lastwallCloudGate'), msg=document.getElementById('lastwallCloudMessage'), login=document.getElementById('lastwallCloudLogin'), reload=document.getElementById('lastwallCloudReload');
 const status=document.getElementById('lastwallCloudStatus');
 // Identify the deployed package separately from the actually initialized UX.
-const build='0.99.117',diagnostic={build,phase:'auth-loading',ui:null};
+const build='0.99.118',diagnostic={build,phase:'auth-loading',ui:null};
 window.__LASTWALL_BUILD__=diagnostic;
 document.title='최후의 방벽 | THE LAST WALL · v'+build;
 const gateBuild=document.createElement('p');gateBuild.id='lastwallBuildGate';gateBuild.textContent='빌드 v'+build+' · 로그인 후 게임 초기화';
@@ -81,7 +81,7 @@ try{
  const {installBoss60}=await import('./boss-combat-09960.mjs?v=09987');installBoss60();diagnostic.bossCombat='0.99.60';
  const {installLife61}=await import('./monster-life-09961.mjs?v=09961');installLife61();diagnostic.monsterLife='0.99.61';
  const {installSpecial62}=await import('./monster-special-09962.mjs?v=09963');installSpecial62();diagnostic.monsterSpecial='0.99.62';
-   const {prepare}=await import('./perf-0939.mjs?v=09987');
+   const {prepare}=await import('./perf-0939.mjs?v=099118');
    gameSources=prepare(gameSources);diagnostic.lifecycle='0.93.9';if(authLost||auth.currentUser?.uid!==uid)throw Error('계정이 변경되었습니다');window.addEventListener('error',onError);
    try{for(let i=0;i<gameScripts.length;i++){const old=gameScripts[i],script=document.createElement('script');if(old.id){script.id=old.id;old.removeAttribute('id')}script.textContent=gameSources[i];old.replaceWith(script);if(bootError)throw bootError;}}finally{window.removeEventListener('error',onError)}
    if(typeof saveAccount!=='function'||typeof validSave96!=='function'||!account||saveBlocked96)throw Error('게임 저장 초기화 실패');

@@ -1,0 +1,44 @@
+/* Illustrated tactical HUD. Artwork extracted from the approved generated mock-up; live labels stay HTML. */
+html #battle.hud81.ux299{--hudGold118:#d8ac58;--hudLight118:#ffdf97;--hudGreen118:linear-gradient(155deg,#42675b 0%,#21443e 37%,#102c29 75%,#1a3930 100%);--hudWarm118:linear-gradient(155deg,#e7b65e 0%,#a96b22 40%,#6c3e19 79%,#a16424);--hudEdge118:inset 0 0 0 1px #fff1b54a,inset 0 -3px 3px #061a1880,0 2px 0 #45341e,0 3px 7px #0009}
+html #battle.hud81.ux299 :is(#pause13,#buildToggle81,#recommendDay37,#recommendPanel37,#map37,#zoom47,#options47,#auto,#autoMode118,#speed,#night,#ult){background:var(--hudGreen118)!important;color:#fff0cc!important;border:1px solid var(--hudGold118)!important;border-radius:10px!important;box-shadow:var(--hudEdge118)!important;text-shadow:0 1px 2px #06130e,0 0 2px #071713;font-weight:750;box-sizing:border-box;min-height:44px!important;touch-action:manipulation}
+html #battle.hud81.ux299 :is(#recommendDay37,#recommendPanel37,#night){background:var(--hudWarm118)!important;border-color:#ffdb83!important;color:#fff7dc!important}
+html #battle.hud81.ux299 #auto.on118{background:linear-gradient(155deg,#5e9165,#24513a)!important;border-color:#c9e5a0!important}
+html #battle.hud81.ux299 #autoMode118[aria-pressed=true]{background:linear-gradient(155deg,#9f7837,#57401d)!important;border-color:#ffe0a0!important}
+html #battle.hud81.ux299 :is(#buildToggle81,#recommendDay37,#recommendPanel37,#map37,#zoom47,#options47,#auto,#speed,#gold81)::before{content:'';display:inline-block;vertical-align:middle;width:22px;height:22px;margin-right:3px;background-image:var(--hudArt118);background-size:contain;background-position:center;background-repeat:no-repeat;flex:none;filter:drop-shadow(0 1px 1px #0008)}
+#battle #buildToggle81{--hudArt118:url('assets/hud118/build.webp')}#battle :is(#recommendDay37,#recommendPanel37){--hudArt118:url('assets/hud118/plan.webp')}#battle #map37{--hudArt118:url('assets/hud118/map.webp')}#battle #zoom47{--hudArt118:url('assets/hud118/view.webp')}#battle #options47{--hudArt118:url('assets/hud118/gear.webp')}#battle #auto{--hudArt118:url('assets/hud118/auto.webp')}#battle #speed{--hudArt118:url('assets/hud118/speed.webp')}#battle #gold81{--hudArt118:url('assets/hud118/coin.webp')}
+html #battle.hud81.ux299 #night .actionIcon89{font-size:0!important;width:34px;height:34px;background:url('assets/hud118/battle.webp') center/contain no-repeat;display:block;margin:auto}
+html #battle.hud81.ux299 #night .actionLabel89{font-size:12px;white-space:nowrap}
+html #battle.hud81.ux299 #pause13{border-radius:13px!important;color:#ffe7b2!important;font-size:23px!important;line-height:1!important}
+html #battle.hud81.ux299 #gold81{border:1px solid #b38e4f!important;border-radius:8px!important;background:linear-gradient(#4d4230,#2a2a20)!important;font-size:12px!important;white-space:nowrap;padding:2px 3px!important}
+html #battle.hud81.ux299 #gold81::before{width:15px;height:15px;margin-right:2px}
+html #battle.hud81.ux299 .top81 .xp{border:1px solid #bd9653!important;box-shadow:0 1px 2px #0009,inset 0 0 0 1px #261f19;border-radius:6px!important}
+html #battle.hud81.ux299 #wave81 span{background:linear-gradient(#4a4030,#27251c);border:1px solid #a58c59;color:#f4e1b8;box-shadow:0 1px 3px #0008}
+html #battle.hud81.ux299 #wave81 span.now{background:linear-gradient(#bb8334,#86501e);border-color:#ffd378;color:#fff9d2;box-shadow:0 0 6px #ffba4e88}
+html #battle.hud81.ux299 #wave81 span.done{background:linear-gradient(#557b5d,#31563d);border-color:#9ab78a;color:#edf8dc}
+html #battle.hud81.ux299 :is(#banner,#event49,.battle50,#boss47){border:1px solid #b8995f!important;border-radius:8px!important;background:linear-gradient(155deg,#27382eeb,#162721ec)!important;color:#fff0ce!important;text-shadow:0 1px 2px #000}
+html #battle.hud81.ux299 #auto,html #battle.hud81.ux299 #speed{width:76px!important;right:8px!important;left:auto!important;font-size:12px!important;padding:3px 4px!important;white-space:nowrap}
+html #battle.hud81.ux299 #autoMode118{position:absolute;z-index:5;right:89px;bottom:max(8px,env(safe-area-inset-bottom));width:80px;height:44px;padding:4px;font-size:12px;white-space:nowrap}
+html #battle.hud81.ux299 #buildToggle81{width:80px!important;white-space:nowrap;font-size:12px!important;padding:4px!important}
+html #battle.hud81.ux299 #recommendDay37{left:93px!important;max-width:180px!important;font-size:12px!important;padding:4px 7px!important}
+html #battle.hud81.ux299 #maptools37{right:88px!important}
+html #battle.hud81.ux299:has(#autoMode118:not([hidden])) #maptools37{right:174px!important}
+html #battle.hud81.ux299 #maptools37 button:not(.extra47){white-space:nowrap;min-height:44px!important;padding:4px 5px!important}
+html #battle.hud81.ux299 #autoMode118[hidden],html #autoTravel118[hidden]{display:none!important}
+html #autoTravel118{position:fixed;z-index:10050;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#101d1beb;color:#ffefd0;text-align:center;padding:18px;pointer-events:auto}
+#autoTravel118 strong{font-size:clamp(20px,5vw,32px);color:#ffe3a5}#autoTravel118 small{font-size:15px;color:#e9e3d3}#autoTravel118 b{font-size:clamp(52px,14vw,94px);line-height:1.2;font-variant-numeric:tabular-nums;color:#ffd789;text-shadow:0 3px 6px #000}
+#autoTravel118 button{background:#354b3c;border:1px solid #d7b273;color:#fff2ce;min-height:44px;padding:8px 18px;border-radius:9px;font-size:14px;margin-top:12px}
+#modal.skill81 #choices button.autoRec118{border-color:#ffd17a!important;box-shadow:inset 0 0 0 1px #e5ac4f,0 0 9px #e8b75748!important;position:relative}
+#modal.skill81 #choices button.autoRec118::before{content:'추천';position:absolute;top:4px;right:5px;padding:2px 5px;font-size:10px;background:#8c5b27;color:#fff2cf;border-radius:4px;border:1px solid #f0ca7a;z-index:2}
+@media(max-width:600px){
+ html #battle.hud81.ux299 #auto,html #battle.hud81.ux299 #speed{width:65px!important;font-size:11px!important}
+ html #battle.hud81.ux299 #autoMode118{right:77px;width:70px;font-size:11px}
+ html #battle.hud81.ux299 #maptools37{right:76px!important}
+ html #battle.hud81.ux299:has(#autoMode118:not([hidden])) #maptools37{right:152px!important}
+ html #battle.hud81.ux299 :is(#auto,#speed)::before{width:17px;height:17px;margin-right:2px}
+ html #battle.hud81.ux299 #recommendDay37{max-width:calc(100% - 171px)!important;padding:3px 5px!important;font-size:11px!important;white-space:normal}
+ html #battle.hud81.ux299 #recommendDay37::before{width:19px;height:19px}
+ html #battle.hud81.ux299 #maptools37 button:not(.extra47){font-size:10px!important;min-width:44px!important;padding:3px!important}
+ html #battle.hud81.ux299 #maptools37 button:not(.extra47)::before{width:19px;height:19px;margin-right:2px}
+}
+@media(max-width:375px){html #battle.hud81.ux299 #maptools37 button:not(.extra47){font-size:0!important;min-width:44px!important;width:44px!important}html #battle.hud81.ux299 #maptools37 button:not(.extra47)::before{width:25px;height:25px;margin:0}html #battle.hud81.ux299 #night .actionIcon89{width:28px;height:28px}}
+@media(prefers-reduced-motion:reduce){#autoTravel118 *{animation:none!important}}
