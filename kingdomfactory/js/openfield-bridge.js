@@ -1,0 +1,423 @@
+/* Kingdom Factory v0.11 — open-field battle bridge for the live game.
+ * Replaces only Game.prototype.battleFrame (the old side-scrolling battle) while the open-field mode is ON.
+ * Growth, economy, rewards (Game.reward / dropItem), wave clear (Game.advance), saves, ranking and UI stay the game's own.
+ * Toggle: "전장" button in the battle tools (stored in localStorage key kf.openfield.v011, not in the game save).
+ */
+(function () {
+  'use strict';
+  if (!window.OF || !window.OFRender) return;
+  const PREF = 'kf.openfield.v011';
+  const $ = id => document.getElementById(id);
+  let on = true; try { on = localStorage.getItem(PREF) !== 'off'; } catch (e) { }
+  let installed = false, game = null;
+  const S = { battle: null, terrain: null, terrainImg: null, layerImg: null, miniImg: null, carry: [], rewarded: 0, lastWave: 0, restartAt: 0, cam: { x: 0, y: 0 }, keys: {}, sel: new Set(), groups: {}, markers: [], amode: false, drag: null, mini: null, lastNow: 0, VW: 0, VH: 0, dpr: 1, retry: 0, notice: null };
+
+  /* ---------- helpers bound to game globals (game.js is a classic script) ---------- */
+  const G = () => window.kingdomFactory && window.kingdomFactory.game;
+  const K = () => (window.kingdomFactory && window.kingdomFactory.KF) || {};
+  const rnd = x => Math.round(x);
+  const rs = w => (K().rewardScale ? K().rewardScale(w) : 1);
+  const battleView = () => (typeof isBattleView112 === 'function' ? isBattleView112() : true);
+
+  function allyPlan(g) {
+    const classes = [];
+    for (let i = 0; i < 8; i++) {
+      if (!g.unlocked(i)) continue;
+      const s = K().stats(i, g.f[i]);
+      classes.push({ idx: i, name: K().F[i][1], interval: Math.max(0.6, s.interval), atk: s.atk, hp: s.hp, armor: s.armor || 0, haste: s.haste || 1, speed: Math.max(48, s.speed || 60), range: Math.max(24, s.range || 28) });
+    }
+    return { classes, cap: Math.max(1, Math.min(100, g.capacity())), startUnits: 0 };
+  }
+  function gearFor(g, i) {
+    const f = g.f[i];
+    return { armor: Math.min(8, f.tier + Math.floor(f.gear[1] / 3) + Math.round((f.bonus[1] || 0) * 3)), helmet: Math.min(8, f.tier + Math.floor(f.gear[2] / 3) + Math.round((f.bonus[2] || 0) * 3)), weapon: Math.min(8, f.tier + Math.floor(f.gear[0] / 3) + Math.round((f.bonus[0] || 0) * 3)), shield: Math.min(8, f.tier + Math.floor(f.gear[3] / 3) + Math.round((f.bonus[3] || 0) * 3)) };
+  }
+
+  /* ---------- battle lifecycle ---------- */
+  function clearOld(g) {
+    try {
+      for (const e of g.enemies) g.grid.remove(e);
+      for (const u of g.units) g.grid.remove(u);
+    } catch (e) { }
+    g.enemies = []; g.units = []; g.shots = []; g.bossPending = false;
+  }
+  function newBattle(g) {
+    const w = g.wave, grp = OF.groupOf(w);
+    if (!S.terrain || S.terrain.group !== grp) {
+      const pre = S.pre && S.pre.terrain.group === grp ? S.pre : null;
+      S.terrain = pre ? pre.terrain : OF.genTerrain(grp);
+      S.terrainImg = pre ? pre.img : OFRender.renderTerrain(S.terrain);
+      S.miniImg = pre ? pre.mini : OFRender.renderMini(S.terrain);
+      S.pre = null;
+    }
+    if (OF.stageOf(w) === 5) { // HELL: prepare the next region in idle time so the switch does not hitch
+      const next = grp + 1;
+      setTimeout(() => { if (!S.pre || S.pre.terrain.group !== next) { const t = OF.genTerrain(next); S.pre = { terrain: t, img: OFRender.renderTerrain(t), mini: OFRender.renderMini(t) }; } }, 2500);
+    }
+    const hpS = K().waveScale ? K().waveScale(w) : Math.pow(1.15, w - 1);
+    const atkS = K().enemyAtk80 ? K().enemyAtk80(w) : Math.pow(1.15, w - 1);
+    const b = new OF.Battle(w, {
+      terrain: S.terrain, allyPlan: allyPlan(g),
+      enemyHp: hpS * 65 / 60, enemyAtk: atkS * 7.8 / 7, structHp: hpS * 0.45,
+      enemyPop: allyPlan(g).cap / (8 + 2 * OF.stageOf(w) + OF.groupOf(w)),
+      hooks: { kill: onKill, structure: onStruct, loss: () => { g.losses++; } }
+    });
+    // carry over surviving army (same classes), else 3 starters
+    const roster = S.carry.length ? S.carry : [0, 0, 0];
+    const plan = b.ally.classes;
+    for (const idx of roster.slice(0, b.ally.cap)) { const c = plan.find(p => p.idx === idx) || plan[0]; if (c) b.spawnAlly(c); }
+    S.carry = [];
+    S.battle = b; S.rewarded = 0; S.lastWave = w; S.sel.clear(); S.groups = {}; S.amode = false;
+    S.layerImg = OFRender.renderLayer(b, S.terrainImg);
+    S.planAt = b.t;
+    centerOn(b.allyHQ.cx + (b.enemyHQ.cx - b.allyHQ.cx) * 0.2, b.allyHQ.cy + (b.enemyHQ.cy - b.allyHQ.cy) * 0.2);
+    flash(`W${w} ${b.hell ? 'HELL · ' : ''}제${b.group}전장 ${b.map.themeName}`);
+    return b;
+  }
+  function rewardCap(b) { return Math.round((24 + b.wave) * (b.hell ? 1.5 : 1)); }
+  function onKill(u, b) {
+    const g = G(); if (!g || b !== S.battle) return;
+    g.kills++; g.waveKills++;
+    const w = b.wave;
+    if (u.kind === 'commander') {
+      if (!g.farmMode) g.bossKills++;
+      g.logEvent('적 지휘관 격파!', 'boss');
+      g.reward({ relic: w < 40 ? 1 : w <= 100 ? 2 : Math.min(6, 2 + Math.floor((w - 101) / 50)), gold: rnd(180 * rs(w)), stone: 4, seal: 2 });
+      try { g.dropItem({ id: u.id }, true); } catch (e) { }
+      return;
+    }
+    if (S.rewarded >= rewardCap(b)) return;
+    S.rewarded++;
+    g.reward({ gold: rnd(7 * rs(w) * (u.kind === 'brute' ? 1.5 : 1)), ore: u.id % 3 === 0 ? 1 : 0, stone: u.kind === 'caster' && u.id % 2 === 0 ? 1 : 0 });
+    try { g.dropItem({ id: u.id }, false); } catch (e) { }
+  }
+  function onStruct(s, b) {
+    const g = G(); if (!g || b !== S.battle) return;
+    const big = s.kind === 'hq', notable = big || s.kind === 'tower' || OF.PRODUCTION[s.kind];
+    if (!notable) return;
+    g.logEvent(s.name + ' 파괴', 'event');
+    g.reward({ gold: rnd((big ? 140 : 55) * rs(b.wave)), ore: big ? 5 : 2, stone: big ? 1 : 0 });
+  }
+  function finishWin(g, b) {
+    S.carry = b.units.filter(u => !u.dead && u.team === 0).map(u => u.cls);
+    clearOld(g);
+    g.advance();          // original wave-clear: history, cleared/wave++, clear reward, next wave build
+    clearOld(g);          // drop the side-scroller enemies built by buildWave
+    S.battle = null;
+  }
+  function finishLose(g, b) {
+    g.logEvent(`W${b.wave} 오픈필드 공략 실패 · 재도전`, 'event');
+    S.carry = []; S.battle = null; S.retry++;
+  }
+
+  function ofFrame(g, d) {
+    let b = S.battle;
+    if (!b || b.wave !== g.wave) { clearOld(g); b = newBattle(g); }
+    if (g.enemies.length || g.units.length) clearOld(g);
+    // apply growth bought during the battle to new spawns (stats refresh every 2s of game time)
+    if (b.t - S.planAt > 2) { S.planAt = b.t; const p = allyPlan(g); const old = b.ally.classes; p.classes.forEach(c => { if (!old.some(o => o.idx === c.idx)) b.prodTimers.push(c.interval * 0.3); }); b.prodTimers.length = p.classes.length; b.ally = p; }
+    b.step(d);
+    if (b.result) { if (b.result.win) finishWin(g, b); else finishLose(g, b); }
+  }
+
+  /* ---------- install ---------- */
+  function install() {
+    if (installed) return; installed = true;
+    const proto = K().Game.prototype, orig = proto.battleFrame;
+    proto.battleFrame = function (d) {
+      if (!on || this !== G()) return orig.call(this, d);
+      ofFrame(this, d);
+    };
+    buildDom();
+    requestAnimationFrame(frame);
+  }
+  const poll = setInterval(() => {
+    const g = G();
+    if (g && K().Game && K().stats && document.getElementById('battleStage')) { clearInterval(poll); try { install(); } catch (e) { console.error('[openfield] install failed', e); } }
+  }, 300);
+
+  /* ---------- DOM overlay inside #battleStage ---------- */
+  let stage, cv, cx, mm, hud, cmd, toggleBtn;
+  function buildDom() {
+    stage = $('battleStage');
+    const css = document.createElement('style');
+    css.textContent = `
+      #of11{position:absolute;inset:0;z-index:3;display:none}
+      #of11.on{display:block}
+      #of11 canvas.view{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+      #of11w{position:absolute;left:8px;top:8px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:min(360px,55%)}
+      #of11w .chip{position:relative;display:none;background:#14232ddd;border:1px solid #72867b88;border-radius:8px;padding:5px 9px;font-size:12px;color:#e9efea;pointer-events:none;line-height:1.35}
+      body.of11-on #of11w .chip{display:block}
+      #of11w #of11Toggle{font-size:11px!important;padding:3px 8px!important;min-height:26px!important;height:auto!important;width:auto!important;line-height:1.2!important;background:#263e49ee;border:1px solid #6d8f8a;border-radius:6px;color:#eef4ea;cursor:pointer}
+      #of11w .chip b{color:#f0e1b1;font-size:13px} #of11w .hell{background:#a3271f;color:#fff;border-radius:4px;padding:0 5px;margin-left:4px;font-size:11px}
+      #of11w .hpT{height:7px;background:#3a2a24;border-radius:4px;overflow:hidden;margin-top:3px;border:1px solid #6a4a3a} #of11w .hpB{height:100%;background:linear-gradient(90deg,#d9482f,#ff7a4a)}
+      #of11 .mm{position:absolute;left:auto;bottom:auto;right:8px;top:8px;width:min(200px,30%);height:min(144px,36%);border:1px solid #72867b;border-radius:7px;background:#111;cursor:pointer;touch-action:none}
+      #of11 .cmd{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;flex-wrap:wrap;max-width:calc(100% - 16px)}
+      #of11 .cmd button{font-size:12px;padding:6px 8px;min-height:34px;background:#263e49ee;border:1px solid #6d8f8a;border-radius:6px;color:#eef4ea}
+      #of11 .cmd button.act{background:#7a3a2e;border-color:#ff9a7a}
+      #of11 .sel{position:absolute;left:8px;bottom:50px;font-size:11px;color:#dce9dc;background:#172b26cc;padding:3px 8px;border-radius:5px;pointer-events:none}
+      #of11 .flash{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:22px;font-weight:800;color:#ffe9b0;text-shadow:0 2px 8px #000;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+      .of11-hide-old canvas:not(#of11 canvas){visibility:hidden}
+      .of11-hide-old .battleHint{display:none}
+      .battleLog{z-index:4}
+      .of11-hide-old .observe61{display:none!important}
+      body.of11-on #miniCanvas1005{display:none!important}
+      body.of11-on.of11-dock #of11 .cmd,body.of11-on.of11-dock #of11 .sel{display:none}
+      body.of11-on #rts1003 button[aria-pressed=true]{outline:2px solid #ffb07a}
+      @media(max-width:570px){#of11 .mm{width:132px;height:96px}#of11w .chip{font-size:11px}#of11 .cmd button{font-size:11px;padding:5px 6px}}
+    `;
+    document.head.append(css);
+    const root = document.createElement('div'); root.id = 'of11';
+    root.innerHTML = `<canvas class="view"></canvas><canvas class="mm"></canvas><div class="sel"></div>
+      <div class="cmd"><button data-c="all" title="F">전체 선택</button><button data-c="amove" title="A">공격 이동</button><button data-c="hold" title="H">정지</button><button data-c="auto" title="U">자동</button><button data-c="home" title="Space">본진</button><button data-c="enemy" title="E">적진</button></div>
+      <div class="flash" style="opacity:0"></div>`;
+    stage.append(root);
+    cv = root.querySelector('canvas.view'); cx = cv.getContext('2d'); mm = root.querySelector('canvas.mm');
+    const wrap = document.createElement('div'); wrap.id = 'of11w'; wrap.innerHTML = '<div class="chip"></div>'; stage.append(wrap);
+    hud = wrap.querySelector('.chip'); cmd = root.querySelector('.cmd');
+    S.root = root; S.flashEl = root.querySelector('.flash'); S.selEl = root.querySelector('.sel');
+    cmd.addEventListener('click', e => { const c = e.target.closest('button'); if (c) command(c.dataset.c); });
+    // toggle button in the existing battle tools
+    toggleBtn = document.createElement('button'); toggleBtn.type = 'button'; toggleBtn.id = 'of11Toggle';
+    toggleBtn.onclick = () => setOn(!on);
+    wrap.append(toggleBtn);
+    bindInput();
+    bindDock();
+    setOn(on, true);
+  }
+  /* existing 6G bottom dock (#rts1003 commands, #rtsMini1005 links) drive the open-field battle while ON */
+  function own(el, text) { if (el && el.textContent !== text) el.textContent = text; }
+  function bindDock() {
+    const dock = $('rts1003');
+    document.body.classList.toggle('of11-dock', !!dock);
+    document.addEventListener('click', e => {
+      if (!on || !S.battle) return;
+      const bt = e.target.closest && e.target.closest('#rts1003 button[data-c], #rtsMini1005 [data-map]');
+      if (!bt) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      const c = bt.dataset.c, m = bt.dataset.map, b = S.battle;
+      if (m === 'home') command('home');
+      else if (m === 'enemy') command('enemy');
+      else if (m === 'follow') follow();
+      else if (c === 'all') command('all');
+      else if (c === 'attack') { S.mmode = false; S.amode = S.sel.size ? !S.amode : false; }
+      else if (c === 'move') { S.amode = false; S.mmode = S.sel.size ? !S.mmode : false; }
+      else if (c === 'hold') b.order(selected(), { type: 'hold' });
+      else if (c === 'auto') b.order(selected(), { type: 'auto' });
+      else if (c === 'group') recall('1');
+      else if (c === 'savegroup') { S.groups['1'] = selected(); flash(`부대 1 지정 · ${S.groups['1'].length}기`); }
+    }, true);
+    // keep the dock usable and its labels truthful (the game rewrites them every 250ms)
+    const sync = () => {
+      if (!on || !S.battle) return;
+      if (dock) for (const bt of dock.querySelectorAll('button[data-c]')) { if (bt.disabled) bt.disabled = false; const p = String(bt.dataset.c === 'attack' ? S.amode : bt.dataset.c === 'move' ? !!S.mmode : false); if (bt.getAttribute('aria-pressed') !== p) bt.setAttribute('aria-pressed', p); }
+      const sel = selected(), b = S.battle;
+      own($('rtsCount1003'), `선택 ${sel.length}기`);
+      if (sel.length) { const cnt = {}; sel.forEach(u => cnt[u.name] = (cnt[u.name] || 0) + 1); own($('rosterText1005'), Object.entries(cnt).map(([k, v]) => `${k} ${v}`).join(' · ')); }
+      else own($('rosterText1005'), '드래그로 병력 선택 · 우클릭 이동/공격');
+      let ally = 0; for (const u of b.units) if (!u.dead && u.team === 0) ally++;
+      own($('rArmy112'), `${ally}/${b.ally.cap}`);
+    };
+    S.syncDock = sync;
+    const mo = new MutationObserver(sync);
+    for (const id of ['rts1003', 'rtsCount1003', 'rosterText1005', 'rArmy112']) { const el = $(id); if (el) mo.observe(el, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'aria-pressed'] }); }
+  }
+  function recall(n) { const g = (S.groups[n] || []).filter(u => !u.dead); if (!g.length) return; const now = performance.now(); if (S.lastTap && S.lastTap.n === n && now - S.lastTap.t < 350) { const c = g.reduce((a, u) => ({ x: a.x + u.x / g.length, y: a.y + u.y / g.length }), { x: 0, y: 0 }); centerOn(c.x, c.y); } S.sel = new Set(g); S.lastTap = { n, t: now }; }
+  function follow() { const b = S.battle; let best = null; for (const u of b.units) if (!u.dead && u.team === 0 && (!best || Math.hypot(u.x - b.enemyHQ.cx, u.y - b.enemyHQ.cy) < Math.hypot(best.x - b.enemyHQ.cx, best.y - b.enemyHQ.cy))) best = u; if (best) centerOn(best.x, best.y); }
+  function setOn(v, silent) {
+    const g = G();
+    on = v; try { localStorage.setItem(PREF, v ? 'on' : 'off'); } catch (e) { }
+    S.root.classList.toggle('on', v); stage.classList.toggle('of11-hide-old', v); document.body.classList.toggle('of11-on', v);
+    toggleBtn.textContent = v ? '⇄ 기존 전투로' : '⇄ 오픈필드 전장 켜기';
+    toggleBtn.title = v ? '기존 횡스크롤 전투로 전환' : '오픈필드 전장으로 전환';
+    if (g) {
+      if (v) { clearOld(g); S.battle = null; }
+      else { S.battle = null; try { clearOld(g); g.buildWave(); } catch (e) { } }
+    }
+    if (!silent) flash(v ? '오픈필드 전장' : '기존 전장');
+  }
+  function flash(t) { if (!S.flashEl) return; S.flashEl.textContent = t; S.flashEl.style.opacity = 1; clearTimeout(S.flashT); S.flashT = setTimeout(() => S.flashEl.style.opacity = 0, 1800); }
+
+  /* ---------- camera ---------- */
+  function resize() {
+    S.dpr = Math.min(2, window.devicePixelRatio || 1);
+    S.VW = cv.clientWidth; S.VH = cv.clientHeight;
+    if (cv.width !== Math.round(S.VW * S.dpr) || cv.height !== Math.round(S.VH * S.dpr)) { cv.width = Math.round(S.VW * S.dpr); cv.height = Math.round(S.VH * S.dpr); }
+  }
+  function clampCam() { const b = S.battle; if (!b) return; S.cam.x = b.W <= S.VW ? (b.W - S.VW) / 2 : Math.max(0, Math.min(b.W - S.VW, S.cam.x)); S.cam.y = b.H <= S.VH ? (b.H - S.VH) / 2 : Math.max(0, Math.min(b.H - S.VH, S.cam.y)); }
+  function centerOn(x, y) { if (cv) resize(); S.cam.x = x - S.VW / 2; S.cam.y = y - S.VH / 2; clampCam(); }
+  const toWorld = (sx, sy) => ({ x: sx + S.cam.x, y: sy + S.cam.y });
+
+  /* ---------- art adapters (existing game art) ---------- */
+  function actorList() { try { return [Bomber191, Gunner190, Lancer189, Axe188, Dual187, Mage186, Archer184, Knight183]; } catch (e) { return []; } }
+  let frameDt = 0;
+  function drawUnit(c, u, b, now) {
+    const g = G();
+    try {
+      if (u.team === 0) {
+        if (!u.a) { u.a = new Motion17(u.cls, u.id % 1000000); u.a.gear = gearFor(g, u.cls); u.lastAtk = -1; }
+        const a = u.a;
+        a.flip = u.face >= 0 ? 1 : -1;
+        if (u.dead) a.play('die');
+        else if (u.atkAnim && u.atkAnim !== u.lastAtk) { u.lastAtk = u.atkAnim; a.clip = 'idle'; a.play('attack'); }
+        else if (a.clip !== 'attack' || a.t >= a.d.attack - 1e-6) a.play(u.moving ? 'move' : 'idle');
+        a.step(Math.min(0.1, frameDt));
+        c.save();
+        if (u.dead) c.globalAlpha = Math.max(0, 1 - (u.deadT || 0) / 1.1);
+        c.fillStyle = '#10282077'; c.beginPath(); c.ellipse(u.x, u.y + 2, 11, 4, 0, 0, Math.PI * 2); c.fill();
+        const x = u.x, y = u.y + 6;
+        let done = false;
+        for (const A of actorList()) { if (A && A.actor && A.actor(c, a, x, y, u.id)) { done = true; break; } }
+        if (!done) OwnRender26.draw(c, a, x, y, u.id);
+        c.restore();
+        return true;
+      }
+      // enemies through MonsterArt
+      if (!u.p) u.p = { id: u.id, type: { goblin: 'goblin', brute: 'brute', archer: 'goblin', caster: 'caster', healer: 'caster', commander: 'warden' }[u.kind] || 'goblin', boss: u.kind === 'commander', windupMax: 0.32, variant72: null };
+      const p = u.p;
+      p.dead = u.dead; p.life = u.dead ? Math.max(0, 0.7 - (u.deadT || 0)) : 0.7; p.flash = u.hitFlash > 0 ? u.hitFlash : 0; p.facing = u.face;
+      const since = u.atkAnim ? b.t - u.atkAnim : 9;
+      if (since < 0.32) { p.phase = 'attack'; p.windup = Math.max(0.001, 0.32 - since); } else { p.phase = u.moving ? 'walk' : 'idle'; p.windup = 0; }
+      c.save();
+      c.fillStyle = '#14281c88'; c.beginPath(); c.ellipse(u.x, u.y + 3, u.r + 3, 4, 0, 0, Math.PI * 2); c.fill();
+      MonsterArt.draw(c, p, u.x, u.y + 6, b.t, typeof WorldArt51 !== 'undefined' ? WorldArt51.region(b.wave) : 0, p.boss ? 'classic' : '');
+      if (u.kind === 'healer') { c.fillStyle = '#8eea8e'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.fillText('✚', u.x, u.y - 34); }
+      if (u.kind === 'archer') { c.strokeStyle = '#5a3a20'; c.lineWidth = 2; c.beginPath(); c.arc(u.x + 8 * u.face, u.y - 8, 7, -1.2, 1.2); c.stroke(); }
+      c.restore();
+      return true;
+    } catch (e) { if (!S.artErr) { S.artErr = true; console.warn('[openfield] art fallback', e); } return false; }
+  }
+  function drawStruct(c, s, b) {
+    if (!(s.kind === 'hq' || s.kind === 'tower' || OF.PRODUCTION[s.kind]) || typeof WorldArt51 === 'undefined') return false;
+    try {
+      if (!s.p) s.p = { type: s.kind === 'hq' ? 'base' : s.kind === 'tower' ? 'tower' : 'spawn', r: s.kind === 'hq' ? 30 : s.kind === 'tower' ? 16 : 22 };
+      s.p.hp = s.hp; s.p.maxHp = s.maxHp; s.p.dead = false;
+      c.save(); WorldArt51.building(c, s.p, s.cx, s.cy + s.h * 32 * 0.32, b.wave); c.restore();
+      if (s.flash > 0) { c.fillStyle = 'rgba(255,255,255,0.25)'; c.fillRect(s.x * 32, s.y * 32, s.w * 32, s.h * 32); }
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- render loop ---------- */
+  function frame(now) {
+    requestAnimationFrame(frame);
+    frameDt = S.lastNow ? (now - S.lastNow) / 1000 : 0; S.lastNow = now;
+    if (!on || !S.battle || !battleView() || document.hidden) return;
+    resize();
+    { const want = Math.round(Math.min(stage.clientHeight * 0.36, mm.clientWidth * S.battle.H / S.battle.W)) + 'px'; if (mm.style.height !== want) mm.style.height = want; }
+    const kx = (S.keys.ArrowRight ? 1 : 0) - (S.keys.ArrowLeft ? 1 : 0), ky = (S.keys.ArrowDown ? 1 : 0) - (S.keys.ArrowUp ? 1 : 0);
+    if (kx || ky) { const l = Math.hypot(kx, ky); S.cam.x += kx / l * 720 * Math.min(0.1, frameDt); S.cam.y += ky / l * 720 * Math.min(0.1, frameDt); }
+    clampCam();
+    const b = S.battle;
+    const view = { now, dpr: S.dpr, VW: S.VW, VH: S.VH, cam: S.cam, sel: S.sel, markers: S.markers, amode: S.amode || S.mmode, amodeText: S.mmode ? '이동: 목표 지점을 클릭하세요 (Esc 취소)' : null, drag: S.drag, layerImg: S.layerImg, miniImg: S.miniImg };
+    OFRender.drawWorld(cx, b, view, { drawUnit, drawStruct });
+    S.markers = view.markers;
+    S.mini = OFRender.drawMini(mm, b, view) || S.mini;
+    if (now - (S.hudAt || 0) > 200) { S.hudAt = now; updateHud(b); if (S.syncDock) S.syncDock(); }
+  }
+  function updateHud(b) {
+    const s = b.summary(), f = s.hqMax ? s.hqHp / s.hqMax : 0;
+    hud.innerHTML = `<b>W${b.wave}</b>${b.hell ? '<span class="hell">HELL</span>' : ''} · 제${b.group}전장 ${b.map.themeName} (${b.stage}/5)<br>` +
+      `아군 ${s.ally}/${b.ally.cap} · 적 ${s.enemy} · 생산시설 ${s.prod}${b.hell ? ' · 지휘관 ' + (b.commander && !b.commander.dead ? '생존' : '처치') : ''}<br>` +
+      `적 본진 ${s.hqHp > 0 ? Math.ceil(s.hqHp).toLocaleString() : (b.enemyLeft ? '파괴 · 잔존 ' + b.enemyLeft : '파괴')}<div class="hpT"><div class="hpB" style="width:${(f * 100).toFixed(1)}%"></div></div>` +
+      `<small>자동 군단: ${b.army.state === 'gather' ? `집결 ${b.army.auto || 0}/${b.army.threshold || 0}` : '진격'}</small>`;
+    const sel = [...S.sel].filter(u => !u.dead); if (sel.length !== S.sel.size) S.sel = new Set(sel);
+    S.selEl.textContent = sel.length ? `선택 ${sel.length}기` : '드래그로 선택 · 우클릭 이동/공격';
+    cmd.querySelector('[data-c=amove]').classList.toggle('act', S.amode);
+  }
+
+  /* ---------- input ---------- */
+  const selected = () => [...S.sel].filter(u => !u.dead);
+  function unitAt(sx, sy, team) { const p = toWorld(sx, sy); let best = null, bd = 20 * 20; for (const u of S.battle.units) { if (u.dead || u.team !== team) continue; const d = (u.x - p.x) ** 2 + (u.y - 10 - p.y) ** 2; if (d < bd) { bd = d; best = u; } } return best; }
+  function structAt(sx, sy) { const p = toWorld(sx, sy), b = S.battle; for (const dy of [0, 16, 32]) { const s = b.structAt((p.x / 32) | 0, ((p.y + dy) / 32) | 0); if (s && !s.dead && s.team === 1) return s; } return null; }
+  function commandAt(sx, sy, amove) {
+    const units = selected(); if (!units.length) return; const b = S.battle, p = toWorld(sx, sy);
+    const eu = unitAt(sx, sy, 1), es = !eu && structAt(sx, sy);
+    if (!amove && (eu || es)) { const t = eu || es; b.order(units, { type: 'attack', target: t }); S.markers.push({ x: b.tx(t), y: b.ty(t), t: performance.now(), c: '#ff5a4a' }); return; }
+    b.order(units, { type: amove ? 'amove' : 'move', x: p.x, y: p.y }); S.markers.push({ x: p.x, y: p.y, t: performance.now(), c: amove ? '#ff8a4a' : '#7dff8a' });
+  }
+  function command(c) {
+    const b = S.battle; if (!b) return;
+    if (c === 'all') S.sel = new Set(b.units.filter(u => !u.dead && u.team === 0));
+    else if (c === 'amove') { if (S.sel.size) S.amode = !S.amode; }
+    else if (c === 'hold') b.order(selected(), { type: 'hold' });
+    else if (c === 'auto') b.order(selected(), { type: 'auto' });
+    else if (c === 'home') centerOn(b.allyHQ.cx, b.allyHQ.cy);
+    else if (c === 'enemy') centerOn(b.enemyHQ.cx, b.enemyHQ.cy);
+  }
+  function bindInput() {
+    const pos = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    cv.addEventListener('mousedown', e => {
+      if (!S.battle) return; const p = pos(e);
+      if (e.button === 2) { if (S.amode) { S.amode = false; return; } commandAt(p.x, p.y, false); return; }
+      if (e.button !== 0) return;
+      if (S.amode) { commandAt(p.x, p.y, true); S.amode = false; return; }
+      if (S.mmode) { const u = selected(); if (u.length) { const w = toWorld(p.x, p.y); S.battle.order(u, { type: 'move', x: w.x, y: w.y }); S.markers.push({ x: w.x, y: w.y, t: performance.now(), c: '#7dff8a' }); } S.mmode = false; return; }
+      S.drag = { x0: p.x, y0: p.y, x1: p.x, y1: p.y, box: false, shift: e.shiftKey };
+    });
+    window.addEventListener('mousemove', e => { if (!S.drag) return; const p = pos(e); S.drag.x1 = p.x; S.drag.y1 = p.y; if (Math.abs(p.x - S.drag.x0) + Math.abs(p.y - S.drag.y0) > 6) S.drag.box = true; });
+    window.addEventListener('mouseup', e => {
+      const d = S.drag; if (!d || e.button !== 0) return; S.drag = null; const b = S.battle; if (!b) return;
+      if (d.box) {
+        const a = toWorld(Math.min(d.x0, d.x1), Math.min(d.y0, d.y1)), c = toWorld(Math.max(d.x0, d.x1), Math.max(d.y0, d.y1));
+        if (!d.shift) S.sel.clear();
+        for (const u of b.units) if (!u.dead && u.team === 0 && u.x >= a.x - 8 && u.x <= c.x + 8 && u.y >= a.y - 20 && u.y <= c.y + 8) S.sel.add(u);
+        return;
+      }
+      const u = unitAt(d.x0, d.y0, 0), now = performance.now();
+      if (u) {
+        if (S.lastClick && now - S.lastClick.t < 320 && S.lastClick.u === u) { S.sel.clear(); for (const v of b.units) if (!v.dead && v.team === 0 && v.cls === u.cls) S.sel.add(v); }
+        else { if (!d.shift) S.sel.clear(); S.sel.add(u); }
+        S.lastClick = { t: now, u };
+      } else if (!d.shift) S.sel.clear();
+    });
+    // touch
+    cv.addEventListener('touchstart', e => { e.preventDefault(); const t = e.touches[0], r = cv.getBoundingClientRect(); S.touch = { x: t.clientX - r.left, y: t.clientY - r.top, sx: t.clientX, sy: t.clientY, cx: S.cam.x, cy: S.cam.y, moved: false }; }, { passive: false });
+    cv.addEventListener('touchmove', e => { e.preventDefault(); const t = e.touches[0], d = S.touch; if (!d) return; const dx = t.clientX - d.sx, dy = t.clientY - d.sy; if (Math.abs(dx) + Math.abs(dy) > 8) d.moved = true; if (d.moved) { S.cam.x = d.cx - dx; S.cam.y = d.cy - dy; clampCam(); } }, { passive: false });
+    cv.addEventListener('touchend', e => {
+      e.preventDefault(); const d = S.touch; S.touch = null; if (!d || d.moved || !S.battle) return;
+      if (S.amode) { commandAt(d.x, d.y, true); S.amode = false; return; }
+      if (S.mmode) { const w = toWorld(d.x, d.y); S.battle.order(selected(), { type: 'move', x: w.x, y: w.y }); S.mmode = false; return; }
+      const u = unitAt(d.x, d.y, 0); if (u) { S.sel.has(u) ? S.sel.delete(u) : S.sel.add(u); return; }
+      if (S.sel.size) commandAt(d.x, d.y, false);
+    }, { passive: false });
+    // minimap
+    const mini = e => { const r = mm.getBoundingClientRect(), m = S.mini; const t = e.touches ? e.touches[0] : e; return { x: (t.clientX - r.left - m.ox) / m.sc, y: (t.clientY - r.top - m.oy) / m.sc }; };
+    let md = false;
+    mm.addEventListener('contextmenu', e => e.preventDefault());
+    mm.addEventListener('mousedown', e => { if (!S.mini) return; const p = mini(e); if (e.button === 2) { const u = selected(); if (u.length) { S.battle.order(u, { type: 'move', x: p.x, y: p.y }); S.markers.push({ x: p.x, y: p.y, t: performance.now(), c: '#7dff8a' }); } return; } md = true; centerOn(p.x, p.y); });
+    window.addEventListener('mousemove', e => { if (md && S.mini) { const p = mini(e); centerOn(p.x, p.y); } });
+    window.addEventListener('mouseup', () => { md = false; });
+    mm.addEventListener('touchstart', e => { e.preventDefault(); if (S.mini) { const p = mini(e); centerOn(p.x, p.y); } }, { passive: false });
+    mm.addEventListener('touchmove', e => { e.preventDefault(); if (S.mini) { const p = mini(e); centerOn(p.x, p.y); } }, { passive: false });
+    // keyboard (capture phase, only while the open-field battle is visible)
+    const ARW = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
+    const active = e => on && S.battle && battleView() && !(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) && !document.querySelector('dialog[open]');
+    window.addEventListener('keydown', e => {
+      if (!active(e)) return;
+      const b = S.battle, k = e.key.toLowerCase();
+      let used = true;
+      if (ARW[e.key]) S.keys[e.key] = true;
+      else if (e.code && /^Digit[0-9]$/.test(e.code)) {
+        const n = e.code.slice(5);
+        if (e.ctrlKey || e.metaKey) { S.groups[n] = selected(); flash(`부대 ${n} 지정 · ${S.groups[n].length}기`); }
+        else { if ((S.groups[n] || []).some(u => !u.dead)) recall(n); else used = false; }
+      }
+      else if (k === 'a' && S.sel.size) { S.amode = true; S.mmode = false; }
+      else if (k === 'm' && S.sel.size) { S.mmode = true; S.amode = false; }
+      else if (k === 'h') b.order(selected(), { type: 'hold' });
+      else if (k === 'u') b.order(selected(), { type: 'auto' });
+      else if (k === 'f') command('all');
+      else if (k === 'e') command('enemy');
+      else if (e.key === ' ') command('home');
+      else if (k === 'escape' && (S.amode || S.mmode || S.sel.size)) { S.amode = false; S.mmode = false; S.sel.clear(); }
+      else used = false;
+      if (used) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+    window.addEventListener('keyup', e => { if (ARW[e.key]) { S.keys[e.key] = false; } }, true);
+    window.addEventListener('blur', () => { S.keys = {}; });
+  }
+
+  window.KF_OPENFIELD_BRIDGE = { S, setOn: v => setOn(v), get on() { return on; }, centerOn };
+})();

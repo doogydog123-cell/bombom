@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>킹덤팩토리 v0.11 — 오픈필드 전장 (시험판)</title>
+<meta name="claude:search" content="킹덤팩토리 오픈필드 RTS 전장 시험판. 랜덤 생성된 지형에서 자동 생산되는 아군 병력을 드래그로 선택하고 이동·공격 명령을 내려 성벽과 생산시설로 둘러싸인 적 요새를 공략합니다. 5웨이브마다 HELL 요새, 8방향 카메라와 미니맵을 갖춘 탑다운 실시간 전략 게임입니다.">
+<meta name="description" content="Kingdom Factory open-field RTS battle prototype">
+<link rel="icon" href="data:,">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:#141a12;color:#f1ead8;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+  #view{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+  .panel{background:rgba(24,22,18,.86);border:1px solid rgba(214,180,110,.45);border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.45);backdrop-filter:blur(3px)}
+  #hud{position:fixed;top:8px;left:8px;right:8px;display:flex;align-items:center;gap:10px;padding:6px 10px;flex-wrap:wrap;z-index:5}
+  #waveTitle{font-weight:800;font-size:18px;line-height:1.1;min-width:150px}
+  #waveTitle small{display:block;font-size:11px;font-weight:500;color:#cdbf9c}
+  .hell{background:#a3271f;color:#fff;border-radius:4px;padding:1px 6px;font-size:13px;margin-left:4px;box-shadow:0 0 8px #ff4a3a}
+  .stat{display:flex;flex-direction:column;align-items:center;font-size:11px;color:#cdbf9c;min-width:44px}
+  .stat b{font-size:15px;color:#fff}
+  #hqWrap{flex:1;min-width:140px;max-width:300px;font-size:11px;color:#cdbf9c}
+  #hqTrack{height:9px;background:#3a2a24;border-radius:5px;overflow:hidden;border:1px solid #6a4a3a;margin-top:2px}
+  #hqBar{height:100%;background:linear-gradient(90deg,#d9482f,#ff7a4a);width:100%}
+  .btns{display:flex;gap:4px;margin-left:auto}
+  button{font:inherit;font-size:13px;font-weight:700;color:#f6eedb;background:linear-gradient(#5a4a32,#3d3222);border:1px solid #b89a5e;border-radius:7px;padding:6px 10px;cursor:pointer;min-width:34px}
+  button:hover{filter:brightness(1.2)} button:active{transform:translateY(1px)}
+  #log{position:fixed;top:66px;left:10px;font-size:13px;z-index:4;pointer-events:none;text-shadow:0 1px 3px #000}
+  #log div{margin-bottom:3px;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:6px;width:fit-content}
+  #log .good{color:#9fff9f} #log .hell{color:#ff8a7a;font-weight:700}
+  #mmWrap{position:fixed;right:10px;bottom:10px;padding:5px;z-index:5}
+  #minimap{width:230px;height:166px;display:block;border-radius:6px;cursor:pointer;touch-action:none}
+  #cmd{position:fixed;left:10px;bottom:10px;padding:8px;z-index:5;max-width:calc(100% - 270px)}
+  #selInfo{font-size:12px;margin-bottom:6px;color:#e8dcc0;min-height:16px}
+  #cmd .row{display:flex;gap:5px;flex-wrap:wrap}
+  #armyLine{font-size:11px;color:#cdbf9c;margin-top:6px}
+  #fpsV{position:fixed;right:12px;bottom:186px;font-size:10px;color:#9a9;z-index:5}
+  .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);z-index:20}
+  .overlay .box{padding:22px 26px;max-width:560px;width:calc(100% - 30px);max-height:88vh;overflow:auto}
+  .hidden{display:none!important}
+  #resultTitle{font-size:30px;font-weight:900;margin-bottom:8px;text-align:center}
+  #resultTitle.win{color:#ffd56a;text-shadow:0 0 14px #c8902a} #resultTitle.lose{color:#ff7a6a}
+  #resultBody{text-align:center;line-height:1.7;margin-bottom:14px}
+  .center{display:flex;gap:8px;justify-content:center}
+  #help h2{font-size:18px;margin-bottom:8px;color:#ffd98a}
+  #help table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}
+  #help td{padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.08)} #help td:first-child{color:#ffd98a;white-space:nowrap;width:40%}
+  #help p{font-size:12.5px;line-height:1.6;color:#dcd0b4;margin-bottom:8px}
+  #help .opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;margin:8px 0}
+  #help input[type=number]{width:70px;padding:4px;background:#222;color:#fff;border:1px solid #777;border-radius:5px}
+  select{background:#222;color:#fff;border:1px solid #777;border-radius:5px;padding:3px}
+  @media (max-width:760px){
+    #waveTitle{font-size:15px;min-width:110px} .stat{min-width:36px} #hqWrap{min-width:100px}
+    #minimap{width:150px;height:108px} #fpsV{bottom:128px}
+    #cmd{max-width:calc(100% - 180px)} button{padding:7px 8px;font-size:12px}
+    #log{top:96px;font-size:12px}
+  }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" class="panel">
+  <div id="waveTitle">W1</div>
+  <div class="stat">시간<b id="timeV">0:00</b></div>
+  <div class="stat">아군<b id="allyV">0</b></div>
+  <div class="stat">적군<b id="enemyV">0</b></div>
+  <div class="stat">생산시설<b id="prodV">0</b></div>
+  <div class="stat" id="cmdBox">지휘관<b id="cmdV">-</b></div>
+  <div id="hqWrap">적 본진 <span id="hqV"></span><div id="hqTrack"><div id="hqBar"></div></div></div>
+  <div class="btns">
+    <button id="pauseB" title="일시정지 (P)">❚❚</button>
+    <button id="speedB" title="속도">×1</button>
+    <button id="prevB" title="이전 웨이브">◀</button>
+    <button id="nextWaveB" title="다음 웨이브">▶</button>
+    <button id="restartB" title="다시 시작">↻</button>
+    <button id="helpB" title="조작법·설정">?</button>
+  </div>
+</div>
+
+<div id="log"></div>
+
+<div id="cmd" class="panel">
+  <div id="selInfo"></div>
+  <div class="row">
+    <button id="bSelAll" title="F">전체 선택</button>
+    <button id="bAmove" title="A">공격 이동</button>
+    <button id="bHold" title="H">정지</button>
+    <button id="bAuto" title="U">자동 복귀</button>
+    <button id="bHome" title="Space">본진</button>
+    <button id="bEnemy" title="E">적진</button>
+  </div>
+  <div id="armyLine">자동 군단: <span id="armyV">-</span></div>
+</div>
+
+<div id="mmWrap" class="panel"><canvas id="minimap"></canvas></div>
+<div id="fpsV"></div>
+
+<div id="result" class="overlay hidden"><div class="box panel">
+  <div id="resultTitle"></div><div id="resultBody"></div>
+  <div class="center"><button id="nextB">다음 웨이브 ▶</button><button id="retryB">다시 하기</button></div>
+</div></div>
+
+<div id="help" class="overlay hidden"><div class="box panel">
+  <h2>오픈필드 전장 — 조작법</h2>
+  <table>
+    <tr><td>방향키 (동시 입력 = 대각선)</td><td>카메라 8방향 이동</td></tr>
+    <tr><td>미니맵 클릭·드래그</td><td>해당 위치로 이동 · 우클릭: 선택 병력 이동</td></tr>
+    <tr><td>좌클릭 드래그 / 클릭</td><td>병력 범위 선택 / 단일 선택 (Shift 추가, 더블클릭 같은 병과)</td></tr>
+    <tr><td>우클릭 (지면)</td><td>이동 (적은 무시하고 이동)</td></tr>
+    <tr><td>우클릭 (적·시설)</td><td>집중 공격</td></tr>
+    <tr><td>A → 좌클릭</td><td>공격 이동 (가는 길의 적과 교전)</td></tr>
+    <tr><td>H / U / F</td><td>정지·방어 / 자동 전투 복귀 / 전체 선택</td></tr>
+    <tr><td>Ctrl+숫자 / 숫자</td><td>부대 지정 / 부대 호출 (두 번 = 카메라 이동)</td></tr>
+    <tr><td>Space / E / P</td><td>아군 본진 / 적 본진 보기 / 일시정지</td></tr>
+    <tr><td>모바일</td><td>한 손가락 드래그 = 카메라, 탭 = 병력 선택, 선택 후 지면 탭 = 이동</td></tr>
+  </table>
+  <p><b>규칙</b> — 지형은 5웨이브 동안 같고(W1~5, W6~10 …), 웨이브가 오를수록 같은 자리에 목책·방어탑·함정·석벽·생산시설이 증축됩니다. 매 5번째는 HELL(완성된 요새 + 적 지휘관). 적 본진을 파괴하면 모든 신규 생산이 멈추고, 남은 적을 소탕하면 정복입니다. 성벽을 전부 부술 필요는 없습니다 — 열린 길, 성문, 약한 벽 어디로든 들어가면 됩니다.</p>
+  <p><b>시설</b> — 병영(고블린) · 궁술 훈련소(궁수) · 주술 제단(주술사·치유사) · 오우거 막사(오우거). 부수면 해당 병과 증원이 끊깁니다. 어두운 성벽은 파괴 불가, 가시 함정은 피해+감속, 불길 지대는 지속 피해. 바위·절벽·강은 이동 불가(바위·절벽은 총병 직사도 막음), 숲·늪은 느려지고 도로는 빨라집니다.</p>
+  <p><b>적 AI</b> — 일부러 단순합니다. 경비병은 자리를 지키다 가까이 온 병력을 쫓지만 일정 거리 이상 끌려 나오면 자리로 돌아갑니다(유인 가능). 생산된 병력은 일정 수가 모이면 아군 본진으로 역습합니다. 본진이 공격받으면 근처 경비병이 몰려옵니다.</p>
+  <div class="opts">
+    <label><input type="checkbox" id="optAll"> 모든 병과 해금(시험)</label>
+    <label>아군 성장 배율 <select id="optGrowth"><option value="0.7">0.7</option><option value="1" selected>1.0</option><option value="1.5">1.5</option><option value="3">3.0</option></select></label>
+    <span>웨이브 이동 <input type="number" id="jumpW" min="1" max="1500" value="5"> <button id="jumpB">시작</button></span>
+  </div>
+  <p style="color:#a99">※ 시험판: 기존 계정·성장 데이터와 연결되지 않은 독립 전장입니다(설정 변경은 다음 전투부터 적용). 그래픽은 임시이며 기존 게임 에셋과는 다음 단계에서 연결합니다.</p>
+  <div class="center"><button id="helpClose">닫기</button></div>
+</div></div>
+
+<script src="js/openfield-engine.js"></script>
+<script src="js/openfield-render.js"></script>
+<script src="js/openfield-ui.js"></script>
+</body>
+</html>
