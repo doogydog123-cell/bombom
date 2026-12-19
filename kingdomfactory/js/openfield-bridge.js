@@ -9,6 +9,7 @@
   const PREF = 'kf.openfield.v011';
   const $ = id => document.getElementById(id);
   let on = true; try { on = localStorage.getItem(PREF) !== 'off'; } catch (e) { }
+  let mode = 'auto'; try { mode = localStorage.getItem('kf.openfield.mode') === 'manual' ? 'manual' : 'auto'; } catch (e) { }
   let installed = false, game = null;
   const S = { battle: null, terrain: null, terrainImg: null, layerImg: null, miniImg: null, carry: [], rewarded: 0, lastWave: 0, restartAt: 0, cam: { x: 0, y: 0 }, keys: {}, sel: new Set(), groups: {}, markers: [], amode: false, drag: null, mini: null, lastNow: 0, VW: 0, VH: 0, dpr: 1, retry: 0, notice: null };
 
@@ -60,13 +61,15 @@
       terrain: S.terrain, allyPlan: allyPlan(g),
       enemyHp: hpS * 65 / 60, enemyAtk: atkS * 7.8 / 7, structHp: hpS * 0.45,
       enemyPop: allyPlan(g).cap / (8 + 2 * OF.stageOf(w) + OF.groupOf(w)) * (OF.stageOf(w) === 5 ? 1 : 0.8), // normal waves lighter than HELL
-      hooks: { kill: onKill, structure: onStruct, loss: () => { g.losses++; } }
+      mode,
+      hooks: { kill: onKill, structure: onStruct, loss: () => { g.losses++; }, attack: onAttack, hit: onHit }
     });
     // carry over surviving army (same classes), else 3 starters
     const roster = S.carry.length ? S.carry : [0, 0, 0];
     const plan = b.ally.classes;
     for (const idx of roster.slice(0, b.ally.cap)) { const c = plan.find(p => p.idx === idx) || plan[0]; if (c) b.spawnAlly(c); }
     S.carry = [];
+    S.classStats = {}; for (const c of b.ally.classes) S.classStats[c.idx] = { atk: c.atk, hp: c.hp };
     S.battle = b; S.rewarded = 0; S.lastWave = w; S.sel.clear(); S.groups = {}; S.amode = false;
     S.layerImg = OFRender.renderLayer(b, S.terrainImg);
     S.planAt = b.t;
@@ -74,6 +77,44 @@
     flash(`W${w} ${b.hell ? 'HELL · ' : ''}제${b.group}전장 ${b.map.themeName}`);
     return b;
   }
+  /* ---------- sound: reuse the game's battle sound queue (coalesced, max concurrency in AssetAudio53) ---------- */
+  const audible = () => { try { return audible129(); } catch (e) { return false; } };
+  function onAttack(u, t, b) {
+    if (u.team !== 0 || b !== S.battle || !audible()) return;
+    const g = G(); try { BattleSound129.runAttack(g, u.cls, () => { g.shots.push(0); }); } catch (e) { } g.shots.length = 0;
+  }
+  function onHit(t, before, src, b) { if (b === S.battle && audible()) (S.hitQ || (S.hitQ = [])).push([t, before, src]); }
+  function flushHits(g) {
+    const q = S.hitQ; if (!q || !q.length) return;
+    try { for (const [t, before, src] of q) { if (!(before > t.hp)) continue; BattleSound129.impact(g, { hp: Math.max(0, t.hp), shield: 0, structure: !!t.w }, before, 0, true, src && src.team === 0 && src.cls != null ? src.cls : -1); } } catch (e) { }
+    q.length = 0;
+  }
+  // growth bought anywhere applies right away: new spawns use the new stats, living units are scaled too
+  function syncGrowth(force) {
+    const g = G(), b = S.battle; if (!g || !b) return [];
+    if (!force && b.t - S.planAt <= 2) return [];
+    S.planAt = b.t;
+    const p = allyPlan(g), old = b.ally.classes, changed = [];
+    p.classes.forEach(c => { if (!old.some(o => o.idx === c.idx)) b.prodTimers.push(c.interval * 0.3); });
+    b.prodTimers.length = p.classes.length; b.ally = p;
+    for (const c of p.classes) {
+      const prev = S.classStats[c.idx];
+      if (prev && (Math.abs(prev.atk - c.atk) > 1e-9 || Math.abs(prev.hp - c.hp) > 1e-9)) {
+        const ka = c.atk / Math.max(1e-9, prev.atk), kh = c.hp / Math.max(1e-9, prev.hp);
+        for (const u of b.units) if (!u.dead && u.team === 0 && u.cls === c.idx) { u.atk *= ka; u.maxHp *= kh; u.hp *= kh; u.armor = c.armor; u.haste = c.haste; u.upFlash = performance.now(); }
+        changed.push(c.idx);
+      }
+      S.classStats[c.idx] = { atk: c.atk, hp: c.hp };
+    }
+    return changed;
+  }
+  function setMode(m) {
+    mode = m === 'manual' ? 'manual' : 'auto'; try { localStorage.setItem('kf.openfield.mode', mode); } catch (e) { }
+    if (S.battle) S.battle.mode = mode;
+    const bt = $('of11Mode'); if (bt) { bt.textContent = mode === 'auto' ? '전투: 자동' : '전투: 수동'; bt.classList.toggle('manual', mode === 'manual'); bt.title = mode === 'auto' ? '새 병력이 자동으로 집결·진격 (누르면 수동)' : '새 병력이 본진 앞에서 대기 · 직접 지휘 (누르면 자동)'; }
+    flash(mode === 'auto' ? '전투 모드: 자동' : '전투 모드: 수동 (새 병력 대기)');
+  }
+
   function rewardCap(b) { return Math.round((24 + b.wave) * (b.hell ? 1.5 : 1)); }
   function onKill(u, b) {
     const g = G(); if (!g || b !== S.battle) return;
@@ -117,8 +158,9 @@
     if (!b || b.wave !== g.wave) { clearOld(g); b = newBattle(g); }
     if (g.enemies.length || g.units.length) clearOld(g);
     // apply growth bought during the battle to new spawns (stats refresh every 2s of game time)
-    if (b.t - S.planAt > 2) { S.planAt = b.t; const p = allyPlan(g); const old = b.ally.classes; p.classes.forEach(c => { if (!old.some(o => o.idx === c.idx)) b.prodTimers.push(c.interval * 0.3); }); b.prodTimers.length = p.classes.length; b.ally = p; }
+    syncGrowth(false);
     b.step(d);
+    flushHits(g);
     if (b.result) { if (b.result.win) finishWin(g, b); else finishLose(g, b); }
   }
 
@@ -159,7 +201,7 @@
       #of11 .cmd button.act{background:#7a3a2e;border-color:#ff9a7a}
       #of11 .sel{position:absolute;left:8px;bottom:50px;font-size:11px;color:#dce9dc;background:#172b26cc;padding:3px 8px;border-radius:5px;pointer-events:none}
       #of11 .flash{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:22px;font-weight:800;color:#ffe9b0;text-shadow:0 2px 8px #000;pointer-events:none;transition:opacity .6s;white-space:nowrap}
-      .of11-hide-old canvas:not(#of11 canvas){visibility:hidden}
+      .of11-hide-old canvas:not(#of11 canvas):not(#ofg-strip canvas){visibility:hidden}
       .of11-hide-old .battleHint{display:none}
       .battleLog{z-index:4}
       .of11-hide-old .observe61{display:none!important}
@@ -169,6 +211,9 @@
       body.of11-on #rtsMini1005{display:flex;flex-direction:column;min-height:0}
       body.of11-on.of11-dock #of11 .cmd,body.of11-on.of11-dock #of11 .sel{display:none}
       body.of11-on #rts1003 button[aria-pressed=true]{outline:2px solid #ffb07a}
+      #of11Mode{display:none;font-size:11px!important;padding:2px 8px!important;min-height:22px!important;height:auto!important;width:auto!important;border-radius:6px;background:#2f5a4c;border:1px solid #7fbfa5;color:#eafff4;margin:0 6px;cursor:pointer}
+      #of11Mode.manual{background:#5a3f2a;border-color:#e0a36a;color:#fff1de}
+      body.of11-on #of11Mode{display:inline-block}
       @media(max-width:570px){#of11 .mm{width:132px;height:96px}#of11w .chip{font-size:11px}#of11 .cmd button{font-size:11px;padding:5px 6px}}
     `;
     document.head.append(css);
@@ -197,6 +242,10 @@
   function bindDock() {
     const dock = $('rts1003');
     document.body.classList.toggle('of11-dock', !!dock);
+    const head = dock && dock.querySelector('.rts-head');
+    const mb = document.createElement('button'); mb.type = 'button'; mb.id = 'of11Mode'; mb.onclick = e => { e.stopPropagation(); setMode(mode === 'auto' ? 'manual' : 'auto'); };
+    if (head) head.insertBefore(mb, head.lastChild); else S.root.querySelector('.cmd').append(mb);
+    setMode(mode);
     document.addEventListener('click', e => {
       if (!on || !S.battle) return;
       const bt = e.target.closest && e.target.closest('#rts1003 button[data-c], #rtsMini1005 [data-map]');
@@ -217,6 +266,7 @@
     // keep the dock usable and its labels truthful (the game rewrites them every 250ms)
     const sync = () => {
       if (!on || !S.battle) return;
+      const mbt = $('of11Mode'); if (mbt && mbt.disabled) mbt.disabled = false;
       if (dock) for (const bt of dock.querySelectorAll('button[data-c]')) { if (bt.disabled) bt.disabled = false; const p = String(bt.dataset.c === 'attack' ? S.amode : bt.dataset.c === 'move' ? !!S.mmode : false); if (bt.getAttribute('aria-pressed') !== p) bt.setAttribute('aria-pressed', p); }
       const sel = selected(), b = S.battle;
       own($('rtsCount1003'), `선택 ${sel.length}기`);
@@ -307,6 +357,11 @@
 
   // red marker on the focused target (unit or structure) while selected units keep the order
   function drawFocus(c, b, now) {
+    for (const u of b.units) { // growth feedback: golden rising sparks on upgraded units
+      if (u.dead || !u.upFlash) continue; const k = (now - u.upFlash) / 900; if (k > 1) { u.upFlash = 0; continue; }
+      c.save(); c.globalAlpha = 1 - k; c.strokeStyle = '#ffd56a'; c.lineWidth = 2; c.beginPath(); c.ellipse(u.x, u.y + 3, 14 + k * 8, 6 + k * 3, 0, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = '#ffe9a0'; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(u.x - 8 + i * 8, u.y - 10 - k * 34 - i * 5, 2, 0, Math.PI * 2); c.fill(); } c.restore();
+    }
     const f = S.focus; if (!f) return;
     const t = f.t; if (!t || t.dead) { S.focus = null; return; }
     const still = [...S.sel].some(u => !u.dead && u.order && u.order.type === 'attack' && u.order.target === t);
@@ -469,5 +524,5 @@
     window.addEventListener('blur', () => { S.keys = {}; });
   }
 
-  window.KF_OPENFIELD_BRIDGE = { S, setOn: v => setOn(v), get on() { return on; }, centerOn };
+  window.KF_OPENFIELD_BRIDGE = { S, setOn: v => setOn(v), get on() { return on; }, centerOn, syncGrowth, setMode, get mode() { return mode; }, flash };
 })();

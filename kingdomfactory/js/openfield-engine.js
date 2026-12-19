@@ -315,6 +315,7 @@
       this.prodTimers = this.ally.classes.map((c, k) => c.interval * (0.2 + 0.15 * k));
       this.prodCursor = 0;
       this.army = { state: 'gather', since: 0 };
+      this.mode = opts.mode === 'manual' ? 'manual' : 'auto'; // new spawns: auto army or wait at the rally point
       this.hash = new Map(); this.alarms = []; this.fieldBudget = 3;
       this.build();
     }
@@ -354,6 +355,8 @@
       // staging point for the auto army (along the road, ~35%)
       const rd = m.road; const sp = rd[Math.floor(rd.length * 0.35)] || m.ally;
       this.staging = { x: (sp.x + 0.5) * T, y: (sp.y + 0.5) * T };
+      const rp = rd[Math.min(rd.length - 1, 7)] || m.ally;
+      this.rally = { x: (rp.x + 0.5) * T, y: (rp.y + 0.5) * T };
     }
     canPlace(kind, x, y) {
       const d = STRUCT[kind];
@@ -393,7 +396,8 @@
       const p = this.freeSpot(hq.cx + Math.cos(ang) * 64, hq.cy + Math.sin(ang) * 64, k.r, 0);
       if (!p) return false;
       this.stats.spawned++;
-      return this.newUnit({ team: 0, kind: c.idx, cls: c.idx, name: c.name, x: p.x, y: p.y, r: k.r, hp: c.hp, maxHp: c.hp, atk: c.atk, armor: c.armor || 0, haste: c.haste || 1, range: c.range, cdMax: k.cd, speed: c.speed, type: k.type, splash: k.splash || 0, siege: k.siege, proj: k.proj, order: { type: 'auto' } });
+      const manual = this.mode === 'manual' && this.rally;
+      return this.newUnit({ team: 0, kind: c.idx, cls: c.idx, name: c.name, x: p.x, y: p.y, r: k.r, hp: c.hp, maxHp: c.hp, atk: c.atk, armor: c.armor || 0, haste: c.haste || 1, range: c.range, cdMax: k.cd, speed: c.speed, type: k.type, splash: k.splash || 0, siege: k.siege, proj: k.proj, joined: this.army.state !== 'push', order: manual ? { type: 'idle', x: this.rally.x + (Math.random() - 0.5) * 60, y: this.rally.y + (Math.random() - 0.5) * 60 } : { type: 'auto' } });
     }
     aliveAllies() { let n = 0; for (const u of this.units) if (!u.dead && u.team === 0) n++; return n; }
     freeSpot(x, y, r, team) {
@@ -622,8 +626,18 @@
       let auto = 0;
       for (const u of this.units) if (!u.dead && u.team === 0 && u.order && u.order.type === 'auto') auto++;
       const th = Math.min(this.ally.cap, Math.max(4, Math.floor(this.ally.cap * 0.75)));
-      if (a.state === 'gather' && (auto >= th || this.t - a.since > 45)) { a.state = 'push'; a.since = this.t; }
-      else if (a.state === 'push' && auto < Math.max(2, Math.floor(th * 0.3)) && this.enemyHQ && !this.enemyHQ.dead) { a.state = 'gather'; a.since = this.t; }
+      const allAlive = this.aliveAllies();
+      if (a.state === 'gather' && (auto >= th || (allAlive >= this.ally.cap && auto >= Math.max(3, th * 0.6)))) {
+        a.state = 'push'; a.since = this.t;
+        for (const u of this.units) if (!u.dead && u.team === 0) u.joined = true;
+      } else if (a.state === 'push' && auto < Math.max(2, Math.ceil(th * 0.5)) && this.enemyHQ && !this.enemyHQ.dead) {
+        a.state = 'gather'; a.since = this.t; a.retreats = (a.retreats || 0) + 1; // regroup instead of feeding units one by one
+        for (const u of this.units) if (!u.dead && u.team === 0 && u.order && u.order.type === 'auto') { u.retreatUntil = this.t + 7; u.target = null; }
+      }
+      if (a.state === 'push') { // reinforcements wait at the staging point and move up in groups of 3+
+        let waiting = 0; for (const u of this.units) if (!u.dead && u.team === 0 && !u.joined && u.order && u.order.type === 'auto' && Math.hypot(u.x - this.staging.x, u.y - this.staging.y) < 110) waiting++;
+        if (waiting >= 3 || (waiting > 0 && this.t - (a.batchAt || 0) > 25)) { a.batchAt = this.t; for (const u of this.units) if (!u.dead && u.team === 0 && !u.joined && Math.hypot(u.x - this.staging.x, u.y - this.staging.y) < 110) u.joined = true; }
+      }
       a.auto = auto; a.threshold = th;
     }
 
@@ -707,8 +721,11 @@
       u.nav = st; return false;
     }
     autoAlly(u, acquire) {
-      // defend own HQ
       const hq = this.allyHQ;
+      if (u.retreatUntil > this.t) { // falling back to regroup: only fight what is on top of us
+        const close = this.nearestEnemy(u, 55); if (close) { u.target = close; return; }
+        u.target = null; const s = this.staging; const f = this.field(0, 'stage', () => this.pointGoals(s.x, s.y)); const st = f && this.flowStep(u, f); u.nav = st && !st.breach ? st : { x: s.x, y: s.y }; return;
+      }
       if (u.target && u.target.team === 1 && !u.target.w && this.alive(u.target) && this.distTo(u, u.target) < 240) return;
       if (u.cls === 7 && this.enemyHQ && !this.enemyHQ.dead) { // bombers: siege first
         const sg = this.nearStruct(u, 230, s => s.kind === 'tower' || s.kind === 'gate' || s.kind === 'woodgate' || PRODUCTION[s.kind]);
@@ -728,7 +745,7 @@
         if (rem) { if (Math.hypot(rem.x - u.x, rem.y - u.y) < 300) { u.target = rem; return; } const k = 'm' + ((rem.x / T) | 0) + '_' + ((rem.y / T) | 0); const f = this.field(0, k, () => this.pointGoals(rem.x, rem.y)); const st = f && this.flowStep(u, f); if (st && st.breach) { if (!st.breach.invul) u.target = st.breach; } else u.nav = st || { x: rem.x, y: rem.y }; }
         return;
       }
-      if (this.army.state === 'gather') {
+      if (this.army.state === 'gather' || (this.army.state === 'push' && !u.joined)) {
         const s = this.staging;
         if (Math.hypot(u.x - s.x, u.y - s.y) > 70) { const f = this.field(0, 'stage', () => this.pointGoals(s.x, s.y)); const st = f && this.flowStep(u, f); u.nav = st && !st.breach ? st : { x: s.x, y: s.y }; if (st && st.breach && !st.breach.invul && st.breach.team === 1) u.target = st.breach; }
         return;
@@ -862,6 +879,7 @@
       if (u.cd > 0) return;
       u.cd = u.cdMax / (u.haste || 1) * (0.95 + Math.random() * 0.1);
       u.face = this.tx(t) > u.x ? 1 : -1; u.atkAnim = this.t;
+      if (this.hooks.attack) this.hooks.attack(u, t, this);
       let dmg = u.atk;
       if (u.team === 1 && this.commander && !this.commander.dead && (u.x - this.commander.x) ** 2 + (u.y - this.commander.y) ** 2 < 170 * 170) dmg *= 1.3;
       if (t.w) dmg *= (u.siege || (u.team === 1 ? 1 : 1)) * (u.type === 'melee' ? 1 : 0.85);
@@ -872,6 +890,7 @@
       if (t.dead) return;
       if (t.w) {
         if (t.invul) return;
+        if (this.hooks.hit) this.hooks.hit(t, t.hp, src, this);
         t.hp -= dmg; t.flash = 0.12;
         if (t === this.enemyHQ) t.alarm = this.t + 6;
         if (t.team === 1 && src && src.team === 0) { if (!(t.alarmUntil > this.t + 3)) { if (!(t.alarmUntil > this.t)) this.alarms.push({ s: t, until: this.t + 6 }); else { const a = this.alarms.find(a => a.s === t); if (a) a.until = this.t + 6; } t.alarmUntil = this.t + 6; } }
@@ -880,6 +899,7 @@
       }
       if (t.team === 1 && this.commander && !this.commander.dead && (t.x - this.commander.x) ** 2 + (t.y - this.commander.y) ** 2 < 170 * 170) dmg *= 0.8;
       if (t.armor) dmg *= 1 - Math.min(0.55, t.armor / (25 + t.armor));
+      if (this.hooks.hit) this.hooks.hit(t, t.hp, src, this);
       t.hp -= dmg; t.hitFlash = 0.12;
       if (src && t.team === 1 && (t.mode === 'guard' || t.mode === 'rally') && !t.target && src.team === 0 && !src.w) t.target = src; // provoked
       if (t.hp <= 0) {
