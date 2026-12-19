@@ -352,7 +352,7 @@ function buildStage(id,salt=0){
  return {id,name:CHAPTER_NAMES[chapter]+' '+step+(boss?' · 챕터 관문':hard?' · 도전':''),moves,goalType:scoreGoal?'score':'jelly',goalTarget:target,starScores:[base,Math.round(base*1.6),Math.round(base*2.2)],colorsCount,jellyPattern:'none',frostingPattern:'none',gimmicks,layout:{obstacles,tags,locks,jellies}};
 }
 const generatedLayouts=new Set();
-for(let id=17;id<=1000;id++){let stage,salt=0,key;do{stage=buildStage(id,salt++);key=JSON.stringify(stage.layout);}while(generatedLayouts.has(key));generatedLayouts.add(key);STAGES.push(stage);}
+for(let id=17;id<=1000;id++){let stage,salt=0,key;do{stage=buildStage(id,salt++);key=JSON.stringify(stage.layout);}while(generatedLayouts.has(key));generatedLayouts.add(key);STAGES.push(globalThis.R2Shapes.pilot(stage));}
 const BOOSTER_INFO={
  hammer:{stage:3,name:'롤리팝 해머',icon:'🔨',text:'해머를 선택하고 캔디 또는 제거 가능한 장애물을 터치하면 한 칸을 공격해요. 이동 횟수는 소모하지 않아요.'},
  switch:{stage:5,name:'맘대로 바꾸기',icon:'🔄',text:'서로 붙어 있는 캔디 두 개를 매치가 없어도 교환할 수 있어요. 잠긴 캔디는 교환할 수 없어요.'},
@@ -456,7 +456,9 @@ function visualRandom() {
 }
 let activeBooster = null;
 let obstacleKind = [], lockGrid = [], secondBlasts = [], bombFailed = false;
-const inside = (r,c) => r>=0&&r<ROWS&&c>=0&&c<COLS;
+let boardMask = null;
+const inBounds = (r,c) => r>=0&&r<ROWS&&c>=0&&c<COLS;
+const inside = (r,c) => inBounds(r,c)&&(!boardMask||boardMask[r][c]==='1');
 const neighbors = (r,c) => [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b])=>inside(a,b));
 function putObstacle(r,c,kind,hp=1){obstacleKind[r][c]=kind;frostingGrid[r][c]=hp;board[r][c]=null;lockGrid[r][c]=0;}
 function obstacleAt(r,c){return obstacleKind[r]?.[c]||'meringue';}
@@ -543,6 +545,8 @@ function initStage(stageId) {
   if (r2ResultTimer !== null) { clearTimeout(r2ResultTimer); r2ResultTimer = null; }
   chocolateTurn=0;chocolateHitThisMove=false;
   currentStage = STAGES.find(s => s.id === stageId) || STAGES[0];
+  boardMask=currentStage.mask||null;
+  document.getElementById('board-wrapper')?.classList.toggle('r2-shaped',!!boardMask);
   score = 0;
   movesLeft = currentStage.moves;
   comboCount = 0;
@@ -583,7 +587,7 @@ function initStage(stageId) {
   board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
-      if (frostingGrid[r][c] > 0) continue;
+      if (!inside(r,c)||frostingGrid[r][c] > 0) continue;
       let color;
       do {
         color = Math.floor(Math.random() * currentStage.colorsCount);
@@ -939,7 +943,7 @@ function shuffleBoard(showText = true) {
     let idx = 0;
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
-        if (frostingGrid[r][c] === 0 && !lockGrid[r][c] && idx < candies.length) {
+        if (inside(r,c) && frostingGrid[r][c] === 0 && !lockGrid[r][c] && idx < candies.length) {
           const item = candies[idx++];
           item.targetX = c;
           item.targetY = r;
@@ -1214,11 +1218,11 @@ async function handleSpecialSwapCombo(candyA, candyB, r1, c1, r2, c2) {
 async function rollWheel(r,c,dr,dc,other= SPECIAL.NONE){
  const wrapped=other===SPECIAL.WRAPPED, all=wrapped||other===SPECIAL.COLOR_BOMB;
  const striped=other===SPECIAL.STRIPED_H||other===SPECIAL.STRIPED_V;
- const line=[];for(let a=r+dr,b=c+dc;inside(a,b);a+=dr,b+=dc)line.push({r:a,c:b});
+ const line=[];for(let a=r+dr,b=c+dc;inBounds(a,b);a+=dr,b+=dc)if(inside(a,b))line.push({r:a,c:b});
  // At the edge the combination already emptied both swap cells.
  if(!line.length && other===SPECIAL.NONE && inside(r-dr,c-dc))line.push({r:r-dr,c:c-dc});
  if(!line.length){
-   for(let a=r-dr,b=c-dc;inside(a,b);a-=dr,b-=dc){
+   for(let a=r-dr,b=c-dc;inBounds(a,b);a-=dr,b-=dc){
      if(board[a][b] || frostingGrid[a][b]) line.push({r:a,c:b});
    }
  }
@@ -1312,7 +1316,7 @@ async function destroyCells(initialCells, ignoreSpecialTrigger = false, protecte
     if (processed.has(key)) continue;
     processed.add(key);
 
-    if (r < 0 || r >= ROWS || c < 0 || c >= COLS) continue;
+    if (!inside(r,c)) continue;
 
     if (frostingGrid[r][c]>0 && obstacleAt(r,c)==='machine')continue;
     if (lockGrid[r][c]) {lockGrid[r][c]=0;globalThis.R2Event?.({kind:'obstacle',n:1},isBonusMode);score+=60;spawnParticles(c,r,'#594360',10);continue;}
@@ -1364,7 +1368,7 @@ async function destroyCells(initialCells, ignoreSpecialTrigger = false, protecte
         spawnLaserBeam(r, c, 'V', colorHex, 1.0);
         for (let rr = 0; rr < ROWS; rr++) queue.push({ r: rr, c });
       } else if (spec === SPECIAL.WHEEL) {
-        const d=c<COLS/2?1:-1;spawnLaserBeam(r,c,'H','#e8b577',1);spawnShockwave(c,r,'#ffce77',2.5);for(let k=1;k<=3;k++){const cc=c+d*k;if(!inside(r,cc))break;const b=board[r][cc];if(b&&b.color>=0&&!lockGrid[r][cc])b.special=SPECIAL.STRIPED_V;queue.push({r,c:cc});}
+        const right=Array.from({length:COLS-c-1},(_,i)=>c+i+1).filter(cc=>inside(r,cc)),left=Array.from({length:c},(_,i)=>c-i-1).filter(cc=>inside(r,cc));const d=boardMask?(right.length>=left.length?1:-1):(c<COLS/2?1:-1);spawnLaserBeam(r,c,'H','#e8b577',1);spawnShockwave(c,r,'#ffce77',2.5);for(const cc of (d>0?right:left).slice(0,3)){const b=board[r][cc];if(b&&b.color>=0&&!lockGrid[r][cc])b.special=SPECIAL.STRIPED_V;queue.push({r,c:cc});}
       } else if (spec === SPECIAL.WRAPPED) {
         secondBlasts.push({r,c,rad:1});
         sound.playExplosion();
@@ -1495,7 +1499,35 @@ async function processBoardCascade() {
   }
 }
 
+async function shapedGravityAndRefill(){
+  // Void cells are absent, not walls. Vertical fall crosses gaps; actual
+  // frosting/locks divide columns into segments. Local feeds for blocked pockets
+  // are explicit pilot rules, not the future portal/delivery implementation.
+  const blocked=(r,c)=>frostingGrid[r][c]>0||lockGrid[r][c]>0;
+  for(let c=0;c<COLS;c++){
+    let segment=[];
+    const fill=()=>{
+      if(!segment.length)return;
+      const existing=segment.map(r=>board[r][c]).filter(Boolean);
+      for(const r of segment)board[r][c]=null;
+      const missing=segment.length-existing.length;
+      for(let i=0;i<segment.length;i++){
+        const r=segment[i];let item;
+        if(i<missing){item=createCandy(Math.floor(Math.random()*currentStage.colorsCount),SPECIAL.NONE,r,c,r-segment[0]+missing-i);}
+        else item=existing[i-missing];
+        item.targetX=c;item.targetY=r;board[r][c]=item;
+      }
+      segment=[];
+    };
+    for(let r=0;r<ROWS;r++){
+      if(!inside(r,c))continue;
+      if(blocked(r,c)){fill();continue;}
+      segment.push(r);
+    }fill();
+  }
+}
 async function applyGravityAndRefill() {
+  if(boardMask)return shapedGravityAndRefill();
   // Frosting divides each column into separate vertical segments.
   // Compact those segments first; then feed shadowed cells diagonally.
   const blocked = (r, c) => frostingGrid[r][c] > 0 || lockGrid[r][c]>0;
@@ -2062,7 +2094,7 @@ function getCellFromPointer(clientX, clientY) {
   const y = clientY - rect.top;
   const c = Math.floor(x / cellSize);
   const r = Math.floor(y / cellSize);
-  if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
+  if (inside(r,c)) {
     return { r, c };
   }
   return null;
@@ -2141,7 +2173,7 @@ function handlePointerMove(e) {
     dist = Math.abs(dy);
   }
 
-  if (targetR < 0 || targetR >= ROWS || targetC < 0 || targetC >= COLS) {
+  if (!inside(targetR,targetC)) {
     dragPreview = null;
     return;
   }
@@ -2225,7 +2257,9 @@ function drawBoard(dt) {
   const frameUnits = Math.max(0, Math.min(.05, Number.isFinite(dt)?dt:0))*60;
   const smooth = k => 1-Math.pow(1-k,frameUnits);
 
+  if(boardMask)ctx.clearRect(0,0,width,height);
   ctx.save();
+  if(boardMask){ctx.beginPath();for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(inside(r,c))ctx.rect(c*cellSize,r*cellSize,cellSize,cellSize);ctx.clip();}
 
   // 화면 흔들림(Screen Shake) 적용
   if (screenShake > 0.2) {
@@ -2240,6 +2274,7 @@ function drawBoard(dt) {
   // 1) 체커보드 타일 & 젤리 기믹 그리기
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
+      if(!inside(r,c))continue;
       const x = c * cellSize;
       const y = r * cellSize;
       const isLight = (r + c) % 2 === 0;
