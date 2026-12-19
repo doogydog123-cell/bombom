@@ -211,6 +211,20 @@
       body.of11-on #rtsMini1005{display:flex;flex-direction:column;min-height:0}
       body.of11-on.of11-dock #of11 .cmd,body.of11-on.of11-dock #of11 .sel{display:none}
       body.of11-on #rts1003 button[aria-pressed=true]{outline:2px solid #ffb07a}
+      body.of11-on #rosterText1005{display:none!important}
+      #of11Sel{display:none;flex-direction:column;gap:4px;height:100%;min-height:0}
+      body.of11-on #of11Sel{display:flex} body.of11-on #rtsRoster1005{display:flex;flex-direction:column;min-height:0}
+      #of11Sel .ic{flex:1;min-height:34px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:3px;overflow:hidden}
+      #of11Sel .hint{font-size:11px;color:#a9bdbf;padding:2px}
+      #of11Sel .u{position:relative;width:30px!important;height:34px!important;min-height:0!important;padding:0!important;border-radius:5px;border:1px solid #5d7b80;background:#1d3138;cursor:pointer}
+      #of11Sel .u.g{width:52px!important}
+      #of11Sel .u canvas{position:absolute;left:1px;top:0;width:28px;height:30px;visibility:visible!important}
+      #of11Sel .u i{position:absolute;left:2px;bottom:2px;height:3px;border-radius:2px;max-width:calc(100% - 4px)}
+      #of11Sel .u b{position:absolute;right:3px;top:9px;font-size:11px;color:#ffe9a8;text-shadow:0 1px 2px #000}
+      #of11Sel .u:hover{border-color:#9be08a}
+      #of11Sel .grp{display:flex;gap:4px;flex-wrap:wrap;min-height:24px}
+      #of11Sel .grp button{min-height:0!important;height:24px!important;padding:0 6px!important;border-radius:5px;border:1px solid #5d7b80;background:#263e49;color:#eef4ea;font-size:12px;display:flex;align-items:center;gap:3px;cursor:pointer}
+      #of11Sel .grp button small{font-size:9px;color:#a9bdbf} #of11Sel .grp button.on{background:#477569;border-color:#9be08a}
       #of11Mode{display:none;font-size:11px!important;padding:2px 8px!important;min-height:22px!important;height:auto!important;width:auto!important;border-radius:6px;background:#2f5a4c;border:1px solid #7fbfa5;color:#eafff4;margin:0 6px;cursor:pointer}
       #of11Mode.manual{background:#5a3f2a;border-color:#e0a36a;color:#fff1de}
       body.of11-on #of11Mode{display:inline-block}
@@ -270,16 +284,68 @@
       if (dock) for (const bt of dock.querySelectorAll('button[data-c]')) { if (bt.disabled) bt.disabled = false; const p = String(bt.dataset.c === 'attack' ? S.amode : bt.dataset.c === 'move' ? !!S.mmode : false); if (bt.getAttribute('aria-pressed') !== p) bt.setAttribute('aria-pressed', p); }
       const sel = selected(), b = S.battle;
       own($('rtsCount1003'), `선택 ${sel.length}기`);
-      if (sel.length) { const cnt = {}; sel.forEach(u => cnt[u.name] = (cnt[u.name] || 0) + 1); own($('rosterText1005'), Object.entries(cnt).map(([k, v]) => `${k} ${v}`).join(' · ')); }
-      else own($('rosterText1005'), '드래그로 병력 선택 · 우클릭 이동/공격');
+      renderSel(sel);
       let ally = 0; for (const u of b.units) if (!u.dead && u.team === 0) ally++;
       own($('rArmy112'), `${ally}/${b.ally.cap}`);
     };
+    buildSel();
     S.syncDock = sync;
     const mo = new MutationObserver(sync);
-    for (const id of ['rts1003', 'rtsCount1003', 'rosterText1005', 'rArmy112']) { const el = $(id); if (el) mo.observe(el, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'aria-pressed'] }); }
+    for (const id of ['rts1003', 'rtsCount1003', 'rArmy112']) { const el = $(id); if (el) mo.observe(el, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'aria-pressed'] }); }
   }
-  function recall(n) { const g = (S.groups[n] || []).filter(u => !u.dead); if (!g.length) return; const now = performance.now(); if (S.lastTap && S.lastTap.n === n && now - S.lastTap.t < 350) { const c = g.reduce((a, u) => ({ x: a.x + u.x / g.length, y: a.y + u.y / g.length }), { x: 0, y: 0 }); centerOn(c.x, c.y); } S.sel = new Set(g); S.lastTap = { n, t: now }; }
+  function sameSel(g) { const live = [...S.sel].filter(u => !u.dead); return live.length === g.length && g.every(u => S.sel.has(u)); }
+  /* ---------- selected units as icons (StarCraft-like) + group numbers ---------- */
+  let selEl = null, icEl = null, grpEl = null, selKey = '', grpKey = '';
+  function buildSel() {
+    const box = $('rtsRoster1005'); if (!box) return;
+    selEl = document.createElement('div'); selEl.id = 'of11Sel';
+    selEl.innerHTML = '<div class="ic"></div><div class="grp"></div>';
+    box.append(selEl); icEl = selEl.querySelector('.ic'); grpEl = selEl.querySelector('.grp');
+    icEl.addEventListener('click', e => {
+      const bt = e.target.closest('.u'); if (!bt || !S.battle) return; e.stopPropagation();
+      const b = S.battle, id = +bt.dataset.id, cls = bt.dataset.cls != null && bt.dataset.cls !== '' ? +bt.dataset.cls : null;
+      const pool = id ? b.units.filter(u => u.id === id && !u.dead) : selected().filter(u => u.cls === cls);
+      if (!pool.length) return;
+      if (e.shiftKey) { for (const u of pool) S.sel.delete(u); return; } // remove from selection
+      const u = id ? pool[0] : pool[Math.floor(Math.random() * pool.length)];
+      centerOn(u.x, u.y); // camera jumps, does not follow; selection unchanged
+    });
+    icEl.addEventListener('dblclick', e => {
+      const bt = e.target.closest('.u'); if (!bt || !S.battle) return; e.stopPropagation();
+      const id = +bt.dataset.id, cls = bt.dataset.cls !== '' ? +bt.dataset.cls : null;
+      S.sel = new Set(id ? S.battle.units.filter(u => u.id === id && !u.dead) : selected().filter(u => u.cls === cls));
+    });
+    grpEl.addEventListener('click', e => { const bt = e.target.closest('[data-g]'); if (!bt) return; e.stopPropagation(); recall(bt.dataset.g); });
+  }
+  function icon(cls) { try { return window.KF_OPENFIELD_GROWTH.portrait(cls); } catch (e) { return null; } }
+  function renderSel(sel) {
+    if (!icEl) return;
+    const w = icEl.clientWidth || 200, h = icEl.clientHeight || 60, cols = Math.max(1, Math.floor((w + 3) / 33)), rows = Math.max(1, Math.floor((h + 3) / 37));
+    sel = sel.slice().sort((a, c) => a.cls - c.cls || a.id - c.id);
+    const grouped = sel.length > cols * rows;
+    let items;
+    if (grouped) { const m = new Map(); for (const u of sel) { let g = m.get(u.cls); if (!g) m.set(u.cls, g = { cls: u.cls, n: 0, hp: 0, max: 0 }); g.n++; g.hp += u.hp; g.max += u.maxHp; } items = [...m.values()]; }
+    else items = sel.map(u => ({ id: u.id, cls: u.cls, n: 1, hp: u.hp, max: u.maxHp }));
+    const key = (grouped ? 'g' : 'u') + items.map(i => (i.id || 'c' + i.cls) + ':' + i.n).join(',');
+    if (key !== selKey) {
+      selKey = key;
+      if (!items.length) icEl.innerHTML = '<span class="hint">드래그로 병력 선택 · 우클릭 이동/공격 · Ctrl 추가</span>';
+      else {
+        icEl.innerHTML = items.map(i => `<button type="button" class="u${grouped ? ' g' : ''}" data-id="${i.id || ''}" data-cls="${grouped ? i.cls : ''}" title="${grouped ? '클릭: 아무 병사로 이동 · 더블클릭: 이 병과만 선택 · Shift: 빼기' : '클릭: 이 병사로 이동 · 더블클릭: 이 병사만 선택 · Shift: 빼기'}"><canvas width="28" height="30"></canvas><i></i>${grouped ? `<b>×${i.n}</b>` : ''}</button>`).join('');
+        icEl.querySelectorAll('.u').forEach((bt, k) => { const src = icon(items[k].cls); if (src) bt.querySelector('canvas').getContext('2d').drawImage(src, 0, 0, 72, 76, 0, 0, 28, 30); });
+      }
+    }
+    icEl.querySelectorAll('.u').forEach((bt, k) => { const i = items[k]; if (!i) return; const f = Math.max(0, Math.min(1, i.hp / i.max)); const bar = bt.querySelector('i'); bar.style.width = (f * 100).toFixed(0) + '%'; bar.style.background = f > 0.6 ? '#6fdc6f' : f > 0.3 ? '#e8c44a' : '#e85a4a'; });
+    // group numbers (only existing groups; wiped groups disappear)
+    const gs = []; for (const n of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0']) { const g = (S.groups[n] || []).filter(u => !u.dead); if (g.length) gs.push([n, g.length, sameSel(g)]); }
+    const gk = gs.map(g => g.join(':')).join(',');
+    if (gk !== grpKey) { grpKey = gk; grpEl.innerHTML = gs.map(([n, c, a]) => `<button type="button" data-g="${n}" class="${a ? 'on' : ''}" title="부대 ${n} · ${c}기 (숫자키 ${n}: 선택, 한 번 더: 카메라)"><b>${n}</b><small>${c}</small></button>`).join(''); }
+  }
+  function recall(n) {
+    const g = (S.groups[n] || []).filter(u => !u.dead); S.groups[n] = g; if (!g.length) return;
+    if (sameSel(g)) { const b = S.battle, e = b.enemyHQ; let best = g[0]; for (const u of g) if (Math.hypot(u.x - e.cx, u.y - e.cy) < Math.hypot(best.x - e.cx, best.y - e.cy)) best = u; centerOn(best.x, best.y); }
+    else S.sel = new Set(g);
+  }
   function follow() { const b = S.battle; let best = null; for (const u of b.units) if (!u.dead && u.team === 0 && (!best || Math.hypot(u.x - b.enemyHQ.cx, u.y - b.enemyHQ.cy) < Math.hypot(best.x - b.enemyHQ.cx, best.y - b.enemyHQ.cy))) best = u; if (best) centerOn(best.x, best.y); }
   function setOn(v, silent) {
     const g = G();
@@ -382,7 +448,10 @@
     if (!mm.classList.contains('docked')) { const want = Math.round(Math.min(stage.clientHeight * 0.36, mm.clientWidth * S.battle.H / S.battle.W)) + 'px'; if (mm.style.height !== want) mm.style.height = want; }
     const kx = (S.keys.ArrowRight ? 1 : 0) - (S.keys.ArrowLeft ? 1 : 0), ky = (S.keys.ArrowDown ? 1 : 0) - (S.keys.ArrowUp ? 1 : 0);
     let ex = 0, ey = 0; // edge scroll: mouse at the edge of the whole browser window
-    if (S.edge && S.edge.in && !S.miniDrag && document.hasFocus()) { const m = 6, W = window.innerWidth, H = window.innerHeight; ex = S.edge.x <= m ? -1 : S.edge.x >= W - 1 - m ? 1 : 0; ey = S.edge.y <= m ? -1 : S.edge.y >= H - 1 - m ? 1 : 0; }
+    if (!S.pan && !S.miniDrag && document.hasFocus()) {
+      if (S.edge && S.edge.in) { const m = 20, W = window.innerWidth, H = window.innerHeight; ex = S.edge.x <= m ? -1 : S.edge.x >= W - 1 - m ? 1 : 0; ey = S.edge.y <= m ? -1 : S.edge.y >= H - 1 - m ? 1 : 0; }
+      else if (S.edgeOut) { ex = S.edgeOut.dx; ey = S.edgeOut.dy; }
+    }
     const tx = Math.max(-1, Math.min(1, kx + ex)), ty = Math.max(-1, Math.min(1, ky + ey));
     if (tx || ty) { const l = Math.hypot(tx, ty); S.cam.x += tx / l * 760 * Math.min(0.1, frameDt); S.cam.y += ty / l * 760 * Math.min(0.1, frameDt); }
     clampCam();
@@ -446,16 +515,26 @@
     cv.addEventListener('contextmenu', e => e.preventDefault());
     cv.addEventListener('mousedown', e => {
       if (!S.battle) return; const p = pos(e);
+      if (e.button === 1) { e.preventDefault(); S.pan = { x: e.clientX, y: e.clientY, cx: S.cam.x, cy: S.cam.y }; cv.style.cursor = 'grabbing'; return; }
       if (e.button === 2) { if (S.amode) { S.amode = false; return; } commandAt(p.x, p.y, false); return; }
       if (e.button !== 0) return;
       if (S.amode) { commandAt(p.x, p.y, true); S.amode = false; return; }
       if (S.mmode) { const u = selected(); if (u.length) { const w = toWorld(p.x, p.y); S.battle.order(u, { type: 'move', x: w.x, y: w.y }); S.markers.push({ x: w.x, y: w.y, t: performance.now(), c: '#7dff8a' }); } S.mmode = false; return; }
-      S.drag = { x0: p.x, y0: p.y, x1: p.x, y1: p.y, box: false, shift: e.shiftKey };
+      S.drag = { x0: p.x, y0: p.y, x1: p.x, y1: p.y, box: false, add: e.shiftKey || e.ctrlKey || e.metaKey };
     });
     const ATTACK_CUR = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='%23ff4a3a' stroke-width='2.5'/%3E%3Cpath d='M14 1v8M14 19v8M1 14h8M19 14h8' stroke='%23ff4a3a' stroke-width='2.5'/%3E%3C/svg%3E\") 14 14, crosshair";
-    document.addEventListener('mousemove', e => { S.edge = { x: e.clientX, y: e.clientY, in: true }; });
-    document.documentElement.addEventListener('mouseleave', () => { if (S.edge) S.edge.in = false; });
-    window.addEventListener('blur', () => { if (S.edge) S.edge.in = false; });
+    document.addEventListener('mousemove', e => { S.edge = { x: e.clientX, y: e.clientY, in: true }; S.edgeOut = null; if (S.pan) { S.cam.x = S.pan.cx - (e.clientX - S.pan.x); S.cam.y = S.pan.cy - (e.clientY - S.pan.y); clampCam(); } });
+    // mouse left the page through an edge (into the tab/address bar or off a non-maximised window): keep scrolling that way until it returns
+    document.documentElement.addEventListener('mouseleave', e => {
+      if (!S.edge) return; S.edge.in = false;
+      const m = 40, W = window.innerWidth, H = window.innerHeight, x = e.clientX, y = e.clientY;
+      const dx = x <= m ? -1 : x >= W - m ? 1 : 0, dy = y <= m ? -1 : y >= H - m ? 1 : 0;
+      S.edgeOut = (dx || dy) && !e.buttons ? { dx, dy } : null;
+    });
+    document.documentElement.addEventListener('mouseenter', () => { S.edgeOut = null; });
+    window.addEventListener('blur', () => { if (S.edge) S.edge.in = false; S.edgeOut = null; }); // clicking outside the page stops it
+    window.addEventListener('mouseup', e => { if (e.button === 1 && S.pan) { S.pan = null; cv.style.cursor = 'crosshair'; } });
+    cv.addEventListener('auxclick', e => { if (e.button === 1) e.preventDefault(); });
     cv.addEventListener('mousemove', e => {
       if (!S.battle || S.drag) return; const p = pos(e);
       const hot = (S.sel.size && (unitAt(p.x, p.y, 1) || structAt(p.x, p.y))) || S.amode;
@@ -466,16 +545,17 @@
       const d = S.drag; if (!d || e.button !== 0) return; S.drag = null; const b = S.battle; if (!b) return;
       if (d.box) {
         const a = toWorld(Math.min(d.x0, d.x1), Math.min(d.y0, d.y1)), c = toWorld(Math.max(d.x0, d.x1), Math.max(d.y0, d.y1));
-        if (!d.shift) S.sel.clear();
+        if (!d.add) S.sel.clear();
         for (const u of b.units) if (!u.dead && u.team === 0 && u.x >= a.x - 8 && u.x <= c.x + 8 && u.y >= a.y - 20 && u.y <= c.y + 8) S.sel.add(u);
         return;
       }
       const u = unitAt(d.x0, d.y0, 0), now = performance.now();
       if (u) {
-        if (S.lastClick && now - S.lastClick.t < 320 && S.lastClick.u === u) { S.sel.clear(); for (const v of b.units) if (!v.dead && v.team === 0 && v.cls === u.cls) S.sel.add(v); }
-        else { if (!d.shift) S.sel.clear(); S.sel.add(u); }
+        if (!d.add && S.lastClick && now - S.lastClick.t < 320 && S.lastClick.u === u) { S.sel.clear(); for (const v of b.units) if (!v.dead && v.team === 0 && v.cls === u.cls) S.sel.add(v); }
+        else if (d.add) { S.sel.has(u) ? S.sel.delete(u) : S.sel.add(u); }
+        else { S.sel.clear(); S.sel.add(u); }
         S.lastClick = { t: now, u };
-      } else if (!d.shift) S.sel.clear();
+      } else if (!d.add) S.sel.clear();
     });
     // touch
     cv.addEventListener('touchstart', e => { e.preventDefault(); const t = e.touches[0], r = cv.getBoundingClientRect(); S.touch = { x: t.clientX - r.left, y: t.clientY - r.top, sx: t.clientX, sy: t.clientY, cx: S.cam.x, cy: S.cam.y, moved: false }; }, { passive: false });
@@ -506,7 +586,8 @@
       if (ARW[e.key]) S.keys[e.key] = true;
       else if (e.code && /^Digit[0-9]$/.test(e.code)) {
         const n = e.code.slice(5);
-        if (e.altKey || e.ctrlKey || e.metaKey) { S.groups[n] = selected(); flash(`부대 ${n} 지정 · ${S.groups[n].length}기`); }
+        if (e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) { const i = +n - 1; if (i >= 0 && i < 8 && window.KF_OPENFIELD_GROWTH) window.KF_OPENFIELD_GROWTH.act(i, 'one'); else used = false; }
+        else if (e.altKey || e.ctrlKey || e.metaKey) { S.groups[n] = selected(); flash(`부대 ${n} 지정 · ${S.groups[n].length}기`); }
         else { if ((S.groups[n] || []).some(u => !u.dead)) recall(n); else used = false; }
       }
       else if (k === 'a' && S.sel.size) { S.amode = true; S.mmode = false; }

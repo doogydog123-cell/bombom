@@ -689,13 +689,16 @@
       if (o.type === 'hold') { const e = acquire(u.range + u.r + 6); u.target = e; return; }
       if (o.type === 'attack') { if (!this.alive(o.target)) { u.order = { type: 'idle', x: u.x, y: u.y }; u.target = null; } else if (!(u.target && u.target.w && u.target !== o.target && this.alive(u.target) && u.breachFor === o.target)) u.target = o.target; return; }
       if (o.type === 'move') { u.target = null; if (this.navTo(u, o)) { u.order = { type: 'idle', x: u.x, y: u.y }; } return; }
-      if (o.type === 'amove') {
+      if (o.type === 'amove') { // attack-move: units → towers → production/HQ/gates on the way and around the destination
         if (u.target && u.target.team === 1 && !u.target.w && this.alive(u.target) && this.distTo(u, u.target) < 230) return;
-        const e = acquire(170); if (e) { u.target = e; return; }
-        if (u.target && u.target.w && this.alive(u.target)) return; // breaching on the way
-        const tw = this.nearStruct(u, 170, s => s.kind === 'tower'); if (tw) { u.target = tw; return; }
+        const e = acquire(o.arrived ? 220 : 170); if (e) { u.target = e; return; }
+        if (u.target && u.target.w && this.alive(u.target)) return; // breaching / hitting a building
+        const r = o.arrived ? 240 : Math.max(170, u.range + 50);
+        const tw = this.nearStruct(u, r, s => s.kind === 'tower'); if (tw) { u.target = tw; return; }
+        const bd = this.nearStruct(u, r, s => PRODUCTION[s.kind] || s.kind === 'hq' || s.kind === 'gate' || s.kind === 'woodgate'); if (bd) { u.target = bd; return; }
         u.target = null;
-        if (this.navTo(u, o)) u.order = { type: 'idle', x: u.x, y: u.y };
+        if (o.arrived) { u.order = { type: 'idle', x: u.x, y: u.y }; return; }
+        if (this.navTo(u, o)) o.arrived = true;
         return;
       }
       if (o.type === 'idle') {

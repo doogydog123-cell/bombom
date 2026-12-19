@@ -11,7 +11,14 @@
   const G = () => window.kingdomFactory && window.kingdomFactory.game;
   const K = () => (window.kingdomFactory && window.kingdomFactory.KF) || {};
   const BR = () => window.KF_OPENFIELD_BRIDGE;
-  let built = false, strip, menu, toastEl, cards = [], lastKey = '';
+  let built = false, strip, menu, toastEl, cards = [], lastKey = '', tab, bar, lastAvail = -1;
+  let collapsed = false; try { collapsed = localStorage.getItem('kf.openfield.cards') === 'off'; } catch (e) { }
+  function setCollapsed(v, silent) {
+    collapsed = !!v; try { localStorage.setItem('kf.openfield.cards', collapsed ? 'off' : 'on'); } catch (e) { }
+    document.body.classList.toggle('ofg-collapsed', collapsed);
+    if (tab) tab.textContent = collapsed ? '▲' : '▼';
+    if (!silent) render(true);
+  }
 
   const fmt = n => { n = Math.round(n); return n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(n >= 1e5 ? 0 : 1) + 'k' : String(n); };
   const play = (k, v) => { try { AssetAudio53.play(k, v || 0.1, true); } catch (e) { } };
@@ -137,7 +144,12 @@
       .ofg-card .gw.ok{border-color:#9be08a;color:#c4ffb0} .ofg-card .gw small{position:absolute;right:1px;bottom:-1px;font-size:8px;color:#ffe9a8}
       .ofg-card:hover{filter:brightness(1.15)} .ofg-card:active{transform:translateY(1px)}
       .ofg-pulse{animation:ofgp .5s ease-out} @keyframes ofgp{0%{box-shadow:0 0 0 0 #ffd56aee}100%{box-shadow:0 0 0 12px #ffd56a00}}
-      #ofg-toast{position:absolute;left:50%;transform:translateX(-50%);bottom:104px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+      #ofg-tab{position:absolute;left:50%;transform:translateX(-50%);bottom:100px;z-index:4;width:44px;height:16px!important;min-height:0!important;padding:0!important;line-height:14px;font-size:10px!important;border-radius:6px 6px 0 0;border:1px solid #6f8f86;border-bottom:0;background:#15262bdd;color:#cfe3dc;cursor:pointer}
+      #ofg-bar{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:6px;z-index:4;height:26px!important;min-height:0!important;padding:0 14px!important;border-radius:8px;border:1px solid #6f8f86;background:#15262bdd;color:#e9efea;font-size:12px!important;cursor:pointer;white-space:nowrap}
+      #ofg-bar.ok{border-color:#9be08a;color:#efffe8} #ofg-bar.flash{animation:ofgb 1.2s ease-out 2}
+      @keyframes ofgb{0%{box-shadow:0 0 0 0 #9be08aee;background:#2f6b3aee}100%{box-shadow:0 0 0 10px #9be08a00}}
+      body.ofg-collapsed #ofg-strip{display:none!important} body.ofg-collapsed #ofg-bar{display:block} body.ofg-collapsed #ofg-tab{bottom:32px}
+      #ofg-toast{position:absolute;left:50%;transform:translateX(-50%);bottom:122px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
       .ofg-toast{background:#14232ddd;border:1px solid #9be08a99;color:#efffe8;border-radius:8px;padding:5px 12px;font-size:13px;font-weight:700;white-space:nowrap;transition:opacity .5s,transform .5s}
       .ofg-toast.bad{border-color:#ff9a7a99;color:#ffe3d8} .ofg-toast.out{opacity:0;transform:translateY(-10px)}
       body.ofg-on #rtsPortal1005 .renew6e-shortcut,body.ofg-on #rtsPortal1005>button:not(.ofg-m){display:none!important}
@@ -146,8 +158,9 @@
       #ofg-menu .ofg-m i{font-style:normal;font-size:16px;line-height:1;color:#f0d79a}
       #ofg-menu .ofg-m .dot{position:absolute;right:3px;top:3px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#e2513f;color:#fff;font-size:9px;line-height:14px;font-weight:800}
       body.ofg-on #rtsPortal1005{display:block!important}
-      @media(max-width:760px){#ofg-strip{grid-template-columns:repeat(4,minmax(0,68px));bottom:6px}.ofg-card{height:74px}.ofg-card canvas{width:38px;height:40px}.ofg-card .nm{top:40px;font-size:10px}.ofg-card .pr{height:20px;line-height:20px;font-size:10px}#ofg-toast{bottom:170px}.ofg-toast{font-size:11px;white-space:normal;max-width:90vw;text-align:center}}
-      @media(max-height:480px){#ofg-strip{grid-template-columns:repeat(8,minmax(0,58px))}.ofg-card{height:62px}.ofg-card canvas{width:30px;height:32px}.ofg-card .nm{top:32px;font-size:9px}.ofg-card .pr{height:18px;line-height:18px;font-size:9px}.ofg-card .gw{top:12px;width:20px;height:18px}#ofg-toast{bottom:74px}}
+      body.ofg-collapsed #ofg-toast{bottom:64px}
+      @media(max-width:760px){#ofg-tab{bottom:166px}#ofg-strip{grid-template-columns:repeat(4,minmax(0,68px));bottom:6px}.ofg-card{height:74px}.ofg-card canvas{width:38px;height:40px}.ofg-card .nm{top:40px;font-size:10px}.ofg-card .pr{height:20px;line-height:20px;font-size:10px}#ofg-toast{bottom:170px}.ofg-toast{font-size:11px;white-space:normal;max-width:90vw;text-align:center}}
+      @media(max-height:480px){#ofg-tab{bottom:70px}#ofg-strip{grid-template-columns:repeat(8,minmax(0,58px))}.ofg-card{height:62px}.ofg-card canvas{width:30px;height:32px}.ofg-card .nm{top:32px;font-size:9px}.ofg-card .pr{height:18px;line-height:18px;font-size:9px}.ofg-card .gw{top:12px;width:20px;height:18px}#ofg-toast{bottom:74px}}
     `;
     document.head.append(css);
     strip = document.createElement('div'); strip.id = 'ofg-strip'; strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', '병과 강화');
@@ -170,6 +183,18 @@
       c.gw.addEventListener('pointerdown', e => e.stopPropagation());
     }
     stage.append(strip);
+    // collapse tab + collapsed summary bar (state remembered; default open)
+    tab = document.createElement('button'); tab.type = 'button'; tab.id = 'ofg-tab'; tab.title = '병과 카드 접기/펼치기 (B)';
+    tab.addEventListener('click', e => { e.stopPropagation(); setCollapsed(!collapsed); });
+    bar = document.createElement('button'); bar.type = 'button'; bar.id = 'ofg-bar'; bar.title = '병과 카드 펼치기 (B)';
+    bar.addEventListener('click', e => { e.stopPropagation(); setCollapsed(false); });
+    stage.append(tab, bar);
+    window.addEventListener('keydown', e => {
+      if (e.code !== 'KeyB' || e.ctrlKey || e.altKey || e.metaKey || (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) || document.querySelector('dialog[open]')) return;
+      if (window.Remake112 && window.Remake112.place !== 'battle') return;
+      e.preventDefault(); setCollapsed(!collapsed);
+    }, true);
+    setCollapsed(collapsed, true);
     toastEl = document.createElement('div'); toastEl.id = 'ofg-toast'; stage.append(toastEl);
     // one-level menu in the bottom-right dock
     menu = document.createElement('div'); menu.id = 'ofg-menu';
@@ -211,12 +236,21 @@
       if (gs) { c.gw.hidden = false; c.gw.classList.toggle('ok', gs.ok); c.gw.title = gs.tip; c.gw.querySelector('small').textContent = gs.n ? '+' + gs.n : ''; } else c.gw.hidden = true;
       const src = portrait(i), x = c.cv.getContext('2d'); x.clearRect(0, 0, 72, 76); x.drawImage(src, 0, 0);
     }
+    if (bar) {
+      let avail = 0; for (let i = 0; i < 8; i++) { const st = cardState(i); if (st.ok && st.kind !== 'locked') avail++; }
+      bar.textContent = avail ? `▲ 강화 가능 ${avail} · 병과 카드 (B)` : '병과 카드 펼치기 (B)';
+      bar.classList.toggle('ok', avail > 0);
+      if (collapsed && avail > lastAvail && lastAvail >= 0) { bar.classList.remove('flash'); void bar.offsetWidth; bar.classList.add('flash'); }
+      lastAvail = avail;
+      const vis = !window.Remake112 || window.Remake112.place === 'battle'; tab.style.display = vis ? '' : 'none'; bar.style.visibility = vis ? '' : 'hidden';
+    }
     if (menu) {
       const q = claimable(), dq = menu.querySelector('[data-badge=quest]'); dq.hidden = !q; dq.textContent = q;
       const de = menu.querySelector('[data-badge=exp]'); const expOpen = g.expedition && g.expedition.kind === -1 && k.expeditionUnlock && g.progressWave >= k.expeditionUnlock(0); de.hidden = !expOpen; de.textContent = '!';
     }
   }
 
+  window.KF_OPENFIELD_GROWTH = { act: (i, how) => act(i, how || 'one'), portrait: i => portrait(i), setCollapsed: v => setCollapsed(v), get collapsed() { return collapsed; } };
   musicDefault();
   const poll = setInterval(() => { if (G() && $('battleStage') && window.KF_OPENFIELD_BRIDGE) { clearInterval(poll); try { build(); } catch (e) { console.error('[openfield-growth]', e); } } }, 300);
 })();
