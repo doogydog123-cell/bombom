@@ -5,13 +5,13 @@
  */
 (function () {
   'use strict';
-  const H = window.OFHERO, ART = window.OFHeroArt;
+  const H = window.OFHERO;
   if (!H || !window.OF) { console.warn('[hero] engine core missing'); return; }
   const UNLOCK_WAVE = 25, MAX_LV = 30, MAX_RANK = 10;
   const CLS_NAME = ['검사', '궁수', '쌍검사', '마법사', '도끼병', '총병', '창병', '폭탄병'];
   const CLS_COLOR = ['#ffd76a', '#b8e986', '#b9a3ff', '#7fd1ff', '#ff9a5a', '#ff7aa8', '#5ee0c0', '#ffb347'];
   const KEYS = ['Q', 'W', 'E'];
-  const PORTRAIT = c => (window.KF_OFFX_BASE || 'assets/of/') + 'heroes/portrait_' + ART.KEYS[c] + '.webp';
+  const PORTRAIT = c => (window.KF_OFFX_BASE || 'assets/of/') + 'heroes/portrait_' + ['knight', 'archer', 'dual', 'mage', 'axe', 'gunner', 'lancer', 'bomber'][c] + '.webp';
   const G = () => window.kingdomFactory && window.kingdomFactory.game;
   const KF = () => (window.kingdomFactory && window.kingdomFactory.KF) || {};
   const BR = () => window.KF_OPENFIELD_BRIDGE;
@@ -62,7 +62,7 @@
     const d = data(g); RT.b = b; RT.last = { k: 0, hk: 0, s: 0, cap: 0, win: false };
     if (!d || !systemOpen(g)) { b.heroSetup(null); return; }
     const c = pickDefault(g, d); if (c < 0) { b.heroSetup(null); return; }
-    ART.load(c);
+    skel(c);
     b.heroSetup(plan(g, c));
     if (RT.respawnLeft > 0) b.heroRespawnAt = b.t + Math.max(2.5, RT.respawnLeft);
     RT.respawnLeft = 0;
@@ -113,7 +113,7 @@
   function deploy(c) {
     const g = G(), d = data(g); if (!d || !heroOpen(g, c)) return false;
     if (d.sel === c) return true;
-    d.sel = c; save(); ART.load(c);
+    d.sel = c; save(); skel(c);
     const b = RT.b;
     if (b && !b.result && b.heroPlan !== undefined) {
       if (b.hero && !b.hero.dead) { const h = b.hero; h.dead = true; h.hp = 0; h.deadT = 9; h.removed = true; b.fxq.push({ k: 'heroSwap', x: h.x, y: h.y }); }
@@ -209,31 +209,52 @@
   }
 
   /* ================= drawing ================= */
+  // battle hero drawn with the skeleton motion data (assets/of/heroes/<id>.json + .webp)
+  const SKEL = {};
+  function skel(cls) {
+    const S0 = SKEL[cls]; if (S0) return S0.sk ? S0 : null;
+    SKEL[cls] = {}; if (!window.OFHeroShow) return null;
+    OFHeroShow.load(cls).then(r => { SKEL[cls] = r; }).catch(() => { SKEL[cls] = { failed: 1 }; });
+    return null;
+  }
+  let FLASH = null;
   function drawHero(c, u, b, now) {
-    if (!ART.ready(u.cls)) { ART.load(u.cls); return false; }
-    const a = u.ha || (u.ha = { clip: 'idle', t: 0, lastAtk: -1, lastCast: -1, lastNow: now });
+    const pack = skel(u.cls); if (!pack) return false;
+    const a = u.ha || (u.ha = { sk: OFHeroShow.make(pack), clip: '', lastAtk: -1, lastCast: -1, lastNow: now, hitT: 0, hp: u.hp });
+    const sk = a.sk, clips = OFHeroShow.CLIPS[OFHeroShow.IDS[u.cls]];
     const dt = Math.min(0.1, Math.max(0, (now - a.lastNow) / 1000)); a.lastNow = now;
     if (u.removed) return true;
-    if (u.dead) { if (a.clip !== 'die') ART.play(a, 'die'); }
-    else if (u.castAnim && u.castAnim !== a.lastCast) { a.lastCast = u.castAnim; a.lastAtk = u.atkAnim; const nm = ['q', 'w', 'e'][u.castAnim.slot || 0]; ART.play(a, ART.hasClip(u.cls, nm) ? nm : 'attack'); }
-    else if (u.atkAnim && u.atkAnim !== a.lastAtk) { a.lastAtk = u.atkAnim; if (!ART.busy(a, u.cls) || a.clip === 'attack' || a.clip === 'walk' || a.clip === 'idle') ART.play(a, 'attack'); }
-    else if (!ART.busy(a, u.cls)) { const want = u.moving ? 'walk' : 'idle'; if (a.clip !== want) ART.play(a, want); }
-    ART.step(a, dt, u.cls);
-    const x = u.x, y = u.y + 6, lift = u.lift || 0;
+    const play = (n, o) => { a.clip = n; a.busy = !sk.data.clips[n].loop; sk.play(n, Object.assign({ restart: true, fade: 0.1 }, o)); };
+    if (u.dead) { if (a.clip !== 'death') play('death'); }
+    else if (u.castAnim && u.castAnim !== a.lastCast) { a.lastCast = u.castAnim; a.lastAtk = u.atkAnim; play(clips[u.castAnim.slot || 0] || 'skill'); a.skillBusy = true; }
+    else if (u.atkAnim && u.atkAnim !== a.lastAtk) { a.lastAtk = u.atkAnim; if (!a.skillBusy) play('attack', { fade: 0.06 }); }
+    else if (u.hp < a.hp - u.maxHp * 0.06 && !a.busy && now - a.hitT > 1200) { a.hitT = now; play('hit', { fade: 0.05 }); }
+    if (a.busy && sk.done) { a.busy = false; a.skillBusy = false; }
+    if (!a.busy) { const want = u.moving ? 'walk' : 'idle'; if (a.clip !== want) { a.clip = want; sk.play(want, { fade: 0.15 }); } }
+    a.hp = u.hp;
+    sk.update(dt);
+    const x = u.x, y = u.y + 6, lift = u.lift || 0, k = 96 / pack.natH;
     c.save();
-    if (u.dead) c.globalAlpha = Math.max(0, 1 - Math.max(0, (u.deadT || 0) - 1.2) / 0.8);
-    // shadow + hero ring
-    c.fillStyle = 'rgba(16,30,24,0.5)'; c.beginPath(); c.ellipse(x, y - 2, 17, 6, 0, 0, Math.PI * 2); c.fill();
+    if (u.dead) c.globalAlpha = Math.max(0, 1 - Math.max(0, (u.deadT || 0) - 1.6) / 0.8);
+    c.fillStyle = 'rgba(16,30,24,0.5)'; c.beginPath(); c.ellipse(x, y - 2, 18, 6, 0, 0, Math.PI * 2); c.fill();
     if (!u.dead) {
       const col = CLS_COLOR[u.cls], pulse = 0.6 + 0.4 * Math.sin(now / 260);
-      c.strokeStyle = col; c.globalAlpha = 0.55 + 0.35 * pulse; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y - 2, 21, 8, 0, 0, Math.PI * 2); c.stroke(); c.globalAlpha = 1;
+      c.strokeStyle = col; c.globalAlpha = 0.55 + 0.35 * pulse; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y - 2, 22, 8, 0, 0, Math.PI * 2); c.stroke(); c.globalAlpha = 1;
       if (BR() && BR().S.sel.has(u)) { c.setLineDash([5, 4]); c.globalAlpha = 0.25; c.beginPath(); c.ellipse(u.x, u.y, H.AURA_R, H.AURA_R * 0.5, 0, 0, Math.PI * 2); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
     }
-    const stealth = u.stealth > b.t;
-    ART.draw(c, u.cls, a, x, y - lift, 92, { flip: u.face, flash: u.hitFlash > 0 ? Math.min(1, u.hitFlash * 4) : 0, alpha: stealth ? 0.35 : 1 });
+    if (u.stealth > b.t) c.globalAlpha *= 0.35;
+    const flip = u.face < 0, fl = u.hitFlash > 0 ? Math.min(1, u.hitFlash * 4) : 0;
+    if (fl > 0.02) {
+      const SZ = 220, q = 2; if (!FLASH) FLASH = document.createElement('canvas');
+      if (FLASH.width !== SZ * q) { FLASH.width = SZ * q; FLASH.height = SZ * q; }
+      const o = FLASH.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, SZ * q, SZ * q); o.setTransform(q, 0, 0, q, 0, 0);
+      sk.draw(o, SZ / 2, SZ * 0.85, { scale: k, flip });
+      o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-atop'; o.globalAlpha = fl * 0.6; o.fillStyle = '#ff5a40'; o.fillRect(0, 0, SZ * q, SZ * q); o.globalCompositeOperation = 'source-over'; o.globalAlpha = 1;
+      c.drawImage(FLASH, x - SZ / 2, y - lift - SZ * 0.85, SZ, SZ);
+    } else sk.draw(c, x, y - lift, { scale: k, flip });
     c.restore();
     if (!u.dead) {
-      const w = 46, bx = x - w / 2, by = y - lift - 108;
+      const w = 46, bx = x - w / 2, by = y - lift - 112;
       c.fillStyle = 'rgba(0,0,0,0.65)'; c.fillRect(bx - 1, by - 1, w + 2, 6);
       const f = Math.max(0, u.hp / u.maxHp); c.fillStyle = f > 0.5 ? '#6fdc6f' : f > 0.25 ? '#e8c44a' : '#e85a4a'; c.fillRect(bx, by, w * f, 4);
       c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,0.75)';
@@ -379,7 +400,12 @@
 #ofh-win .card.on::after{content:'출전';position:absolute;left:4px;top:4px;background:#3fbf5a;color:#fff;font:bold 10px system-ui;padding:1px 5px;border-radius:6px}
 #ofh-win .card.lock img{filter:grayscale(1) brightness(.6)}
 #ofh-win .card .pp{position:absolute;right:4px;top:4px;background:#e8463a;color:#fff;border-radius:8px;font:bold 10px system-ui;padding:0 5px}
-#ofh-win .det{display:grid;grid-template-columns:150px 1fr;gap:12px}
+#ofh-win .det{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:12px}
+#ofh-win .stg{position:relative;min-height:330px;border-radius:12px;border:2px solid #b89a6a;overflow:hidden;background:linear-gradient(#cfe3f0 0%,#e9efe0 55%,#93b073 100%)}
+#ofh-win .stg canvas{position:absolute;inset:0;width:100%;height:100%}
+#ofh-win .stn{position:absolute;left:10px;top:8px;text-shadow:0 1px 0 #fff8}#ofh-win .stn b{display:block;font-size:18px}#ofh-win .stn span{font-size:12px;color:#5b4a33}
+#ofh-win .stm{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;flex-wrap:wrap}#ofh-win .stm button{border:1px solid #6d5232;background:#fffaf0d9;border-radius:7px;padding:2px 7px;font:600 11px system-ui;color:#3a2a18;cursor:pointer}
+#ofh-win .skr{cursor:pointer}#ofh-win .skr.pv{border-color:#d08a1a;background:#fff4dc}#ofh-win .skr .kk small{display:block;font-size:9px;color:#b08a50}
 #ofh-win .det img.big{width:150px;height:150px;object-fit:cover;border-radius:12px;border:2px solid #b89a6a}
 #ofh-win .stat{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px;margin-top:6px}
 #ofh-win .skr{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;border:1px solid #d6bf94;border-radius:9px;background:#fffaf0;padding:6px 8px;margin-bottom:6px}
@@ -393,7 +419,7 @@
 #ofh-win .guide h4{margin:10px 0 3px;font-size:14px;color:#6d4512}
 #ofh-win .guide p,#ofh-win .guide li{margin:2px 0}
 #ofh-win kbd{border:1px solid #8a6a40;border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fffaf0;font:600 11px system-ui}
-@media (max-width:640px){#ofh-win .grid{grid-template-columns:repeat(4,minmax(0,1fr))}#ofh-win .det{grid-template-columns:1fr}#ofh-panel .bars{width:110px}#ofh-panel .sk{width:40px;height:40px}}
+@media (max-width:640px){#ofh-win .grid{grid-template-columns:repeat(4,minmax(0,1fr))}#ofh-win .det{grid-template-columns:1fr}#ofh-win .stg{min-height:260px}#ofh-panel .bars{width:110px}#ofh-panel .sk{width:40px;height:40px}}
 `;
   const UI = { ready: false, dirty: true, el: null, t: 0 };
   function buildPanel() {
@@ -469,7 +495,9 @@
         if (e.target === el || e.target.closest('.x')) return this.close();
         const t = e.target.closest('[data-tab]'); if (t) { this.tab = t.dataset.tab; return this.render(); }
         const c = e.target.closest('.card'); if (c) { this.pick = +c.dataset.c; this.tab = 'hero'; return this.render(); }
-        const a = e.target.closest('[data-act]'); if (!a) return;
+        const mo = e.target.closest('[data-mo]'); if (mo) { if (this.stage) this.stage.motion(mo.dataset.mo); return; }
+        const a = e.target.closest('[data-act]');
+        if (!a) { const pv = e.target.closest('[data-pv]'); if (pv && this.stage) { this.stage.skill(+pv.dataset.pv); this.el.querySelectorAll('.skr').forEach(r => r.classList.toggle('pv', r === pv)); } return; }
         const act = a.dataset.act;
         if (act === 'deploy') deploy(this.pick);
         else if (act === 'spend') spend(this.pick, +a.dataset.s);
@@ -481,9 +509,21 @@
     render() {
       const g = G(), d = data(g); if (!g || !d) return;
       const box = this.el.querySelector('.box');
-      const tabs = `<div class="tabs" style="display:flex;gap:6px"><button data-tab="hero" aria-pressed="${this.tab === 'hero'}">영웅</button><button data-tab="guide" aria-pressed="${this.tab === 'guide'}">영웅 안내</button></div>`;
-      let body = this.tab === 'guide' ? this.guide(g) : this.hero(g, d);
-      box.innerHTML = `<div class="hd"><b>영웅</b>${tabs}<button class="x" type="button">닫기</button></div>${body}`;
+      if (!box.dataset.built) {
+        box.dataset.built = 1;
+        box.innerHTML = `<div class="hd"><b>영웅</b><div class="tabs" style="display:flex;gap:6px"><button data-tab="hero">영웅</button><button data-tab="guide">영웅 안내</button></div><button class="x" type="button">닫기</button></div>
+          <div class="grid"></div><div class="gd"></div>
+          <div class="det"><div class="stg"><canvas></canvas><div class="stn"></div><div class="stm">${[['idle', '대기'], ['walk', '걷기'], ['attack', '공격'], ['hit', '피격'], ['death', '쓰러짐']].map(([k, n]) => `<button type="button" data-mo="${k}">${n}</button>`).join('')}</div></div><div class="hinfo"></div></div>`;
+        if (window.OFHeroShow && window.SkeletonMotion) this.stage = OFHeroShow.stage(box.querySelector('.stg canvas'), {});
+      }
+      const hero = this.tab === 'hero';
+      box.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === this.tab));
+      box.querySelector('.grid').style.display = hero ? '' : 'none'; box.querySelector('.det').style.display = hero ? '' : 'none';
+      const gd = box.querySelector('.gd'); gd.style.display = hero ? 'none' : ''; if (!hero) { gd.innerHTML = this.guide(g); return; }
+      const parts = this.hero(g, d);
+      box.querySelector('.grid').innerHTML = parts.cards; box.querySelector('.hinfo').innerHTML = parts.info;
+      box.querySelector('.stn').innerHTML = `<b>${H.HERO_NAMES[this.pick]}</b><span>${H.HERO_TITLES[this.pick]} · ${CLS_NAME[this.pick]} 영웅</span>`;
+      if (this.stage && this.stage.cls !== this.pick) this.stage.setHero(this.pick);
     },
     hero(g, d) {
       const cards = [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const op = heroOpen(g, i), pts = op ? pointsLeft(d, i) : 0; return `<div class="card${this.pick === i ? ' sel' : ''}${op ? '' : ' lock'}${d.sel === i && op ? ' on' : ''}" data-c="${i}"><img src="${PORTRAIT(i)}" alt=""><div><b>${H.HERO_NAMES[i]}</b></div><div>${CLS_NAME[i]} ${op ? 'Lv.' + d.lv[i] : '🔒'}</div>${pts > 0 ? `<span class="pp">+${pts}</span>` : ''}</div>`; }).join('');
@@ -491,15 +531,13 @@
       const k = KF().stats ? KF().stats(c, g.f[c]) : null, p = op && k ? plan(g, c) : null;
       const lockWhy = !systemOpen(g) ? `웨이브 ${UNLOCK_WAVE} 도달 시 영웅 시스템이 열립니다 (현재 웨이브 ${wave(g)})` : `${CLS_NAME[c]} 병과(훈련소)를 해금하면 함께 합류합니다`;
       const au = d.auto !== false, aura = H.AURA[c];
-      const skills = H.SK[c].map((s, i) => { const r = d.sk[c][i]; return `<div class="skr"><div class="kk">${KEYS[i]}</div><div><b>${s.n}</b><span class="pips">${Array.from({ length: MAX_RANK }, (_, j) => `<i class="${j < r ? 'on' : ''}"></i>`).join('')}</span><div class="small">${s.d}</div><div class="small" style="color:#7a6648">재사용 ${(s.cd * H.cdMul(Math.max(1, r))).toFixed(1)}초${s.range ? ` · 사거리 ${s.range}` : ''} · 랭크당 피해 +12%, 재사용 -2.5%, 지속 +5%</div></div><button class="btn" data-act="spend" data-s="${i}" ${op && pts > 0 && r < MAX_RANK ? '' : 'disabled'}>${r ? '강화' : '배우기'}</button></div>`; }).join('');
-      return `<div class="grid">${cards}</div>
-      <div class="det"><div><img class="big" src="${PORTRAIT(c)}" alt=""><div style="margin-top:6px"><b>${H.HERO_NAMES[c]}</b> · ${H.HERO_TITLES[c]}</div><div class="small">${CLS_NAME[c]} 영웅</div></div>
-      <div>${op ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:15px">Lv.${L}</b><span class="small">/ 현재 최대 ${cap} (웨이브 10 점령마다 +1, 최대 ${MAX_LV})</span><span style="flex:1"></span>
+      const skills = H.SK[c].map((s, i) => { const r = d.sk[c][i]; return `<div class="skr" data-pv="${i}" title="눌러서 스킬 미리보기"><div class="kk">${KEYS[i]}<small>▶</small></div><div><b>${s.n}</b><span class="pips">${Array.from({ length: MAX_RANK }, (_, j) => `<i class="${j < r ? 'on' : ''}"></i>`).join('')}</span><div class="small">${s.d}</div><div class="small" style="color:#7a6648">재사용 ${(s.cd * H.cdMul(Math.max(1, r))).toFixed(1)}초${s.range ? ` · 사거리 ${s.range}` : ''} · 랭크당 피해 +12%, 재사용 -2.5%, 지속 +5%</div></div><button class="btn" data-act="spend" data-s="${i}" ${op && pts > 0 && r < MAX_RANK ? '' : 'disabled'}>${r ? '강화' : '배우기'}</button></div>`; }).join('');
+      return { cards, info: `<div>${op ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b style="font-size:15px">Lv.${L}</b><span class="small">/ 현재 최대 ${cap} (웨이브 10 점령마다 +1, 최대 ${MAX_LV})</span><span style="flex:1"></span>
         <button class="btn" data-act="deploy" ${d.sel === c ? 'disabled' : ''}>${d.sel === c ? '출전 중' : '출전'}</button><button class="btn alt" data-act="auto">스킬 ${au ? '자동' : '수동'} 시전 (R)</button></div>
         <div class="small">경험치 ${fmt(d.xp[c])} / ${fmt(xpNeed(L))}${L >= cap && L < MAX_LV ? ' · 레벨 제한 도달' : ''} · 남은 스킬 포인트 <b>${pts}</b></div>
         ${p ? `<div class="stat"><span>공격력</span><b>${fmt(p.atk)}</b><span>체력</span><b>${fmt(p.hp)}</b><span>오라</span><b>${aura.n} · ${aura.d} +${(H.auraVal(c, L) * 100).toFixed(1)}% (반경 ${H.AURA_R})</b></div>` : ''}`
         : `<p style="background:#fff3d6;border:1px solid #d6b06a;border-radius:8px;padding:8px">🔒 ${lockWhy}</p>`}
-        <div style="margin-top:8px">${skills}</div></div></div>`;
+        <div style="margin-top:8px">${skills}</div></div>` };
     },
     guide(g) {
       return `<div class="guide">
@@ -539,7 +577,7 @@
       if (TG.slot >= 0 && (!b.hero || b.heroCd[TG.slot] > 0)) TG.slot = -1;
     }
     if (now - UI.t > 120) { UI.t = now; try { updatePanel(); } catch (e) { if (!UI.err) { UI.err = 1; console.warn('[hero] ui', e); } } }
-    if (WIN.el && WIN.el.classList.contains('open') && now - (WIN.t || 0) > 1000) { WIN.t = now; if (!WIN.el.querySelector(':hover') || UI.dirty) { WIN.render(); UI.dirty = false; } }
+    if (WIN.el && WIN.el.classList.contains('open') && now - (WIN.t || 0) > 1000) { WIN.t = now; if (!WIN.el.querySelector('.hinfo:hover, .grid:hover') || UI.dirty) { WIN.render(); UI.dirty = false; } }
     // first time the system opens: show the guide once
     const d = g.heroes114;
     if (systemOpen(g) && UI.ready && (!d || !d.tut) && br.on && br.battleView()) { const dd = data(g); dd.tut = 1; save(); WIN.open('guide'); }
