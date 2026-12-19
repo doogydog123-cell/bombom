@@ -131,6 +131,7 @@
       if (b.ter[i] === TER.WATER && ((tx * 7 + ty * 13) % 5 === 0)) { const o = Math.sin(tt * 1.6 + tx + ty * 0.7) * 6; cx.strokeStyle = 'rgba(200,230,240,0.35)'; cx.lineWidth = 1.2; cx.beginPath(); cx.moveTo(tx * T + 6 + o, ty * T + 16); cx.lineTo(tx * T + 16 + o, ty * T + 16); cx.stroke(); }
       if (b.trap[i] === 2) { for (let k = 0; k < 3; k++) { const f = (tt * 2.2 + k * 0.33 + (tx + ty) * 0.17) % 1, px = tx * T + 8 + k * 8, py = ty * T + 26 - f * 18; cx.fillStyle = `rgba(255,${140 + k * 30},40,${0.85 - f * 0.8})`; cx.beginPath(); cx.ellipse(px, py, 4.5 - f * 2.5, 7 - f * 3, 0, 0, Math.PI * 2); cx.fill(); } }
     }
+    if (O.fxGround) O.fxGround(cx, vis); // decals (scorch / rubble) under everything
     // structures
     for (const s of b.structs) { if (s.dead) continue; if (!vis(s.cx, s.cy)) continue; if (O.drawStruct && O.drawStruct(cx, s, b, tt)) continue; drawStruct(s, tt, b); }
     // selection rings (under units)
@@ -141,7 +142,8 @@
     // projectiles
     for (const p of b.proj) { if (vis(p.x, p.y)) drawProj(p); }
     // effects
-    for (const f of b.fx) if (vis(f.x, f.y)) drawFx(f);
+    for (const f of b.fx) if (vis(f.x, f.y) && !(O.newFx && O.newFx[f.k])) drawFx(f);
+    if (O.fxTop) O.fxTop(cx, vis);
     if (O.overlay) O.overlay(cx, b, now);
     // markers
     state.markers = state.markers.filter(m => now - m.t < 600);

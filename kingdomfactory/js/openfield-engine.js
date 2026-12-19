@@ -38,6 +38,8 @@
     { type: 'melee', cd: 1.0, r: 9, siege: 1 },
     { type: 'arc', cd: 2.0, r: 9, siege: 2.6, splash: 40, proj: 'bomb' }];
 
+  const SKILL_SPLASH = { 1: [95, 2], 3: [78, 3], 4: [65, 2], 6: [55, 2], 7: [92, 3] }; // classic special: extra hits around the target
+
   /* ---------- Enemy units / structures ---------- */
   const ENEMY = {
     goblin: { name: '고블린', hp: 60, atk: 7, range: 22, cd: 0.9, speed: 60, r: 9, type: 'melee' },
@@ -48,18 +50,18 @@
     commander: { name: '적 지휘관', hp: 950, atk: 26, range: 32, cd: 1.1, speed: 50, r: 15, type: 'melee' }
   };
   const STRUCT = {
-    hq: { name: '적 본진', hp: 1500, w: 3, h: 3 },
-    allyhq: { name: '아군 본진', hp: 2200, w: 3, h: 3 },
-    palisade: { name: '목책', hp: 200, w: 1, h: 1 },
-    wall: { name: '석벽', hp: 650, w: 1, h: 1 },
-    bastion: { name: '요새 성벽(파괴 불가)', hp: 1, w: 1, h: 1, invul: true },
-    gate: { name: '성문', hp: 480, w: 1, h: 1 },
-    woodgate: { name: '목책 문', hp: 300, w: 1, h: 1 },
-    tower: { name: '방어탑', hp: 420, w: 1, h: 1, range: 205, atk: 11, cd: 1.35 },
-    barracks: { name: '적 병영', hp: 560, w: 2, h: 2, spawn: 'goblin', interval: 7 },
-    warhall: { name: '오우거 막사', hp: 620, w: 2, h: 2, spawn: 'brute', interval: 12 },
-    range: { name: '궁술 훈련소', hp: 480, w: 2, h: 2, spawn: 'archer', interval: 9 },
-    shrine: { name: '주술 제단', hp: 460, w: 2, h: 2, spawn: 'caster', alt: 'healer', interval: 11 }
+    hq: { name: '적 본진', hp: 5250, w: 3, h: 3, mat: 'stone' },
+    allyhq: { name: '아군 본진', hp: 2200, w: 3, h: 3, mat: 'stone' },
+    palisade: { name: '목책', hp: 400, w: 1, h: 1, mat: 'wood' },
+    wall: { name: '석벽', hp: 2275, w: 1, h: 1, mat: 'stone' },
+    bastion: { name: '요새 성벽(파괴 불가)', hp: 1, w: 1, h: 1, invul: true, mat: 'stone' },
+    gate: { name: '성문', hp: 1680, w: 1, h: 1, mat: 'stone' },
+    woodgate: { name: '목책 문', hp: 750, w: 1, h: 1, mat: 'wood' },
+    tower: { name: '방어탑', hp: 1470, w: 1, h: 1, mat: 'stone', range: 205, atk: 11, cd: 1.35 },
+    barracks: { name: '적 병영', hp: 1960, mat: 'wood', w: 2, h: 2, spawn: 'goblin', interval: 7 },
+    warhall: { name: '오우거 막사', hp: 2170, mat: 'wood', w: 2, h: 2, spawn: 'brute', interval: 12 },
+    range: { name: '궁술 훈련소', hp: 1680, mat: 'wood', w: 2, h: 2, spawn: 'archer', interval: 9 },
+    shrine: { name: '주술 제단', hp: 1610, mat: 'wood', w: 2, h: 2, spawn: 'caster', alt: 'healer', interval: 11 }
   };
   const PRODUCTION = { barracks: 1, warhall: 1, range: 1, shrine: 1 };
 
@@ -274,7 +276,74 @@
     [[4, -2], [4, 2], [-3, 3], [-3, -3], [0, 6], [0, -6]].forEach(([d, s], i) => post(i < 2 ? 'brute' : i < 4 ? 'goblin' : 'archer', ...fp(d, s), 5));
     post('healer', ...fp(1, 2), 5); post('caster', ...fp(1, -2), 5);
     post('commander', ...fp(2, 0), 5);
-    return { items, front, side1, side2, back };
+    const outposts = planOutposts(map, r, add);
+    return { items, front, side1, side2, back, outposts };
+  }
+
+  /* ----- outposts: small forward camps on the approach routes (same sites for the whole 5-wave group) ----- */
+  const OP_PROD = ['barracks', 'range', 'warhall', 'shrine'];
+  function outpostStart(k, group) { return k === 0 ? 1 : k === 1 ? 2 : k === 2 ? (group >= 2 ? 3 : 4) : 5; }
+  function outpostSites(map) {
+    const { cols, rows, ter, ally, enemy, road } = map;
+    const pass = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && TCOST[ter[y * cols + x]] > 0;
+    const clear = (x, y, R) => { for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const tx = x + i, ty = y + j; if (!pass(tx, ty)) return false; if (ter[ty * cols + tx] === BRIDGE) return false; } return true; };
+    // reachable tiles from the ally base
+    const seen = new Uint8Array(cols * rows), q = [ally.y * cols + ally.x]; seen[q[0]] = 1;
+    for (let h = 0; h < q.length; h++) { const i = q[h], x = i % cols, y = (i / cols) | 0; for (let k = 0; k < 4; k++) { const nx = x + N8[k][0], ny = y + N8[k][1], j = ny * cols + nx; if (pass(nx, ny) && !seen[j]) { seen[j] = 1; q.push(j); } } }
+    const cheb = (x, y) => Math.max(Math.abs(x - enemy.x), Math.abs(y - enemy.y));
+    const okSite = (x, y) => seen[y * cols + x] && cheb(x, y) >= 14 && Math.hypot(x - ally.x, y - ally.y) >= 16 && clear(x, y, 3);
+    const ang = (x, y) => Math.atan2(y - enemy.y, x - enemy.x);
+    const sites = [];
+    // 1) on the main road, about 60% of the way (toward the enemy) — the "front door" outpost
+    for (const f of [0.62, 0.56, 0.68, 0.5, 0.74]) {
+      const i = Math.floor(road.length * f), p = road[i]; if (!p) continue;
+      let hit = null;
+      for (let d = 0; d <= 3 && !hit; d++) for (let j = -d; j <= d && !hit; j++) for (let k = -d; k <= d && !hit; k++) if (okSite(p.x + k, p.y + j)) hit = { x: p.x + k, y: p.y + j };
+      if (hit) { const b = road[Math.max(0, i - 4)]; sites.push({ x: hit.x, y: hit.y, fx: b.x - hit.x, fy: b.y - hit.y, road: true }); break; }
+    }
+    // 2) other approaches: reachable ring 14..21 around the fortress, spread by angle
+    const cand = [];
+    for (let y = 3; y < rows - 3; y++) for (let x = 3; x < cols - 3; x++) { const c = cheb(x, y); if (c < 14 || c > 21 || (x + y) % 2) continue; if (okSite(x, y)) cand.push({ x, y, a: ang(x, y), c }); }
+    while (sites.length < 4 && cand.length) {
+      let best = null, bs = -1;
+      for (const c of cand) {
+        let sep = Math.PI; for (const s of sites) { let d = Math.abs(c.a - ang(s.x, s.y)); if (d > Math.PI) d = Math.PI * 2 - d; sep = Math.min(sep, d); }
+        const sc = sep - Math.abs(c.c - 16) * 0.03; if (sc > bs) { bs = sc; best = c; }
+      }
+      if (!best || (sites.length && bs < 0.75)) break;
+      sites.push({ x: best.x, y: best.y, fx: best.x - enemy.x, fy: best.y - enemy.y });
+    }
+    return sites;
+  }
+  function planOutposts(map, r, add) {
+    const sites = outpostSites(map), group = map.group, out = [];
+    sites.forEach((st, k) => {
+      const s0 = outpostStart(k, group);
+      const f = Math.abs(st.fx) >= Math.abs(st.fy) ? [Math.sign(st.fx) || 1, 0] : [0, Math.sign(st.fy) || 1];
+      const p = [-f[1], f[0]], at = (df, dp) => [st.x + f[0] * df + p[0] * dp, st.y + f[1] * df + p[1] * dp];
+      const A = (kind, xy, minSt, extra) => add(kind, xy[0], xy[1], Math.max(s0, minSt), Object.assign({ op: k }, extra || {}));
+      // production building behind the camp center (from stage 2)
+      const pc = at(-1, 0); A(OP_PROD[k % 4], [pc[0] - (f[0] === 0 ? 1 : f[0] > 0 ? 1 : 0), pc[1] - (f[1] === 0 ? 1 : f[1] > 0 ? 1 : 0)], 2, { opProd: true });
+      // towers
+      A('tower', at(1, 2), 1); A('tower', at(1, -2), 3); A('tower', at(-3, 0), 5);
+      // front barrier: palisade (st1-3) → stone wall + gate (st4+); ends stay open so the camp can be flanked
+      for (let d = -3; d <= 3; d++) {
+        if (d === 0) { A('gate', at(3, 0), 4); continue; }
+        if (Math.abs(d) <= 2) A('palisade', at(3, d), 1, { maxStage: 3 });
+        A('wall', at(3, d), 4);
+      }
+      // HELL traps on the approach
+      for (let d = -1; d <= 1; d++) A('spikes', at(5, d * 2), 5);
+      // guards
+      const n0 = [0, 3, 4, 4 + (group >= 3 ? 1 : 0), 5, 6];
+      const ring = [[1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [2, 0], [0, 2], [0, -2]];
+      for (let st5 = 1; st5 <= 5; st5++) {
+        const prev = st5 === 1 ? 0 : n0[st5 - 1], cur = n0[st5];
+        for (let gi = prev; gi < cur; gi++) { const [a, b2] = ring[gi % ring.length]; const type = gi === 5 ? 'healer' : gi % 3 === 2 && st5 >= 3 ? 'brute' : gi % 2 ? 'archer' : 'goblin'; A('guard', at(a, b2).map(v => v + 0.5), st5, { type }); }
+      }
+      out.push({ k, x: st.x, y: st.y, f, start: s0, road: !!st.road });
+    });
+    return out;
   }
 
   /* ======================================================================
@@ -301,14 +370,15 @@
       this.ter = m.ter; // shared, read-only
       this.occ = new Int32Array(m.cols * m.rows).fill(-1);
       this.trap = new Uint8Array(m.cols * m.rows); // 1 spikes, 2 fire
-      this.structs = []; this.units = []; this.proj = []; this.fx = []; this.events = [];
+      this.structs = []; this.units = []; this.proj = []; this.fx = []; this.events = []; this.fxq = []; // fxq: presentation events (drained by the UI for VFX/SFX)
       this.t = 0; this.nextId = 1; this.version = 1; this.fields = new Map();
       this.result = null; this.stats = { kills: 0, losses: 0, structs: 0, spawned: 0, enemySpawned: 0 };
       this.enemyMul = Math.pow(1.15, wave - 1) * (this.hell ? 1.35 : 1);
-      this.hellK = Object.assign({ hp: 1.1, atk: 1.05, st: 0.9 }, opts.hellK || {});
+      this.hellK = Object.assign({ hp: 1.1, atk: 1.05, st: 0.85 }, opts.hellK || {});
       this.enemyHpMul = opts.enemyHp != null ? opts.enemyHp * (this.hell ? this.hellK.hp : 1) : this.enemyMul;
       this.enemyAtkMul = opts.enemyAtk != null ? opts.enemyAtk * (this.hell ? this.hellK.atk : 1) : this.enemyMul;
-      this.structMul = (opts.structHp != null ? opts.structHp : Math.pow(1.12, this.group - 1)) * (1 + 0.12 * (this.stage - 1)) * (this.hell ? this.hellK.st : 1);
+      this.structMul = (opts.structHp != null ? opts.structHp : Math.pow(1.12, this.group - 1)) * (1 + 0.12 * (this.stage - 1)) * (this.hell ? this.hellK.st : 1)
+        * (this.group === 1 ? 0.55 : this.group === 2 ? 0.8 : 1); // OF-6 HP x3.5 eases in over the first two regions
       this.hooks = opts.hooks || {};
       this.pop = opts.enemyPop != null ? clamp(opts.enemyPop, 0.25, 1.6) : 1; // enemy population factor (scales with the player's army cap)
       this.ally = opts.allyPlan || defaultAllyPlan(wave, opts);
@@ -335,8 +405,20 @@
         if (!this.canPlace(kind, it.x, it.y)) continue;
         const s = this.addStruct(kind, it.x, it.y, 1);
         if (kind === 'hq') this.enemyHQ = s;
+        if (it.op != null) { s.op = it.op; const o = plan.outposts[it.op]; if (o) s.face = o.f; }
       }
-      const guards = plan.items.filter(it => it.kind === 'guard' && st >= it.minStage);
+      // outposts active this stage (forward camps on the approaches)
+      this.outposts = (plan.outposts || []).filter(o => st >= o.start).map(o => ({ k: o.k, x: o.x, y: o.y, cx: (o.x + 0.5) * T, cy: (o.y + 0.5) * T, f: o.f, road: o.road, captured: false }));
+      for (const o of this.outposts) {
+        const gs = plan.items.filter(it => it.kind === 'guard' && it.op === o.k && st >= it.minStage);
+        const keep = Math.max(2, Math.ceil(gs.length * Math.min(1, this.pop))) + Math.min(3, Math.floor((this.group - 1) / 3));
+        for (let gi = 0; gi < keep; gi++) {
+          const it = gs[gi % gs.length], j = Math.floor(gi / gs.length);
+          const u = this.spawnEnemy(it.type, (it.x + j * 0.4) * T, (it.y + j * 0.4) * T, null);
+          if (u) { u.mode = 'guard'; u.post = { x: u.x, y: u.y }; u.op = o.k; }
+        }
+      }
+      const guards = plan.items.filter(it => it.kind === 'guard' && it.op == null && st >= it.minStage);
       const keep = Math.max(2, Math.ceil(guards.length * Math.min(1, this.pop)));
       guards.forEach((it, k) => { if (k >= keep && it.type !== 'commander') it.skip = true; else it.skip = false; });
       for (const it of guards) {
@@ -397,7 +479,7 @@
       if (!p) return false;
       this.stats.spawned++;
       const manual = this.mode === 'manual' && this.rally;
-      return this.newUnit({ team: 0, kind: c.idx, cls: c.idx, name: c.name, x: p.x, y: p.y, r: k.r, hp: c.hp, maxHp: c.hp, atk: c.atk, armor: c.armor || 0, haste: c.haste || 1, range: c.range, cdMax: k.cd, speed: c.speed, type: k.type, splash: k.splash || 0, siege: k.siege, proj: k.proj, joined: this.army.state !== 'push', order: manual ? { type: 'idle', x: this.rally.x + (Math.random() - 0.5) * 60, y: this.rally.y + (Math.random() - 0.5) * 60 } : { type: 'auto' } });
+      return this.newUnit({ team: 0, kind: c.idx, cls: c.idx, name: c.name, x: p.x, y: p.y, r: k.r, hp: c.hp, maxHp: c.hp, atk: c.atk, armor: c.armor || 0, haste: c.haste || 1, range: c.range, cdMax: k.cd, speed: c.speed, type: k.type, splash: k.splash || 0, siege: k.siege, proj: k.proj, skillLv: c.skill || 0, special: c.special || 0, joined: this.army.state !== 'push', order: manual ? { type: 'idle', x: this.rally.x + (Math.random() - 0.5) * 60, y: this.rally.y + (Math.random() - 0.5) * 60 } : { type: 'auto' } });
     }
     aliveAllies() { let n = 0; for (const u of this.units) if (!u.dead && u.team === 0) n++; return n; }
     freeSpot(x, y, r, team) {
@@ -462,7 +544,7 @@
         let c = TCOST[ter[i]];
         if (!c) { cost[i] = 0; continue; }
         const si = occ[i];
-        if (si >= 0) { const s = structs[si]; if (this.passFor(s, team)) { /* own gate: open */ } else if (s.team === team || s.invul) { cost[i] = 0; continue; } else c = 3 + s.hp / (s.w > 1 ? 400 : 110); }
+        if (si >= 0) { const s = structs[si]; if (this.passFor(s, team)) { /* own gate: open */ } else if (s.team === team || s.invul) { cost[i] = 0; continue; } else c = 3 + s.hp / (s.team === 1 ? this.structMul : 1) / (s.w > 1 ? 1400 : 385); } // breach cost on the base HP scale (stable routing at any wave)
         if (team === 0 && trap[i]) c += trap[i] === 2 ? 5 : 3.5;
         cost[i] = c;
       }
@@ -587,10 +669,12 @@
       this.updateTraps(dt);
       this.updateArmy();
       for (const f of this.fx) f.t += dt;
+      if (this.fxq.length > 400) this.fxq.splice(0, this.fxq.length - 200); // nobody draining (headless sims)
       if (this.fx.length) this.fx = this.fx.filter(f => f.t < f.life);
       for (const s of this.structs) if (s.flash > 0) s.flash -= dt;
       if (this.units.length > 400 || (this.t % 2 < dt)) this.units = this.units.filter(u => !u.dead || u.deadT < 1.2);
       for (const u of this.units) if (u.dead) u.deadT = (u.deadT || 0) + dt;
+      if (this.outposts && this.outposts.length && (this.opAt = (this.opAt || 0) + dt) > 0.5) { this.opAt = 0; this.checkOutposts(); }
       this.checkEnd();
     }
 
@@ -613,9 +697,10 @@
         s.timer -= dt;
         if (s.timer > 0) continue;
         s.timer = d.interval / (1 + 0.08 * (this.stage - 1)) / (this.hell ? 1.3 : 1) / Math.max(0.5, Math.min(1.3, this.pop));
-        if (s.alive >= capPer) continue;
+        const cap = s.op != null ? Math.max(1, Math.round(capPer * 0.5)) : capPer; s.cap = cap;
+        if (s.alive >= cap) continue;
         let type = d.spawn; if (d.alt && (s.spawnCount = (s.spawnCount || 0) + 1) % 3 === 0) type = d.alt;
-        const front = this.plan.front;
+        const front = s.face || this.plan.front;
         const u = this.spawnEnemy(type, s.cx + front[0] * 40, s.cy + front[1] * 40, s.id);
         if (u) { s.alive++; u.mode = 'rally'; u.post = { x: u.x, y: u.y }; u.home = s; }
       }
@@ -727,7 +812,7 @@
       const hq = this.allyHQ;
       if (u.retreatUntil > this.t) { // falling back to regroup: only fight what is on top of us
         const close = this.nearestEnemy(u, 55); if (close) { u.target = close; return; }
-        u.target = null; const s = this.staging; const f = this.field(0, 'stage', () => this.pointGoals(s.x, s.y)); const st = f && this.flowStep(u, f); u.nav = st && !st.breach ? st : { x: s.x, y: s.y }; return;
+        u.target = null; const s = this.staging; const f = this.field(0, 'stage' + Math.round(s.x) + '_' + Math.round(s.y), () => this.pointGoals(s.x, s.y)); const st = f && this.flowStep(u, f); u.nav = st && !st.breach ? st : { x: s.x, y: s.y }; return;
       }
       if (u.target && u.target.team === 1 && !u.target.w && this.alive(u.target) && this.distTo(u, u.target) < 240) return;
       if (u.cls === 7 && this.enemyHQ && !this.enemyHQ.dead) { // bombers: siege first
@@ -750,7 +835,7 @@
       }
       if (this.army.state === 'gather' || (this.army.state === 'push' && !u.joined)) {
         const s = this.staging;
-        if (Math.hypot(u.x - s.x, u.y - s.y) > 70) { const f = this.field(0, 'stage', () => this.pointGoals(s.x, s.y)); const st = f && this.flowStep(u, f); u.nav = st && !st.breach ? st : { x: s.x, y: s.y }; if (st && st.breach && !st.breach.invul && st.breach.team === 1) u.target = st.breach; }
+        if (Math.hypot(u.x - s.x, u.y - s.y) > 70) { const f = this.field(0, 'stage' + Math.round(s.x) + '_' + Math.round(s.y), () => this.pointGoals(s.x, s.y)); const st = f && this.flowStep(u, f); u.nav = st && !st.breach ? st : { x: s.x, y: s.y }; if (st && st.breach && !st.breach.invul && st.breach.team === 1) u.target = st.breach; }
         return;
       }
       // push: nearby towers / production first (if close), else the HQ via breach field
@@ -810,7 +895,7 @@
       if (fromPost > 20) u.nav = this.enemyNav(u, u.post);
       // rally groups launch raids
       if (u.mode === 'rally' && u.home) {
-        const h = u.home; const sz = Math.max(2, this.prodCap || 2);
+        const h = u.home; const sz = Math.max(2, h.cap || this.prodCap || 2);
         if (!h.dead && h.alive >= sz && this.t - (h.lastRaid || 0) > 45 && this.t > 40) {
           h.lastRaid = this.t;
           for (const v of this.units) if (!v.dead && v.home === h && v.mode === 'rally') { v.mode = 'raid'; v.raid = true; }
@@ -831,7 +916,7 @@
       this.near(u.x, u.y, u.range + 60, v => { if (!v.dead && v.team === u.team && v !== u && v.hp / v.maxHp < bh) { bh = v.hp / v.maxHp; best = v; } });
       if (best && this.distTo(u, best) <= u.range) {
         const amt = u.atk * 1.2; best.hp = Math.min(best.maxHp, best.hp + amt); u.cd = u.cdMax;
-        this.fx.push({ k: 'heal', x: best.x, y: best.y, t: 0, life: 0.6 });
+        this.fx.push({ k: 'heal', x: best.x, y: best.y, t: 0, life: 0.6 }); this.fxq.push({ k: 'heal', x: best.x, y: best.y });
         this.stats.heals = (this.stats.heals || 0) + 1;
       } else if (best) { u.target = best; u.nav = { x: best.x, y: best.y }; }
       else u.target = null;
@@ -886,8 +971,29 @@
       let dmg = u.atk;
       if (u.team === 1 && this.commander && !this.commander.dead && (u.x - this.commander.x) ** 2 + (u.y - this.commander.y) ** 2 < 170 * 170) dmg *= 1.3;
       if (t.w) dmg *= (u.siege || (u.team === 1 ? 1 : 1)) * (u.type === 'melee' ? 1 : 0.85);
-      if (u.type === 'melee') { this.damage(t, dmg, u); this.fx.push({ k: 'slash', x: this.tx(t), y: this.ty(t), t: 0, life: 0.2, team: u.team }); }
-      else this.proj.push({ x: u.x, y: u.y - 8, sx: u.x, sy: u.y - 8, target: t, tx: this.tx(t), ty: this.ty(t), dmg, splash: u.splash, kind: u.proj || 'arrow', team: u.team, speed: u.proj === 'bullet' ? 620 : u.proj === 'bomb' ? 230 : u.proj === 'orb' ? 260 : 360, arc: u.type === 'arc', src: u });
+      // class skill (same rule as the classic battle: every 4th attack once the class skill is learned)
+      let sk = null;
+      if (u.team === 0 && u.skillLv > 0 && (u.atkN = (u.atkN || 0) + 1) % 4 === 0) {
+        const amp = Math.min(0.9, 0.2 + 0.025 * u.skillLv + (u.special || 0));
+        sk = { cls: u.cls, amp };
+        if (u.cls === 0) { u.shield = Math.min(u.maxHp * 0.2, u.maxHp * (0.06 + amp * 0.1)); dmg *= 1 + amp; }
+        else if (u.cls === 2 || u.cls === 5) dmg *= 1 + amp;
+        this.stats.skills = (this.stats.skills || 0) + 1;
+        this.fxq.push({ k: 'skill', cls: u.cls, x: this.tx(t), y: this.ty(t), ux: u.x, uy: u.y, amp });
+        if (this.hooks.skill) this.hooks.skill(u, this);
+      }
+      if (u.proj === 'bullet' && u.team === 0) this.fxq.push({ k: 'muzzle', x: u.x, y: u.y - 8, tx: this.tx(t), ty: this.ty(t) });
+      if (u.type === 'melee') {
+        this.damage(t, dmg, u); this.fx.push({ k: 'slash', x: this.tx(t), y: this.ty(t), t: 0, life: 0.2, team: u.team });
+        if (sk && SKILL_SPLASH[u.cls]) this.skillSplash(t, u, u.atk * sk.amp, u.cls);
+      }
+      else this.proj.push({ x: u.x, y: u.y - 8, sx: u.x, sy: u.y - 8, target: t, tx: this.tx(t), ty: this.ty(t), dmg, splash: u.splash, kind: u.proj || 'arrow', team: u.team, speed: u.proj === 'bullet' ? 620 : u.proj === 'bomb' ? 230 : u.proj === 'orb' ? 260 : 360, arc: u.type === 'arc', src: u, sk: sk && SKILL_SPLASH[u.cls] ? { amp: sk.amp, cls: u.cls, base: u.atk } : null });
+    }
+    skillSplash(t, u, dmg, cls) {
+      const [range, limit] = SKILL_SPLASH[cls], x = this.tx(t), y = this.ty(t), hits = [];
+      this.near(x, y, range + 12, v => { if (!v.dead && v !== t && v.team !== u.team && (v.x - x) ** 2 + (v.y - y) ** 2 < range * range) hits.push(v); });
+      hits.sort((a, b) => ((a.x - x) ** 2 + (a.y - y) ** 2) - ((b.x - x) ** 2 + (b.y - y) ** 2));
+      for (const v of hits.slice(0, limit)) this.damage(v, dmg, u);
     }
     damage(t, dmg, src) {
       if (t.dead) return;
@@ -895,6 +1001,7 @@
         if (t.invul) return;
         if (this.hooks.hit) this.hooks.hit(t, t.hp, src, this);
         t.hp -= dmg; t.flash = 0.12;
+        this.fxq.push({ k: 'hitS', x: t.cx, y: t.cy - 10, mat: STRUCT[t.kind].mat || 'wood', cls: src && src.team === 0 ? src.cls : -1, team: t.team, big: t.kind === 'hq' || t.w > 1 });
         if (t === this.enemyHQ) t.alarm = this.t + 6;
         if (t.team === 1 && src && src.team === 0) { if (!(t.alarmUntil > this.t + 3)) { if (!(t.alarmUntil > this.t)) this.alarms.push({ s: t, until: this.t + 6 }); else { const a = this.alarms.find(a => a.s === t); if (a) a.until = this.t + 6; } t.alarmUntil = this.t + 6; } }
         if (t.hp <= 0) this.destroyStruct(t);
@@ -902,14 +1009,17 @@
       }
       if (t.team === 1 && this.commander && !this.commander.dead && (t.x - this.commander.x) ** 2 + (t.y - this.commander.y) ** 2 < 170 * 170) dmg *= 0.8;
       if (t.armor) dmg *= 1 - Math.min(0.55, t.armor / (25 + t.armor));
+      if (t.shield > 0) { const ab = Math.min(t.shield, dmg); t.shield -= ab; dmg -= ab; if (ab > 0 && !(t.shieldFx > this.t)) { t.shieldFx = this.t + 0.5; this.fxq.push({ k: 'block', x: t.x, y: t.y - 14 }); } if (dmg <= 0) return; }
       if (this.hooks.hit) this.hooks.hit(t, t.hp, src, this);
       t.hp -= dmg; t.hitFlash = 0.12;
+      this.fxq.push({ k: 'hit', x: t.x, y: t.y - 12, team: t.team, cls: src && src.team === 0 ? src.cls : -1, src: src && src.team === 1 ? (src.kind || (src.w ? 'tower' : '')) : null, trap: !src });
       if (src && t.team === 1 && (t.mode === 'guard' || t.mode === 'rally') && !t.target && src.team === 0 && !src.w) t.target = src; // provoked
       if (t.hp <= 0) {
         t.dead = true; t.hp = 0; t.deadT = 0;
         if (t.team === 1) { this.stats.kills++; if (t.home) t.home.alive--; if (this.hooks.kill) this.hooks.kill(t, this); }
         else { this.stats.losses++; if (this.hooks.loss) this.hooks.loss(t, this); }
         this.fx.push({ k: 'die', x: t.x, y: t.y, t: 0, life: 0.6, team: t.team });
+        this.fxq.push({ k: 'die', x: t.x, y: t.y, team: t.team, kind: t.kind, big: t.r >= 12 });
       }
     }
     destroyStruct(s) {
@@ -918,10 +1028,11 @@
       this.version++;
       if (s.team === 1) { this.stats.structs++; if (this.hooks.structure) this.hooks.structure(s, this); }
       this.fx.push({ k: 'collapse', x: s.cx, y: s.cy, t: 0, life: 1.0, size: s.w * T });
+      this.fxq.push({ k: 'collapse', x: s.cx, y: s.cy, size: s.w * T, kind: s.kind, mat: STRUCT[s.kind].mat || 'wood', team: s.team });
       this.events.push({ t: this.t, k: 'destroy', kind: s.kind, name: s.name });
       if (s === this.enemyHQ) {
         this.events.push({ t: this.t, k: 'hq' });
-        for (const u of this.units) if (!u.dead && u.team === 1) { u.mode = 'guard'; u.post = { x: u.x, y: u.y }; }
+        for (const u of this.units) if (!u.dead && u.team === 1) { if (Math.hypot(u.x - s.cx, u.y - s.cy) > 520) { u.mode = 'raid'; u.raid = true; u.target = null; } else { u.mode = 'guard'; u.post = { x: u.x, y: u.y }; } } // remote camps charge instead of hiding
       }
       if (s.kind === 'allyhq') this.result = { win: false, t: this.t };
     }
@@ -937,6 +1048,8 @@
             if (t && t.w && !t.dead) this.damage(t, p.dmg, p.src);
             this.fx.push({ k: p.kind === 'bomb' ? 'boom' : 'burst', x: p.tx, y: p.ty, t: 0, life: 0.45, r: p.splash });
           } else if (t && !t.dead) this.damage(t, p.dmg, p.src);
+          if (p.sk && p.src) this.skillSplash(t && !t.dead ? t : { x: p.tx, y: p.ty, r: 0 }, p.src, p.sk.base * p.sk.amp, p.sk.cls);
+          if (p.splash) this.fxq.push({ k: p.kind === 'bomb' ? 'boom' : 'burst', x: p.tx, y: p.ty, r: p.splash, team: p.team });
           continue;
         }
         p.x += dx / d * stepLen; p.y += dy / d * stepLen;
@@ -960,8 +1073,26 @@
         if (u.dead || u.team !== 0) continue;
         const i = ((u.y / T) | 0) * this.cols + ((u.x / T) | 0), k = this.trap[i];
         if (!k) continue;
-        if (k === 1 && u.spikeCd <= 0) { u.spikeCd = 1.2; u.slow = this.t + 1.5; this.damage(u, 14 * this.enemyAtkMul, null); this.fx.push({ k: 'spike', x: u.x, y: u.y, t: 0, life: 0.3 }); }
+        if (k === 1 && u.spikeCd <= 0) { u.spikeCd = 1.2; u.slow = this.t + 1.5; this.damage(u, 14 * this.enemyAtkMul, null); this.fx.push({ k: 'spike', x: u.x, y: u.y, t: 0, life: 0.3 }); this.fxq.push({ k: 'spike', x: u.x, y: u.y }); }
         if (k === 2) { this.damage(u, 9 * this.enemyAtkMul * dt, null); }
+      }
+    }
+    checkOutposts() {
+      for (const o of this.outposts) {
+        if (o.captured) continue;
+        let alive = 0;
+        for (const s of this.structs) if (!s.dead && s.op === o.k && (s.kind === 'tower' || PRODUCTION[s.kind] || s.kind === 'gate')) alive++;
+        if (!alive) for (const u of this.units) if (!u.dead && u.team === 1 && u.op === o.k) { alive++; break; }
+        if (alive) continue;
+        o.captured = true; o.at = this.t;
+        this.events.push({ t: this.t, k: 'capture', op: o.k });
+        this.fxq.push({ k: 'capture', x: o.cx, y: o.cy });
+        if (this.hooks.capture) this.hooks.capture(o, this);
+        // forward staging / rally: the captured camp closest to the enemy keep
+        const eh = this.enemyHQ; if (!eh) continue;
+        const fwd = { x: o.cx + o.f[0] * 2 * T, y: o.cy + o.f[1] * 2 * T };
+        const dNew = Math.hypot(fwd.x - eh.cx, fwd.y - eh.cy), dOld = Math.hypot(this.staging.x - eh.cx, this.staging.y - eh.cy);
+        if (dNew < dOld) { this.staging = fwd; this.rally = { x: fwd.x, y: fwd.y }; this.events.push({ t: this.t, k: 'rally', x: fwd.x, y: fwd.y }); }
       }
     }
     checkEnd() {

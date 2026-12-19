@@ -57,8 +57,10 @@
   function draw(now) {
     const b = state.battle; if (!b) return;
     const view = { now, dpr, VW, VH, cam: state.cam, sel: state.sel, markers: state.markers, amode: state.amode, drag: state.drag, layerImg: state.layerImg, miniImg: state.miniImg };
-    OFRender.drawWorld(cx, b, view);
-    state.markers = view.markers;
+    let fxo = null;
+    if (window.OFFX) { OFFX.update(1 / 60); OFFX.setView(view.cam.x, view.cam.y, view.VW, view.VH); const o = OFFX.offset(); if (o.x || o.y) view.cam = { x: view.cam.x + o.x, y: view.cam.y + o.y }; fxo = { fxGround: (c, v) => OFFX.draw(c, 0, v), fxTop: (c, v) => OFFX.draw(c, 1, v), newFx: OFFX.stats.images ? { die: 1, collapse: 1, boom: 1, burst: 1, spike: 1 } : null }; }
+    OFRender.drawWorld(cx, b, view, fxo);
+    view.cam = state.cam; state.markers = view.markers;
     state.mini = OFRender.drawMini(mm, b, view) || state.mini;
   }
 
@@ -241,7 +243,7 @@
     const b = state.battle;
     if (b && !state.paused && !b.result) {
       acc += dt * state.speed; let n = 0;
-      while (acc >= 1 / 30 && n < 8) { b.step(1 / 30); acc -= 1 / 30; n++; }
+      while (acc >= 1 / 30 && n < 8) { b.step(1 / 30); acc -= 1 / 30; n++; if (window.OFFX && b.fxq) { for (const e of b.fxq) OFFX.emit(e); b.fxq.length = 0; } }
       if (n >= 8) acc = 0;
     }
     draw(now);

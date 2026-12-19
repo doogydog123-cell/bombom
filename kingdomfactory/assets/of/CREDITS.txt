@@ -1,0 +1,5 @@
+오픈필드 전장 효과 에셋 (모두 CC0 1.0 — 상업적 이용 가능, 출처 표기 의무 없음)
+- Kenney Particle Pack, Smoke Particles, Impact Sounds, RPG Audio — https://kenney.nl
+- StarNinjas — 20 Sword Sound Effects (opengameart.org/node/122900)
+- 150 Game Effect Sounds 팩 (CoMiGo, Kenney, Kronbits, lentikula 등 CC0 묶음, opengameart.org/node/195932)
+원본에서 필요한 것만 골라 길이 정리·음량 맞춤·MP3 변환, 파티클은 아틀라스 2장으로 합침.

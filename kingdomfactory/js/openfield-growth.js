@@ -91,7 +91,7 @@
     else if (st.kind === 'up') { n = how === 'max' ? g.upgradeBatch(i, 'max') : (g.upgrade(i) ? 1 : 0); what = `Lv${lvBefore}→${g.f[i].level}`; }
     if (!n) { if (st.kind === 'up' || st.kind === 'promote' || how === 'gear') toast(how === 'gear' ? '재료가 부족해요' : st.kind === 'promote' ? '골드 또는 승급석이 부족해요' : '골드가 부족해요', false); return; }
     if (before && what) { const s = k.stats(i, g.f[i]); toast(`${name} ${what} · 공격 ${fmt(before.atk)}→${fmt(s.atk)} · 체력 ${fmt(before.hp)}→${fmt(s.hp)}`, true); }
-    play(n > 1 || tierBefore !== g.f[i].tier ? 'coin' : 'confirm', 0.1);
+    if (!(window.OFFX && OFFX.stats.sounds >= 20 && OFFX.sfx('upgrade', tierBefore !== g.f[i].tier ? 1 : 0.7))) play(n > 1 || tierBefore !== g.f[i].tier ? 'coin' : 'confirm', 0.1);
     try { BR() && BR().syncGrowth(true); } catch (e) { }
     pulse(i); save(); render(true);
   }

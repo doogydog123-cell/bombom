@@ -25,7 +25,7 @@
     for (let i = 0; i < 8; i++) {
       if (!g.unlocked(i)) continue;
       const s = K().stats(i, g.f[i]);
-      classes.push({ idx: i, name: K().F[i][1], interval: Math.max(0.6, s.interval), atk: s.atk, hp: s.hp, armor: s.armor || 0, haste: s.haste || 1, speed: Math.max(48, s.speed || 60), range: Math.max(24, s.range || 28) });
+      classes.push({ idx: i, name: K().F[i][1], interval: Math.max(0.6, s.interval), atk: s.atk, hp: s.hp, armor: s.armor || 0, haste: s.haste || 1, speed: Math.max(48, s.speed || 60), range: Math.max(24, s.range || 28), skill: (g.skills && g.skills[i]) || 0, special: s.special || 0 });
     }
     return { classes, cap: Math.max(1, Math.min(100, g.capacity())), startUnits: 0 };
   }
@@ -62,7 +62,7 @@
       enemyHp: hpS * 65 / 60, enemyAtk: atkS * 7.8 / 7, structHp: hpS * 0.45,
       enemyPop: allyPlan(g).cap / (8 + 2 * OF.stageOf(w) + OF.groupOf(w)) * (OF.stageOf(w) === 5 ? 1 : 0.8), // normal waves lighter than HELL
       mode,
-      hooks: { kill: onKill, structure: onStruct, loss: () => { g.losses++; }, attack: onAttack, hit: onHit }
+      hooks: { kill: onKill, structure: onStruct, loss: () => { g.losses++; }, attack: onAttack, hit: onHit, capture: onCapture, skill: onSkill }
     });
     // carry over surviving army (same classes), else 3 starters
     const roster = S.carry.length ? S.carry : [0, 0, 0];
@@ -70,7 +70,7 @@
     for (const idx of roster.slice(0, b.ally.cap)) { const c = plan.find(p => p.idx === idx) || plan[0]; if (c) b.spawnAlly(c); }
     S.carry = [];
     S.classStats = {}; for (const c of b.ally.classes) S.classStats[c.idx] = { atk: c.atk, hp: c.hp };
-    S.battle = b; S.rewarded = 0; S.lastWave = w; S.sel.clear(); S.groups = {}; S.amode = false;
+    S.battle = b; S.rewarded = 0; S.lastWave = w; try { OFFX.reset(); } catch (e) { } S.sel.clear(); S.groups = {}; S.amode = false;
     S.layerImg = OFRender.renderLayer(b, S.terrainImg);
     S.planAt = b.t;
     centerOn(b.allyHQ.cx + (b.enemyHQ.cx - b.allyHQ.cx) * 0.2, b.allyHQ.cy + (b.enemyHQ.cy - b.allyHQ.cy) * 0.2);
@@ -84,8 +84,10 @@
     const g = G(); try { BattleSound129.runAttack(g, u.cls, () => { g.shots.push(0); }); } catch (e) { } g.shots.length = 0;
   }
   function onHit(t, before, src, b) { if (b === S.battle && audible()) (S.hitQ || (S.hitQ = [])).push([t, before, src]); }
+  const newSfx = () => { try { return window.OFFX && OFFX.stats.sounds >= 20; } catch (e) { return false; } };
   function flushHits(g) {
     const q = S.hitQ; if (!q || !q.length) return;
+    if (newSfx()) { q.length = 0; return; } // OF-6 impact sounds replace the classic impact queue
     try { for (const [t, before, src] of q) { if (!(before > t.hp)) continue; BattleSound129.impact(g, { hp: Math.max(0, t.hp), shield: 0, structure: !!t.w }, before, 0, true, src && src.team === 0 && src.cls != null ? src.cls : -1); } } catch (e) { }
     q.length = 0;
   }
@@ -141,6 +143,21 @@
     g.logEvent(s.name + ' 파괴', 'event');
     g.reward({ gold: rnd((big ? 140 : 55) * rs(b.wave)), ore: big ? 5 : 2, stone: big ? 1 : 0 });
   }
+  function onCapture(o, b) {
+    const g = G(); if (!g || b !== S.battle) return;
+    g.logEvent('전방 거점 점령 · 집결지 전진', 'event');
+    g.reward({ gold: rnd(90 * rs(b.wave)), ore: 3, stone: 1 });
+    flash('거점 점령! 집결지가 전진합니다');
+    try { OFFX.sfx('coin', 0.8); } catch (e) { }
+  }
+  function onSkill(u, b) { const g = G(); if (g && b === S.battle && g.skillProcs) g.skillProcs[u.cls] = (g.skillProcs[u.cls] || 0) + 1; }
+  // presentation events from the engine → particles, shake, positional sound
+  function drainFx(b) {
+    const q = b.fxq; if (!q || !q.length) return;
+    if (!window.OFFX || !battleView() || document.hidden) { q.length = 0; return; }
+    try { for (const e of q) OFFX.emit(e); } catch (e) { if (!S.fxErr) { S.fxErr = true; console.warn('[openfield] fx', e); } }
+    q.length = 0;
+  }
   function finishWin(g, b) {
     S.carry = b.units.filter(u => !u.dead && u.team === 0).map(u => u.cls);
     clearOld(g);
@@ -161,6 +178,7 @@
     syncGrowth(false);
     b.step(d);
     flushHits(g);
+    drainFx(b);
     if (b.result) { if (b.result.win) finishWin(g, b); else finishLose(g, b); }
   }
 
@@ -193,6 +211,8 @@
       #of11w .chip{position:relative;display:none;background:#14232ddd;border:1px solid #72867b88;border-radius:8px;padding:5px 9px;font-size:12px;color:#e9efea;pointer-events:none;line-height:1.35}
       body.of11-on #of11w .chip{display:block}
       #of11w #of11Toggle{font-size:11px!important;padding:3px 8px!important;min-height:26px!important;height:auto!important;width:auto!important;line-height:1.2!important;background:#263e49ee;border:1px solid #6d8f8a;border-radius:6px;color:#eef4ea;cursor:pointer}
+      #of11w #of11Shake{display:none;font-size:10px!important;padding:2px 7px!important;min-height:22px!important;height:auto!important;width:auto!important;line-height:1.2!important;background:#263e49cc;border:1px solid #6d8f8a;border-radius:6px;color:#dfe9e3;cursor:pointer}
+      body.of11-on #of11w #of11Shake{display:block} #of11w #of11Shake.off{opacity:.65}
       #of11w .chip b{color:#f0e1b1;font-size:13px} #of11w .hell{background:#a3271f;color:#fff;border-radius:4px;padding:0 5px;margin-left:4px;font-size:11px}
       #of11w .hpT{height:7px;background:#3a2a24;border-radius:4px;overflow:hidden;margin-top:3px;border:1px solid #6a4a3a} #of11w .hpB{height:100%;background:linear-gradient(90deg,#d9482f,#ff7a4a)}
       #of11 .mm{position:absolute;left:auto;bottom:auto;right:8px;top:8px;width:min(200px,30%);height:min(144px,36%);border:1px solid #72867b;border-radius:7px;background:#111;cursor:pointer;touch-action:none}
@@ -245,6 +265,11 @@
     toggleBtn = document.createElement('button'); toggleBtn.type = 'button'; toggleBtn.id = 'of11Toggle';
     toggleBtn.onclick = () => setOn(!on);
     wrap.append(toggleBtn);
+    const shakeBtn = document.createElement('button'); shakeBtn.type = 'button'; shakeBtn.id = 'of11Shake';
+    const shTxt = () => { const v = window.OFFX ? OFFX.shakeOn : true; shakeBtn.textContent = v ? '화면 흔들림 켬' : '화면 흔들림 끔'; shakeBtn.classList.toggle('off', !v); };
+    shakeBtn.onclick = () => { if (window.OFFX) { OFFX.setShake(!OFFX.shakeOn); shTxt(); if (OFFX.shakeOn) OFFX.kick(4, 0.25); } };
+    shTxt(); wrap.append(shakeBtn);
+    if (window.OFFX) OFFX.setGate(() => on && audible());
     const miniBox = $('rtsMini1005');
     if (miniBox) { mm.classList.add('docked'); miniBox.append(mm); }
     bindInput();
@@ -423,6 +448,7 @@
 
   // red marker on the focused target (unit or structure) while selected units keep the order
   function drawFocus(c, b, now) {
+    drawOutposts(c, b, now);
     for (const u of b.units) { // growth feedback: golden rising sparks on upgraded units
       if (u.dead || !u.upFlash) continue; const k = (now - u.upFlash) / 900; if (k > 1) { u.upFlash = 0; continue; }
       c.save(); c.globalAlpha = 1 - k; c.strokeStyle = '#ffd56a'; c.lineWidth = 2; c.beginPath(); c.ellipse(u.x, u.y + 3, 14 + k * 8, 6 + k * 3, 0, 0, Math.PI * 2); c.stroke();
@@ -437,6 +463,26 @@
     if (t.w) { const x = t.x * 32, y = t.y * 32, w = t.w * 32, h = t.h * 32, g = 6 + (1 - k) * 10; c.strokeRect(x - g, y - g, w + g * 2, h + g * 2); }
     else { const r = (t.r + 8) + (1 - k) * 12; c.beginPath(); c.ellipse(t.x, t.y + 3, r, r * 0.45, 0, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(t.x, t.y - 52); c.lineTo(t.x - 5, t.y - 60); c.lineTo(t.x + 5, t.y - 60); c.closePath(); c.fillStyle = c.strokeStyle; c.fill(); }
     c.restore();
+  }
+
+  const FX_G = (c, vis) => { if (window.OFFX) OFFX.draw(c, 0, vis); };
+  const FX_T = (c, vis) => { if (window.OFFX) OFFX.draw(c, 1, vis); };
+  const NEWFX = { die: 1, collapse: 1, boom: 1, burst: 1, spike: 1 };
+  // outpost banners: red = enemy camp, blue = captured (forward rally point)
+  function drawFlag(c, x, y, col, now, label) {
+    c.save(); c.strokeStyle = '#3a2a1a'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 46); c.stroke();
+    const w = Math.sin(now / 260 + x) * 3;
+    c.fillStyle = col; c.beginPath(); c.moveTo(x, y - 46); c.quadraticCurveTo(x + 12, y - 44 + w, x + 24, y - 40); c.lineTo(x, y - 32); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 1; c.stroke();
+    if (label) { c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,0.6)'; c.strokeText(label, x + 2, y - 52); c.fillStyle = '#e9f4ff'; c.fillText(label, x + 2, y - 52); }
+    c.restore();
+  }
+  function drawOutposts(c, b, now) {
+    for (const o of b.outposts || []) drawFlag(c, o.cx - 18, o.cy + 18, o.captured ? '#3d7fd1' : '#c8463c', now, o.captured ? '점령' : '');
+  }
+  function miniFlags(b, m) {
+    const x = mm.getContext('2d');
+    for (const o of b.outposts) { const px = m.ox + o.cx * m.sc, py = m.oy + o.cy * m.sc; x.fillStyle = o.captured ? '#7dc3ff' : '#ff8a5a'; x.strokeStyle = '#000'; x.lineWidth = 1; x.beginPath(); x.moveTo(px, py - 6); x.lineTo(px + 5, py - 3.5); x.lineTo(px, py - 1); x.closePath(); x.fill(); x.stroke(); x.fillRect(px - 0.5, py - 6, 1, 7); }
   }
 
   /* ---------- render loop ---------- */
@@ -456,10 +502,14 @@
     if (tx || ty) { const l = Math.hypot(tx, ty); S.cam.x += tx / l * 760 * Math.min(0.1, frameDt); S.cam.y += ty / l * 760 * Math.min(0.1, frameDt); }
     clampCam();
     const b = S.battle;
-    const view = { now, dpr: S.dpr, VW: S.VW, VH: S.VH, cam: S.cam, sel: S.sel, markers: S.markers, amode: S.amode || S.mmode, amodeText: S.mmode ? '이동: 목표 지점을 클릭하세요 (Esc 취소)' : null, drag: S.drag, layerImg: S.layerImg, miniImg: S.miniImg };
-    OFRender.drawWorld(cx, b, view, { drawUnit, drawStruct, overlay: drawFocus });
+    let cam = S.cam;
+    if (window.OFFX) { OFFX.update(frameDt); OFFX.setView(S.cam.x, S.cam.y, S.VW, S.VH); const o = OFFX.offset(); if (o.x || o.y) cam = { x: S.cam.x + o.x, y: S.cam.y + o.y }; }
+    const view = { now, dpr: S.dpr, VW: S.VW, VH: S.VH, cam, sel: S.sel, markers: S.markers, amode: S.amode || S.mmode, amodeText: S.mmode ? '이동: 목표 지점을 클릭하세요 (Esc 취소)' : null, drag: S.drag, layerImg: S.layerImg, miniImg: S.miniImg };
+    OFRender.drawWorld(cx, b, view, { drawUnit, drawStruct, overlay: drawFocus, fxGround: FX_G, fxTop: FX_T, newFx: window.OFFX && OFFX.stats.images ? NEWFX : null });
     S.markers = view.markers;
+    view.cam = S.cam;
     S.mini = OFRender.drawMini(mm, b, view) || S.mini;
+    if (S.mini && b.outposts) miniFlags(b, S.mini);
     if (now - (S.hudAt || 0) > 200) { S.hudAt = now; updateHud(b); if (S.syncDock) S.syncDock(); }
   }
   function updateHud(b) {
