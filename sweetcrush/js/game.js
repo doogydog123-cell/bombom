@@ -430,6 +430,7 @@ let isBonusMode = false;
 let clearScore = null;
 let clearMoves = 0;
 let bonusBatch = null; // identity-based tracking survives gravity and portals
+let bonusPhase = "idle"; // placing → volley → settle
 function showClearCelebration(){
   const detail=document.getElementById('clear-detail');
   detail.replaceChildren();
@@ -449,10 +450,10 @@ function updateClearHUD(){
   if(isBonusMode&&cleared&&clearMoves>0){
     document.getElementById('bonus-earned').textContent='추가 점수 +'+Math.max(0,score-clearScore).toLocaleString();
     const pending=bonusBatch===null?null:liveBonusCandies().length;
-    document.getElementById('bonus-status').textContent=bonusSkipRequested?'모든 보너스 점수를 계산 중':pending===null?'특수 캔디 '+clearMoves+'개 배치 준비':pending>0?'남은 보너스 캔디 '+pending+'개 · 순차 폭발':'마지막 보너스 연쇄 정산 중!';
+    document.getElementById('bonus-status').textContent=bonusSkipRequested?'모든 보너스 점수를 계산 중':bonusPhase==='placing'?'특수 캔디 변환 중 · '+movesLeft+'회 남음':pending===null?'특수 캔디 '+clearMoves+'개 배치 준비':pending>0?'남은 보너스 캔디 '+pending+'개 · 연속 폭발':'마지막 보너스 연쇄 정산 중!';
   }
 }
-const BONUS_DELAY_SCALE = 1; // normal-speed celebration; skip only removes waits
+const bonusDelayScale = () => bonusPhase === "volley" ? .20 : bonusPhase === "settle" ? .48 : 1;
 let bonusSkipRequested = false;
 const bonusWaiters = new Set();
 // 렌더링 프레임 수나 스킵 여부가 게임 판정용 난수에 영향을 주지 않도록 분리.
@@ -581,6 +582,7 @@ function initStage(stageId) {
   clearScore = null;
   clearMoves = 0;
   bonusBatch = null;
+  bonusPhase = "idle";
   hideClearCelebration();
   updateBonusUI(false);
   selectedCell = null;
@@ -1500,7 +1502,7 @@ function launchFish(startC, startR, color, carrySpecial = SPECIAL.NONE, startDel
       progress: 0,
       bonusVisual: isBonusMode,
       startedAt: performance.now(),
-      duration: 640 * BONUS_DELAY_SCALE,
+      duration: 640 * bonusDelayScale(),
       onArrive: async () => {
         spawnShockwave(target.c, target.r, CANDY_TYPES[color >= 0 ? color : 0].main, 2.2);
         const {r,c}=target;
@@ -1847,19 +1849,24 @@ function liveBonusCandies() {
   return live;
 }
 
+// Short, accelerating beats: separate presentation timing from game RNG.
+function bonusBeat(index, start, floor, decay=.79) {
+  return Math.max(floor, Math.round(start*Math.pow(decay,index)));
+}
 async function runRemainingMovesBonusCascade() {
   bonusSkipRequested = false;
   bonusBatch = null;
+  bonusPhase = 'idle';
   activeBooster = null;
   updateBoosterUI();
   updateBonusUI(true);
   updateComboHUD();
   showClearCelebration();
-  await delay(900);
+  await bonusPause(650);
   hideClearCelebration();
 
-  // Phase 1: place all remaining-move specials on unique eligible cells.
-  // No blasts or gravity until the entire batch is visible.
+  // Phase 1: transform unique random ordinary candies, one after another.
+  // No destruction or gravity before all transformations are complete.
   const candidates=[];
   for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) {
     const candy=board[r][c];
@@ -1869,6 +1876,7 @@ async function runRemainingMovesBonusCascade() {
   const budget=movesLeft;
   const count=Math.min(budget,candidates.length);
   bonusBatch=new Set();
+  bonusPhase='placing';
   for(let i=0;i<count;i++) {
     const {r,c}=candidates.splice(Math.floor(Math.random()*candidates.length),1)[0];
     const candy=board[r][c],roll=Math.random();
@@ -1876,36 +1884,46 @@ async function runRemainingMovesBonusCascade() {
     bonusBatch.add(candy);
     candy.scale=1.35;
     score+=150;
+    movesLeft--;
     spawnShockwave(c,r,'#ffd000',1.5);
     spawnParticles(c,r,'#ffd000',4);
+    if(!sound.sample('pop',Math.min(1.8,1+.09*i),.24))sound.playTone(Math.min(1450,620+65*i),'sine',.075,.10);
+    updateHUD();
+    if(i+1<count)await bonusPause(bonusBeat(i,155,58));
   }
-  // If the board has too few legal cells, keep the pre-existing fallback points.
+  // Keep the fallback for boards with fewer eligible cells than moves.
   score+=(budget-count)*200;
   movesLeft=0;
-  if(count>0){sound.playSpecialCreate();spawnFloatingText(COLS/2,ROWS/2,'BONUS ×'+count+'!', '#ffd000',24);}
+  if(count>0)spawnFloatingText(COLS/2,ROWS/2,'BONUS ×'+count+'!', '#ffd000',24);
   if(budget>count)spawnFloatingText(COLS/2,ROWS/2+1,'MOVES BONUS +'+((budget-count)*200), '#ffd000',20);
+  bonusPhase='volley';
   updateHUD();
-  await delay(850);
+  await bonusPause(220);
 
-  // Phase 2: randomly choose ONE surviving bonus special, then let its entire
-  // chain settle (including falling/refilling candies and natural matches).
-  // Specials consumed by a chain are not recreated or detonated a second time.
-  let live;
+  // Phase 2: rapid serial hits without a full gravity/refill cycle per hit.
+  // Chain-consumed specials disappear from the identity set; never fire twice.
+  // Board mutations are awaited serially (no competing async cascades).
+  let live,beat=0;
   while((live=liveBonusCandies()).length>0) {
     const pick=live[Math.floor(Math.random()*live.length)];
     const candy=board[pick.r][pick.c];
     bonusBatch.delete(candy);
+    const started=performance.now();
     candy.scale=1.55;
     spawnShockwave(pick.c,pick.r,'#ffd000',2.4);
-    await delay(300);
-    spawnFloatingText(pick.c,pick.r,'BOOM! 💥','#ff8c1a',22);
     await destroyCells([pick],false);
-    await processBoardCascade();
     updateHUD();
-    await delay(360);
+    const interval=bonusBeat(beat++,160,55);
+    if(liveBonusCandies().length)await bonusPause(Math.max(0,interval-(performance.now()-started)));
   }
-  await delay(550);
+  // Phase 3: resolve all second blasts, gravity, refill and natural matches.
+  // The final score is fully resolved before publishing the result.
+  bonusPhase='settle';
+  updateHUD();
+  if(count>0)await processBoardCascade();
+  await bonusPause(300);
   bonusBatch=null;
+  bonusPhase='idle';
   isBonusMode=false;
   isBusy=false;
   bonusSkipRequested=false;
@@ -2104,7 +2122,11 @@ function spawnRainbowRay(fromC, fromR, toC, toR, color) {
 
 function delay(ms) {
   if (!isBonusMode) return new Promise(res => setTimeout(res, ms));
-  if (bonusSkipRequested) return Promise.resolve();
+  return bonusPause(ms * bonusDelayScale());
+}
+
+function bonusPause(ms) {
+  if (bonusSkipRequested || ms <= 0) return Promise.resolve();
   return new Promise(resolve => {
     let timer;
     const finish = () => {
@@ -2113,7 +2135,7 @@ function delay(ms) {
       resolve();
     };
     bonusWaiters.add(finish);
-    timer = setTimeout(finish, Math.max(1, Math.round(ms * BONUS_DELAY_SCALE)));
+    timer = setTimeout(finish, Math.max(1, Math.round(ms)));
   });
 }
 
