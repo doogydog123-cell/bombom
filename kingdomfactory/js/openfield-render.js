@@ -116,7 +116,7 @@
   function drawWorld(ctx, b, view, opts) {
     cx = ctx; V = view; O = opts || {}; const now = view.now, dpr = view.dpr, VW = view.VW, VH = view.VH; state = view; if (!b) return;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cx.fillStyle = '#20281c'; cx.fillRect(0, 0, VW, VH);
+    cx.fillStyle = outside(cx); cx.fillRect(0, 0, VW, VH);
     const cam = state.cam;
     cx.save(); cx.translate(-Math.round(cam.x), -Math.round(cam.y));
     // terrain (cropped)
@@ -142,6 +142,7 @@
     for (const p of b.proj) { if (vis(p.x, p.y)) drawProj(p); }
     // effects
     for (const f of b.fx) if (vis(f.x, f.y)) drawFx(f);
+    if (O.overlay) O.overlay(cx, b, now);
     // markers
     state.markers = state.markers.filter(m => now - m.t < 600);
     for (const m of state.markers) { const k = (now - m.t) / 600; cx.strokeStyle = m.c; cx.globalAlpha = 1 - k; cx.lineWidth = 2; cx.beginPath(); cx.ellipse(m.x, m.y, 14 * (1 - k * 0.6), 7 * (1 - k * 0.6), 0, 0, Math.PI * 2); cx.stroke(); cx.globalAlpha = 1; }
@@ -302,6 +303,14 @@
     cx.globalAlpha = 1;
   }
 
+  let outPat = null;
+  function outside(c) { // non-playable surroundings: dark forest instead of black bars
+    if (outPat) return outPat;
+    const t = document.createElement('canvas'); t.width = 192; t.height = 192; const g = t.getContext('2d');
+    g.fillStyle = '#243620'; g.fillRect(0, 0, 192, 192);
+    for (let k = 0; k < 26; k++) { const x = rnd(k, 900) * 192, y = rnd(k, 901) * 192, r = 12 + rnd(k, 902) * 10; for (const [ox, oy] of [[0, 0], [192, 0], [-192, 0], [0, 192], [0, -192]]) { g.fillStyle = 'rgba(10,20,10,0.35)'; g.beginPath(); g.ellipse(x + ox + 3, y + oy + r * 0.5, r, r * 0.45, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = k % 2 ? '#1d3a1f' : '#234423'; g.beginPath(); g.arc(x + ox, y + oy, r, 0, Math.PI * 2); g.fill(); } }
+    outPat = c.createPattern(t, 'repeat'); return outPat;
+  }
   function drawMini(mm, b, view) {
     const mx = mm.getContext('2d'), dpr = view.dpr, VW = view.VW, VH = view.VH; state = view;
     const W = mm.clientWidth, H = mm.clientHeight; if (!W || !H) return null;

@@ -193,7 +193,7 @@
     const k = e.key.toLowerCase(), b = state.battle;
     if (e.code && /^Digit[0-9]$/.test(e.code)) {
       const n = e.code.slice(5);
-      if (e.ctrlKey || e.metaKey) { state.groups[n] = selectedUnits(); pushLog(`부대 ${n} 지정 (${state.groups[n].length}기)`); e.preventDefault(); return; }
+      if (e.altKey || e.ctrlKey || e.metaKey) { state.groups[n] = selectedUnits(); pushLog(`부대 ${n} 지정 (${state.groups[n].length}기)`); e.preventDefault(); return; }
       const g = (state.groups[n] || []).filter(u => !u.dead);
       if (g.length) { const now = performance.now(); if (state.lastTap.n === n && now - state.lastTap.t < 350) { const c = g.reduce((a, u) => ({ x: a.x + u.x / g.length, y: a.y + u.y / g.length }), { x: 0, y: 0 }); centerOn(c.x, c.y); } state.sel = new Set(g); state.lastTap = { n, t: now }; }
       return;

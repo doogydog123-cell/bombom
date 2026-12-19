@@ -59,7 +59,7 @@
     const b = new OF.Battle(w, {
       terrain: S.terrain, allyPlan: allyPlan(g),
       enemyHp: hpS * 65 / 60, enemyAtk: atkS * 7.8 / 7, structHp: hpS * 0.45,
-      enemyPop: allyPlan(g).cap / (8 + 2 * OF.stageOf(w) + OF.groupOf(w)),
+      enemyPop: allyPlan(g).cap / (8 + 2 * OF.stageOf(w) + OF.groupOf(w)) * (OF.stageOf(w) === 5 ? 1 : 0.8), // normal waves lighter than HELL
       hooks: { kill: onKill, structure: onStruct, loss: () => { g.losses++; } }
     });
     // carry over surviving army (same classes), else 3 starters
@@ -86,9 +86,11 @@
       try { g.dropItem({ id: u.id }, true); } catch (e) { }
       return;
     }
-    if (S.rewarded >= rewardCap(b)) return;
+    const over = S.rewarded >= rewardCap(b); // past the per-wave cap: 30% gold, no materials (keeps growth going without farm abuse)
     S.rewarded++;
-    g.reward({ gold: rnd(7 * rs(w) * (u.kind === 'brute' ? 1.5 : 1)), ore: u.id % 3 === 0 ? 1 : 0, stone: u.kind === 'caster' && u.id % 2 === 0 ? 1 : 0 });
+    const gold = 7 * rs(w) * (u.kind === 'brute' ? 1.5 : 1) * (over ? 0.3 : 1);
+    if (over) { S.goldCarry = (S.goldCarry || 0) + gold; const gg = Math.floor(S.goldCarry); S.goldCarry -= gg; if (gg > 0) g.reward({ gold: gg }); return; }
+    g.reward({ gold: rnd(gold), ore: u.id % 3 === 0 ? 1 : 0, stone: u.kind === 'caster' && u.id % 2 === 0 ? 1 : 0 });
     try { g.dropItem({ id: u.id }, false); } catch (e) { }
   }
   function onStruct(s, b) {
@@ -145,7 +147,7 @@
       #of11{position:absolute;inset:0;z-index:3;display:none}
       #of11.on{display:block}
       #of11 canvas.view{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
-      #of11w{position:absolute;left:8px;top:8px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:5px;max-width:min(360px,55%)}
+      #of11w{position:absolute;right:8px;top:8px;z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:5px;max-width:min(360px,55%)}
       #of11w .chip{position:relative;display:none;background:#14232ddd;border:1px solid #72867b88;border-radius:8px;padding:5px 9px;font-size:12px;color:#e9efea;pointer-events:none;line-height:1.35}
       body.of11-on #of11w .chip{display:block}
       #of11w #of11Toggle{font-size:11px!important;padding:3px 8px!important;min-height:26px!important;height:auto!important;width:auto!important;line-height:1.2!important;background:#263e49ee;border:1px solid #6d8f8a;border-radius:6px;color:#eef4ea;cursor:pointer}
@@ -161,7 +163,10 @@
       .of11-hide-old .battleHint{display:none}
       .battleLog{z-index:4}
       .of11-hide-old .observe61{display:none!important}
-      body.of11-on #miniCanvas1005{display:none!important}
+      body.of11-on #miniCanvas1005,body.of11-on #rtsMini1005 .miniLinks1005{display:none!important}
+      #rtsMini1005 canvas.mm.docked{display:none;width:100%;height:100%;min-height:84px;border:1px solid #72867b;border-radius:6px;background:#111;cursor:pointer;touch-action:none}
+      body.of11-on #rtsMini1005 canvas.mm.docked{display:block}
+      body.of11-on #rtsMini1005{display:flex;flex-direction:column;min-height:0}
       body.of11-on.of11-dock #of11 .cmd,body.of11-on.of11-dock #of11 .sel{display:none}
       body.of11-on #rts1003 button[aria-pressed=true]{outline:2px solid #ffb07a}
       @media(max-width:570px){#of11 .mm{width:132px;height:96px}#of11w .chip{font-size:11px}#of11 .cmd button{font-size:11px;padding:5px 6px}}
@@ -181,6 +186,8 @@
     toggleBtn = document.createElement('button'); toggleBtn.type = 'button'; toggleBtn.id = 'of11Toggle';
     toggleBtn.onclick = () => setOn(!on);
     wrap.append(toggleBtn);
+    const miniBox = $('rtsMini1005');
+    if (miniBox) { mm.classList.add('docked'); miniBox.append(mm); }
     bindInput();
     bindDock();
     setOn(on, true);
@@ -298,19 +305,35 @@
     } catch (e) { return false; }
   }
 
+  // red marker on the focused target (unit or structure) while selected units keep the order
+  function drawFocus(c, b, now) {
+    const f = S.focus; if (!f) return;
+    const t = f.t; if (!t || t.dead) { S.focus = null; return; }
+    const still = [...S.sel].some(u => !u.dead && u.order && u.order.type === 'attack' && u.order.target === t);
+    const age = now - f.at; if (!still && age > 700) { S.focus = null; return; }
+    const pulse = 0.5 + 0.5 * Math.sin(now / 110), k = Math.min(1, age / 250);
+    c.save(); c.strokeStyle = `rgba(255,70,50,${0.55 + 0.45 * pulse})`; c.lineWidth = 2.5;
+    if (t.w) { const x = t.x * 32, y = t.y * 32, w = t.w * 32, h = t.h * 32, g = 6 + (1 - k) * 10; c.strokeRect(x - g, y - g, w + g * 2, h + g * 2); }
+    else { const r = (t.r + 8) + (1 - k) * 12; c.beginPath(); c.ellipse(t.x, t.y + 3, r, r * 0.45, 0, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.moveTo(t.x, t.y - 52); c.lineTo(t.x - 5, t.y - 60); c.lineTo(t.x + 5, t.y - 60); c.closePath(); c.fillStyle = c.strokeStyle; c.fill(); }
+    c.restore();
+  }
+
   /* ---------- render loop ---------- */
   function frame(now) {
     requestAnimationFrame(frame);
     frameDt = S.lastNow ? (now - S.lastNow) / 1000 : 0; S.lastNow = now;
     if (!on || !S.battle || !battleView() || document.hidden) return;
     resize();
-    { const want = Math.round(Math.min(stage.clientHeight * 0.36, mm.clientWidth * S.battle.H / S.battle.W)) + 'px'; if (mm.style.height !== want) mm.style.height = want; }
+    if (!mm.classList.contains('docked')) { const want = Math.round(Math.min(stage.clientHeight * 0.36, mm.clientWidth * S.battle.H / S.battle.W)) + 'px'; if (mm.style.height !== want) mm.style.height = want; }
     const kx = (S.keys.ArrowRight ? 1 : 0) - (S.keys.ArrowLeft ? 1 : 0), ky = (S.keys.ArrowDown ? 1 : 0) - (S.keys.ArrowUp ? 1 : 0);
-    if (kx || ky) { const l = Math.hypot(kx, ky); S.cam.x += kx / l * 720 * Math.min(0.1, frameDt); S.cam.y += ky / l * 720 * Math.min(0.1, frameDt); }
+    let ex = 0, ey = 0; // edge scroll: mouse at the edge of the whole browser window
+    if (S.edge && S.edge.in && !S.miniDrag && document.hasFocus()) { const m = 6, W = window.innerWidth, H = window.innerHeight; ex = S.edge.x <= m ? -1 : S.edge.x >= W - 1 - m ? 1 : 0; ey = S.edge.y <= m ? -1 : S.edge.y >= H - 1 - m ? 1 : 0; }
+    const tx = Math.max(-1, Math.min(1, kx + ex)), ty = Math.max(-1, Math.min(1, ky + ey));
+    if (tx || ty) { const l = Math.hypot(tx, ty); S.cam.x += tx / l * 760 * Math.min(0.1, frameDt); S.cam.y += ty / l * 760 * Math.min(0.1, frameDt); }
     clampCam();
     const b = S.battle;
     const view = { now, dpr: S.dpr, VW: S.VW, VH: S.VH, cam: S.cam, sel: S.sel, markers: S.markers, amode: S.amode || S.mmode, amodeText: S.mmode ? '이동: 목표 지점을 클릭하세요 (Esc 취소)' : null, drag: S.drag, layerImg: S.layerImg, miniImg: S.miniImg };
-    OFRender.drawWorld(cx, b, view, { drawUnit, drawStruct });
+    OFRender.drawWorld(cx, b, view, { drawUnit, drawStruct, overlay: drawFocus });
     S.markers = view.markers;
     S.mini = OFRender.drawMini(mm, b, view) || S.mini;
     if (now - (S.hudAt || 0) > 200) { S.hudAt = now; updateHud(b); if (S.syncDock) S.syncDock(); }
@@ -328,12 +351,30 @@
 
   /* ---------- input ---------- */
   const selected = () => [...S.sel].filter(u => !u.dead);
-  function unitAt(sx, sy, team) { const p = toWorld(sx, sy); let best = null, bd = 20 * 20; for (const u of S.battle.units) { if (u.dead || u.team !== team) continue; const d = (u.x - p.x) ** 2 + (u.y - 10 - p.y) ** 2; if (d < bd) { bd = d; best = u; } } return best; }
-  function structAt(sx, sy) { const p = toWorld(sx, sy), b = S.battle; for (const dy of [0, 16, 32]) { const s = b.structAt((p.x / 32) | 0, ((p.y + dy) / 32) | 0); if (s && !s.dead && s.team === 1) return s; } return null; }
+  // click boxes follow the drawn art (feet at u.y, body/head above), not just the small collision circle
+  function unitAt(sx, sy, team) {
+    const p = toWorld(sx, sy); let best = null, bd = Infinity;
+    for (const u of S.battle.units) {
+      if (u.dead || u.team !== team) continue;
+      const big = u.kind === 'commander' || u.kind === 'brute', hw = big ? 20 : 14, top = big ? 62 : 46;
+      if (p.x < u.x - hw || p.x > u.x + hw || p.y < u.y - top || p.y > u.y + 12) continue;
+      const d = (u.x - p.x) ** 2 + (u.y - 18 - p.y) ** 2; if (d < bd) { bd = d; best = u; }
+    }
+    return best;
+  }
+  function structAt(sx, sy) {
+    const p = toWorld(sx, sy); let best = null;
+    for (const s of S.battle.structs) {
+      if (s.dead || s.team !== 1 || s.invul) continue;
+      const up = s.kind === 'hq' ? 80 : s.kind === 'tower' ? 56 : OF.PRODUCTION[s.kind] ? 46 : 16;
+      if (p.x >= s.x * 32 && p.x <= (s.x + s.w) * 32 && p.y >= s.y * 32 - up && p.y <= (s.y + s.h) * 32 + 4) { if (!best || s.y + s.h > best.y + best.h) best = s; }
+    }
+    return best;
+  }
   function commandAt(sx, sy, amove) {
     const units = selected(); if (!units.length) return; const b = S.battle, p = toWorld(sx, sy);
     const eu = unitAt(sx, sy, 1), es = !eu && structAt(sx, sy);
-    if (!amove && (eu || es)) { const t = eu || es; b.order(units, { type: 'attack', target: t }); S.markers.push({ x: b.tx(t), y: b.ty(t), t: performance.now(), c: '#ff5a4a' }); return; }
+    if (!amove && (eu || es)) { const t = eu || es; b.order(units, { type: 'attack', target: t }); S.focus = { t, at: performance.now() }; return; }
     b.order(units, { type: amove ? 'amove' : 'move', x: p.x, y: p.y }); S.markers.push({ x: p.x, y: p.y, t: performance.now(), c: amove ? '#ff8a4a' : '#7dff8a' });
   }
   function command(c) {
@@ -355,6 +396,15 @@
       if (S.amode) { commandAt(p.x, p.y, true); S.amode = false; return; }
       if (S.mmode) { const u = selected(); if (u.length) { const w = toWorld(p.x, p.y); S.battle.order(u, { type: 'move', x: w.x, y: w.y }); S.markers.push({ x: w.x, y: w.y, t: performance.now(), c: '#7dff8a' }); } S.mmode = false; return; }
       S.drag = { x0: p.x, y0: p.y, x1: p.x, y1: p.y, box: false, shift: e.shiftKey };
+    });
+    const ATTACK_CUR = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='14' cy='14' r='9' fill='none' stroke='%23ff4a3a' stroke-width='2.5'/%3E%3Cpath d='M14 1v8M14 19v8M1 14h8M19 14h8' stroke='%23ff4a3a' stroke-width='2.5'/%3E%3C/svg%3E\") 14 14, crosshair";
+    document.addEventListener('mousemove', e => { S.edge = { x: e.clientX, y: e.clientY, in: true }; });
+    document.documentElement.addEventListener('mouseleave', () => { if (S.edge) S.edge.in = false; });
+    window.addEventListener('blur', () => { if (S.edge) S.edge.in = false; });
+    cv.addEventListener('mousemove', e => {
+      if (!S.battle || S.drag) return; const p = pos(e);
+      const hot = (S.sel.size && (unitAt(p.x, p.y, 1) || structAt(p.x, p.y))) || S.amode;
+      const want = hot ? ATTACK_CUR : 'crosshair'; if (cv.style.cursor !== want) cv.style.cursor = want;
     });
     window.addEventListener('mousemove', e => { if (!S.drag) return; const p = pos(e); S.drag.x1 = p.x; S.drag.y1 = p.y; if (Math.abs(p.x - S.drag.x0) + Math.abs(p.y - S.drag.y0) > 6) S.drag.box = true; });
     window.addEventListener('mouseup', e => {
@@ -386,9 +436,9 @@
     const mini = e => { const r = mm.getBoundingClientRect(), m = S.mini; const t = e.touches ? e.touches[0] : e; return { x: (t.clientX - r.left - m.ox) / m.sc, y: (t.clientY - r.top - m.oy) / m.sc }; };
     let md = false;
     mm.addEventListener('contextmenu', e => e.preventDefault());
-    mm.addEventListener('mousedown', e => { if (!S.mini) return; const p = mini(e); if (e.button === 2) { const u = selected(); if (u.length) { S.battle.order(u, { type: 'move', x: p.x, y: p.y }); S.markers.push({ x: p.x, y: p.y, t: performance.now(), c: '#7dff8a' }); } return; } md = true; centerOn(p.x, p.y); });
+    mm.addEventListener('mousedown', e => { if (!S.mini || e.button === 0 && false) return; const p = mini(e); if (e.button === 2) { const u = selected(); if (u.length) { S.battle.order(u, { type: 'move', x: p.x, y: p.y }); S.markers.push({ x: p.x, y: p.y, t: performance.now(), c: '#7dff8a' }); } return; } md = true; S.miniDrag = true; centerOn(p.x, p.y); });
     window.addEventListener('mousemove', e => { if (md && S.mini) { const p = mini(e); centerOn(p.x, p.y); } });
-    window.addEventListener('mouseup', () => { md = false; });
+    window.addEventListener('mouseup', () => { md = false; S.miniDrag = false; });
     mm.addEventListener('touchstart', e => { e.preventDefault(); if (S.mini) { const p = mini(e); centerOn(p.x, p.y); } }, { passive: false });
     mm.addEventListener('touchmove', e => { e.preventDefault(); if (S.mini) { const p = mini(e); centerOn(p.x, p.y); } }, { passive: false });
     // keyboard (capture phase, only while the open-field battle is visible)
@@ -401,7 +451,7 @@
       if (ARW[e.key]) S.keys[e.key] = true;
       else if (e.code && /^Digit[0-9]$/.test(e.code)) {
         const n = e.code.slice(5);
-        if (e.ctrlKey || e.metaKey) { S.groups[n] = selected(); flash(`부대 ${n} 지정 · ${S.groups[n].length}기`); }
+        if (e.altKey || e.ctrlKey || e.metaKey) { S.groups[n] = selected(); flash(`부대 ${n} 지정 · ${S.groups[n].length}기`); }
         else { if ((S.groups[n] || []).some(u => !u.dead)) recall(n); else used = false; }
       }
       else if (k === 'a' && S.sel.size) { S.amode = true; S.mmode = false; }
