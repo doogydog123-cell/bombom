@@ -336,3 +336,21 @@ footer .arrowArt88{width:34px;height:34px;border-radius:6px;filter:drop-shadow(0
 #damageMeter118.meterDense128 .meterRow118{padding:2px 2px;margin-top:1px}
 @media(max-height:450px){#panel .mode89 .sort128{min-width:78px;gap:3px}#panel .mode89 .sort128 small{font-size:9px}#panel .mode89 .sort128 b{font-size:10px}#panel .meterLimit128 button{min-width:23px;width:23px;font-size:13px}#panel .meterLimit128 strong{min-width:24px;font-size:10px}#damageMeter118.meterDense128 .meterRow118{padding:1px 1px;margin-top:0}}
 @media(max-height:380px){#damageMeter118{top:54px}#scene:has(#notice:not([hidden])) #damageMeter118{top:120px}#damageMeter118.meterDense128{line-height:1.1;padding:3px 5px}#damageMeter118.meterDense128 .meterRow118{padding:0 1px;margin-top:0}#damageMeter118.meterDense128 .meterPeak118{gap:0}}
+
+#panel .relicWorld131{display:flex;gap:5px;flex:none}#panel .relicWorld131 button{flex:1;min-height:26px;padding:3px 5px;font-size:12px}@media(max-height:440px){#panel .relicWorld131 button{min-height:20px;font-size:10px;padding:1px 3px}}
+
+#panel .worldRelics131{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-height:440px){#panel[data-kind=relic]:has(.relicWorld131) .relic117Tabs button{height:32px;min-height:32px;gap:4px}#panel[data-kind=relic]:has(.relicWorld131) .relic117Hero>img{max-height:55%}#panel[data-kind=relic]:has(.relicWorld131) .relic117Detail{overflow:auto;overscroll-behavior:contain}#panel[data-kind=relic]:has(.relicWorld131) .relic117Detail>*{flex:none}#panel[data-kind=relic]:has(.relicWorld131) .relic117Source{font-size:9px;line-height:1.15}}
+
+/* Yar132: settings footer and meter pagination */
+#dialog #panel[data-kind=settings]{height:min(420px,calc(100% - 8px));width:min(760px,calc(100% - 16px));}
+#panel[data-kind=settings] .settingsGrid22{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;grid-auto-rows:minmax(30px,auto);align-content:start;gap:4px;padding-bottom:2px;}
+#panel[data-kind=settings] .settingCard22{min-width:0;min-height:30px;}
+#panel[data-kind=settings] .settingBottom22{flex:0 0 auto;margin-top:3px;}
+#panel[data-kind=settings] .panelhead{flex:none;}
+@media(max-height:490px) and (min-width:640px){#panel[data-kind=settings] .settingsGrid22{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(27px,auto);gap:3px;}#panel[data-kind=settings] .settingCard22{min-height:27px;padding:2px 3px;gap:3px;}#panel[data-kind=settings] .settingCard22 b{font-size:10px;}#panel[data-kind=settings] .settingCard22 button{min-height:23px;height:23px;min-width:32px;padding:0 4px;}#panel[data-kind=settings] .settingCard22 .art22{width:20px;height:20px;}}
+@media(max-width:639px){#panel[data-kind=settings] .settingsGrid22{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(26px,auto);gap:3px;}#panel[data-kind=settings] .settingCard22{min-height:26px;}}
+.meterDetailRows118{grid-template-rows:repeat(var(--meterRows132,6),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);align-content:stretch;}
+.statGroup27a:first-child>div{grid-template-rows:repeat(7,minmax(0,1fr));}
+
+@media(max-height:500px){#panel[data-kind=stats26] .statsFooter26 button{height:26px;min-height:26px;padding:2px 6px;}}
