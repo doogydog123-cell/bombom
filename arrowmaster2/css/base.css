@@ -188,3 +188,7 @@ html{height:100%;overflow:hidden}body{height:100%;height:100dvh;position:relativ
 /* Y119: reserved special hunting notifications in existing acquisition feed. */
 #gainLog25{width:210px;max-height:220px}#gainLines25 .gainRow25.huntLog119{flex-direction:column;align-items:stretch;gap:0;white-space:normal;line-height:1.25;border-left:3px solid;padding:3px 5px;background:#13271ee6;border-radius:3px;flex-shrink:0}#gainLines25 .huntLog119 span{font-weight:800;overflow-wrap:anywhere}#gainLines25 .huntLog119 small{font-size:10px;font-weight:650;line-height:1.25}#gainLines25 .huntLog119 small[hidden]{display:none}
 @media(max-width:850px),(max-height:450px){#gainLog25{width:160px;max-height:162px}#gainLines25 .gainRow25.huntLog119{padding:2px 4px;line-height:1.15;min-height:15px}#gainLines25 .huntLog119 small{font-size:9px;line-height:1.15}}
+
+/* Yar154: five equal conquest cards on landscape; balanced 3+2 on narrow displays. */
+.finish65.final5 .finish52Stats{grid-template-columns:repeat(5,minmax(0,1fr))}.finish65.final5 .finish52Stats>div{min-width:0}.finish65.final5 .finish52Stats small{white-space:nowrap}
+@media(max-width:550px){.finish65.final5 .finish52Stats{grid-template-columns:repeat(6,minmax(0,1fr))}.finish65.final5 .finish52Stats>div{grid-column:span 2}.finish65.final5 .finish52Stats>div:nth-child(n+4){grid-column:span 3}}
