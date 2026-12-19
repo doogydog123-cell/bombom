@@ -440,10 +440,10 @@ function updateClearHUD(){
   if(cleared){document.getElementById('hud-goal-label').textContent='목표 달성';document.getElementById('hud-goal-value').textContent='클리어! ✓';}
   if(isBonusMode&&cleared&&clearMoves>0){
     document.getElementById('bonus-earned').textContent='추가 점수 +'+Math.max(0,score-clearScore).toLocaleString();
-    document.getElementById('bonus-status').textContent=bonusSkipRequested?'모든 보너스 점수를 계산 중':movesLeft>0?'남은 이동 '+movesLeft+' / '+clearMoves+'회 변환 중':'특수 캔디 연쇄 폭발 중!';
+    document.getElementById('bonus-status').textContent=bonusSkipRequested?'모든 보너스 점수를 계산 중':movesLeft>0?'남은 보너스 '+movesLeft+' / '+clearMoves+'회 · 순차 폭발':'마지막 보너스 연쇄 정산 중!';
   }
 }
-const BONUS_DELAY_SCALE = 0.25;
+const BONUS_DELAY_SCALE = 1; // normal-speed celebration; skip only removes waits
 let bonusSkipRequested = false;
 const bonusWaiters = new Set();
 // 렌더링 프레임 수나 스킵 여부가 게임 판정용 난수에 영향을 주지 않도록 분리.
@@ -1753,11 +1753,10 @@ async function runRemainingMovesBonusCascade() {
   updateBonusUI(true);
   updateComboHUD();
   showClearCelebration();
-  await delay(3600); // 보너스 4배속 적용 시 900ms, 스킵으로 즉시 해제 가능
+  await delay(900); // 클리어 축하 후 순차 보너스 시작
   hideClearCelebration();
 
-  const spawnedBonusItems = [];
-
+  // Each remaining move selects a fresh candy on the fully settled board.
   while (movesLeft > 0) {
     movesLeft--;
     updateHUD();
@@ -1765,7 +1764,7 @@ async function runRemainingMovesBonusCascade() {
     const candidates = [];
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
-        if (board[r][c] && board[r][c].special === SPECIAL.NONE && !board[r][c].mystery && board[r][c].timer==null && !lockGrid[r][c] && frostingGrid[r][c] === 0 && !spawnedBonusItems.includes(board[r][c])) {
+        if (board[r][c] && board[r][c].special === SPECIAL.NONE && !board[r][c].mystery && board[r][c].timer==null && !lockGrid[r][c] && frostingGrid[r][c] === 0) {
           candidates.push({ r, c });
         }
       }
@@ -1807,8 +1806,13 @@ async function runRemainingMovesBonusCascade() {
       spawnFloatingText(pick.c, pick.r - 0.2, label, '#ff2a6d', 20);
       updateHUD();
 
-      spawnedBonusItems.push(targetCandy);
-      await delay(280);
+      await delay(350);
+      // Resolve the selected candy and every connected special together.
+      // Finish refill and all natural matches before choosing the next candy.
+      spawnFloatingText(pick.c, pick.r, 'BOOM! 💥', '#ff8c1a', 22);
+      await destroyCells([pick], false);
+      await processBoardCascade();
+      await delay(360);
     } else {
       score += 200;
       spawnFloatingText(COLS / 2, ROWS / 2, 'MOVES BONUS +200!', '#ffd000', 22);
@@ -1817,19 +1821,7 @@ async function runRemainingMovesBonusCascade() {
     }
   }
 
-  await delay(250);
-
-  for (const item of spawnedBonusItems) {
-    let pos=null;for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(board[r][c]===item)pos={r,c};
-    if (pos) {
-      spawnFloatingText(pos.c, pos.r, 'BOOM! 💥', '#ff8c1a', 22);
-      await destroyCells([{ r: pos.r, c: pos.c }], false);
-      await processBoardCascade();
-      await delay(260);
-    }
-  }
-
-  await processBoardCascade();
+  // Final state is already settled; keep the existing result transition.
   await delay(550);
 
   isBonusMode = false;
@@ -1952,7 +1944,7 @@ function startStage(stageId) {
 
 /* -------------------- 12. 파티클, 레이저 빔, 무지개 광선 및 팝업 이펙트 유틸 -------------------- */
 function spawnSpriteEffect(name,c,r,size=1.5){if(bonusSkipRequested||!artReady(name)||spriteEffects.length>=48)return;spriteEffects.push({name,c,r,size,age:0});}
-function drawSpriteEffects(dt){for(let i=spriteEffects.length-1;i>=0;i--){const e=spriteEffects[i],m=VFX_META[e.name];e.age+=Math.min(.05,Math.max(0,dt))*(isBonusMode?2.5:1);const f=Math.floor(e.age*m.fps);if(f>=m.frames){spriteEffects.splice(i,1);continue;}const d=e.size*cellSize;ctx.drawImage(art[e.name],(f%m.cols)*m.cell,Math.floor(f/m.cols)*m.cell,m.cell,m.cell,(e.c+.5)*cellSize-d/2,(e.r+.5)*cellSize-d/2,d,d);}}
+function drawSpriteEffects(dt){for(let i=spriteEffects.length-1;i>=0;i--){const e=spriteEffects[i],m=VFX_META[e.name];e.age+=Math.min(.05,Math.max(0,dt));const f=Math.floor(e.age*m.fps);if(f>=m.frames){spriteEffects.splice(i,1);continue;}const d=e.size*cellSize;ctx.drawImage(art[e.name],(f%m.cols)*m.cell,Math.floor(f/m.cols)*m.cell,m.cell,m.cell,(e.c+.5)*cellSize-d/2,(e.r+.5)*cellSize-d/2,d,d);}}
 function spawnParticles(c, r, color, count = 10) {
   if (bonusSkipRequested) return;
   const px = (c + 0.5) * cellSize;
@@ -2328,14 +2320,14 @@ function drawBoard(dt) {
       // 목표 좌표로 부드럽게 슬라이딩 / 중력 낙하 보간
       const dx = candy.targetX - candy.x;
       const dy = candy.targetY - candy.y;
-      const slide = smooth(isBonusMode ? 0.65 : 0.26);
+      const slide = smooth(isBonusMode ? 0.32 : 0.26);
       candy.x += dx * slide;
       candy.y += dy * slide;
       if (Math.abs(dx) < 0.01) candy.x = candy.targetX;
       if (Math.abs(dy) < 0.01) candy.y = candy.targetY;
 
       // 탄생 바운스 스케일 복귀
-      candy.scale += (1 - candy.scale) * smooth(isBonusMode ? 0.42 : 0.16);
+      candy.scale += (1 - candy.scale) * smooth(isBonusMode ? 0.22 : 0.16);
       candy.pulsePhase += dt * 3.5;
 
       // 힌트 대상 캔디 살짝 흔들림 효과
