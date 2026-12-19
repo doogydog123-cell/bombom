@@ -226,6 +226,7 @@
     if (u.removed) return true;
     const play = (n, o) => { a.clip = n; a.busy = !sk.data.clips[n].loop; sk.play(n, Object.assign({ restart: true, fade: 0.1 }, o)); };
     if (u.dead) { if (a.clip !== 'death') play('death'); }
+    else if (b.result === 'win') { if (a.clip !== 'victory' && sk.data.clips.victory) { a.clip = 'victory'; a.busy = true; sk.play('victory', { fade: 0.2 }); } }
     else if (u.castAnim && u.castAnim !== a.lastCast) { a.lastCast = u.castAnim; a.lastAtk = u.atkAnim; play(clips[u.castAnim.slot || 0] || 'skill'); a.skillBusy = true; }
     else if (u.atkAnim && u.atkAnim !== a.lastAtk) { a.lastAtk = u.atkAnim; if (!a.skillBusy) play('attack', { fade: 0.06 }); }
     else if (u.hp < a.hp - u.maxHp * 0.06 && !a.busy && now - a.hitT > 1200) { a.hitT = now; play('hit', { fade: 0.05 }); }
@@ -513,7 +514,7 @@
         box.dataset.built = 1;
         box.innerHTML = `<div class="hd"><b>영웅</b><div class="tabs" style="display:flex;gap:6px"><button data-tab="hero">영웅</button><button data-tab="guide">영웅 안내</button></div><button class="x" type="button">닫기</button></div>
           <div class="grid"></div><div class="gd"></div>
-          <div class="det"><div class="stg"><canvas></canvas><div class="stn"></div><div class="stm">${[['idle', '대기'], ['walk', '걷기'], ['attack', '공격'], ['hit', '피격'], ['death', '쓰러짐']].map(([k, n]) => `<button type="button" data-mo="${k}">${n}</button>`).join('')}</div></div><div class="hinfo"></div></div>`;
+          <div class="det"><div class="stg"><canvas></canvas><div class="stn"></div><div class="stm">${[['idle', '대기'], ['walk', '걷기'], ['attack', '공격'], ['combo', '연속 공격'], ['hit', '피격'], ['victory', '승리'], ['death', '쓰러짐']].map(([k, n]) => `<button type="button" data-mo="${k}">${n}</button>`).join('')}</div></div><div class="hinfo"></div></div>`;
         if (window.OFHeroShow && window.SkeletonMotion) this.stage = OFHeroShow.stage(box.querySelector('.stg canvas'), {});
       }
       const hero = this.tab === 'hero';

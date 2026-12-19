@@ -8,7 +8,7 @@
 (function (root) {
   'use strict';
   const IDS = ['knight', 'ranger', 'assassin', 'mage', 'orc', 'pirate', 'dragoon', 'engineer'];
-  const CLIPS = { knight: ['dash', 'roar', 'spin'], ranger: ['aim', 'volley', 'roar'], assassin: ['dash', 'vanish', 'combo'], mage: ['attack', 'channel', 'skill'], orc: ['leap', 'roar', 'skill'], pirate: ['aim', 'burst', 'toss'], dragoon: ['dash', 'guard', 'toss'], engineer: ['attack', 'plant', 'plant'] };
+  const CLIPS = { knight: ['dash', 'roar', 'spin'], ranger: ['aim', 'volley', 'roar'], assassin: ['dash', 'vanish', 'flurry'], mage: ['attack', 'channel', 'skill'], orc: ['leap', 'roar', 'skill'], pirate: ['aim', 'burst', 'toss'], dragoon: ['dash', 'brace', 'toss'], engineer: ['attack', 'plant', 'plant'] };
   const COLOR = ['#ffd76a', '#b8e986', '#b9a3ff', '#7fd1ff', '#ff9a5a', '#ff7aa8', '#5ee0c0', '#ffb347'];
   const cache = {};
   function loadData(base, cls) {
