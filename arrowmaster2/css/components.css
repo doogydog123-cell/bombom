@@ -360,3 +360,10 @@ footer .arrowArt88{width:34px;height:34px;border-radius:6px;filter:drop-shadow(0
 @media(max-height:440px){.upgrade44Foot button.bulkCard134{min-width:41px;font-size:9px;}}
 
 .upgrade44Foot button.bulkCard134 small{display:block;font-size:9px;line-height:1.05;font-weight:400;}
+
+/* Yar135: selected state is not a purchase alert. */
+#panel .arrowTabs88 button.selected85:not(.ready89),#panel .spirit85Tabs button.selected85:not(.ready89),#panel .arrowSkills88 button.selected85:not(.ready89){border-color:#8eb9ac;box-shadow:inset 0 0 0 1px #8eb9ac55;background:linear-gradient(145deg,#30574d,#203e34);animation:none}
+#panel .arrowTabs88 .buyCount135{font-size:9px;color:#f5d889;line-height:1.1}
+
+/* Yar135 movable combat meter */
+#damageMeter118{pointer-events:auto;cursor:grab;touch-action:none;box-sizing:border-box;max-width:100%;max-height:100%;overflow:hidden}#damageMeter118.dragging135{cursor:grabbing;z-index:8}#damageMeter118 .meterHeader118::before{content:"⋮⋮";opacity:.7;margin-right:3px;font-size:10px}#damageMeter118 .meterHeader118 b{margin-right:auto}
