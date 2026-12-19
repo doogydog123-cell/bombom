@@ -109,6 +109,7 @@ $('nicknameForm').onsubmit=async e=>{
  if(!validNickname(n)){$('nicknameError').textContent='한글·영문·숫자 1~8자만 입력하세요.';return}
  $('nicknameSubmit').disabled=true;$('nicknameError').textContent='저장 중…';
  try{
+  const canonical=await claimName(db,user.uid,n);
   const ref=doc(rankCollection,user.uid);
   const saved=await runTransaction(db,async tx=>{
    const snap=await tx.get(ref),old=snap.data();
@@ -121,7 +122,8 @@ $('nicknameForm').onsubmit=async e=>{
   if(auth.currentUser?.uid!==user.uid)return;
   nickname=saved.nickname;adoptRank(saved);startGame();
  }catch(e){
-  $('nicknameError').textContent=e.code==='permission-denied'?'Firebase 닉네임 권한 설정 후 다시 시도하세요.':'저장 실패. 연결을 확인하고 다시 시도하세요.';
+  console.error('Minesweeper nickname save failed:',e);
+  $('nicknameError').textContent=e.code==='permission-denied'?'Firebase 닉네임 권한 설정 후 다시 시도하세요.':e.code==='unavailable'||e.code==='deadline-exceeded'||e.code==='auth/network-request-failed'?'저장 실패. 연결을 확인하고 다시 시도하세요.':'닉네임 저장에 실패했습니다. 다시 시도해 주세요.';
  }finally{$('nicknameSubmit').disabled=false}
 };
 $('nicknameInput').addEventListener('input',e=>{$('nicknameCount').textContent=Array.from(e.target.value.normalize('NFC')).length+'/8';$('nicknameError').textContent=''});
