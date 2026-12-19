@@ -193,6 +193,24 @@
   }
   document.addEventListener('click', e => { const b = e.target.closest('#ofgf-manage button[data-ofgf]'); if (!b || b.disabled) return; e.preventDefault(); e.stopPropagation(); onAction(b.dataset.ofgf); }, true);
 
+  /* ---------- gear icons: grade colour as the tile background ----------
+   * The imported icon art had its own painted backgrounds (navy for some weapons, maroon for armour/helmet/
+   * shield) that read like a rarity colour while the real grade was only a 1px border. These cut-outs sit on
+   * a background tinted by grade: 일반 회색 · 고급 초록 · 희귀 파랑 · 영웅 보라 · 전설 금색. */
+  const GRADE_COL = ['#a4b1b6', '#85b986', '#79b6ee', '#b29ae9', '#edc06c'];
+  const GRADE_NAME = ['일반', '고급', '희귀', '영웅', '전설'];
+  function patchIcons() {
+    let A; try { A = AssetArt53; } catch (e) { return; }
+    if (!A || A.__ofIcons) return; A.__ofIcons = true;
+    const base = (window.KF_OFFX_BASE || 'assets/of/');
+    A.gearIcon = function (role, slot, grade) {
+      const k = slot === 0 ? ['sword', null, 'swordblood', null, 'axe', null, null, null][role] : slot === 1 ? (grade >= 3 ? 'armorgold' : 'armor') : slot === 2 ? 'helmet' : grade >= 3 ? 'shield2' : 'shield';
+      if (!k || (role === 6 && slot === 0)) return '';
+      const c = GRADE_COL[grade] || GRADE_COL[0];
+      return `<img class="assetIcon gearIcon52 importedIcon53" src="${base}gear_${k}.png" alt="" aria-hidden="true" draggable="false" title="${GRADE_NAME[grade] || ''}" style="border:2px solid ${c};border-radius:6px;background:radial-gradient(circle at 50% 42%, ${c}cc 0%, ${c}55 45%, #1c262c 85%);">`;
+    };
+  }
+
   /* ---------- expedition squads: +1 squad at W100, +1 at W500 ----------
    * The game runs one expedition (g.expedition). Extra squads live in g.expX (saved with the account).
    * When an expedition starts and an extra squad is free, it is handed to that squad, so the game's own
@@ -257,7 +275,7 @@
   function boot() {
     if (!patch()) return setTimeout(boot, 400);
     wrapMorph();
-    patchExp(); addCss(); sweep();
+    patchExp(); patchIcons(); addCss(); sweep();
     mo.observe(document.body, { childList: true, subtree: true });
     setInterval(() => { sweep(); if (document.getElementById('f123')) ensure(); ensureExp(); }, 1000);
   }
