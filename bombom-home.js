@@ -23,7 +23,8 @@ const placements={
  hyperolympic:[{host:'#main>header .row'},{host:'#game .gamehead',before:'#back'},{host:'#ranking .gamehead'}],
  thelastwall:[{host:'#lobby .lobby-head'},{host:'#maptools37'}],
  'naruto-rd':[{host:'main>header',reuse:true}],
- fishbun:[{host:'#fb-control-row',className:'fb-help-open'}]
+ fishbun:[{host:'#fb-control-row',className:'fb-help-open'}],
+ bulletqueen:[{host:'#bqPortalBar'}]
 };
 const root=new URL('./index.html',import.meta.url);
 const base=new URL('./',import.meta.url);
