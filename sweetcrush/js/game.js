@@ -835,6 +835,10 @@ function isDirectFish(r, c) {
     !lockGrid[r][c] && frostingGrid[r][c] === 0;
 }
 
+function isDirectSpecial(r,c) {
+  const b=board[r]?.[c];return !!b&&!b.mystery&&!lockGrid[r][c]&&!frostingGrid[r][c]&&[SPECIAL.FISH,SPECIAL.STRIPED_H,SPECIAL.STRIPED_V,SPECIAL.WRAPPED,SPECIAL.COLOR_BOMB,SPECIAL.WHEEL].includes(b.special);
+}
+function directBombColor(){const counts=Array(currentStage.colorsCount).fill(0);for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const b=board[r][c];if(b&&b.color>=0&&b.color<counts.length&&!lockGrid[r][c])counts[b.color]++;}return counts.indexOf(Math.max(...counts));}
 function findPossibleMoves() {
   const validPairs = [];
 
@@ -868,7 +872,7 @@ function findPossibleMoves() {
   // Direct activation also counts as a legal move.
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
-      if (isDirectFish(r, c)) validPairs.push([{ r, c }]);
+      if (isDirectSpecial(r, c)) validPairs.push([{ r, c }]);
     }
   }
   return validPairs;
@@ -886,6 +890,11 @@ function chooseIntroHint(moves) {
     if (!b) {
       // Direct fish attacks an objective (or an obstacle protecting it).
       value=8+(jellyGrid[a.r][a.c]>0?10:0);
+      if(x.special===SPECIAL.STRIPED_H)value+=jellyGrid[a.r].filter(Boolean).length*7;
+      if(x.special===SPECIAL.STRIPED_V)value+=jellyGrid.filter(row=>row[a.c]>0).length*7;
+      if(x.special===SPECIAL.WRAPPED)value+=areaCells(a.r,a.c,1).filter(p=>jellyGrid[p.r][p.c]>0).length*7;
+      if(x.special===SPECIAL.COLOR_BOMB)value+=20;
+      if(x.special===SPECIAL.WHEEL)value+=14;
     } else {
       const y=board[b.r][b.c];
       if (x.special===SPECIAL.COLOR_BOMB || y.special===SPECIAL.COLOR_BOMB || x.special===SPECIAL.WHEEL || y.special===SPECIAL.WHEEL || (x.special!==SPECIAL.NONE && y.special!==SPECIAL.NONE)) {
@@ -947,8 +956,10 @@ function shuffleBoard(showText = true) {
 }
 
 /* -------------------- 8. 스왑, 특수 콤보, 연쇄 폭발 로직 -------------------- */
-async function activateFish(r, c) {
-  if (isBusy || gameOver || isBonusMode || activeBooster || movesLeft <= 0 || !isDirectFish(r, c)) return;
+async function activateFish(r,c){if(!isDirectFish(r,c))return;return activateSpecial(r,c);}
+async function activateSpecial(r, c) {
+  if (isBusy || gameOver || isBonusMode || activeBooster || globalThis.R2LiveUI?.active() || movesLeft <= 0 || !isDirectSpecial(r, c)) return;
+  const spec=board[r][c].special, color=spec===SPECIAL.COLOR_BOMB?directBombColor():null;
   isBusy = true;
   cancelPointerTap();
   selectedCell = null;
@@ -957,11 +968,12 @@ async function activateFish(r, c) {
   comboCount = 0;
   chocolateHitThisMove=false;
   movesLeft--;
-  globalThis.R2Event?.({kind:'directFish',n:1},isBonusMode);
+  if(spec===SPECIAL.FISH)globalThis.R2Event?.({kind:'directFish',n:1},isBonusMode);
+  globalThis.R2DirectNotice?.(spec);
   try {
     updateComboHUD();
     updateHUD();
-    await destroyCells([{ r, c }], false);
+    await destroyCells([{ r, c }], false, [], color===null?null:{r,c,color});
     await processBoardCascade();
     await advanceGimmicks();
     checkEndGameConditions();
@@ -1051,7 +1063,7 @@ async function handleSpecialSwapCombo(candyA, candyB, r1, c1, r2, c2) {
   const sB = candyB.special;
 
   if (sA === SPECIAL.NONE && sB === SPECIAL.NONE) return false;
-  if(sA!==SPECIAL.NONE&&sB!==SPECIAL.NONE&&!isBonusMode)globalThis.R2ComboNotice?.(sA,sB);
+  if(sA!==SPECIAL.NONE&&sB!==SPECIAL.NONE&&!isBonusMode)globalThis.R2ComboNotice?.(sA,sB,c2,r2);
 
   if(sA===SPECIAL.WHEEL||sB===SPECIAL.WHEEL){
     const aWheel=sA===SPECIAL.WHEEL, other=aWheel?sB:sA;
@@ -1285,7 +1297,7 @@ async function resolveMatches(matchGroups) {
   }
 }
 
-async function destroyCells(initialCells, ignoreSpecialTrigger = false, protectedSpawns = []) {
+async function destroyCells(initialCells, ignoreSpecialTrigger = false, protectedSpawns = [], directBomb = null) {
   const queue = [...initialCells];
   const processed = new Set();
   const adjacentFrostingHits = new Set();
@@ -1352,7 +1364,7 @@ async function destroyCells(initialCells, ignoreSpecialTrigger = false, protecte
         spawnLaserBeam(r, c, 'V', colorHex, 1.0);
         for (let rr = 0; rr < ROWS; rr++) queue.push({ r: rr, c });
       } else if (spec === SPECIAL.WHEEL) {
-        const d=c<COLS/2?1:-1;for(let k=1;k<=3;k++){const cc=c+d*k;if(!inside(r,cc))break;const b=board[r][cc];if(b&&b.color>=0&&!lockGrid[r][cc])b.special=SPECIAL.STRIPED_V;queue.push({r,c:cc});}
+        const d=c<COLS/2?1:-1;spawnLaserBeam(r,c,'H','#e8b577',1);spawnShockwave(c,r,'#ffce77',2.5);for(let k=1;k<=3;k++){const cc=c+d*k;if(!inside(r,cc))break;const b=board[r][cc];if(b&&b.color>=0&&!lockGrid[r][cc])b.special=SPECIAL.STRIPED_V;queue.push({r,c:cc});}
       } else if (spec === SPECIAL.WRAPPED) {
         secondBlasts.push({r,c,rad:1});
         sound.playExplosion();
@@ -1368,7 +1380,7 @@ async function destroyCells(initialCells, ignoreSpecialTrigger = false, protecte
         pendingFishes.push({ c, r, color: candy.color });
       } else if (spec === SPECIAL.COLOR_BOMB) {
         sound.playColorBeam();
-        const randColor = Math.floor(Math.random() * currentStage.colorsCount);
+        const randColor = directBomb?.r===r&&directBomb?.c===c?directBomb.color:Math.floor(Math.random() * currentStage.colorsCount);
         const rayCol = CANDY_TYPES[randColor].main;
         for (let rr = 0; rr < ROWS; rr++) {
           for (let cc = 0; cc < COLS; cc++) {
@@ -2076,7 +2088,7 @@ function handlePointerDown(e) {
   const cell = getCellFromPointer(pt.clientX, pt.clientY);
   if (!cell) { cancelPointerTap(); return; }
   const candy = board[cell.r][cell.c];
-  if (activeBooster || !isDirectFish(cell.r, cell.c) ||
+  if (activeBooster || !isDirectSpecial(cell.r, cell.c) ||
       !lastFishTap || lastFishTap.candy !== candy ||
       lastFishTap.r !== cell.r || lastFishTap.c !== cell.c) lastFishTap = null;
 
@@ -2102,7 +2114,7 @@ function handlePointerDown(e) {
     }
   }
   selectedCell = cell;
-  if (!activeBooster && isDirectFish(cell.r, cell.c)) {
+  if (!activeBooster && isDirectSpecial(cell.r, cell.c)) {
     fishTapCandidate = { ...cell, candy };
   }
 }
@@ -2176,7 +2188,7 @@ function handlePointerUp(e) {
   if (!tap || !cell || cell.r !== tap.r || cell.c !== tap.c ||
       (e.touches ? e.touches.length !== 0 : e.button !== 0) ||
       isBusy || gameOver || isBonusMode || activeBooster || movesLeft <= 0 ||
-      !isDirectFish(tap.r, tap.c) || board[tap.r][tap.c] !== tap.candy) {
+      !isDirectSpecial(tap.r, tap.c) || board[tap.r][tap.c] !== tap.candy) {
     lastFishTap = null;
     return;
   }
@@ -2185,7 +2197,7 @@ function handlePointerUp(e) {
       lastFishTap.r === tap.r && lastFishTap.c === tap.c &&
       now - lastFishTap.time <= FISH_DOUBLE_TAP_MS) {
     lastFishTap = null;
-    return activateFish(tap.r, tap.c);
+    return activateSpecial(tap.r, tap.c);
   }
   lastFishTap = { ...tap, time: now };
 }
@@ -2298,7 +2310,7 @@ function drawBoard(dt) {
     for (let c = 0; c < COLS; c++) {
       if (frostingGrid[r][c] > 0) {
         const k=obstacleAt(r,c),x=c*cellSize,y=r*cellSize;
-        if(k==='meringue'){drawFrosting(x,y,cellSize,frostingGrid[r][c]);if(frostingGrid[r][c]>=2)drawMarker(x,y,'×'+frostingGrid[r][c],'#855638');}
+        if(k==='meringue'){drawFrosting(x,y,cellSize,frostingGrid[r][c]);if(!globalThis.R2ObstaclePaint&&frostingGrid[r][c]>=2)drawMarker(x,y,'×'+frostingGrid[r][c],'#855638');}
         else if(!globalThis.R2ObstaclePaint?.obstacle(k,x,y,cellSize)){ctx.save();ctx.fillStyle=k==='licorice'?'#3d2948':k==='machine'?'#80645e':'#75402e';roundRect(ctx,x+3,y+3,cellSize-6,cellSize-6,7);ctx.fill();ctx.strokeStyle='#fff2d8';ctx.lineWidth=2;ctx.stroke();ctx.restore();drawMarker(x,y,k==='licorice'?'🌀':k==='machine'?'⚙':'▦','#593427',true);}
       }
     }
@@ -2364,7 +2376,7 @@ function drawBoard(dt) {
   }
 
   // R2: jelly layer count stays visible above candy art, including dark and golden candy.
-  globalThis.R2ObstaclePaint?.jellyMarkers(jellyGrid,cellSize);
+  globalThis.R2ObstaclePaint?.jellyMarkers(jellyGrid,cellSize,board,frostingGrid);
 
   // 4) 날아가는 젤리물고기 이펙트
   for (let i = flyingFishes.length - 1; i >= 0; i--) {
