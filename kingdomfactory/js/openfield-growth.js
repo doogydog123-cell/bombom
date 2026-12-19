@@ -1,6 +1,6 @@
 /* Kingdom Factory v0.11 — one-click growth UI (presentation layer on top of the game's own growth functions).
  * - Class card strip at the bottom of the battlefield: click = level up (or promote at Lv10 / recruit when unlockable),
- *   hold or Shift+click = as many as affordable, ⚔ = weapon upgrade, right-click = detailed barracks panel.
+ *   hold or Shift+click = as many as affordable, ⚔ = basic gear upgrade (weapon, then armor/helmet/shield once the weapon is +20), right-click = detailed barracks panel.
  * - One-level menu in the bottom-right dock: every management panel opens with a single click (original panels/handlers).
  * - Every purchase shows the stat change and makes the upgraded soldiers sparkle on the battlefield.
  * No new save keys, no automatic purchases. Uses Game.upgrade / promote / recruit1005 / upgradeGear and Guide55.claimAll.
@@ -74,9 +74,12 @@
   function gearState(i) {
     const g = G(), k = K(), f = g.f[i];
     if (!g.unlocked(i) || g.progressWave < 3 || !k.gearCost) return null;
-    if (f.gear[0] >= 20) return { ok: false, tip: '무기 최대' };
-    const c = k.gearCost(f, 0), ok = g.gold >= c.gold && g.ore >= c.ore && g.stone >= c.stone;
-    return { ok, n: f.gear[0], tip: `무기 +${f.gear[0] + 1} · ${fmt(c.gold)}G · 철광석 ${c.ore}${c.stone ? ' · 강화석 ' + c.stone : ''}` };
+    // weapon first; once it hits +20 the button moves on to 갑옷 → 투구 → 방어 장비
+    const slot = [0, 1, 2, 3].find(j => f.gear[j] < 20);
+    if (slot == null) return { ok: false, slot: 3, n: 20, tip: '기본 장비 4종 모두 최대 (+20)' };
+    const nm = ['무기', '갑옷', '투구', '방어 장비'][slot];
+    const c = k.gearCost(f, slot), ok = g.gold >= c.gold && g.ore >= c.ore && g.stone >= c.stone;
+    return { ok, slot, n: f.gear[slot], tip: `${nm} +${f.gear[slot] + 1} · ${fmt(c.gold)}G · 철광석 ${c.ore}${c.stone ? ' · 강화석 ' + c.stone : ''}${slot ? ' (무기 최대 → 다음 부위)' : ''}` };
   }
 
   /* ---------- actions (original game functions) ---------- */
@@ -85,7 +88,7 @@
     const name = k.F[i][1], before = g.unlocked(i) ? k.stats(i, g.f[i]) : null, lvBefore = g.f[i].level, tierBefore = g.f[i].tier;
     let n = 0, what = '';
     const st = cardState(i);
-    if (how === 'gear') { const gs = gearState(i); if (gs && gs.ok && g.upgradeGear(i, 0)) { n = 1; what = `무기 +${g.f[i].gear[0]}`; } }
+    if (how === 'gear') { const gs = gearState(i); if (gs && gs.ok && g.upgradeGear(i, gs.slot)) { n = 1; what = `${['무기', '갑옷', '투구', '방어 장비'][gs.slot]} +${g.f[i].gear[gs.slot]}`; } }
     else if (st.kind === 'recruit') { if (g.recruit1005(i)) { n = 1; toast(`${name} 해금! 자동 출전 시작`, true); } }
     else if (st.kind === 'promote') { if (g.promote(i)) { n = 1; what = `승급 ★${g.f[i].tier}`; } }
     else if (st.kind === 'up') { n = how === 'max' ? g.upgradeBatch(i, 'max') : (g.upgrade(i) ? 1 : 0); what = `Lv${lvBefore}→${g.f[i].level}`; }
@@ -225,7 +228,7 @@
     strip.style.display = visible ? '' : 'none'; toastEl.style.display = visible ? '' : 'none';
     for (let i = 0; i < 8; i++) {
       const c = cards[i], st = cardState(i), gs = gearState(i), f = g.f[i];
-      const key = [st.kind, st.label, st.price, st.ok, gs && gs.ok, gs && gs.n, f.tier, f.gear.join(',')].join('|');
+      const key = [st.kind, st.label, st.price, st.ok, gs && gs.ok, gs && gs.n, gs && gs.slot, f.tier, f.gear.join(',')].join('|');
       if (!force && key === c.key) continue; c.key = key;
       c.el.className = 'ofg-card ' + st.kind + (st.ok ? ' ok' : '');
       c.lv.textContent = st.kind === 'locked' || st.kind === 'recruit' ? '' : (st.kind === 'max' || st.kind === 'promote' ? 'Lv10' : st.label);
@@ -233,7 +236,7 @@
       c.nm.textContent = k.F[i][1];
       c.pr.textContent = st.kind === 'locked' ? st.label + ' 해금' : st.kind === 'recruit' ? '해금하기' : st.kind === 'promote' ? '승급 ' + st.price : st.kind === 'max' ? st.price : st.price;
       c.el.title = st.tip + (g.unlocked(i) ? ' — 클릭: 1회 · 길게/Shift: 최대 · 우클릭: 상세' : '');
-      if (gs) { c.gw.hidden = false; c.gw.classList.toggle('ok', gs.ok); c.gw.title = gs.tip; c.gw.querySelector('small').textContent = gs.n ? '+' + gs.n : ''; } else c.gw.hidden = true;
+      if (gs) { c.gw.hidden = false; c.gw.classList.toggle('ok', gs.ok); c.gw.title = gs.tip; c.gw.querySelector('small').textContent = gs.n ? '+' + gs.n : ''; c.gw.firstChild.nodeValue = ['⚔', '갑', '투', '방'][gs.slot || 0]; } else c.gw.hidden = true;
       const src = portrait(i), x = c.cv.getContext('2d'); x.clearRect(0, 0, 72, 76); x.drawImage(src, 0, 0);
     }
     if (bar) {

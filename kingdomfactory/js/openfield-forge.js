@@ -1,4 +1,6 @@
-/* Kingdom Factory v0.11 — forge quality-of-life (OF-6.1)
+/* Kingdom Factory v0.11 — forge & expedition quality-of-life (OF-6.1 / 6.2)
+ * 4) Expedition squads: 2nd squad at W100, 3rd at W500 (g.expX, saved with the account).
+ * 5) Craft tab note: higher grades come from 진화 / drops.
  * 1) Empty-slot auto equip: the game kept the "auto equip" switch (autoLoot79) but its autoEquip()
  *    had been stubbed to `return 0`. This restores it, limited to EMPTY slots only (never swaps an
  *    equipped item behind the player's back). "전체 최고 장비 장착" in 관리 does the explicit swap.
@@ -122,6 +124,11 @@
         strip.innerHTML = kf.F.map((f, i) => `<button type="button" data-f123="role" data-key="${i}" class="${s.role === i ? 'sel' : ''}" aria-pressed="${s.role === i}" ${g.unlocked(i) ? '' : 'disabled'} title="${f[1]}">${roleIcon(i)}<span>${f[1]}</span>${emptyFillable(g, i) ? '<i title="빈 장비 칸">!</i>' : ''}</button>`).join('');
       }
     }
+    // craft tab: explain where higher grades come from
+    if (s.mode === 'craft') {
+      const hero = root.querySelector('.f123-hero');
+      if (hero && !document.getElementById('ofgf-craftnote')) { const d = document.createElement('div'); d.id = 'ofgf-craftnote'; d.className = 'f123-note'; d.textContent = '제작은 일반 등급만 · 고급 이상은 보유 장비를 +5까지 강화한 뒤 "진화"(보유 장비 탭)하거나 전투·보스 드롭으로 얻어요 (드롭 등급: 고급 W50 · 희귀 W200 · 영웅 W500, 보스는 더 빨리)'; hero.after(d); }
+    }
     // manage tab
     const man = root.querySelector('.f123-manage');
     let box = document.getElementById('ofgf-manage');
@@ -188,13 +195,63 @@
   }
   document.addEventListener('click', e => { const b = e.target.closest('#ofgf-manage button[data-ofgf]'); if (!b || b.disabled) return; e.preventDefault(); e.stopPropagation(); onAction(b.dataset.ofgf); }, true);
 
+  /* ---------- expedition squads: +1 squad at W100, +1 at W500 ----------
+   * The game runs one expedition (g.expedition). Extra squads live in g.expX (saved with the account).
+   * When an expedition starts and an extra squad is free, it is handed to that squad, so the game's own
+   * "출발" buttons stay usable until every squad is out. */
+  const EXP_GATES = [100, 500];
+  const slotsFor = g => 1 + EXP_GATES.filter(w => (g.progressWave || 0) >= w).length;
+  function expX(g) { if (!Array.isArray(g.expX)) g.expX = []; while (g.expX.length < 2) g.expX.push({ kind: -1, left: 0 }); return g.expX; }
+  let expPatched = false;
+  function patchExp() {
+    const kf = K(); if (!kf || !kf.Game || expPatched) return; expPatched = true;
+    const P = kf.Game.prototype, start = P.startExp, tick = P.tickGrowth;
+    P.startExp = function (i, repeat) {
+      const ok = start.apply(this, arguments); if (!ok) return ok;
+      try {
+        const xs = expX(this), n = slotsFor(this) - 1;
+        for (let j = 0; j < n; j++) if (xs[j].kind === -1) { xs[j] = { kind: this.expedition.kind, left: this.expedition.left }; this.expedition = { kind: -1, left: 0, repeat: false }; break; }
+      } catch (e) { }
+      return ok;
+    };
+    P.tickGrowth = function (d) {
+      tick.apply(this, arguments);
+      try {
+        const xs = expX(this), EXP = kf.EXP;
+        for (let j = 0; j < xs.length; j++) {
+          const x = xs[j]; if (x.kind === -1 || !EXP[x.kind]) continue;
+          x.left -= d * (1 + ((this.treeMods && this.treeMods.expSpeed) || 0));
+          if (x.left <= 0) { const a = EXP[x.kind]; this.reward(a[2], '원정대'); this.expeditions++; this.logEvent(`${a[0]} 원정 완료 (${j + 2}부대)`, 'event'); xs[j] = { kind: -1, left: 0 }; }
+        }
+      } catch (e) { }
+    };
+  }
+  const expCss = `#ofgx-squads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0}
+  #ofgx-squads div{background:#1d2e27cc;border:1px solid #5b7a6c;border-radius:7px;padding:4px 6px;font-size:12px;line-height:1.25}
+  #ofgx-squads div.busy{border-color:#c8b06a} #ofgx-squads div.lock{opacity:.5}
+  #ofgx-squads b{display:block;font-size:12px} #ofgx-squads small{font-size:11px;opacity:.85}`;
+  function ensureExp() {
+    const g = G(), kf = K(); if (!g || !kf) return;
+    const btn = document.querySelector('button[data-g124="exp"]'); if (!btn || g.progressWave < 15) return;
+    const cardsEl = btn.closest('.g124-cards'), wrap = cardsEl && cardsEl.parentNode, banner = wrap && wrap.querySelector('.g124-banner');
+    if (!banner) return;
+    if (!document.getElementById('ofgx-css')) { const st2 = document.createElement('style'); st2.id = 'ofgx-css'; st2.textContent = expCss; document.head.append(st2); }
+    let box = document.getElementById('ofgx-squads');
+    if (!box || box.previousElementSibling !== banner) { box && box.remove(); box = document.createElement('div'); box.id = 'ofgx-squads'; banner.after(box); }
+    const xs = expX(g), n = slotsFor(g), x0 = g.expedition, E = kf.EXP;
+    const cell = (x, k, open, gate) => !open ? `<div class="lock"><b>${k}부대</b><small>W${gate} 해금</small></div>`
+      : x.kind === -1 ? `<div><b>${k}부대</b><small>대기 · 출발 가능</small></div>` : `<div class="busy"><b>${k}부대 · ${E[x.kind][0]}</b><small>${Math.ceil(x.left)}초 남음</small></div>`;
+    const html = cell(x0, 1, true) + cell(xs[0], 2, n >= 2, EXP_GATES[0]) + cell(xs[1], 3, n >= 3, EXP_GATES[1]);
+    if (box.innerHTML !== html) box.innerHTML = html;
+  }
+
   let queued = false;
-  const mo = new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; if (document.getElementById('f123')) ensure(); }); });
+  const mo = new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; if (document.getElementById('f123')) ensure(); ensureExp(); }); });
   function boot() {
     if (!patch()) return setTimeout(boot, 400);
-    addCss(); sweep();
+    patchExp(); addCss(); sweep();
     mo.observe(document.body, { childList: true, subtree: true });
-    setInterval(() => { sweep(); if (document.getElementById('f123')) ensure(); }, 1000);
+    setInterval(() => { sweep(); if (document.getElementById('f123')) ensure(); ensureExp(); }, 1000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   window.KF_FORGE_QOL = { fillEmpty, bestSwaps, salvageList: r => salvageList(G(), r), ensure, state: st };
