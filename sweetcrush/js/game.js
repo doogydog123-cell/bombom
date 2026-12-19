@@ -353,6 +353,12 @@ function buildStage(id,salt=0){
 }
 const generatedLayouts=new Set();
 for(let id=17;id<=1000;id++){let stage,salt=0,key;do{stage=buildStage(id,salt++);key=JSON.stringify(stage.layout);}while(generatedLayouts.has(key));generatedLayouts.add(key);STAGES.push(globalThis.R2Shapes.pilot(stage));}
+for(let i=0;i<50;i++)STAGES[i]=R2Shapes.campaignStage(STAGES[i]);
+for(let i=50;i<200;i++)STAGES[i]=R2Shapes.midCampaign(STAGES[i]);
+for(let i=200;i<500;i++)STAGES[i]=R2Shapes.lateCampaign(STAGES[i]);
+for(let i=500;i<750;i++)STAGES[i]=R2Shapes.expertCampaign(STAGES[i]);
+for(let i=750;i<1000;i++)STAGES[i]=R2Shapes.finalCampaign(STAGES[i]);
+for(let i=0;i<1000;i++)STAGES[i]=R2Shapes.balanceStage(STAGES[i]);
 const BOOSTER_INFO={
  hammer:{stage:3,name:'롤리팝 해머',icon:'🔨',text:'해머를 선택하고 캔디 또는 제거 가능한 장애물을 터치하면 한 칸을 공격해요. 이동 횟수는 소모하지 않아요.'},
  switch:{stage:5,name:'맘대로 바꾸기',icon:'🔄',text:'서로 붙어 있는 캔디 두 개를 매치가 없어도 교환할 수 있어요. 잠긴 캔디는 교환할 수 없어요.'},
@@ -365,7 +371,7 @@ let storageOK=true;
 function loadCampaign(){
  const d={highest:1,bestCombo:0,cleared:{},granted:{},seen:{},inventory:Object.fromEntries(Object.keys(BOOSTER_INFO).map(k=>[k,0]))};
  try{const x=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(x&&typeof x==='object'){
-  d.highest=Math.max(1,Math.min(1000,Math.floor(Number(x.highest)||1)));
+  d.highest=Math.max(1,Math.min(1000000000,Math.floor(Number(x.highest)||1)));
   d.bestCombo=Number.isSafeInteger(x.bestCombo)&&x.bestCombo>=0?x.bestCombo:0;
   for(const k of Object.keys(BOOSTER_INFO)){if(x.granted?.[k]===true){d.granted[k]=true;d.seen[k]=x.seen?.[k]===true;d.inventory[k]=Math.max(0,Math.min(99999,Math.floor(Number(x.inventory?.[k])||0)));}}
   for(const [k,v] of Object.entries(x.cleared||{})){if(Number(k)>=1&&Number(k)<=d.highest&&v&&Number.isFinite(v.score))d.cleared[k]={score:Math.max(0,v.score),stars:Math.max(1,Math.min(3,Math.floor(v.stars)||1))};}
@@ -376,7 +382,7 @@ let boosters=campaign.inventory;
 function saveCampaign(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(campaign));storageOK=true;}catch(e){storageOK=false;}updateCampaignTitle();}
 function updateCampaignTitle(){const record=document.getElementById('title-best-combo');if(record)record.textContent=campaign.bestCombo;const el=document.getElementById('btn-start-game');if(el)el.textContent=campaign.highest===1&&!campaign.cleared[1]?'▶ 게임 시작 (1탄)':'▶ '+campaign.highest+'탄 이어하기';const info=document.getElementById('campaign-info');if(info)info.textContent='클리어 '+Object.keys(campaign.cleared).length+' / 1,000 · '+(storageOK?'Google 계정 자동 저장':'저장 불가 · 새로고침 전 확인하세요');}
 function grantBoosters(stage){let changed=false;for(const [k,v] of Object.entries(BOOSTER_INFO)){if(stage>=v.stage&&!campaign.granted[k]){campaign.granted[k]=true;campaign.inventory[k]+=5;changed=true;}}if(changed)saveCampaign();}
-function recordClear(stars){const id=currentStage.id, old=campaign.cleared[id];campaign.cleared[id]={score:Math.max(score,old?.score||0),stars:Math.max(stars,old?.stars||0)};campaign.highest=Math.max(campaign.highest,Math.min(1000,id+1));saveCampaign();}
+function recordClear(stars){const id=currentStage.id, old=campaign.cleared[id];campaign.cleared[id]={score:Math.max(score,old?.score||0),stars:Math.max(stars,old?.stars||0)};campaign.highest=Math.max(campaign.highest,Math.min(1000000000,id+1));saveCampaign();}
 
 /* -------------------- 3. 게임 상태 및 캔버스 엔진 -------------------- */
 const canvas = document.getElementById('game-canvas');
@@ -387,6 +393,7 @@ let board = [];
 let jellyGrid = [];
 let frostingGrid = [];
 
+function getStage(id){return Number.isSafeInteger(id)&&id>=1&&id<=1000000000?(id<=1000?STAGES[id-1]:R2Shapes.endlessStage(id)):null;}
 let currentStage = STAGES[0];
 let score = 0;
 let movesLeft = 20;
@@ -477,7 +484,7 @@ function applyExtraGimmick(){
  if(currentStage.layout){const l=currentStage.layout;
   for(const [r,c,k,h] of l.obstacles)putObstacle(r,c,k,h);
   for(const [r,c] of l.locks)lockGrid[r][c]=1;for(const [r,c] of currentStage.keyLocks||[])lockGrid[r][c]=2;
-  for(const [r,c,k,n] of l.tags){const b=board[r][c];if(!b)continue;if(k==='wheel')board[r][c]=createCandy(-1,SPECIAL.WHEEL,r,c);else if(k==='timer')b.timer=n;else b[k]=true;}
+  for(const [r,c,k,n] of l.tags){const b=board[r][c];if(!b)continue;if(k==='wheel')board[r][c]=createCandy(-1,SPECIAL.WHEEL,r,c);else if(k==='striped_h'||k==='striped_v')b.special=k;else if(k==='timer')b.timer=n;else b[k]=true;}
   return;
  }
  const kind=currentStage.gimmick;
@@ -557,7 +564,7 @@ function initStage(stageId) {
   r2AttemptEpoch++;
   if (r2ResultTimer !== null) { clearTimeout(r2ResultTimer); r2ResultTimer = null; }
   chocolateTurn=0;chocolateHitThisMove=false;
-  currentStage = STAGES.find(s => s.id === stageId) || STAGES[0];
+  currentStage = getStage(stageId) || STAGES[0];
   boardMask=currentStage.mask||null;missionStats={colors:Array(6).fill(0),made:0,activated:0,locks:0,delivery:0,portal:0,chest:0,charge:0};
   document.getElementById('board-wrapper')?.classList.toggle('r2-shaped',!!boardMask);
   score = 0;
@@ -1672,7 +1679,9 @@ function consumeBooster(type) {
 }
 
 async function handleBoosterClickOnCell(r, c) {
-  if (!activeBooster || isBusy || gameOver || isBonusMode || board[r][c]?.ingredient || isCharger(r,c)) return;
+  if (!activeBooster || isBusy || gameOver || isBonusMode || !inside(r,c) || board[r][c]?.ingredient || isCharger(r,c)) return;
+  if(lockGrid[r][c]===2&&activeBooster==='hammer'){spawnFloatingText(c,r,'열쇠가 필요해요','#ffd36c',18);return;}
+  if(activeBooster==='hammer'&&frostingGrid[r][c]>0&&obstacleAt(r,c)==='machine'){spawnFloatingText(c,r,'생성기는 파괴할 수 없어요','#ffd36c',18);return;}
 
   if(activeBooster==='wheel'){if(!board[r][c]||lockGrid[r][c]||board[r][c].timer!=null||board[r][c].mystery)return;board[r][c]=createCandy(-1,SPECIAL.WHEEL,r,c);consumeBooster('wheel');return;}
   if (activeBooster === 'hammer') {
@@ -1689,16 +1698,27 @@ async function handleBoosterClickOnCell(r, c) {
     checkEndGameConditions();
     if(!isBonusMode) isBusy = false;
   } else if (activeBooster === 'bomb') {
-    if (!board[r][c]||lockGrid[r][c]||board[r][c].timer!=null||board[r][c].mystery) return;
+    const grid = {board, locks:lockGrid, frosting:frostingGrid, colors:currentStage.colorsCount};
+    if (!R2Boosters.normal(grid,r,c)) {
+      const hint = document.getElementById('booster-hint-banner');
+      hint.textContent = board[r][c]?.special === SPECIAL.COLOR_BOMB
+        ? '이미 컬러폭탄이에요. 다른 칸을 골라 주세요.'
+        : '일반 캔디를 골라 주세요. 재고는 그대로예요.';
+      return;
+    }
     isBusy = true;
-    sound.playBooster();
-    sound.playSpecialCreate();
-    board[r][c] = createCandy(-1, SPECIAL.COLOR_BOMB, r, c, 0);
-    board[r][c].scale = 1.5;
-    spawnShockwave(c, r, '#9d4edd', 2.5);
-    spawnFloatingText(c, r, '컬러폭탄 완성! 🪩', '#9d4edd', 22);
-    consumeBooster('bomb');
-    isBusy = false;
+    try {
+      sound.playBooster();
+      sound.playSpecialCreate();
+      board[r][c] = createCandy(-1, SPECIAL.COLOR_BOMB, r, c, 0);
+      board[r][c].scale = 1.5;
+      spawnShockwave(c, r, '#9d4edd', 2.5);
+      spawnFloatingText(c, r, '컬러폭탄 완성! 🪩', '#9d4edd', 22);
+      consumeBooster('bomb');
+    } finally {
+      isBusy = false;
+      globalThis.R2QuickRefresh?.();
+    }
   }
 }
 
@@ -1728,7 +1748,7 @@ function updateBoosterUI() {
     if (activeBooster === 'hammer') banner.textContent = '🔨 파괴할 캔디나 장애물을 보드에서 터치하세요!';
     if (activeBooster === 'switch') banner.textContent = '🔄 서로 맞바꿀 인접한 두 캔디를 드래그/터치하세요!';
     if(activeBooster==='wheel')banner.textContent='🥥 코코넛휠을 놓을 캔디를 터치하세요!';
-    if (activeBooster === 'bomb') banner.textContent = '🪩 컬러폭탄으로 변신시킬 캔디를 터치하세요!';
+    if (activeBooster === 'bomb') banner.textContent = '🪩 일반 캔디를 골라 컬러폭탄으로 바꾸세요.';
   } else {
     banner.classList.add('hidden');
   }
@@ -1920,11 +1940,11 @@ function showResultModal(isWin, stars) {
 
   const oldFx=document.getElementById('result-confetti');if(oldFx)oldFx.remove();
   if(isWin&&artReady('confetti_burst_01')){const fx=document.createElement('canvas');fx.id='result-confetti';fx.width=384;fx.height=384;fx.style.cssText='position:absolute;left:50%;top:0;transform:translateX(-50%);width:min(100%,340px);pointer-events:none;z-index:2';modal.style.position='relative';modal.appendChild(fx);const g=fx.getContext('2d'),m=VFX_META.confetti_burst_01,t=performance.now();function confetti(now){const f=Math.floor((now-t)*m.fps/1000);if(f>=m.frames||!fx.isConnected||modal.classList.contains('hidden')){fx.remove();return;}g.clearRect(0,0,384,384);g.drawImage(art.confetti_burst_01,(f%m.cols)*m.cell,Math.floor(f/m.cols)*m.cell,m.cell,m.cell,0,0,384,384);requestAnimationFrame(confetti);}requestAnimationFrame(confetti);}
-  const isFinalStage = (currentStage.id >= STAGES.length);
+  const isFinalStage = currentStage.id === 1000;
 
   document.getElementById('result-badge').textContent = `STAGE ${currentStage.id} - ${currentStage.name}`;
   document.getElementById('result-title').textContent = isWin
-    ? (isFinalStage ? '모든 스테이지 정복! 👑' : '스테이지 클리어! 🎉')
+    ? (isFinalStage ? '정규 모험 1,000탄 정복! 👑' : '스테이지 클리어! 🎉')
     : (bombFailed?'캔디폭탄 폭발! 💣':'이동 횟수 소진 😢');
   document.getElementById('result-score').textContent = score.toLocaleString() + ' 점';
   const bonusResult=document.getElementById('result-bonus-score');
@@ -1934,7 +1954,7 @@ function showResultModal(isWin, stars) {
   document.getElementById('result-best-combo').textContent=campaign.bestCombo;
   document.getElementById('result-combo-record').classList.toggle('hidden',stageBestCombo<=bestComboAtStart);
   document.getElementById('result-subtext').textContent = isWin
-    ? (isFinalStage ? '달콤 왕국의 진정한 챔피언이 되셨습니다!' : `다음 ${currentStage.id + 1}탄으로 올라갈 준비가 되었어요!`)
+    ? (isFinalStage ? '달콤 왕국의 정규 모험을 정복했습니다! 무한 모험의 첫 번째 스테이지에 도전하세요!' : `다음 ${currentStage.id + 1}탄으로 올라갈 준비가 되었어요!`)
     : '특수 캔디 콤보를 노려 다시 도전해보세요!';
 
   const starsEl = document.getElementById('result-stars');
@@ -1947,9 +1967,9 @@ function showResultModal(isWin, stars) {
   }
 
   const nextBtn = document.getElementById('btn-result-next');
-  if (isWin && !isFinalStage) {
+  if (isWin && currentStage.id<1000000000) {
     nextBtn.classList.remove('hidden');
-    nextBtn.textContent = `다음 ${currentStage.id + 1}탄 ▶`;
+    nextBtn.textContent = isFinalStage?"무한 모험 1,001탄 ▶":`다음 ${currentStage.id + 1}탄 ▶`;
   } else {
     nextBtn.classList.add('hidden');
   }
@@ -2284,15 +2304,20 @@ window.addEventListener('touchcancel', cancelPointerTap);
 window.addEventListener('blur', cancelPointerTap);
 
 /* -------------------- 14. 보드 & 캔디 렌더링 -------------------- */
+let drawnBeltStage=null,drawnBeltCells=new Set(),drawnClipMask=null,drawnClipSize=0,drawnClipPath=null;
 function drawBoard(dt) {
+  if(drawnBeltStage!==currentStage){drawnBeltStage=currentStage;drawnBeltCells=new Set((currentStage.belts||[]).flatMap(path=>path.map(([r,c])=>r*COLS+c)));}
   const width = COLS * cellSize;
   const height = ROWS * cellSize;
   const frameUnits = Math.max(0, Math.min(.05, Number.isFinite(dt)?dt:0))*60;
   const smooth = k => 1-Math.pow(1-k,frameUnits);
+  const slideFactor=smooth(isBonusMode ? .32 : .26),scaleFactor=smooth(isBonusMode ? .22 : .16);
+  const now=performance.now(),hintPulse=.25+.25*Math.sin(now*.008),hintZoom=1+.08*Math.sin(now*.01);
+  const hintSet=new Set(hintCells.map(h=>h.r*COLS+h.c));
 
   if(boardMask)ctx.clearRect(0,0,width,height);
   ctx.save();
-  if(boardMask){ctx.beginPath();for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(inside(r,c))ctx.rect(c*cellSize,r*cellSize,cellSize,cellSize);ctx.clip();}
+  if(boardMask){if(typeof Path2D!=="undefined"){if(drawnClipMask!==boardMask||drawnClipSize!==cellSize||!drawnClipPath){drawnClipPath=new Path2D();for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(inside(r,c))drawnClipPath.rect(c*cellSize,r*cellSize,cellSize,cellSize);drawnClipMask=boardMask;drawnClipSize=cellSize;}ctx.clip(drawnClipPath);}else{ctx.beginPath();for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(inside(r,c))ctx.rect(c*cellSize,r*cellSize,cellSize,cellSize);ctx.clip();}}
 
   // 화면 흔들림(Screen Shake) 적용
   if (screenShake > 0.2) {
@@ -2314,7 +2339,7 @@ function drawBoard(dt) {
 
       ctx.fillStyle = isLight ? '#664677' : '#523866';
       ctx.fillRect(x, y, cellSize, cellSize);
-      if(currentStage.belts?.some(path=>path.some(([a,b])=>a===r&&b===c))){ctx.fillStyle='#876238';ctx.fillRect(x+1,y+1,cellSize-2,cellSize-2);}
+      if(drawnBeltCells.has(r*COLS+c)){ctx.fillStyle='#876238';ctx.fillRect(x+1,y+1,cellSize-2,cellSize-2);}
       // 젤리 기믹(1겹 / 2겹) 렌더링
       if (jellyGrid[r][c] > 0 && !globalThis.R2ObstaclePaint?.jelly(x,y,cellSize,jellyGrid[r][c]>=2)) {
         const isDouble = jellyGrid[r][c] >= 2;
@@ -2354,8 +2379,8 @@ function drawBoard(dt) {
       }
 
       // 힌트 셀 반짝임 하이라이트
-      if (hintCells.some(h => h.r === r && h.c === c)) {
-        const pulse = 0.25 + 0.25 * Math.sin(performance.now() * 0.008);
+      if (hintSet.has(r*COLS+c)) {
+        const pulse = hintPulse;
         ctx.fillStyle = `rgba(255, 230, 0, ${pulse})`;
         ctx.fillRect(x, y, cellSize, cellSize);
         ctx.strokeStyle = '#ffd000';
@@ -2377,8 +2402,8 @@ function drawBoard(dt) {
   }
 
   // 3) 캔디 물리 보간 및 드래그 프리뷰 렌더링
-  const previewFromKey = dragPreview ? `${dragPreview.from.r},${dragPreview.from.c}` : null;
-  const previewToKey = dragPreview ? `${dragPreview.to.r},${dragPreview.to.c}` : null;
+  const previewFromKey = dragPreview ? dragPreview.from.r*COLS+dragPreview.from.c : -1;
+  const previewToKey = dragPreview ? dragPreview.to.r*COLS+dragPreview.to.c : -1;
 
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
@@ -2388,40 +2413,40 @@ function drawBoard(dt) {
       // 목표 좌표로 부드럽게 슬라이딩 / 중력 낙하 보간
       const dx = candy.targetX - candy.x;
       const dy = candy.targetY - candy.y;
-      const slide = smooth(isBonusMode ? 0.32 : 0.26);
+      const slide = slideFactor;
       candy.x += dx * slide;
       candy.y += dy * slide;
       if (Math.abs(dx) < 0.01) candy.x = candy.targetX;
       if (Math.abs(dy) < 0.01) candy.y = candy.targetY;
 
       // 탄생 바운스 스케일 복귀
-      candy.scale += (1 - candy.scale) * smooth(isBonusMode ? 0.22 : 0.16);
+      candy.scale += (1 - candy.scale) * scaleFactor;
       candy.pulsePhase += dt * 3.5;
 
       // 힌트 대상 캔디 살짝 흔들림 효과
       let hintScale = 1;
-      if (hintCells.some(h => h.r === r && h.c === c)) {
-        hintScale = 1 + 0.08 * Math.sin(performance.now() * 0.01);
+      if (hintSet.has(r*COLS+c)) {
+        hintScale = hintZoom;
       }
 
       // 드래그 중인 캔디와 맞바꿔질 대상 캔디는 별도 레이어에서 라이브 프리뷰로 표시
-      const key = `${r},${c}`;
+      const key = r*COLS+c;
       if (key === previewFromKey || key === previewToKey) continue;
 
       drawCandy(candy, candy.x * cellSize, candy.y * cellSize, cellSize, candy.scale * hintScale);
       const mx=candy.x*cellSize,my=candy.y*cellSize;
       if(candy.timer!=null){if(!globalThis.R2ObstaclePaint?.timer(mx,my,cellSize,candy.timer))drawMarker(mx,my,String(candy.timer),candy.timer<=3?'#d71941':'#422b4a');}
       else if(candy.mystery)drawMarker(mx,my,'?','#873b9c');else if(candy.chameleon)drawMarker(mx,my,'↻','#25656b');
-      if(lockGrid[r][c]===2){globalThis.R2ObstaclePaint?.keyLock(mx,my,cellSize);drawMarker(mx,my,"열쇠","#8b5912");}
+      if(lockGrid[r][c]===2){if(!globalThis.R2ObstaclePaint?.keyLock(mx,my,cellSize))drawMarker(mx,my,"열쇠","#8b5912");}
       else if(lockGrid[r][c]&&!globalThis.R2ObstaclePaint?.lock(c*cellSize,r*cellSize,cellSize)){ctx.save();ctx.strokeStyle='#3d2948';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(c*cellSize+5,r*cellSize+5);ctx.lineTo((c+1)*cellSize-5,(r+1)*cellSize-5);ctx.moveTo((c+1)*cellSize-5,r*cellSize+5);ctx.lineTo(c*cellSize+5,(r+1)*cellSize-5);ctx.stroke();ctx.restore();}
     }
   }
 
   if(currentStage.exits||currentStage.portals||currentStage.belts){
     const tileTag=(r,c,t,color,bottom=false)=>{const x=c*cellSize,y=r*cellSize,fs=Math.max(8,Math.floor(cellSize*.19));ctx.save();ctx.font=`bold ${fs}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const w=Math.min(cellSize-4,ctx.measureText(t).width+8),h=fs+5;ctx.fillStyle=color;ctx.fillRect(x+(cellSize-w)/2,y+(bottom?cellSize-h-2:2),w,h);ctx.fillStyle='white';ctx.fillText(t,x+cellSize/2,y+(bottom?cellSize-h/2-2:2+h/2));ctx.restore();};
-    for(const [r,c] of currentStage.exits||[])tileTag(r,c,'▼ 출구','#326b4f',true);
-    for(const {from:[r,c],to:[a,b]} of currentStage.portals||[]){tileTag(r,c,'A ↓','#3945a4',true);tileTag(a,b,'A ↑','#0e8495');}
-    for(const path of currentStage.belts||[])path.forEach(([r,c],i)=>{const [a,b]=path[(i+1)%path.length];tileTag(r,c,a>r?'↓':a<r?'↑':b>c?'→':'←','#805323',true);});
+    for(const [r,c] of currentStage.exits||[])if(!globalThis.R2ObstaclePaint?.transport('exit',c*cellSize,r*cellSize,cellSize,'▼'))tileTag(r,c,'▼ 출구','#326b4f',true);
+    for(const [i,{from:[r,c],to:[a,b]}] of (currentStage.portals||[]).entries()){const label=String.fromCharCode(65+i);if(!globalThis.R2ObstaclePaint?.transport('portal_in',c*cellSize,r*cellSize,cellSize,label+'↓'))tileTag(r,c,label+' ↓','#3945a4',true);if(!globalThis.R2ObstaclePaint?.transport('portal_out',b*cellSize,a*cellSize,cellSize,label+'↑'))tileTag(a,b,label+' ↑','#0e8495');}
+    for(const path of currentStage.belts||[])path.forEach(([r,c],i)=>{const [a,b]=path[(i+1)%path.length];const arrow=a>r?'↓':a<r?'↑':b>c?'→':'←';if(!globalThis.R2ObstaclePaint?.transport('belt',c*cellSize,r*cellSize,cellSize,arrow))tileTag(r,c,arrow,'#805323',true);});
   }
 
   // 드래그 프리뷰 캔디 쌍 렌더링 (마우스/터치를 떼기 전까지 이동 모습만 미리 보여줌)
@@ -2881,6 +2906,7 @@ function gameLoop(timestamp) {
       idleTimer += dt;
       if (idleTimer >= 3.8) {
         const moves = findPossibleMoves();
+        idleTimer = 0; // retry a failed hint search at the normal interval
         if (moves.length > 0) {
           hintCells = chooseIntroHint(moves);
         }
@@ -3050,14 +3076,14 @@ function bindUIEvents() {
   const btnResultNext = document.getElementById('btn-result-next');
   if (btnResultNext) {
     btnResultNext.addEventListener('click', () => {
-      const nextId = Math.min(STAGES.length, currentStage.id + 1);
+      const nextId = Math.min(1000000000, currentStage.id + 1);
       startStage(nextId);
     });
   }
 
   // 하단 부스터 버튼 이벤트
   document.getElementById('booster-wheel').addEventListener('click',()=>toggleBooster('wheel'));
-  document.getElementById('booster-ufo').addEventListener('click',async()=>{if(isBusy||gameOver||!campaign.granted.ufo||boosters.ufo<=0)return;isBusy=true;consumeBooster('ufo');const pool=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(board[r][c]&&board[r][c].color>=0&&!lockGrid[r][c]&&!board[r][c].mystery)pool.push({r,c});const targets=[];for(let i=0;i<3&&pool.length;i++){const p=pool.splice(Math.floor(Math.random()*pool.length),1)[0];board[p.r][p.c].special=SPECIAL.WRAPPED;targets.push(p);spawnShockwave(p.c,p.r,'#b2a1ff',2);}await delay(300);await destroyCells(targets,false);await processBoardCascade();checkEndGameConditions();isBusy=false;});
+  document.getElementById('booster-ufo').addEventListener('click',async()=>{if(isBusy||gameOver||!campaign.granted.ufo||boosters.ufo<=0)return;isBusy=true;const pool=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(board[r][c]&&board[r][c].color>=0&&!lockGrid[r][c]&&!board[r][c].mystery)pool.push({r,c});if(!pool.length){isBusy=false;spawnFloatingText(COLS/2,ROWS/2,'공격할 수 있는 캔디가 없어요','#ffd36c',18);return;}consumeBooster('ufo');const targets=[];for(let i=0;i<3&&pool.length;i++){const p=pool.splice(Math.floor(Math.random()*pool.length),1)[0];board[p.r][p.c].special=SPECIAL.WRAPPED;targets.push(p);spawnShockwave(p.c,p.r,'#b2a1ff',2);}await delay(300);await destroyCells(targets,false);await processBoardCascade();checkEndGameConditions();isBusy=false;});
   const bHammer = document.getElementById('booster-hammer');
   if (bHammer) bHammer.addEventListener('click', () => toggleBooster('hammer'));
 

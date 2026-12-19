@@ -5,6 +5,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));
 const legacyIds=['hammer','switch','bomb','wheel','ufo'];
 function create({initial,clock=Date.now,publish=()=>{},highest=1,legacy={}}={}){
  let s=initial?clone(initial):R.create(clock(),highest,legacy),queue=[];
+ if(s.highest===1000&&s.stars[1000])s.highest=1001;
  const now=()=>Math.max(s.lastClock,clock());
  function commit(a){const out=R.apply(s,a,now());if(!out.ok)throw Error(out.error);s=out.state;publish(clone(s),a);return out;}
  function run(a){if(!s.run||s.run.finished)throw Error('no active attempt');return commit({...a,run:s.run.id,seq:s.run.seq+1});}
@@ -16,7 +17,9 @@ function create({initial,clock=Date.now,publish=()=>{},highest=1,legacy={}}={}){
  function finish(win,moves,stars){if(!s.run||s.run.finished)return false;flush();run({type:'finish',win,moves,stars});return true;}
  function streakPieces(stage){if(stage!==s.highest||!s.run?.finished||s.run.stage!==stage-1||!s.run.frontier||s.streak<1)return [];return s.streak>=5?['color_bomb','striped_h','wrapped']:s.streak===4?['striped_h','wrapped','fish']:s.streak===3?['striped_h','wrapped']:s.streak===2?['striped_h','fish']:['striped_h'];}
  function action(a){if(!['tick','attendance','claim','claimAll','bonus','seen'].includes(a.type))throw Error('unsupported external action');flush();return commit(a);}
- return {state:()=>clone(s),inventory,start,finish,use,emit,flush,action,streakPieces,legacyIds};
+ // Lightweight UI reads leave historical records out of transient snapshots.
+ function uiState(){const {stars,...rest}=s;return clone(rest);}
+ return {state:()=>clone(s),uiState,hasUnlocked:id=>s.unlocked.includes(id),hasSeen:id=>s.seen.includes(id),runActive:()=>!!s.run&&!s.run.finished,starAt:id=>s.stars[id]||0,clockValue:()=>s.lastClock,inventory,start,finish,use,emit,flush,action,streakPieces,legacyIds};
 }
 const special=s=>({striped_h:'stripe',striped_v:'stripe',wrapped:'wrap',fish:'fish',color_bomb:'bomb',wheel:'wheel'})[s]||null;
 /* Strict pinned-source instrumentation; fail closed when anchors drift. */

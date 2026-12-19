@@ -10,7 +10,7 @@ const items=[
 ];
 const byId=Object.fromEntries(items.map(v=>[v.id,v]));
 function plan({stage,highest=stage,chosen,inventory,board,locks,frosting,rng=Math.random}){
- if(!Number.isInteger(stage)||stage<1||stage>1000||!Array.isArray(chosen)||chosen.length>3||new Set(chosen).size!==chosen.length)return {ok:false,error:'최대 3종까지 선택할 수 있어요.'};
+ if(!Number.isInteger(stage)||stage<1||stage>1000000000||!Array.isArray(chosen)||chosen.length>3||new Set(chosen).size!==chosen.length)return {ok:false,error:'최대 3종까지 선택할 수 있어요.'};
  const definitions=chosen.map(k=>byId[k]);
  if(definitions.some((v,i)=>!v||highest<v.stage||!Number.isSafeInteger(inventory[chosen[i]])||inventory[chosen[i]]<1))return {ok:false,error:'잠겨 있거나 보유하지 않은 아이템이 있어요.'};
  const pool=[];for(let r=0;r<8;r++)for(let c=0;c<8;c++){const b=board[r]?.[c];if(b&&b.special==='none'&&Number.isInteger(b.color)&&b.color>=0&&b.color<6&&!b.mystery&&!b.chameleon&&b.timer==null&&locks[r]?.[c]===0&&frosting[r]?.[c]===0)pool.push({r,c,color:b.color});}
