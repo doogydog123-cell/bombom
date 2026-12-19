@@ -104,6 +104,7 @@
   #ofgf-manage .res{font-size:12px;background:#18261fcc;border-radius:6px;padding:5px 8px;white-space:pre-line;max-height:120px;overflow:auto}`;
   function addCss() { if (document.getElementById('ofgf-css')) return; const s = document.createElement('style'); s.id = 'ofgf-css'; s.textContent = css; document.head.append(s); }
 
+  let stripEl = null, manEl = null, craftEl = null, expEl = null;
   function roleIcon(i) { try { return Facility197.role(i); } catch (e) { return ''; } }
   function forgeState() { try { return Forge123.state; } catch (e) { return null; } }
   function ensure() {
@@ -113,12 +114,9 @@
     // class strip (uses the game's own data-f123="role" handler)
     const top = root.querySelector('.f123-top');
     if (top && g.progressWave >= 3) {
-      let strip = document.getElementById('ofgf-roles');
+      let strip = stripEl || (stripEl = Object.assign(document.createElement('div'), { id: 'ofgf-roles' }));
       const sig = s.role + '|' + [0, 1, 2, 3, 4, 5, 6, 7].map(i => (g.unlocked(i) ? 1 : 0) + (emptyFillable(g, i) ? 2 : 0)).join('');
-      if (!strip || strip.parentNode !== top) {
-        strip = document.createElement('div'); strip.id = 'ofgf-roles';
-        const bal = top.querySelector('.f123-bal'); top.insertBefore(strip, bal || null);
-      }
+      if (strip.parentNode !== top) { const bal = top.querySelector('.f123-bal'); top.insertBefore(strip, bal || null); }
       if (strip.dataset.sig !== sig) {
         strip.dataset.sig = sig;
         strip.innerHTML = kf.F.map((f, i) => `<button type="button" data-f123="role" data-key="${i}" class="${s.role === i ? 'sel' : ''}" aria-pressed="${s.role === i}" ${g.unlocked(i) ? '' : 'disabled'} title="${f[1]}">${roleIcon(i)}<span>${f[1]}</span>${emptyFillable(g, i) ? '<i title="빈 장비 칸">!</i>' : ''}</button>`).join('');
@@ -127,13 +125,13 @@
     // craft tab: explain where higher grades come from
     if (s.mode === 'craft') {
       const hero = root.querySelector('.f123-hero');
-      if (hero && !document.getElementById('ofgf-craftnote')) { const d = document.createElement('div'); d.id = 'ofgf-craftnote'; d.className = 'f123-note'; d.textContent = '제작은 일반 등급만 · 고급 이상은 보유 장비를 +5까지 강화한 뒤 "진화"(보유 장비 탭)하거나 전투·보스 드롭으로 얻어요 (드롭 등급: 고급 W50 · 희귀 W200 · 영웅 W500, 보스는 더 빨리)'; hero.after(d); }
+      if (hero && hero.nextElementSibling !== craftEl) { const d = craftEl || (craftEl = document.createElement('div')); d.id = 'ofgf-craftnote'; d.className = 'f123-note'; d.textContent = '제작은 일반 등급만 · 고급 이상은 보유 장비를 +5까지 강화한 뒤 "진화"(보유 장비 탭)하거나 전투·보스 드롭으로 얻어요 (드롭 등급: 고급 W50 · 희귀 W200 · 영웅 W500, 보스는 더 빨리)'; hero.after(d); }
     }
     // manage tab
     const man = root.querySelector('.f123-manage');
-    let box = document.getElementById('ofgf-manage');
+    let box = manEl || (manEl = Object.assign(document.createElement('div'), { id: 'ofgf-manage' }));
     if (man) {
-      if (!box || box.parentNode !== man) { box = document.createElement('div'); box.id = 'ofgf-manage'; const note = man.querySelector('.f123-note'); man.insertBefore(box, note || null); box.dataset.sig = ''; }
+      if (box.parentNode !== man) { const note = man.querySelector('.f123-note'); man.insertBefore(box, note || null); }
       const swaps = bestSwaps(g), list = salvageList(g, s.role), y = yieldOf(g, list), msg = performance.now() < st.msgAt ? st.msg : '';
       const g0 = list.filter(a => a.grade === 0).length, g1 = list.filter(a => a.grade === 1).length;
       const sig = [swaps.length, list.length, y.ore, y.stone, st.grades[0], st.grades[1], st.scope, autoFill, s.role, msg].join('|');
@@ -236,19 +234,29 @@
     const cardsEl = btn.closest('.g124-cards'), wrap = cardsEl && cardsEl.parentNode, banner = wrap && wrap.querySelector('.g124-banner');
     if (!banner) return;
     if (!document.getElementById('ofgx-css')) { const st2 = document.createElement('style'); st2.id = 'ofgx-css'; st2.textContent = expCss; document.head.append(st2); }
-    let box = document.getElementById('ofgx-squads');
-    if (!box || box.previousElementSibling !== banner) { box && box.remove(); box = document.createElement('div'); box.id = 'ofgx-squads'; banner.after(box); }
+    const box = expEl || (expEl = Object.assign(document.createElement('div'), { id: 'ofgx-squads' }));
+    if (box.previousElementSibling !== banner) banner.after(box);
     const xs = expX(g), n = slotsFor(g), x0 = g.expedition, E = kf.EXP;
     const cell = (x, k, open, gate) => !open ? `<div class="lock"><b>${k}부대</b><small>W${gate} 해금</small></div>`
       : x.kind === -1 ? `<div><b>${k}부대</b><small>대기 · 출발 가능</small></div>` : `<div class="busy"><b>${k}부대 · ${E[x.kind][0]}</b><small>${Math.ceil(x.left)}초 남음</small></div>`;
     const html = cell(x0, 1, true) + cell(xs[0], 2, n >= 2, EXP_GATES[0]) + cell(xs[1], 3, n >= 3, EXP_GATES[1]);
-    if (box.innerHTML !== html) box.innerHTML = html;
+    if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }
   }
 
   let queued = false;
   const mo = new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; if (document.getElementById('f123')) ensure(); ensureExp(); }); });
+  function wrapMorph() {
+    if (typeof window.live111 !== 'function' || window.live111.__of) return;
+    const orig = window.live111;
+    const w = function (root) {
+      const o = orig(root);
+      return { set html(m) { o.html = m; try { if (root && root.querySelector) { if (root.querySelector('#f123')) ensure(); if (root.querySelector('button[data-g124="exp"]')) ensureExp(); } } catch (e) { } } };
+    };
+    w.__of = true; window.live111 = w;
+  }
   function boot() {
     if (!patch()) return setTimeout(boot, 400);
+    wrapMorph();
     patchExp(); addCss(); sweep();
     mo.observe(document.body, { childList: true, subtree: true });
     setInterval(() => { sweep(); if (document.getElementById('f123')) ensure(); ensureExp(); }, 1000);

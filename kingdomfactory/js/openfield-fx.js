@@ -203,7 +203,6 @@
         if (near(e.x, e.y, 80)) {
           debris(e.x + rnd(-10, 10), e.y + rnd(-8, 8), e.big ? 3 : 2, m.chip, 0.5);
           if (Math.random() < 0.5) puff(e.x, e.y + 6, 1, { s0: 12, s1: 26, a: 0.35, life: 0.7, fb: m.dust });
-          if (e.cls === 7 || e.cls === 4) kick(e.cls === 7 ? 2.5 : 1.5, 0.15, e.x, e.y);
         }
         play(m.hit, e.x, e.y, e.big ? 1 : 0.85, rnd(0.88, 1.05));
         return;
