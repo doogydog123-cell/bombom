@@ -429,6 +429,7 @@ let dragPreview = null; // { from: {r,c}, to: {r,c}, ratio: 0..1, dir: 'up'|'dow
 let isBonusMode = false;
 let clearScore = null;
 let clearMoves = 0;
+let bonusBatch = null; // identity-based tracking survives gravity and portals
 function showClearCelebration(){
   const detail=document.getElementById('clear-detail');
   detail.replaceChildren();
@@ -447,7 +448,8 @@ function updateClearHUD(){
   if(cleared){document.getElementById('hud-goal-label').textContent='목표 달성';document.getElementById('hud-goal-value').textContent='클리어! ✓';}
   if(isBonusMode&&cleared&&clearMoves>0){
     document.getElementById('bonus-earned').textContent='추가 점수 +'+Math.max(0,score-clearScore).toLocaleString();
-    document.getElementById('bonus-status').textContent=bonusSkipRequested?'모든 보너스 점수를 계산 중':movesLeft>0?'남은 보너스 '+movesLeft+' / '+clearMoves+'회 · 순차 폭발':'마지막 보너스 연쇄 정산 중!';
+    const pending=bonusBatch===null?null:liveBonusCandies().length;
+    document.getElementById('bonus-status').textContent=bonusSkipRequested?'모든 보너스 점수를 계산 중':pending===null?'특수 캔디 '+clearMoves+'개 배치 준비':pending>0?'남은 보너스 캔디 '+pending+'개 · 순차 폭발':'마지막 보너스 연쇄 정산 중!';
   }
 }
 const BONUS_DELAY_SCALE = 1; // normal-speed celebration; skip only removes waits
@@ -578,6 +580,7 @@ function initStage(stageId) {
   bonusSkipRequested = false;
   clearScore = null;
   clearMoves = 0;
+  bonusBatch = null;
   hideClearCelebration();
   updateBonusUI(false);
   selectedCell = null;
@@ -1286,10 +1289,14 @@ async function resolveMatches(matchGroups) {
     for (const pt of group.cells) {
       cellsToDestroy.push(pt);
     }
-    if (group.spawnSpecial !== SPECIAL.NONE && !lockGrid[group.spawnPos.r][group.spawnPos.c] && !board[group.spawnPos.r][group.spawnPos.c]?.mystery) {
+    // During bonus cascades, never overwrite a special that should chain-trigger.
+    const spawnPos = isBonusMode && board[group.spawnPos.r][group.spawnPos.c]?.special!==SPECIAL.NONE
+      ? group.cells.find(({r,c})=>board[r][c]?.special===SPECIAL.NONE&&!lockGrid[r][c]&&!board[r][c].mystery)
+      : group.spawnPos;
+    if (spawnPos && group.spawnSpecial !== SPECIAL.NONE && !lockGrid[spawnPos.r][spawnPos.c] && !board[spawnPos.r][spawnPos.c]?.mystery) {
       specialsToSpawn.push({
-        r: group.spawnPos.r,
-        c: group.spawnPos.c,
+        r: spawnPos.r,
+        c: spawnPos.c,
         color: group.spawnSpecial === SPECIAL.COLOR_BOMB ? -1 : group.color,
         special: group.spawnSpecial
       });
@@ -1298,8 +1305,8 @@ async function resolveMatches(matchGroups) {
       for (const pt of group.cells) {
         const candy = board[pt.r][pt.c];
         if (candy) {
-          candy.targetX = group.spawnPos.c;
-          candy.targetY = group.spawnPos.r;
+          candy.targetX = spawnPos.c;
+          candy.targetY = spawnPos.r;
         }
       }
     }
@@ -1829,92 +1836,83 @@ function requestBonusSkip() {
   for (const finish of [...bonusWaiters]) finish();
 }
 
+// Track the actual objects, not initial coordinates: gravity/portals can relocate them.
+function liveBonusCandies() {
+  const live = [];
+  if (!bonusBatch) return live;
+  for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++) {
+    const candy=board[r][c];
+    if (bonusBatch.has(candy) && candy.special!==SPECIAL.NONE) live.push({r,c});
+  }
+  return live;
+}
+
 async function runRemainingMovesBonusCascade() {
   bonusSkipRequested = false;
+  bonusBatch = null;
   activeBooster = null;
   updateBoosterUI();
   updateBonusUI(true);
   updateComboHUD();
   showClearCelebration();
-  await delay(900); // 클리어 축하 후 순차 보너스 시작
+  await delay(900);
   hideClearCelebration();
 
-  // Each remaining move selects a fresh candy on the fully settled board.
-  while (movesLeft > 0) {
-    movesLeft--;
-    updateHUD();
-
-    const candidates = [];
-    for (let r = 0; r < ROWS; r++) {
-      for (let c = 0; c < COLS; c++) {
-        if (board[r][c] && !board[r][c].ingredient && board[r][c].special === SPECIAL.NONE && !board[r][c].mystery && board[r][c].timer==null && !lockGrid[r][c] && frostingGrid[r][c] === 0) {
-          candidates.push({ r, c });
-        }
-      }
-    }
-
-    if (candidates.length > 0) {
-      const pick = candidates[Math.floor(Math.random() * candidates.length)];
-      const roll = Math.random();
-      let bonusSpecial = SPECIAL.NONE;
-      let label = 'SWEET +150';
-
-      if (roll < 0.34) {
-        bonusSpecial = SPECIAL.FISH;
-        label = 'BONUS FISH! 🐟';
-      } else if (roll < 0.60) {
-        bonusSpecial = SPECIAL.STRIPED_H;
-        label = 'BONUS STRIPE! ➡️';
-      } else if (roll < 0.86) {
-        bonusSpecial = SPECIAL.STRIPED_V;
-        label = 'BONUS STRIPE! ⬇️';
-      } else {
-        bonusSpecial = SPECIAL.NONE;
-        label = 'CANDY BURST! 🍬';
-      }
-
-      const targetCandy = board[pick.r][pick.c];
-      if (bonusSpecial !== SPECIAL.NONE) {
-        targetCandy.special = bonusSpecial;
-        targetCandy.scale = 1.65;
-        sound.playPop(4);
-      } else {
-        targetCandy.scale = 1.45;
-        sound.playPop(3);
-      }
-
-      score += 150;
-      spawnShockwave(pick.c, pick.r, CANDY_TYPES[targetCandy.color >= 0 ? targetCandy.color : 0].main, 2.4);
-      spawnParticles(pick.c, pick.r, '#ffd000', 14);
-      spawnFloatingText(pick.c, pick.r - 0.2, label, '#ff2a6d', 20);
-      updateHUD();
-
-      await delay(350);
-      // Resolve the selected candy and every connected special together.
-      // Finish refill and all natural matches before choosing the next candy.
-      spawnFloatingText(pick.c, pick.r, 'BOOM! 💥', '#ff8c1a', 22);
-      await destroyCells([pick], false);
-      await processBoardCascade();
-      await delay(360);
-    } else {
-      score += 200;
-      spawnFloatingText(COLS / 2, ROWS / 2, 'MOVES BONUS +200!', '#ffd000', 22);
-      updateHUD();
-      await delay(220);
-    }
+  // Phase 1: place all remaining-move specials on unique eligible cells.
+  // No blasts or gravity until the entire batch is visible.
+  const candidates=[];
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) {
+    const candy=board[r][c];
+    if(candy && candy.color>=0 && !candy.ingredient && candy.special===SPECIAL.NONE &&
+       !candy.mystery && candy.timer==null && !candy.chameleon && !lockGrid[r][c] && frostingGrid[r][c]===0) candidates.push({r,c});
   }
+  const budget=movesLeft;
+  const count=Math.min(budget,candidates.length);
+  bonusBatch=new Set();
+  for(let i=0;i<count;i++) {
+    const {r,c}=candidates.splice(Math.floor(Math.random()*candidates.length),1)[0];
+    const candy=board[r][c],roll=Math.random();
+    candy.special=roll<.34?SPECIAL.FISH:roll<.60?SPECIAL.STRIPED_H:roll<.86?SPECIAL.STRIPED_V:SPECIAL.WRAPPED;
+    bonusBatch.add(candy);
+    candy.scale=1.35;
+    score+=150;
+    spawnShockwave(c,r,'#ffd000',1.5);
+    spawnParticles(c,r,'#ffd000',4);
+  }
+  // If the board has too few legal cells, keep the pre-existing fallback points.
+  score+=(budget-count)*200;
+  movesLeft=0;
+  if(count>0){sound.playSpecialCreate();spawnFloatingText(COLS/2,ROWS/2,'BONUS ×'+count+'!', '#ffd000',24);}
+  if(budget>count)spawnFloatingText(COLS/2,ROWS/2+1,'MOVES BONUS +'+((budget-count)*200), '#ffd000',20);
+  updateHUD();
+  await delay(850);
 
-  // Final state is already settled; keep the existing result transition.
+  // Phase 2: randomly choose ONE surviving bonus special, then let its entire
+  // chain settle (including falling/refilling candies and natural matches).
+  // Specials consumed by a chain are not recreated or detonated a second time.
+  let live;
+  while((live=liveBonusCandies()).length>0) {
+    const pick=live[Math.floor(Math.random()*live.length)];
+    const candy=board[pick.r][pick.c];
+    bonusBatch.delete(candy);
+    candy.scale=1.55;
+    spawnShockwave(pick.c,pick.r,'#ffd000',2.4);
+    await delay(300);
+    spawnFloatingText(pick.c,pick.r,'BOOM! 💥','#ff8c1a',22);
+    await destroyCells([pick],false);
+    await processBoardCascade();
+    updateHUD();
+    await delay(360);
+  }
   await delay(550);
-
-  isBonusMode = false;
-  isBusy = false;
-  bonusSkipRequested = false;
+  bonusBatch=null;
+  isBonusMode=false;
+  isBusy=false;
+  bonusSkipRequested=false;
   updateBonusUI(false);
   updateComboHUD();
   sound.playWin();
-  const earnedStars = calculateStars(score);
-  showResultModal(true, earnedStars);
+  showResultModal(true,calculateStars(score));
 }
 
 function calculateStars(pts) {
