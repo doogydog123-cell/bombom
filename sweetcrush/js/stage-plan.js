@@ -19,5 +19,14 @@ function plan({stage,highest=stage,chosen,inventory,board,locks,frosting,rng=Mat
  for(const d of definitions)for(let special of d.pieces){const j=Math.min(pool.length-1,Math.max(0,Math.floor(rng()*pool.length))),p=pool.splice(j,1)[0];if(special==='random')special=types[Math.min(types.length-1,Math.max(0,Math.floor(rng()*types.length)))];else if(special==='striped_h'&&rng()>=.5)special='striped_v';placements.push({...p,special,color:special==='color_bomb'||special==='wheel'?-1:p.color});}
  return {ok:true,placements,extraMoves:definitions.reduce((n,x)=>n+(x.moves||0),0),debits:Object.fromEntries(chosen.map(k=>[k,1]))};
 }
-g.R2StagePlan=Object.freeze({items,plan});
+// Advisory only: never preselect or debit. Prefer a usable item suited to the stage;
+// stock-rich choices are useful when inventory is accumulating.
+function recommend({stage,highest=stage,inventory,goalType,gimmicks=[]}){
+ const jelly=goalType==='jelly',hard=stage%10===0||gimmicks.includes('machine')||gimmicks.includes('timer');
+ const weights=jelly?{pre_fish:8,pre_combo:7,pre_moves:hard?10:5,pre_bomb:5,pre_wheel:6,pre_lucky:8}:{pre_fish:3,pre_combo:7,pre_moves:hard?8:4,pre_bomb:9,pre_wheel:6,pre_lucky:8};
+ const eligible=items.filter(x=>highest>=x.stage&&Number.isSafeInteger(inventory[x.id])&&inventory[x.id]>0);
+ eligible.sort((a,b)=>(weights[b.id]+Math.min(10,inventory[b.id])*0.6)-(weights[a.id]+Math.min(10,inventory[a.id])*0.6));
+ return eligible.length?eligible[0].id:null;
+}
+g.R2StagePlan=Object.freeze({items,plan,recommend});
 })(globalThis);

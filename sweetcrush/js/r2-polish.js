@@ -1,4 +1,4 @@
-(()=>{const $=id=>document.getElementById(id),opts=R2_PREVIEW_OPTIONS;
+(()=>{if(globalThis.R2_BOOT_FAILED)return;const $=id=>document.getElementById(id),opts=R2_PREVIEW_OPTIONS;
 const game=$('screen-game'),title=$('screen-title'),hud=game.querySelector('.hud-top'),goal=$('hud-goal-box');
 const banner=document.createElement('div');banner.className='r2-chapter-heading';const name=document.createElement('strong'),chapter=document.createElement('small');banner.append(chapter,name);hud.before(banner);
 const im=new Image();im.className='r2-goal-icon';im.alt='';goal.prepend(im);

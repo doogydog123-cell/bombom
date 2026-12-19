@@ -15,7 +15,7 @@ function create({initial,clock=Date.now,publish=()=>{},highest=1,legacy={}}={}){
  function start(stage){flush();return commit({type:'start',stage,mode:'play'});}
  function finish(win,moves,stars){if(!s.run||s.run.finished)return false;flush();run({type:'finish',win,moves,stars});return true;}
  function streakPieces(stage){if(stage!==s.highest||!s.run?.finished||s.run.stage!==stage-1||!s.run.frontier||s.streak<1)return [];return s.streak>=5?['color_bomb','striped_h','wrapped']:s.streak===4?['striped_h','wrapped','fish']:s.streak===3?['striped_h','wrapped']:s.streak===2?['striped_h','fish']:['striped_h'];}
- function action(a){if(!['tick','attendance','claim','bonus','seen'].includes(a.type))throw Error('unsupported external action');flush();return commit(a);}
+ function action(a){if(!['tick','attendance','claim','claimAll','bonus','seen'].includes(a.type))throw Error('unsupported external action');flush();return commit(a);}
  return {state:()=>clone(s),inventory,start,finish,use,emit,flush,action,streakPieces,legacyIds};
 }
 const special=s=>({striped_h:'stripe',striped_v:'stripe',wrapped:'wrap',fish:'fish',color_bomb:'bomb',wheel:'wheel'})[s]||null;

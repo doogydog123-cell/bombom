@@ -303,20 +303,20 @@ const STAGES = [
   {
     id: 7,
     name: '슈가 크리스탈 동굴',
-    moves: 28,
+    moves: 26,
     goalType: 'jelly',
     starScores: [4200, 6500, 8800],
-    colorsCount: 6,
+    colorsCount: 5,
     jellyPattern: 'fullSingle',
     frostingPattern: 'diamonds'
   },
   {
     id: 8,
     name: '달콤 왕국 관문',
-    moves: 30,
+    moves: 33,
     goalType: 'jelly',
     starScores: [5000, 7800, 10500],
-    colorsCount: 6,
+    colorsCount: 5,
     jellyPattern: 'doubleChecker',
     frostingPattern: 'fortress'
   }
@@ -874,6 +874,45 @@ function findPossibleMoves() {
   return validPairs;
 }
 
+// Goal-aware suggestions for the introductory jelly stages. Read-only preview;
+// the live board and gameplay RNG must remain unchanged.
+function chooseIntroHint(moves) {
+  if (!moves.length) return [];
+  if (currentStage.id > 8 || currentStage.goalType !== 'jelly') return moves[Math.floor(visualRandom()*moves.length)];
+  let best=moves[0], bestValue=-Infinity;
+  for (const move of moves) {
+    let value=0;
+    const a=move[0], b=move[1], x=board[a.r][a.c];
+    if (!b) {
+      // Direct fish attacks an objective (or an obstacle protecting it).
+      value=8+(jellyGrid[a.r][a.c]>0?10:0);
+    } else {
+      const y=board[b.r][b.c];
+      if (x.special===SPECIAL.COLOR_BOMB || y.special===SPECIAL.COLOR_BOMB || x.special===SPECIAL.WHEEL || y.special===SPECIAL.WHEEL || (x.special!==SPECIAL.NONE && y.special!==SPECIAL.NONE)) {
+        value=32;
+      } else {
+        let matches;
+        board[a.r][a.c]=y;board[b.r][b.c]=x;
+        try { matches=findAllMatches(a,b); }
+        finally { board[a.r][a.c]=x;board[b.r][b.c]=y; }
+        const hit=new Set(), adjacent=new Set();
+        for (const group of matches) {
+          if (group.spawnSpecial!==SPECIAL.NONE) value+=group.spawnSpecial===SPECIAL.COLOR_BOMB?12:7;
+          for (const {r,c} of group.cells) {
+            const key=r*COLS+c;
+            if (hit.has(key)) continue;
+            hit.add(key);value+=1+(jellyGrid[r][c]>0?9:0);
+            for (const [nr,nc] of neighbors(r,c)) if (frostingGrid[nr][nc]>0) adjacent.add(nr*COLS+nc);
+          }
+        }
+        value+=adjacent.size*2;
+      }
+    }
+    if(value>bestValue){bestValue=value;best=move;}
+  }
+  return best;
+}
+
 function shuffleBoard(showText = true) {
   const candies = [];
   for (let r = 0; r < ROWS; r++) {
@@ -1164,7 +1203,14 @@ async function rollWheel(r,c,dr,dc,other= SPECIAL.NONE){
  const wrapped=other===SPECIAL.WRAPPED, all=wrapped||other===SPECIAL.COLOR_BOMB;
  const striped=other===SPECIAL.STRIPED_H||other===SPECIAL.STRIPED_V;
  const line=[];for(let a=r+dr,b=c+dc;inside(a,b);a+=dr,b+=dc)line.push({r:a,c:b});
- const targets=all?line:line.slice(0,3);if(!targets.length&&inside(r-dr,c-dc))targets.push({r:r-dr,c:c-dc});
+ // At the edge the combination already emptied both swap cells.
+ if(!line.length && other===SPECIAL.NONE && inside(r-dr,c-dc))line.push({r:r-dr,c:c-dc});
+ if(!line.length){
+   for(let a=r-dr,b=c-dc;inside(a,b);a-=dr,b-=dc){
+     if(board[a][b] || frostingGrid[a][b]) line.push({r:a,c:b});
+   }
+ }
+ const targets=all?line:line.slice(0,3);
  for(const p of targets){const item=board[p.r][p.c];if(item&&!lockGrid[p.r][p.c]&&item.color>=0){item.mystery=false;item.special=wrapped?SPECIAL.WRAPPED:(dr?SPECIAL.STRIPED_H:SPECIAL.STRIPED_V);}}
  spawnFloatingText(c,r,'코코넛휠!', '#ad692c',24);spawnLaserBeam(r,c,dr?'V':'H','#e8b577',1);await delay(250);await destroyCells(targets,false);
  if(striped){await applyGravityAndRefill();await delay(180);for(const p of targets){const b=board[p.r][p.c];if(b&&b.color>=0&&!lockGrid[p.r][p.c])b.special=dr?SPECIAL.STRIPED_H:SPECIAL.STRIPED_V;}await destroyCells(targets,false);}
@@ -1854,8 +1900,8 @@ function updateHUD() {
     document.getElementById('hud-goal-label').textContent = '목표 점수';
     document.getElementById('hud-goal-value').textContent = currentStage.goalTarget.toLocaleString();
   } else {
-    document.getElementById('hud-goal-label').textContent = '남은 젤리 🧊';
-    document.getElementById('hud-goal-value').textContent = getRemainingJellyCount() + ' 개';
+    document.getElementById('hud-goal-label').textContent = '남은 젤리';
+    document.getElementById('hud-goal-value').textContent = getRemainingJellyCount() + '겹';
   }
 
   updateClearHUD();
@@ -2317,6 +2363,9 @@ function drawBoard(dt) {
     }
   }
 
+  // R2: jelly layer count stays visible above candy art, including dark and golden candy.
+  globalThis.R2ObstaclePaint?.jellyMarkers(jellyGrid,cellSize);
+
   // 4) 날아가는 젤리물고기 이펙트
   for (let i = flyingFishes.length - 1; i >= 0; i--) {
     const f = flyingFishes[i];
@@ -2753,7 +2802,7 @@ function gameLoop(timestamp) {
       if (idleTimer >= 3.8) {
         const moves = findPossibleMoves();
         if (moves.length > 0) {
-          hintCells = moves[Math.floor(visualRandom() * moves.length)];
+          hintCells = chooseIntroHint(moves);
         }
       }
     }
