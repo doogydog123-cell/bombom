@@ -1,0 +1,50 @@
+/* OPEN-6F: management layout only; original gameplay unchanged. */
+#r112 #rLayerBody112 .v180-barracks{gap:6px}
+#r112 #rLayerBody112 .v180-barracks .facility197-roles button{min-height:54px;border-radius:7px}
+#r112 #rLayerBody112 .v180-barracks .facility197-roles button.sel{border-color:#f0d29a;background:linear-gradient(150deg,#486153,#2b453c);box-shadow:inset 0 0 0 1px #e2c482}
+#r112 #rLayerBody112 .v180-barracks .facility197-roles button:disabled{opacity:.78}
+#r112 #rLayerBody112 .v180-barracks .v180-character{background:radial-gradient(ellipse at 15% 50%,#4d6358,#2a423a 55%,#243832);border-color:#869176;box-shadow:none}
+#r112 #rLayerBody112 .v180-barracks .r-stats{line-height:1.4;overflow-wrap:anywhere}
+#r112 #rLayerBody112 .v180-barracks .r-pay .r-primary{background:linear-gradient(#56735a,#35553f);border:1px solid #e2c387;min-height:44px;font-weight:800;box-shadow:none}
+#r112 #rLayerBody112 .v180-barracks .r-pay .r-primary:disabled{opacity:.58}
+#r112 #rLayerBody112 .more235-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0 0 6px}
+#r112 #rLayerBody112 .more235-tabs button{width:auto;min-height:40px}
+#r112 #rLayerBody112 .more235-primary{gap:6px}
+#r112 #rLayerBody112 .more235-primary button{background:radial-gradient(ellipse at 50% 26%,#475b4c,#293e36 70%);border-color:#819079;min-width:0;border-radius:8px;box-shadow:none}
+#r112 #rLayerBody112 .more235-primary button:hover{border-color:#e0c487}
+#r112 #rLayerBody112 .more235-primary small{color:#dce2d4;line-height:1.3;white-space:normal}
+#r112 #rLayerBody112 .more235-primary b{color:#f5e6c6;white-space:normal;line-height:1.2}
+@media(min-width:700px) and (orientation:landscape){
+ #r112 #rLayerBody112 .v180-barracks:has(.facility197-roles){display:grid;grid-template-columns:minmax(168px,.7fr) minmax(0,1.3fr);grid-template-rows:auto auto auto auto auto;align-content:start;gap:6px 12px}
+ #r112 #rLayerBody112 .v180-barracks .facility197-roles{grid-column:1;grid-row:1/6;grid-template-columns:repeat(2,minmax(0,1fr));align-self:start;gap:5px}
+ #r112 #rLayerBody112 .v180-barracks .facility197-roles button{min-height:56px}
+ #r112 #rLayerBody112 .v180-barracks > :not(.facility197-roles){grid-column:2;min-width:0}
+ #r112 #rLayerBody112 .v180-barracks .v180-character{min-height:72px}
+ #r112 #rLayerBody112 .v180-barracks .r-reason{min-height:16px;line-height:1.3}
+ #r112 #rLayerBody112 .v180-barracks .r-qty button{min-height:40px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #r112 #rLayer112:has(.v180-barracks) #rLayerHead112{padding-block:3px}
+ #r112 #rLayerBody112 .v180-barracks{gap:4px 8px}
+ #r112 #rLayerBody112 .v180-barracks .facility197-roles button{min-height:52px}
+ #r112 #rLayerBody112 .v180-barracks .v180-barracks-tabs button{min-height:40px}
+ #r112 #rLayerBody112 .v180-barracks .v180-character{min-height:64px}
+ #r112 #rLayerBody112 .v180-barracks .r-qty button{min-height:40px}
+}
+@media(max-width:359px) and (orientation:portrait){
+ #r112 #rBottom112{gap:3px;padding:3px}
+ #r112 #rtsMini1005,#r112 #rtsRoster1005,#r112 #rts1003{padding:3px;gap:3px}
+ #r112 #miniCanvas1005{height:31px}
+ #r112 #rts1003 .rts-grid{gap:3px}
+ #r112 #rts1003 .rts-grid button{min-height:30px;padding:2px;gap:2px;font-size:10px}
+ #r112 #rtsPortal1005[data-renew6e="1"]{padding:3px;gap:3px}
+ #r112 #rtsPortal1005[data-renew6e="1"] .renew6e-shortcut{min-height:36px!important}
+ #r112 #rLayerBody112{padding:6px}
+ #r112 #rLayerBody112 .v180-barracks .facility197-roles button{min-height:50px}
+ #r112 #rLayerBody112 .v180-barracks .facility197-roles img{width:30px;height:26px}
+ #r112 #rLayerBody112 .v180-barracks .r-stats b{font-size:14px}
+ #r112 #rLayerBody112 .v180-barracks .r-stats{font-size:12px}
+ #r112 #rLayerBody112 .more235-primary{gap:4px}
+ #r112 #rLayerBody112 .more235-primary b{font-size:12px}
+ #r112 #rLayerBody112 .more235-primary small{font-size:10px}
+}

@@ -1,0 +1,64 @@
+/* OPEN-6G: management presentation, original transaction handlers unchanged. */
+#r112 #rLayer112:is(.r-forge123,.r-council124) #rLayerBody112{padding:8px 10px}
+#r112 #rLayerHead112 .renew6g-back{display:none;align-items:center;gap:5px;padding:4px 9px;min-height:40px;flex:none;font-size:12px;background:#263e35;border:1px solid #9b8c65;color:#f4dfb5;border-radius:6px}
+#r112 #rLayer112:is(.r-forge123,.r-council124) #rLayerHead112 .renew6g-back{display:flex}
+#r112 #rLayerHead112 .renew6g-back svg{width:16px;height:16px}
+#r112 #f123,#r112 #g124{gap:6px;min-width:0}
+#r112 #f123 .f123-card,#r112 #g124 .g124-card,#r112 #g124 .g124-banner{background:linear-gradient(145deg,#344b40,#263b34);border-color:#7d8970;box-shadow:none}
+#r112 #f123 .f123-card,#r112 #g124 .g124-info{min-width:0}
+#r112 #f123 .f123-buy,#r112 #g124 .g124-buy,#r112 #f123 .f123-main,#r112 #g124 .g198-rebirthAction{min-height:44px;background:linear-gradient(#56735a,#35553f);border:1px solid #c1a973;color:#fff0cf;font-weight:700}
+#r112 #f123 button:disabled,#r112 #g124 button:disabled{opacity:.76}
+#r112 #f123 .f123-buy:disabled,#r112 #g124 .g124-buy:disabled,#r112 #f123 .f123-main:disabled,#r112 #g124 .g198-rebirthAction:disabled{background:#293d36;border-color:#617262;color:#c8d0c2}
+#r112 #f123 .f123-tabs button,#r112 #g124 .g124-tabs button{min-width:0;min-height:44px;border-radius:6px;background:#263e35;border-color:#74826c;color:#e9e6d3}
+#r112 #f123 .f123-tabs button.sel,#r112 #g124 .g124-tabs button.sel{background:#486153;border-color:#e8ce8e;box-shadow:inset 0 0 0 1px #b9a471;color:#fff1cd}
+#r112 #f123 .f123-bal,#r112 #g124 .g124-balance{background:#1b302a;border-color:#68775f;border-radius:6px}
+#r112 #g124 .g198-balance small{color:#d5dfce}
+#r112 #g124 .g124-footer,#r112 #f123 .f123-receipt{background:#192e29;color:#e5d3a5}
+#r112 #g124 .g124-lock,#r112 #f123 .f123-locked{background:radial-gradient(ellipse at 50% 20%,#40564a,#243a33);border:1px solid #74846b;border-radius:8px;color:#e4e6d5}
+#r112 #g124 .g124-rules article{background:#283f35;border-color:#809077}
+#r112 #g124 .g124-info b,#r112 #f123 .f123-item b{color:#f5e6c6}
+#r112 #g124 .g124-info small,#r112 #f123 .f123-item small{color:#d9e2d2;overflow-wrap:anywhere}
+@media(min-width:700px) and (orientation:landscape){
+ #r112 #rLayer112:is(.r-forge123,.r-council124):not([hidden]){width:min(760px,calc(100vw - 24px))!important}
+ #r112 #g124:is([data-section="research122"],[data-section="relic122"]) .g124-cards:has(>.g124-card):not(:has(.g198-roles)){grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #r112 #g124:is([data-section="research122"],[data-section="relic122"]) .g124-cards:has(>.g124-card):not(:has(.g198-roles))>.g124-card{flex-direction:column;align-items:stretch;justify-content:space-between;padding:6px;gap:5px}
+ #r112 #g124:is([data-section="research122"],[data-section="relic122"]) .g124-cards:has(>.g124-card):not(:has(.g198-roles))>.g124-card .g124-buy{width:100%;max-width:none}
+ #r112 #g124 .facility197-royalHero{min-height:46px;padding:2px 6px}
+ #r112 #g124 .facility197-royalHero img{width:62px;height:43px}
+ #r112 #f123 .facility197-forge{grid-template-columns:1fr 1fr;gap:4px}
+ #r112 #f123 .f123-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,.8fr);align-items:center;gap:5px}
+ #r112 #f123 .f123-card .f123-buy{width:100%}
+}
+@media(max-height:480px) and (orientation:landscape){
+ #r112 #rLayer112:is(.r-forge123,.r-council124) #rLayerHead112{padding-block:3px}
+ #r112 #rLayer112:is(.r-forge123,.r-council124) #rLayerBody112{padding:5px 7px}
+ #r112 #f123,#r112 #g124{gap:4px}
+ #r112 #g124 .g124-tabs button,#r112 #f123 .f123-tabs button{min-height:40px}
+ #r112 #g124 .g124-footer button{min-height:36px}
+ #r112 #g124 .g124-lock,#r112 #f123 .f123-locked{padding:8px 4px}
+ #r112 #g124 .g124-lock img,#r112 #f123 .f123-locked img{height:45px;width:66px;object-fit:contain}
+ #r112 #g124 .g124-buy,#r112 #f123 .f123-buy{min-height:40px}
+ #r112 #f123 .f123-grid{gap:4px}
+ #r112 #f123 .facility197-forgeHero img{height:36px;width:49px}
+}
+@media(max-width:359px) and (orientation:portrait){
+ #r112 #rLayer112:is(.r-forge123,.r-council124) #rLayerBody112{padding:5px}
+ #r112 #g124 .g124-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ #r112 #g124 .g124-tabs button{flex-direction:row;min-height:40px;gap:3px}
+ #r112 #g124 .g124-tabs img.facility197-art{width:25px;height:22px}
+ #r112 #f123 .f123-tabs button{font-size:11px;padding-inline:2px}
+ #r112 #f123 .f123-grid{grid-template-columns:1fr}
+ #r112 #f123 .f123-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(95px,.8fr);gap:4px;align-items:center}
+ #r112 #f123 .f123-card .f123-buy{width:100%}
+ #r112 #rtsPortal1005[data-renew6e="1"] .renew6e-shortcut{min-height:40px!important}
+}
+/* Compact landscape council without hiding controls or descriptions. */
+@media(max-height:480px) and (orientation:landscape) and (min-width:700px){
+ #r112 #rLayer112.r-council124 #rLayerHead112{padding-block:2px}
+ #r112 #g124{gap:3px}
+ #r112 #g124 .facility197-royalHero{min-height:38px;padding:1px 5px}
+ #r112 #g124 .facility197-royalHero img{height:34px;width:51px}
+ #r112 #g124 .g124-bar button{min-height:40px}
+ #r112 #g124 .g124-balance{padding-block:2px}
+ #r112 #g124 .g124-footer{padding-block:1px}
+}
