@@ -99,3 +99,10 @@ body:has(#screen-title:not(.hidden)){background:linear-gradient(125deg,#2c173be0
 
 /* Y23: absent cells show chapter scenery rather than a solid square mat. */
 #board-wrapper.r2-shaped>.glass-panel{background:transparent!important;border-color:transparent!important;box-shadow:none!important}#board-wrapper.r2-shaped #game-canvas{border-radius:0!important;filter:drop-shadow(0 2px 1px #e9b87d) drop-shadow(0 7px 12px #160c29a8)}
+
+/* Y24 dual objectives */
+.r2-pre-extra{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:#fff5dc;border:1px solid #dfbd76;border-radius:12px;padding:7px 10px;color:#773a32}.r2-pre-extra img{width:32px;height:32px;object-fit:contain}.r2-pre-extra small,.r2-pre-extra strong{display:block}.r2-pre-extra strong{font-size:19px}.r2-goal-extra{font-size:11px;font-weight:800;line-height:1.2;color:#8b4b1c;white-space:nowrap}.r2-goal-extra.done{color:#187849}#screen-game #hud-goal-box.r2-dual-goal #hud-goal-value{font-size:clamp(12px,2.2vw,19px)}#screen-game #hud-goal-box.r2-dual-goal #hud-goal-label{font-size:9px}.r2-dual-goal .r2-goal-icon{width:24px;height:24px}
+#screen-game #hud-goal-box.r2-dual-goal{padding-left:29px!important;padding-right:4px!important}#screen-game #hud-goal-box.r2-dual-goal #hud-goal-value{font-size:clamp(12px,2.2vw,16px)}#screen-game .r2-dual-goal .r2-goal-icon{left:3px;width:23px;height:23px}.r2-goal-extra{font-size:10px}
+
+/* Y27: long mission labels must fit the HUD at narrow widths. */
+#screen-game #hud-goal-label{white-space:normal;overflow-wrap:anywhere;line-height:1.15;max-width:100%}#screen-game .r2-goal-extra{white-space:normal;overflow-wrap:anywhere}

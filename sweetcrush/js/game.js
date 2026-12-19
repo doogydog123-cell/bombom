@@ -457,15 +457,26 @@ function visualRandom() {
 let activeBooster = null;
 let obstacleKind = [], lockGrid = [], secondBlasts = [], bombFailed = false;
 let boardMask = null;
+let missionStats={colors:Array(6).fill(0),made:0,activated:0,locks:0,delivery:0,portal:0,chest:0,charge:0};
+let chargeGrid=[],chargingCell=null;
+function isCharger(r,c){return frostingGrid[r]?.[c]>0&&obstacleAt(r,c)==='charger';}
+function charged(r,c){const q=chargeGrid[r]?.[c];return isCharger(r,c)&&!!q&&q.n>=q.max;}
+function chargeNeighbors(r,c){if(isBonusMode)return;for(const [a,b] of neighbors(r,c)){const q=chargeGrid[a]?.[b];if(q&&isCharger(a,b)&&q!==chargingCell&&q.n<q.max){q.n++;if(q.n===q.max)spawnFloatingText(b,a,'충전 완료!','#ffe787',18);}}}
+function missionRemove(candy){if(!currentStage.goals||isBonusMode||!candy)return;if(candy.color>=0)missionStats.colors[candy.color]++;const key=currentStage.goals.find(g=>g.type==='key');if(key&&missionStats.colors[key.color]>=key.target){for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(lockGrid[r][c]===2){lockGrid[r][c]=0;spawnParticles(c,r,'#ffd000',12);globalThis.R2Event?.({kind:'obstacle',n:1},false);}}}
+function missionActivate(spec){if(currentStage.goals&&!isBonusMode&&spec!==SPECIAL.NONE)missionStats.activated++;}
+function missionConsume(r,c){const b=board[r][c];if(b){missionRemove(b);missionActivate(b.special);if(b.color>=0)chargeNeighbors(r,c);}board[r][c]=null;}
+
 const inBounds = (r,c) => r>=0&&r<ROWS&&c>=0&&c<COLS;
 const inside = (r,c) => inBounds(r,c)&&(!boardMask||boardMask[r][c]==='1');
 const neighbors = (r,c) => [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b])=>inside(a,b));
+function collectDeliveries(){let n=0;for(const [r,c] of currentStage.exits||[]){if(board[r][c]?.ingredient&&!lockGrid[r][c]){board[r][c]=null;n++;if(!isBonusMode){missionStats.delivery++;score+=300;spawnParticles(c,r,'#ffd2a3',14);}}}if(n)updateHUD();return n;}
+function rotateBelts(){let changed=false;for(const path of currentStage.belts||[]){if(path.some(([r,c])=>!inside(r,c)||!board[r][c]||lockGrid[r][c]||frostingGrid[r][c]))continue;const items=path.map(([r,c])=>board[r][c]);path.forEach(([r,c],i)=>{const b=items[(i+items.length-1)%items.length];board[r][c]=b;b.targetX=c;b.targetY=r;});changed=true;}return changed;}
 function putObstacle(r,c,kind,hp=1){obstacleKind[r][c]=kind;frostingGrid[r][c]=hp;board[r][c]=null;lockGrid[r][c]=0;}
 function obstacleAt(r,c){return obstacleKind[r]?.[c]||'meringue';}
 function applyExtraGimmick(){
  if(currentStage.layout){const l=currentStage.layout;
   for(const [r,c,k,h] of l.obstacles)putObstacle(r,c,k,h);
-  for(const [r,c] of l.locks)lockGrid[r][c]=1;
+  for(const [r,c] of l.locks)lockGrid[r][c]=1;for(const [r,c] of currentStage.keyLocks||[])lockGrid[r][c]=2;
   for(const [r,c,k,n] of l.tags){const b=board[r][c];if(!b)continue;if(k==='wheel')board[r][c]=createCandy(-1,SPECIAL.WHEEL,r,c);else if(k==='timer')b.timer=n;else b[k]=true;}
   return;
  }
@@ -478,14 +489,15 @@ function applyExtraGimmick(){
 }
 let chocolateTurn=0, chocolateHitThisMove=false;
 function hitObstacle(r,c){
- if(frostingGrid[r][c]<=0||obstacleAt(r,c)==='machine')return false;
+ if(frostingGrid[r][c]<=0||['machine','charger'].includes(obstacleAt(r,c)))return false;
+ const chest=obstacleAt(r,c)==='chest';
  if(obstacleAt(r,c)==='chocolate')chocolateHitThisMove=true;
  frostingGrid[r][c]--;globalThis.R2Event?.({kind:'obstacle',n:1},isBonusMode);score+=80;sound.playCrunch();spawnParticles(c,r,obstacleAt(r,c)==='chocolate'?'#9c583b':'#e6ccb2',10);
- if(!frostingGrid[r][c])obstacleKind[r][c]=null;return true;
+ if(!frostingGrid[r][c]){obstacleKind[r][c]=null;if(chest&&!isBonusMode){missionStats.chest++;score+=200;spawnFloatingText(c,r,'보물 개방!','#ffda76',20);}}return true;
 }
 function areaCells(r,c,rad){const cells=[];for(let a=r-rad;a<=r+rad;a++)for(let b=c-rad;b<=c+rad;b++)if(inside(a,b))cells.push({r:a,c:b});return cells;}
 function growChocolate(from){
- const cells=[];for(const {r,c} of from)for(const [a,b] of neighbors(r,c))if(board[a][b]&&!lockGrid[a][b]&&board[a][b].special===SPECIAL.NONE&&!board[a][b].timer)cells.push({r:a,c:b});
+ const cells=[];for(const {r,c} of from)for(const [a,b] of neighbors(r,c))if(board[a][b]&&!lockGrid[a][b]&&board[a][b].special===SPECIAL.NONE&&!board[a][b].timer&&!board[a][b].ingredient)cells.push({r:a,c:b});
  if(cells.length){const p=cells[Math.floor(Math.random()*cells.length)];putObstacle(p.r,p.c,'chocolate');spawnParticles(p.c,p.r,'#a96b46',10);}
 }
 async function advanceGimmicks(){
@@ -500,6 +512,7 @@ async function advanceGimmicks(){
  if(!chocolateHitThisMove)growChocolate(chocolates);
  if(chocolateTurn%3===0)for(const m of machines)growChocolate([m]);
  chocolateHitThisMove=false;
+ if(rotateBelts()){changed=true;await delay(200);}
  if(changed&&findAllMatches().length)await processBoardCascade();
  if(movesLeft>0&&findPossibleMoves().length===0)shuffleBoard(true);
  updateHUD();
@@ -545,7 +558,7 @@ function initStage(stageId) {
   if (r2ResultTimer !== null) { clearTimeout(r2ResultTimer); r2ResultTimer = null; }
   chocolateTurn=0;chocolateHitThisMove=false;
   currentStage = STAGES.find(s => s.id === stageId) || STAGES[0];
-  boardMask=currentStage.mask||null;
+  boardMask=currentStage.mask||null;missionStats={colors:Array(6).fill(0),made:0,activated:0,locks:0,delivery:0,portal:0,chest:0,charge:0};
   document.getElementById('board-wrapper')?.classList.toggle('r2-shaped',!!boardMask);
   score = 0;
   movesLeft = currentStage.moves;
@@ -597,6 +610,8 @@ function initStage(stageId) {
   }
 
   applyExtraGimmick();
+  chargingCell=null;chargeGrid=Array.from({length:ROWS},()=>Array(COLS).fill(null));for(const [r,c,max] of currentStage.chargers||[])chargeGrid[r][c]={n:0,max};
+  for(const [r,c] of currentStage.ingredients||[]){const b=createCandy(-2,SPECIAL.NONE,r,c,ROWS-r+2);b.ingredient=true;board[r][c]=b;}
   if (findPossibleMoves().length === 0) {
     shuffleBoard(false);
     if(!findPossibleMoves().length||findAllMatches().length){for(let attempt=0;attempt<50;attempt++){for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const b=board[r][c];if(b&&b.color>=0){do{b.color=Math.floor(Math.random()*currentStage.colorsCount);}while(createsInitialMatch(r,c,b.color));}}if(findPossibleMoves().length&&!findAllMatches().length)break;}}
@@ -684,12 +699,12 @@ function findAllMatches(swapPosA = null, swapPosB = null) {
     let c = 0;
     while (c < COLS) {
       const candy = board[r][c];
-      if (!candy || candy.color < 0) {
+      if (!candy || candy.color < 0 || lockGrid[r][c]===2) {
         c++;
         continue;
       }
       let end = c + 1;
-      while (end < COLS && board[r][end] && board[r][end].color === candy.color) {
+      while (end < COLS && lockGrid[r][end]!==2 && board[r][end] && board[r][end].color === candy.color) {
         end++;
       }
       const len = end - c;
@@ -706,12 +721,12 @@ function findAllMatches(swapPosA = null, swapPosB = null) {
     let r = 0;
     while (r < ROWS) {
       const candy = board[r][c];
-      if (!candy || candy.color < 0) {
+      if (!candy || candy.color < 0 || lockGrid[r][c]===2) {
         r++;
         continue;
       }
       let end = r + 1;
-      while (end < ROWS && board[end][c] && board[end][c].color === candy.color) {
+      while (end < ROWS && lockGrid[end][c]!==2 && board[end][c] && board[end][c].color === candy.color) {
         end++;
       }
       const len = end - r;
@@ -731,7 +746,7 @@ function findAllMatches(swapPosA = null, swapPosB = null) {
       const c01 = board[r][c + 1];
       const c10 = board[r + 1][c];
       const c11 = board[r + 1][c + 1];
-      if (c00 && c01 && c10 && c11 && c00.color >= 0 &&
+      if (c00 && c01 && c10 && c11 && [[r,c],[r,c+1],[r+1,c],[r+1,c+1]].every(([a,b])=>lockGrid[a][b]!==2) && c00.color >= 0 &&
           c00.color === c01.color &&
           c00.color === c10.color &&
           c00.color === c11.color) {
@@ -840,6 +855,7 @@ function isDirectFish(r, c) {
 }
 
 function isDirectSpecial(r,c) {
+  if(charged(r,c))return true;
   const b=board[r]?.[c];return !!b&&!b.mystery&&!lockGrid[r][c]&&!frostingGrid[r][c]&&[SPECIAL.FISH,SPECIAL.STRIPED_H,SPECIAL.STRIPED_V,SPECIAL.WRAPPED,SPECIAL.COLOR_BOMB,SPECIAL.WHEEL].includes(b.special);
 }
 function directBombColor(){const counts=Array(currentStage.colorsCount).fill(0);for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const b=board[r][c];if(b&&b.color>=0&&b.color<counts.length&&!lockGrid[r][c])counts[b.color]++;}return counts.indexOf(Math.max(...counts));}
@@ -849,7 +865,7 @@ function findPossibleMoves() {
   const testSwapAndCheck = (r1, c1, r2, c2) => {
     const a = board[r1][c1];
     const b = board[r2][c2];
-    if (!a || !b || lockGrid[r1][c1] || lockGrid[r2][c2]) return false;
+    if (!a || !b || a.ingredient || b.ingredient || lockGrid[r1][c1] || lockGrid[r2][c2]) return false;
     if(a.special===SPECIAL.WHEEL||b.special===SPECIAL.WHEEL)return true;
     if (a.special === SPECIAL.COLOR_BOMB || b.special === SPECIAL.COLOR_BOMB) return true;
     if (a.special !== SPECIAL.NONE && b.special !== SPECIAL.NONE) return true;
@@ -926,7 +942,18 @@ function chooseIntroHint(moves) {
   return best;
 }
 
+function shapedShuffle(showText=true){
+  const positions=[];for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)if(inside(r,c)&&board[r][c]&&!board[r][c].ingredient&&!lockGrid[r][c]&&!frostingGrid[r][c])positions.push([r,c]);
+  const original=positions.map(([r,c])=>board[r][c]),colors=original.map(b=>b.color),valid=()=>!findAllMatches().length&&findPossibleMoves().length>0;
+  const place=items=>positions.forEach(([r,c],i)=>{const b=items[i];board[r][c]=b;b.targetX=c;b.targetY=r;});
+  let ok=false;
+  for(let n=0;n<40&&!ok;n++){const items=[...original];for(let i=items.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[items[i],items[k]]=[items[k],items[i]];}place(items);ok=valid();}
+  if(!ok){place(original);for(let n=0;n<80&&!ok;n++){for(const [r,c] of positions){const b=board[r][c];if(b.special===SPECIAL.NONE&&b.timer==null&&!b.mystery&&!b.chameleon)b.color=Math.floor(Math.random()*currentStage.colorsCount);}ok=valid();}}
+  if(!ok){place(original);original.forEach((b,i)=>b.color=colors[i]);return false;}
+  if(showText)spawnFloatingText(COLS/2,ROWS/2,'캔디 재정렬! 🔄','#ff3377',26);return true;
+}
 function shuffleBoard(showText = true) {
+  if(boardMask)return shapedShuffle(showText);
   const candies = [];
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
@@ -963,7 +990,7 @@ function shuffleBoard(showText = true) {
 async function activateFish(r,c){if(!isDirectFish(r,c))return;return activateSpecial(r,c);}
 async function activateSpecial(r, c) {
   if (isBusy || gameOver || isBonusMode || activeBooster || globalThis.R2LiveUI?.active() || movesLeft <= 0 || !isDirectSpecial(r, c)) return;
-  const spec=board[r][c].special, color=spec===SPECIAL.COLOR_BOMB?directBombColor():null;
+  const charger=charged(r,c),spec=charger?'charger':board[r][c].special, color=spec===SPECIAL.COLOR_BOMB?directBombColor():null;
   isBusy = true;
   cancelPointerTap();
   selectedCell = null;
@@ -973,15 +1000,16 @@ async function activateSpecial(r, c) {
   chocolateHitThisMove=false;
   movesLeft--;
   if(spec===SPECIAL.FISH)globalThis.R2Event?.({kind:'directFish',n:1},isBonusMode);
-  globalThis.R2DirectNotice?.(spec);
+  if(!charger)globalThis.R2DirectNotice?.(spec);
   try {
     updateComboHUD();
     updateHUD();
-    await destroyCells([{ r, c }], false, [], color===null?null:{r,c,color});
+    if(charger){chargingCell=chargeGrid[r][c];chargingCell.n=0;missionStats.charge++;score+=150;spawnShockwave(c,r,'#f7d168',4);spawnFloatingText(c,r,'슈가 방전!','#ffe787',24);await destroyCells(areaCells(r,c,2),false);}else await destroyCells([{ r, c }], false, [], color===null?null:{r,c,color});
     await processBoardCascade();
     await advanceGimmicks();
     checkEndGameConditions();
   } finally {
+    chargingCell=null;
     if (!isBonusMode) isBusy = false;
   }
 }
@@ -992,7 +1020,7 @@ async function attemptSwap(r1, c1, r2, c2) {
   fishTapCandidate = null;
   const candyA = board[r1][c1];
   const candyB = board[r2][c2];
-  if (!candyA || !candyB || lockGrid[r1][c1] || lockGrid[r2][c2] || Math.abs(r1-r2)+Math.abs(c1-c2)!==1) return;
+  if (!candyA || !candyB || candyA.ingredient || candyB.ingredient || lockGrid[r1][c1] || lockGrid[r2][c2] || Math.abs(r1-r2)+Math.abs(c1-c2)!==1) return;
   chocolateHitThisMove=false;
   comboCount=0;
   updateComboHUD();
@@ -1072,8 +1100,8 @@ async function handleSpecialSwapCombo(candyA, candyB, r1, c1, r2, c2) {
   if(sA===SPECIAL.WHEEL||sB===SPECIAL.WHEEL){
     const aWheel=sA===SPECIAL.WHEEL, other=aWheel?sB:sA;
     const r=aWheel?r2:r1,c=aWheel?c2:c1,dr=aWheel?r2-r1:r1-r2,dc=aWheel?c2-c1:c1-c2;
-    board[r][c]=null; const partner=aWheel?{r:r1,c:c1}:{r:r2,c:c2};
-    if(other!==SPECIAL.NONE) board[partner.r][partner.c]=null;
+    missionConsume(r,c); const partner=aWheel?{r:r1,c:c1}:{r:r2,c:c2};
+    if(other!==SPECIAL.NONE) missionConsume(partner.r,partner.c);
     await rollWheel(r,c,dr,dc,other);return true;
   }
   // Case 1: 컬러폭탄 + 컬러폭탄
@@ -1082,8 +1110,8 @@ async function handleSpecialSwapCombo(candyA, candyB, r1, c1, r2, c2) {
     screenShake = 18;
     spawnShockwave(c2, r2, '#ffffff', 6.5);
     spawnFloatingText(COLS / 2, ROWS / 2, 'MEGA NOVA!! 🌟', '#ffd000', 32);
-    board[r1][c1] = null;
-    board[r2][c2] = null;
+    missionConsume(r1,c1);
+    missionConsume(r2,c2);
 
     const toClear = [];
     for (let r = 0; r < ROWS; r++) {
@@ -1134,7 +1162,7 @@ async function handleSpecialSwapCombo(candyA, candyB, r1, c1, r2, c2) {
 
     spawnFloatingText(bombPos.c, bombPos.r, inheritSpecial !== SPECIAL.NONE ? 'SUPER COLOR COMBO!!' : 'COLOR BLAST! 🪩', '#ff477e', 26);
     await delay(520);
-    board[bombPos.r][bombPos.c] = null;
+    missionConsume(bombPos.r,bombPos.c);
     sound.playExplosion();
     await destroyCells(targets, false);
     return true;
@@ -1144,8 +1172,8 @@ async function handleSpecialSwapCombo(candyA, candyB, r1, c1, r2, c2) {
   if (sA !== SPECIAL.NONE && sB !== SPECIAL.NONE) {
     sound.playExplosion();
     screenShake = 14;
-    board[r1][c1] = null;
-    board[r2][c2] = null;
+    missionConsume(r1,c1);
+    missionConsume(r2,c2);
 
     const cells = [];
     const isStripedA = (sA === SPECIAL.STRIPED_H || sA === SPECIAL.STRIPED_V);
@@ -1292,7 +1320,7 @@ async function resolveMatches(matchGroups) {
 
   if (specialsToSpawn.length > 0) {
     for (const sp of specialsToSpawn) {
-      board[sp.r][sp.c] = createCandy(sp.color, sp.special, sp.r, sp.c, 0);globalThis.R2Made?.(sp.special,isBonusMode);
+      board[sp.r][sp.c] = createCandy(sp.color, sp.special, sp.r, sp.c, 0);globalThis.R2Made?.(sp.special,isBonusMode);if(currentStage.goals&&!isBonusMode)missionStats.made++;
       board[sp.r][sp.c].scale = 1.65;
       spawnShockwave(sp.c, sp.r, '#ffffff', 2.6);
       spawnParticles(sp.c, sp.r, '#ffffff', 14);
@@ -1318,8 +1346,9 @@ async function destroyCells(initialCells, ignoreSpecialTrigger = false, protecte
 
     if (!inside(r,c)) continue;
 
-    if (frostingGrid[r][c]>0 && obstacleAt(r,c)==='machine')continue;
-    if (lockGrid[r][c]) {lockGrid[r][c]=0;globalThis.R2Event?.({kind:'obstacle',n:1},isBonusMode);score+=60;spawnParticles(c,r,'#594360',10);continue;}
+    if (frostingGrid[r][c]>0 && ['machine','charger'].includes(obstacleAt(r,c)))continue;
+    if (lockGrid[r][c]===2 || board[r][c]?.ingredient) continue;
+    if (lockGrid[r][c]) {lockGrid[r][c]=0;if(currentStage.goals&&!isBonusMode)missionStats.locks++;globalThis.R2Event?.({kind:'obstacle',n:1},isBonusMode);score+=60;spawnParticles(c,r,'#594360',10);continue;}
     if (jellyGrid[r][c] > 0) {
       jellyGrid[r][c]--;globalThis.R2Event?.({kind:'jelly',n:1},isBonusMode);
       score += 60;
@@ -1349,12 +1378,14 @@ async function destroyCells(initialCells, ignoreSpecialTrigger = false, protecte
     spawnParticles(c, r, colorHex, 10);
 
     const spec = candy.special;
+    missionRemove(candy);
+    if(candy.color>=0)chargeNeighbors(r,c);
     board[r][c] = null;
     if(spec===SPECIAL.NONE)globalThis.R2Event?.({kind:'candy',n:1},isBonusMode);
     if(candy.mystery&&!isProtected(r,c)){rollMystery(r,c,candy.color);continue;}
 
     if (!ignoreSpecialTrigger && spec !== SPECIAL.NONE && !isProtected(r, c)) {
-      hasSpecialTriggered = true;
+      hasSpecialTriggered = true;missionActivate(spec);
       if (spec === SPECIAL.STRIPED_H) {
         sound.playExplosion();
         screenShake = Math.max(screenShake, 8);
@@ -1425,11 +1456,11 @@ function launchFish(startC, startR, color, carrySpecial = SPECIAL.NONE, startDel
 
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
-        if (r === startR && c === startC) continue;
-        if (frostingGrid[r][c]>0&&obstacleAt(r,c)==='machine')continue;
+        if (r === startR && c === startC || lockGrid[r][c]===2) continue;
+        if (frostingGrid[r][c]>0&&['machine','charger'].includes(obstacleAt(r,c)))continue;
         if (frostingGrid[r][c]>0||lockGrid[r][c]||board[r][c]?.timer!=null) frostingTargets.push({r,c});
         else if (jellyGrid[r][c] > 0) jellyTargets.push({ r, c });
-        else if (board[r][c]) candyTargets.push({ r, c });
+        else if (board[r][c]&&!board[r][c].ingredient) candyTargets.push({ r, c });
       }
     }
 
@@ -1500,31 +1531,33 @@ async function processBoardCascade() {
 }
 
 async function shapedGravityAndRefill(){
-  // Void cells are absent, not walls. Vertical fall crosses gaps; actual
-  // frosting/locks divide columns into segments. Local feeds for blocked pockets
-  // are explicit pilot rules, not the future portal/delivery implementation.
+  // Active cells form vertical segments; voids are traversable, solid blockers are not.
   const blocked=(r,c)=>frostingGrid[r][c]>0||lockGrid[r][c]>0;
-  for(let c=0;c<COLS;c++){
-    let segment=[];
-    const fill=()=>{
-      if(!segment.length)return;
-      const existing=segment.map(r=>board[r][c]).filter(Boolean);
-      for(const r of segment)board[r][c]=null;
-      const missing=segment.length-existing.length;
-      for(let i=0;i<segment.length;i++){
-        const r=segment[i];let item;
-        if(i<missing){item=createCandy(Math.floor(Math.random()*currentStage.colorsCount),SPECIAL.NONE,r,c,r-segment[0]+missing-i);}
-        else item=existing[i-missing];
-        item.targetX=c;item.targetY=r;board[r][c]=item;
-      }
-      segment=[];
-    };
-    for(let r=0;r<ROWS;r++){
-      if(!inside(r,c))continue;
-      if(blocked(r,c)){fill();continue;}
-      segment.push(r);
-    }fill();
+  const segments=Array.from({length:COLS},()=>[]);
+  for(let c=0;c<COLS;c++){let seg=[],shadow=false;const push=()=>{if(seg.length)segments[c].push({rows:seg,feed:!shadow});seg=[];};for(let r=0;r<ROWS;r++){if(!inside(r,c)){if(currentStage.portals?.length&&seg.length)push();continue;}if(blocked(r,c)){push();shadow=true;}else seg.push(r);}push();}
+  const move=(r,c,nr,nc)=>{const item=board[r][c];board[r][c]=null;board[nr][nc]=item;item.targetX=nc;item.targetY=nr;};
+  const compact=()=>{for(let c=0;c<COLS;c++)for(const {rows} of segments[c]){let w=rows.length-1;for(let i=rows.length-1;i>=0;i--)if(board[rows[i]][c]){if(i!==w)move(rows[i],c,rows[w],c);w--;}}};
+  const nextRow=(r,c)=>{for(let nr=r+1;nr<ROWS;nr++){if(!inside(nr,c))continue;return nr;}return -1;};
+  let wave=0;
+  for(;wave<128;wave++){
+    compact();let slid=false,spawned=false;
+    // Transfer only into an actually vacant exit cell; never replace a candy.
+    for(const {from:[r,c],to:[nr,nc]} of currentStage.portals||[]){if(board[r][c]&&!board[nr][nc]&&!blocked(r,c)&&!blocked(nr,nc)){const item=board[r][c];move(r,c,nr,nc);item.x=nc;item.y=nr-.4;item.scale=.65;slid=true;if(!isBonusMode)missionStats.portal++;spawnParticles(nc,nr,'#a4ddff',10);}}
+    if(slid)compact();
+    if(collectDeliveries()){slid=true;compact();}
+    // Feed shadowed pockets diagonally, after all straight falls have priority.
+    for(let r=ROWS-1;r>=1;r--)for(let i=0;i<COLS;i++){
+      const c=wave%2?COLS-1-i:i;if(!inside(r,c)||blocked(r,c)||board[r][c]||!segments[c].some(s=>!s.feed&&s.rows.includes(r)))continue;
+      for(const dc of ((wave+r+c)%2? [1,-1]:[-1,1])){const sc=c+dc;if(!inside(r-1,sc)||blocked(r-1,sc)||!board[r-1][sc])continue;const nr=nextRow(r-1,sc);if(nr>=0&&!blocked(nr,sc)&&!board[nr][sc])continue;move(r-1,sc,r,c);slid=true;break;}
+    }
+    for(let c=0;c<COLS;c++)for(const {rows,feed} of segments[c])if(feed){let count=0;for(let i=rows.length-1;i>=0;i--){const r=rows[i];if(board[r][c])continue;board[r][c]=createCandy(Math.floor(Math.random()*currentStage.colorsCount),SPECIAL.NONE,r,c,r-rows[0]+(++count)+1);spawned=true;}}
+    if(collectDeliveries())continue;
+    if(!segments.some((ss,c)=>ss.some(s=>s.rows.some(r=>!board[r][c]))))return;
+    if(!slid&&!spawned)break;
+    if(slid)await delay(85);
   }
+  // Explicit local feed for isolated pockets, not a fall through a solid blocker.
+  for(let c=0;c<COLS;c++)for(const {rows} of segments[c])for(const r of rows)if(!board[r][c]){const item=createCandy(Math.floor(Math.random()*currentStage.colorsCount),SPECIAL.NONE,r,c);item.scale=.45;board[r][c]=item;}
 }
 async function applyGravityAndRefill() {
   if(boardMask)return shapedGravityAndRefill();
@@ -1639,7 +1672,7 @@ function consumeBooster(type) {
 }
 
 async function handleBoosterClickOnCell(r, c) {
-  if (!activeBooster || isBusy || gameOver || isBonusMode) return;
+  if (!activeBooster || isBusy || gameOver || isBonusMode || board[r][c]?.ingredient || isCharger(r,c)) return;
 
   if(activeBooster==='wheel'){if(!board[r][c]||lockGrid[r][c]||board[r][c].timer!=null||board[r][c].mystery)return;board[r][c]=createCandy(-1,SPECIAL.WHEEL,r,c);consumeBooster('wheel');return;}
   if (activeBooster === 'hammer') {
@@ -1716,9 +1749,7 @@ function checkEndGameConditions() {
   if (gameOver || isBonusMode) return;
 
   if(bombFailed){gameOver=true;r2ScheduleResult(400,()=>{sound.playLose();showResultModal(false,0);});return;}
-  const isWin = (currentStage.goalType === 'score')
-    ? (score >= currentStage.goalTarget)
-    : (getRemainingJellyCount() === 0);
+  const isWin = R2Shapes.complete(currentStage,score,getRemainingJellyCount(),missionStats);
 
   if (isWin) {
     gameOver = true;
@@ -1796,7 +1827,7 @@ async function runRemainingMovesBonusCascade() {
     const candidates = [];
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
-        if (board[r][c] && board[r][c].special === SPECIAL.NONE && !board[r][c].mystery && board[r][c].timer==null && !lockGrid[r][c] && frostingGrid[r][c] === 0) {
+        if (board[r][c] && !board[r][c].ingredient && board[r][c].special === SPECIAL.NONE && !board[r][c].mystery && board[r][c].timer==null && !lockGrid[r][c] && frostingGrid[r][c] === 0) {
           candidates.push({ r, c });
         }
       }
@@ -2125,6 +2156,8 @@ function handlePointerDown(e) {
   dragStartPos = { x: pt.clientX, y: pt.clientY };
   dragPreview = null;
 
+  // A charged fixed station is not a swap target: a tap starts its own double-tap sequence.
+  if(charged(cell.r,cell.c)&&!activeBooster)selectedCell=null;
   if (selectedCell && (selectedCell.r !== cell.r || selectedCell.c !== cell.c)) {
     const dr = Math.abs(selectedCell.r - cell.r);
     const dc = Math.abs(selectedCell.c - cell.c);
@@ -2281,7 +2314,7 @@ function drawBoard(dt) {
 
       ctx.fillStyle = isLight ? '#664677' : '#523866';
       ctx.fillRect(x, y, cellSize, cellSize);
-
+      if(currentStage.belts?.some(path=>path.some(([a,b])=>a===r&&b===c))){ctx.fillStyle='#876238';ctx.fillRect(x+1,y+1,cellSize-2,cellSize-2);}
       // 젤리 기믹(1겹 / 2겹) 렌더링
       if (jellyGrid[r][c] > 0 && !globalThis.R2ObstaclePaint?.jelly(x,y,cellSize,jellyGrid[r][c]>=2)) {
         const isDouble = jellyGrid[r][c] >= 2;
@@ -2338,7 +2371,7 @@ function drawBoard(dt) {
       if (frostingGrid[r][c] > 0) {
         const k=obstacleAt(r,c),x=c*cellSize,y=r*cellSize;
         if(k==='meringue'){drawFrosting(x,y,cellSize,frostingGrid[r][c]);if(!globalThis.R2ObstaclePaint&&frostingGrid[r][c]>=2)drawMarker(x,y,'×'+frostingGrid[r][c],'#855638');}
-        else if(!globalThis.R2ObstaclePaint?.obstacle(k,x,y,cellSize)){ctx.save();ctx.fillStyle=k==='licorice'?'#3d2948':k==='machine'?'#80645e':'#75402e';roundRect(ctx,x+3,y+3,cellSize-6,cellSize-6,7);ctx.fill();ctx.strokeStyle='#fff2d8';ctx.lineWidth=2;ctx.stroke();ctx.restore();drawMarker(x,y,k==='licorice'?'🌀':k==='machine'?'⚙':'▦','#593427',true);}
+        else if(!globalThis.R2ObstaclePaint?.obstacle(k,x,y,cellSize,k==='charger'?chargeGrid[r][c]:frostingGrid[r][c])){ctx.save();ctx.fillStyle=k==='licorice'?'#3d2948':k==='machine'?'#80645e':'#75402e';roundRect(ctx,x+3,y+3,cellSize-6,cellSize-6,7);ctx.fill();ctx.strokeStyle='#fff2d8';ctx.lineWidth=2;ctx.stroke();ctx.restore();drawMarker(x,y,k==='licorice'?'🌀':k==='machine'?'⚙':'▦','#593427',true);}
       }
     }
   }
@@ -2379,8 +2412,16 @@ function drawBoard(dt) {
       const mx=candy.x*cellSize,my=candy.y*cellSize;
       if(candy.timer!=null){if(!globalThis.R2ObstaclePaint?.timer(mx,my,cellSize,candy.timer))drawMarker(mx,my,String(candy.timer),candy.timer<=3?'#d71941':'#422b4a');}
       else if(candy.mystery)drawMarker(mx,my,'?','#873b9c');else if(candy.chameleon)drawMarker(mx,my,'↻','#25656b');
-      if(lockGrid[r][c]&&!globalThis.R2ObstaclePaint?.lock(c*cellSize,r*cellSize,cellSize)){ctx.save();ctx.strokeStyle='#3d2948';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(c*cellSize+5,r*cellSize+5);ctx.lineTo((c+1)*cellSize-5,(r+1)*cellSize-5);ctx.moveTo((c+1)*cellSize-5,r*cellSize+5);ctx.lineTo(c*cellSize+5,(r+1)*cellSize-5);ctx.stroke();ctx.restore();}
+      if(lockGrid[r][c]===2){globalThis.R2ObstaclePaint?.keyLock(mx,my,cellSize);drawMarker(mx,my,"열쇠","#8b5912");}
+      else if(lockGrid[r][c]&&!globalThis.R2ObstaclePaint?.lock(c*cellSize,r*cellSize,cellSize)){ctx.save();ctx.strokeStyle='#3d2948';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(c*cellSize+5,r*cellSize+5);ctx.lineTo((c+1)*cellSize-5,(r+1)*cellSize-5);ctx.moveTo((c+1)*cellSize-5,r*cellSize+5);ctx.lineTo(c*cellSize+5,(r+1)*cellSize-5);ctx.stroke();ctx.restore();}
     }
+  }
+
+  if(currentStage.exits||currentStage.portals||currentStage.belts){
+    const tileTag=(r,c,t,color,bottom=false)=>{const x=c*cellSize,y=r*cellSize,fs=Math.max(8,Math.floor(cellSize*.19));ctx.save();ctx.font=`bold ${fs}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const w=Math.min(cellSize-4,ctx.measureText(t).width+8),h=fs+5;ctx.fillStyle=color;ctx.fillRect(x+(cellSize-w)/2,y+(bottom?cellSize-h-2:2),w,h);ctx.fillStyle='white';ctx.fillText(t,x+cellSize/2,y+(bottom?cellSize-h/2-2:2+h/2));ctx.restore();};
+    for(const [r,c] of currentStage.exits||[])tileTag(r,c,'▼ 출구','#326b4f',true);
+    for(const {from:[r,c],to:[a,b]} of currentStage.portals||[]){tileTag(r,c,'A ↓','#3945a4',true);tileTag(a,b,'A ↑','#0e8495');}
+    for(const path of currentStage.belts||[])path.forEach(([r,c],i)=>{const [a,b]=path[(i+1)%path.length];tileTag(r,c,a>r?'↓':a<r?'↑':b>c?'→':'←','#805323',true);});
   }
 
   // 드래그 프리뷰 캔디 쌍 렌더링 (마우스/터치를 떼기 전까지 이동 모습만 미리 보여줌)
