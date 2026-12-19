@@ -8,7 +8,7 @@
   if (!window.OF || !window.OFRender) return;
   const PREF = 'kf.openfield.v011';
   const $ = id => document.getElementById(id);
-  let on = true; try { on = localStorage.getItem(PREF) !== 'off'; } catch (e) { }
+  let on = true; // OF-7: the old side-scroller battle was removed, open field is always on
   let mode = 'auto'; try { mode = localStorage.getItem('kf.openfield.mode') === 'manual' ? 'manual' : 'auto'; } catch (e) { }
   let installed = false, game = null;
   const S = { battle: null, terrain: null, terrainImg: null, layerImg: null, miniImg: null, carry: [], rewarded: 0, lastWave: 0, restartAt: 0, cam: { x: 0, y: 0 }, keys: {}, sel: new Set(), groups: {}, markers: [], amode: false, drag: null, mini: null, lastNow: 0, VW: 0, VH: 0, dpr: 1, retry: 0, notice: null };
@@ -75,6 +75,7 @@
     S.planAt = b.t;
     centerOn(b.allyHQ.cx + (b.enemyHQ.cx - b.allyHQ.cx) * 0.2, b.allyHQ.cy + (b.enemyHQ.cy - b.allyHQ.cy) * 0.2);
     flash(`W${w} ${b.hell ? 'HELL · ' : ''}제${b.group}전장 ${b.map.themeName}`);
+    try { if (window.KF_HERO) KF_HERO.onBattle(g, b); } catch (e) { console.warn('[openfield] hero', e); }
     return b;
   }
   /* ---------- sound: reuse the game's battle sound queue (coalesced, max concurrency in AssetAudio53) ---------- */
@@ -103,7 +104,7 @@
       const prev = S.classStats[c.idx];
       if (prev && (Math.abs(prev.atk - c.atk) > 1e-9 || Math.abs(prev.hp - c.hp) > 1e-9)) {
         const ka = c.atk / Math.max(1e-9, prev.atk), kh = c.hp / Math.max(1e-9, prev.hp);
-        for (const u of b.units) if (!u.dead && u.team === 0 && u.cls === c.idx) { u.atk *= ka; u.maxHp *= kh; u.hp *= kh; u.armor = c.armor; u.haste = c.haste; u.upFlash = performance.now(); }
+        for (const u of b.units) if (!u.dead && u.team === 0 && u.cls === c.idx && !u.isHero) { u.atk *= ka; u.maxHp *= kh; u.hp *= kh; u.armor = c.armor; u.haste = c.haste; u.upFlash = performance.now(); }
         changed.push(c.idx);
       }
       S.classStats[c.idx] = { atk: c.atk, hp: c.hp };
@@ -159,7 +160,8 @@
     q.length = 0;
   }
   function finishWin(g, b) {
-    S.carry = b.units.filter(u => !u.dead && u.team === 0).map(u => u.cls);
+    S.carry = b.units.filter(u => !u.dead && u.team === 0 && !u.isHero).map(u => u.cls);
+    try { if (window.KF_HERO) KF_HERO.onEnd(g, b, true); } catch (e) { }
     clearOld(g);
     g.advance();          // original wave-clear: history, cleared/wave++, clear reward, next wave build
     clearOld(g);          // drop the side-scroller enemies built by buildWave
@@ -167,6 +169,7 @@
   }
   function finishLose(g, b) {
     g.logEvent(`W${b.wave} 오픈필드 공략 실패 · 재도전`, 'event');
+    try { if (window.KF_HERO) KF_HERO.onEnd(g, b, false); } catch (e) { }
     S.carry = []; S.battle = null; S.retry++;
   }
 
@@ -253,7 +256,7 @@
     document.head.append(css);
     const root = document.createElement('div'); root.id = 'of11';
     root.innerHTML = `<canvas class="view"></canvas><canvas class="mm"></canvas><div class="sel"></div>
-      <div class="cmd"><button data-c="all" title="F">전체 선택</button><button data-c="amove" title="A">공격 이동</button><button data-c="hold" title="H">정지</button><button data-c="auto" title="U">자동</button><button data-c="home" title="Space">본진</button><button data-c="enemy" title="E">적진</button></div>
+      <div class="cmd"><button data-c="all" title="F">전체 선택</button><button data-c="amove" title="A">공격 이동</button><button data-c="hold" title="H">정지</button><button data-c="auto" title="U">자동</button><button data-c="home" title="Space">본진</button><button data-c="enemy" title="T">적진</button></div>
       <div class="flash" style="opacity:0"></div>`;
     stage.append(root);
     cv = root.querySelector('canvas.view'); cx = cv.getContext('2d'); mm = root.querySelector('canvas.mm');
@@ -263,8 +266,7 @@
     cmd.addEventListener('click', e => { const c = e.target.closest('button'); if (c) command(c.dataset.c); });
     // toggle button in the existing battle tools
     toggleBtn = document.createElement('button'); toggleBtn.type = 'button'; toggleBtn.id = 'of11Toggle';
-    toggleBtn.onclick = () => setOn(!on);
-    wrap.append(toggleBtn);
+    toggleBtn.onclick = () => { }; // kept detached: the old battle toggle was removed in OF-7
     const shakeBtn = document.createElement('button'); shakeBtn.type = 'button'; shakeBtn.id = 'of11Shake';
     const shTxt = () => { const v = window.OFFX ? OFFX.shakeOn : true; shakeBtn.textContent = v ? '화면 흔들림 켬' : '화면 흔들림 끔'; shakeBtn.classList.toggle('off', !v); };
     shakeBtn.onclick = () => { if (window.OFFX) { OFFX.setShake(!OFFX.shakeOn); shTxt(); if (OFFX.shakeOn) OFFX.kick(4, 0.25); } };
@@ -402,6 +404,7 @@
   function drawUnit(c, u, b, now) {
     const g = G();
     try {
+      if (u.isHero && window.KF_HERO && KF_HERO.drawHero(c, u, b, now)) return true;
       if (u.team === 0) {
         if (!u.a) { u.a = new Motion17(u.cls, u.id % 1000000); u.a.gear = gearFor(g, u.cls); u.lastAtk = -1; }
         const a = u.a;
@@ -465,8 +468,8 @@
     c.restore();
   }
 
-  const FX_G = (c, vis) => { if (window.OFFX) OFFX.draw(c, 0, vis); };
-  const FX_T = (c, vis) => { if (window.OFFX) OFFX.draw(c, 1, vis); };
+  const FX_G = (c, vis) => { if (window.KF_HERO && S.battle) KF_HERO.drawGround(c, S.battle, vis); if (window.OFFX) OFFX.draw(c, 0, vis); };
+  const FX_T = (c, vis) => { if (window.OFFX) OFFX.draw(c, 1, vis); if (window.KF_HERO && S.battle) KF_HERO.drawTop(c, S.battle, vis); };
   const NEWFX = { die: 1, collapse: 1, boom: 1, burst: 1, spike: 1 };
   // outpost banners: red = enemy camp, blue = captured (forward rally point)
   function drawFlag(c, x, y, col, now, label) {
@@ -628,12 +631,13 @@
     mm.addEventListener('touchmove', e => { e.preventDefault(); if (S.mini) { const p = mini(e); centerOn(p.x, p.y); } }, { passive: false });
     // keyboard (capture phase, only while the open-field battle is visible)
     const ARW = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
-    const active = e => on && S.battle && battleView() && !(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) && !document.querySelector('dialog[open]');
+    const active = e => on && S.battle && battleView() && !(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) && !document.querySelector('dialog[open], #ofh-win.open');
     window.addEventListener('keydown', e => {
       if (!active(e)) return;
       const b = S.battle, k = e.key.toLowerCase();
       let used = true;
-      if (ARW[e.key]) S.keys[e.key] = true;
+      if (window.KF_HERO && KF_HERO.key(e, k)) { }
+      else if (ARW[e.key]) S.keys[e.key] = true;
       else if (e.code && /^Digit[0-9]$/.test(e.code)) {
         const n = e.code.slice(5);
         if (e.shiftKey && !e.altKey && !e.ctrlKey && !e.metaKey) { const i = +n - 1; if (i >= 0 && i < 8 && window.KF_OPENFIELD_GROWTH) window.KF_OPENFIELD_GROWTH.act(i, 'one'); else used = false; }
@@ -645,7 +649,7 @@
       else if (k === 'h') b.order(selected(), { type: 'hold' });
       else if (k === 'u') b.order(selected(), { type: 'auto' });
       else if (k === 'f') command('all');
-      else if (k === 'e') command('enemy');
+      else if (k === 't') command('enemy');
       else if (e.key === ' ') command('home');
       else if (k === 'escape' && (S.amode || S.mmode || S.sel.size)) { S.amode = false; S.mmode = false; S.sel.clear(); }
       else used = false;
@@ -655,5 +659,5 @@
     window.addEventListener('blur', () => { S.keys = {}; });
   }
 
-  window.KF_OPENFIELD_BRIDGE = { S, setOn: v => setOn(v), get on() { return on; }, centerOn, syncGrowth, setMode, get mode() { return mode; }, flash };
+  window.KF_OPENFIELD_BRIDGE = { S, get cv() { return cv; }, toWorld, battleView: () => battleView(), selected: () => selected(), setOn: v => setOn(v), get on() { return on; }, centerOn, syncGrowth, setMode, get mode() { return mode; }, flash };
 })();

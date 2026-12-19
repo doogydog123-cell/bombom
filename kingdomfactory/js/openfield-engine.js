@@ -1112,5 +1112,5 @@
     }
   }
 
-  return { T, TER: { G, ROAD, FOREST, SWAMP, ROCK, CLIFF, WATER, BRIDGE }, TCOST, THEMES, F, ENEMY, STRUCT, PRODUCTION, Battle, genTerrain, planFortress, groupOf, stageOf, defaultAllyPlan, validateTerrain, hash, mulberry };
+  return { T, TER: { G, ROAD, FOREST, SWAMP, ROCK, CLIFF, WATER, BRIDGE }, TCOST, THEMES, F, ENEMY, STRUCT, PRODUCTION, ALLY_KIND, Battle, genTerrain, planFortress, groupOf, stageOf, defaultAllyPlan, validateTerrain, hash, mulberry };
 });

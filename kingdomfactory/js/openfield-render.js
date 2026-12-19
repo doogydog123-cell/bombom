@@ -149,7 +149,7 @@
     state.markers = state.markers.filter(m => now - m.t < 600);
     for (const m of state.markers) { const k = (now - m.t) / 600; cx.strokeStyle = m.c; cx.globalAlpha = 1 - k; cx.lineWidth = 2; cx.beginPath(); cx.ellipse(m.x, m.y, 14 * (1 - k * 0.6), 7 * (1 - k * 0.6), 0, 0, Math.PI * 2); cx.stroke(); cx.globalAlpha = 1; }
     // HP bars
-    for (const u of list) if (!u.dead && (u.hp < u.maxHp || state.sel.has(u))) bar(u.x - u.r - 2, u.y - u.r * 2 - 8, u.r * 2 + 4, 3, u.hp / u.maxHp, u.team);
+    for (const u of list) if (!u.dead && !u.isHero && (u.hp < u.maxHp || state.sel.has(u))) bar(u.x - u.r - 2, u.y - u.r * 2 - 8, u.r * 2 + 4, 3, u.hp / u.maxHp, u.team);
     cx.restore();
     // drag box
     if (state.drag && state.drag.box) { const d = state.drag; cx.strokeStyle = '#7dff8a'; cx.fillStyle = 'rgba(125,255,138,0.08)'; cx.lineWidth = 1; const x = Math.min(d.x0, d.x1), y = Math.min(d.y0, d.y1); cx.fillRect(x, y, Math.abs(d.x1 - d.x0), Math.abs(d.y1 - d.y0)); cx.strokeRect(x, y, Math.abs(d.x1 - d.x0), Math.abs(d.y1 - d.y0)); }

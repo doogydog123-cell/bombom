@@ -291,5 +291,5 @@
   function sfx(name, vol) { unlock(); return play(name, null, null, vol, 1); }
   const stats = { played: 0, sounds: 0, audioErr: 0, imgErr: 0, get particles() { return P.length; }, get images() { return !!(img.white && img.smoke); } };
   loadImages();
-  root.OFFX = { emit, update, draw, offset, setView, sfx, reset, kick, setShake, get shakeOn() { return shakeOn; }, setGate(f) { gate = f; }, stats, unlock };
+  root.OFFX = { prim: { add, sparks, puff, ring, explosion, decal, debris, play, near, kick, skill }, emit, update, draw, offset, setView, sfx, reset, kick, setShake, get shakeOn() { return shakeOn; }, setGate(f) { gate = f; }, stats, unlock };
 })(typeof self !== 'undefined' ? self : this);
