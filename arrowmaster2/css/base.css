@@ -192,3 +192,5 @@ html{height:100%;overflow:hidden}body{height:100%;height:100dvh;position:relativ
 /* Yar154: five equal conquest cards on landscape; balanced 3+2 on narrow displays. */
 .finish65.final5 .finish52Stats{grid-template-columns:repeat(5,minmax(0,1fr))}.finish65.final5 .finish52Stats>div{min-width:0}.finish65.final5 .finish52Stats small{white-space:nowrap}
 @media(max-width:550px){.finish65.final5 .finish52Stats{grid-template-columns:repeat(6,minmax(0,1fr))}.finish65.final5 .finish52Stats>div{grid-column:span 2}.finish65.final5 .finish52Stats>div:nth-child(n+4){grid-column:span 3}}
+
+.material182{display:grid;gap:5px;padding:8px;margin:6px 0;border:1px solid #7d7149;border-radius:7px;background:#26382b;color:#e5d9b3}.material182 small{white-space:normal;line-height:1.35}.material182 .purchaseRow172{flex-wrap:wrap}.material182 .purchase172{min-width:0;max-width:100%}.material182 .purchase172 button{white-space:normal}

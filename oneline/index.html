@@ -115,7 +115,7 @@
     #stageLabelEl{font-size:13px;line-height:1.35;white-space:nowrap}
     #olHud>div:nth-child(2)>div:nth-child(2){height:5px;width:min(100%,150px);background:#253249;border-radius:8px;overflow:hidden}
     #currentScoreEl{font-size:11px}
-    #olHud>div:last-child{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    #olHud>div:last-child{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
     #olHud button{width:100%;height:42px;min-width:0;border-radius:10px;gap:5px;font-size:12px;font-weight:800}
     #olHud button svg{width:17px;height:17px;flex-shrink:0}
     #olStatus{justify-content:center;gap:5px;font-size:11px}
@@ -156,7 +156,7 @@
   <div id="gameShell">
   <!-- 상단 HUD 영역 -->
   <header class="relative z-10 w-full max-w-lg px-4 pt-3 sm:pt-4 flex flex-col gap-2">
-    <div class="olTitle"><a href="../index.html">‹ 게임 목록</a><strong>한붓그리기</strong><span id="olCloud">계정 연결 중</span></div>
+    <div class="olTitle"><a href="../index.html">⌂ 홈</a><strong>한붓그리기</strong><span id="olCloud">계정 연결 중</span></div>
     <div id="olHud" class="flex items-start justify-between">
       <!-- 최고 클리어 -->
       <div class="flex flex-col">
@@ -180,6 +180,7 @@
 
       <!-- 우측 스테이지 선택 & 사운드/도움말 버튼 -->
       <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="olSaveBtn" type="button" disabled title="수동 저장 · 10분 자동 저장 · 창 닫기/새로고침 시 저장 안 됨" class="neon-btn flex items-center justify-center"><span aria-hidden="true">💾</span><span>저장</span></button>
         <button id="olRankBtn" title="랭킹" aria-label="랭킹" class="neon-btn w-9 h-9 rounded-xl flex items-center justify-center"><span aria-hidden="true">🏆</span><span>랭킹</span></button>
         <button id="stageSelectBtn" title="스테이지 선택" class="neon-btn w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-sky-300">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -263,7 +264,7 @@
     </div>
 
     <p class="text-[11px] text-slate-400 text-center">
-      PC: 마우스 드래그 / 방향키 · 모바일: 터치 드래그 / 한 칸씩 탭 · v2.2 · BOMBOM
+      PC: 드래그 / 방향키 · 모바일: 드래그 / 탭 · v2.2<br>홈·수동·10분 자동 저장 / 종료·새로고침 저장 안 됨
     </p>
   </footer>
   </div><!-- gameShell -->
@@ -364,8 +365,8 @@
     </div>
   </div>
 
-  <section id="olGate" class="olOverlay"><div class="olPanel" style="text-align:center"><h2>BOMBOM GAMES</h2><p id="olGateMsg">Google 계정 및 저장 확인 중…</p><form id="olNameForm" hidden><input id="olName" maxlength="8" placeholder="닉네임 (1~8자)" required autocomplete="off"/><button type="submit">게임 시작</button></form><button id="olRetry" hidden>다시 시도</button><a href="../index.html">게임 목록으로 돌아가기</a></div></section>
-  <section id="olRank" class="olOverlay" hidden><div class="olPanel"><div style="display:flex;justify-content:space-between;align-items:center"><h2>🏆 전체 랭킹</h2><button id="olRankClose">닫기</button></div><div class="olStats"><span>닉네임 <b id="olRankName">—</b></span><span>내 순위 <b id="olPlace">—</b></span></div><p>내 최고 기록: <b id="olBest">—</b></p><p style="color:#94a3b8">지역 해금 우선 · 점수 순 · 최초 클리어당 1점</p><table><thead><tr><th>순위</th><th>닉네임</th><th>지역해금</th><th>점수</th></tr></thead><tbody id="olRows"></tbody></table><p id="olRankStatus" role="status" style="color:#7dd3fc"></p><button id="olRankRefresh">새로고침</button></div></section>
+  <section id="olGate" class="olOverlay"><div class="olPanel" style="text-align:center"><h2>BOMBOM GAMES</h2><p id="olGateMsg">Google 계정 및 저장 확인 중…</p><form id="olNameForm" hidden><input id="olName" maxlength="8" placeholder="닉네임 (1~8자)" required autocomplete="off"/><button type="submit">게임 시작</button></form><button id="olConflictBackup" type="button" hidden>현재 진행 백업 다운로드</button><button id="olRetry" hidden>다시 시도</button><a href="../index.html">게임 목록으로 돌아가기</a></div></section>
+  <section id="olRank" class="olOverlay" hidden><div class="olPanel"><div style="display:flex;justify-content:space-between;align-items:center"><h2>🏆 전체 랭킹</h2><button id="olRankClose">닫기</button></div><div class="olStats"><span>닉네임 <b id="olRankName">—</b></span><span>내 순위 <b id="olPlace">—</b></span></div><p>저장된 최고 기록: <b id="olBest">—</b></p><p style="color:#94a3b8">지역 해금 우선 · 점수 순 · 최초 클리어당 1점</p><table><thead><tr><th>순위</th><th>닉네임</th><th>지역해금</th><th>점수</th></tr></thead><tbody id="olRows"></tbody></table><p id="olRankStatus" role="status" style="color:#7dd3fc"></p><button id="olLegacyBackup" type="button" hidden>이전 미전송 기록 백업 다운로드</button><button id="olRankRefresh">새로고침</button></div></section>
   <script src="./stages.js"></script>
   <script>
     /**
@@ -738,7 +739,7 @@
         this.offsetY = Math.floor((h - totalH) / 2);
       }
 
-      saveProgress(){try{window.BombomOneLine.save(this.progress);}catch(e){this.showToast('저장 공간에 접근할 수 없습니다. 진행이 저장되지 않을 수 있습니다.');}}
+      saveProgress(){try{window.BombomOneLine.save(this.progress);}catch(e){this.showToast('진행 데이터 오류 · 저장할 수 없습니다.');}}
       loadStage(idx) {
         if (!Number.isSafeInteger(idx) || idx < 0 || idx >= MAX_STAGE || idx>this.unlockedStage) { this.showToast('스테이지 번호 범위를 확인하세요'); return; }
         this.currentStageIdx = idx;
@@ -1602,6 +1603,6 @@
       return game;
     };
   </script>
-  <script type="module" src="./bombom.js?v=20261213-3"></script>
+  <script type="module" src="./bombom.js?v=20261220-save10m"></script>
 </body>
 </html>

@@ -1294,7 +1294,11 @@
         @media (max-height: 530px) { #topHud { gap: 5px; padding-block: 6px; } .hud-title h1 { font-size: 17px; } .eyebrow { display: none; } .stat { padding-block: 3px; } #bottomHud { padding-block: 4px; } }
         @media (prefers-reduced-motion: reduce) { .hud-btn { transition: none; } }
         #rankBtn { color:#fff;background:#0003;border:1px solid #ffffff36;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:800;cursor:pointer;min-height:40px;white-space:nowrap }
-        .title-tools {display:flex;align-items:center;gap:6px}
+        .title-tools {display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+        #minesHomeBtn {color:#fff;background:#0003;border:1px solid #ffffff36;border-radius:8px;padding:8px;font-size:12px;font-weight:800;cursor:pointer;min-height:40px;white-space:nowrap}
+        #minesSaveBtn,#minesBackupBtn {width:100%;padding:10px;border-radius:10px;background:#42677b;color:#fff;font-weight:800;cursor:pointer;margin-top:6px}
+        #minesSaveBtn:disabled {opacity:.55;cursor:default}
+        @media(max-width:370px){.hud-title h1{font-size:16px;white-space:nowrap}.title-tools{gap:3px}.title-tools .coords{font-size:10px;padding:3px}#rankBtn,#minesHomeBtn{padding:6px;font-size:11px}}
         #rankModal,#loginOverlay {position:absolute;inset:0;z-index:45;background:#18232ce8;color:#e7eef1;display:flex;flex-direction:column;padding:16px;gap:12px;overflow:auto;touch-action:pan-y}
         #rankModal h2,#loginOverlay h2 {font-size:22px;font-weight:900;margin:0}
         .rank-head {display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -1330,7 +1334,7 @@
 
     <!-- 상단 HUD (스크린샷 1 스타일 반영) -->
     <header id="topHud" style="background-color:#42677b;color:#fff">
-        <div class="hud-title"><div><span class="eyebrow">INFINITE MINESWEEPER</span><h1>무한 지뢰찾기</h1></div><div class="title-tools"><span id="coordDisplay" class="coords">(0, 0)</span><button id="rankBtn" type="button">🏆 랭킹</button></div></div>
+        <div class="hud-title"><div><span class="eyebrow">INFINITE MINESWEEPER</span><h1>무한 지뢰찾기</h1></div><div class="title-tools"><span id="coordDisplay" class="coords">(0, 0)</span><button id="rankBtn" type="button">🏆 랭킹</button><button id="minesHomeBtn" type="button" title="저장 후 게임 목록" aria-label="저장 후 홈">⌂ 홈</button></div></div>
         <div class="hud-stats">
             <div class="stat"><span>깃발</span><strong><svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" viewBox="0 0 24 24" fill="#FF1E56">
                         <path d="M5 3v18h2.5v-7.5L19 9 7.5 4.5V3H5z"/>
@@ -1475,6 +1479,13 @@
                 </div>
             </div>
 
+            <div class="mt-5 bg-slate-50 rounded-2xl p-3.5 text-xs text-slate-600">
+                <div class="font-black text-sky-800 text-sm">💾 계정 저장</div>
+                <p id="minesSaveStatus" role="status" style="margin:5px 0">10분 자동 저장</p>
+                <p>보석·스킨·음향 설정·최고 기록을 저장합니다. 창 닫기/새로고침 시 저장하지 않습니다. 현재 맵은 기존과 같이 이어할 수 없습니다.</p>
+                <button id="minesSaveBtn" type="button">수동 저장</button>
+                <button id="minesBackupBtn" type="button" hidden>이전 기기 기록 백업 다운로드</button>
+            </div>
             <!-- 조작 가이드 요약 -->
             <div class="mt-5 bg-sky-50/80 rounded-2xl p-3.5 text-xs text-slate-600 space-y-1.5 border border-sky-100">
                 <div class="font-black text-sky-800 text-sm mb-1">🎮 조작 안내</div>
@@ -1554,7 +1565,7 @@
       <div class="rank-summary"><div><small>내 닉네임 · 순위</small><strong id="rankName">—</strong><br><strong id="rankMyPlace">—</strong></div><div><small>내 최고 기록</small><strong id="rankBest">—</strong></div></div>
       <p id="rankStatus" role="status">랭킹 조회 중…</p>
       <div class="rank-table-wrap"><table><thead><tr><th>순위</th><th>닉네임</th><th>지역 해금</th><th>점수</th></tr></thead><tbody id="rankRows"></tbody></table></div>
-      <div class="rank-foot"><a class="rank-action" href="../index.html">게임 목록</a><button class="rank-action" id="rankRefresh">새로고침</button></div>
+      <div class="rank-foot"><button class="rank-action" id="minesRankHome" type="button">저장 후 게임 목록</button><button class="rank-action" id="rankRefresh">새로고침</button></div>
     </section>
     <section id="loginOverlay"><h2>BOMBOM GAMES</h2><p id="loginMessage">Google 계정 확인 중…</p>
       <form id="nicknameForm" class="hidden" autocomplete="off">
@@ -2001,7 +2012,7 @@ class InfiniteMinesweeper {
 
     loadPersistentData() {
         try {
-            const raw = localStorage.getItem((window.minesSaveKey || 'infinite_minesweeper_save_v1'));
+            const raw = window.minesInitialPreferences ? JSON.stringify(window.minesInitialPreferences) : null;
             if (raw) {
                 const data = JSON.parse(raw);
                 this.gems = typeof data.gems === 'number' ? data.gems : 30;
@@ -2021,19 +2032,13 @@ class InfiniteMinesweeper {
         }
     }
 
-    savePersistentData() {
-        try {
-            localStorage.setItem((window.minesSaveKey || 'infinite_minesweeper_save_v1'), JSON.stringify({
-                gems: this.gems,
-                unlockedSkins: this.unlockedSkins,
-                equippedSkinId: this.equippedSkinId,
-                sfxEnabled: this.sound.sfxEnabled,
-                bgmEnabled: this.sound.bgmEnabled
-            }));
-        } catch (e) {
-            // 로컬 스토리지 제한 무시
-        }
+    persistentSnapshot() {
+        return {gems:this.gems, unlockedSkins:[...this.unlockedSkins], equippedSkinId:this.equippedSkinId,
+            sfxEnabled:this.sound.sfxEnabled, bgmEnabled:this.sound.bgmEnabled};
     }
+
+    // Gameplay changes remain in memory. Only the account checkpoint writes storage.
+    savePersistentData() { return true; }
 
     getCurrentSkin() {
         return SKINS.find(s => s.id === this.equippedSkinId) || SKINS[0];
@@ -3404,6 +3409,6 @@ window.startMinesweeper = () => {
     return window.game;
 };
 </script>
-<script type="module" src="./bombom-v2.js?v=20261213-3"></script>
+<script type="module" src="./bombom-v2.js?v=20261220-save10m"></script>
 </body>
 </html>
