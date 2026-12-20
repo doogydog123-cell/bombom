@@ -541,3 +541,214 @@ header #count{min-height:26px;height:28px;padding:2px 5px;background:#223a2f;bor
 
 /* Y233: chapter challenge records and phase timeline */
 .trialCycle233{display:flex;gap:3px;min-width:0}.trialCycle233 span{display:grid;align-content:center;justify-items:center;gap:2px;min-width:0;padding:5px 2px;border-radius:5px;text-align:center;font-size:11px;overflow-wrap:anywhere}.trialCycle233 small{font-size:10px;color:inherit}.trialCycle233 .guard{background:#273c54;color:#c7dffa}.trialCycle233 .neutral{background:#364c42;color:#e1eddb}.trialCycle233 .open{background:#503d26;color:#ffe0a3}.trialRecord233{display:flex;gap:8px;justify-content:space-between;align-items:center;border-top:1px solid #52654d;padding:4px 0}.trialRecord233 div{min-width:0;display:grid;gap:2px}.trialRecord233 button{flex:none}.trialRecords233{margin:6px 0}@media(max-height:560px){.trialCycle233 span{font-size:10px}.trialCycle233 small{font-size:9px}.trialRecord233{padding:2px 0}}
+
+/* Y235 — growth workbench: generous vertical space, stable controls, explicit detail views. */
+#dialog:has(#panel:is([data-kind=arrow88],[data-kind=spirit],[data-kind=relic],[data-kind=gear],[data-kind=settings],[data-kind=world],[data-kind=bossInfo174],[data-kind=mastery222])){position:fixed!important;inset:0!important;align-items:center!important;justify-content:center!important;padding:4px!important;box-sizing:border-box}
+#dialog #panel:is([data-kind=arrow88],[data-kind=spirit],[data-kind=relic],[data-kind=gear]){width:min(1010px,100%)!important;height:min(690px,100%)!important;max-height:100%!important;padding:12px!important;gap:8px!important;box-sizing:border-box;overflow:hidden!important}
+#dialog #panel:is([data-kind=settings],[data-kind=world],[data-kind=bossInfo174],[data-kind=mastery222]){max-height:100%!important;max-width:100%!important;box-sizing:border-box}
+#panel .panelhead{flex:none;min-height:34px;align-items:center;gap:8px}#panel .panelhead h2{min-width:0;line-height:1.2}#panel #close{flex:none;min-width:76px;min-height:32px}
+#panel .growth172{grid-template-columns:clamp(145px,22%,215px) minmax(0,1fr)!important;gap:12px!important;min-height:0;align-items:stretch}
+#panel .growth172 .list172{scrollbar-gutter:stable;scrollbar-width:thin;min-width:0}
+#panel .growth172 :is(.arrowBody88,.spirit85Body.spirit93Body,.relic117Body){display:flex!important;flex-direction:column!important;gap:8px!important;min-width:0;min-height:0;overflow:hidden!important;max-height:none!important}
+#panel .tabs235{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;flex:none;margin:0;min-width:0}
+#panel .tabs235 button{height:34px;min-height:34px;padding:4px 6px!important;white-space:normal;font-weight:700;line-height:1.1;color:#d7e4d5}
+#panel .tabs235 button.active235{background:#42634a;color:#ffe5a5;border-color:#dec28a;box-shadow:inset 0 -2px #dec28a}
+#panel .growth172 :is(.arrowHero88,.spirit85Portrait,.relic117Hero){display:grid!important;grid-template-columns:76px minmax(0,1fr);align-content:start;align-items:center;text-align:left;gap:3px 12px!important;padding:9px!important;flex:none;overflow:visible!important;min-height:0;max-height:none!important;align-self:stretch}
+#panel .growth172 :is(.arrowHero88,.spirit85Portrait,.relic117Hero)>*{max-width:100%;min-width:0;grid-column:2;overflow-wrap:anywhere;text-align:left}
+#panel .growth172 :is(.arrowHero88>.arrowArt88,.spirit85Portrait>img,.relic117Hero>img){grid-column:1;grid-row:1/span 5;width:72px!important;height:72px!important;align-self:start;object-fit:contain}
+#panel .growth172 .arrowHero88>p{margin:0!important;font-size:12px!important;line-height:1.4}
+#panel .growth172 .arrowHero88>small,#panel .growth172 .spirit85Portrait small{font-size:11px;line-height:1.3;margin:0;white-space:normal}
+#panel .growth172 .spirit85Portrait>div:first-of-type{display:grid;gap:3px;align-content:start}
+#panel .growth172 .spirit85Portrait .spirit93Hero{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:8px 0 0;min-width:0;align-items:start}
+#panel .spirit93Hero>.purchaseRow172,#panel .spirit93Hero>.reason172,#panel .spirit93Hero>.material182,#panel .spirit93Hero>small:last-child{grid-column:1/-1}
+#panel .growth172 .spirit85Portrait .compare235{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:7px;background:#10291f;border:1px solid #607a5e;border-radius:6px;font-size:12px;overflow-wrap:anywhere}
+#panel .compare235>span{grid-column:1/-1;color:#c0d4bf}#panel .compare235 strong,#panel .compare235 em{font-style:normal;font-weight:700;color:#f2dfab;line-height:1.35}
+#panel .growth172 :is(.arrowData88,.spirit85Data,.relic117Detail){flex:1 1 auto;display:flex!important;flex-direction:column!important;gap:8px!important;min-width:0;min-height:0;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-gutter:stable;overscroll-behavior:contain;padding:0 4px 4px 0!important}
+#panel .growth172 .arrowDetail88{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:10px!important;min-width:0;max-height:none!important}
+#panel .growth172 .arrowDetail88>b,#panel .growth172 .spirit85Next>b{font-size:15px;line-height:1.35}
+#panel .growth172 .arrowDetail88>small{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+#panel .growth172 .arrowStats88{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px!important;margin:0}
+#panel .growth172 .arrowStats88>div{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;padding:7px!important;min-width:0;border:1px solid #6d8660;border-radius:6px;background:#132c22}
+#panel .growth172 .arrowStats88>div>span{grid-column:1/-1;font-size:11px;color:#c2d1bd;line-height:1.3}
+#panel .growth172 .arrowStats88 strong,#panel .growth172 .arrowStats88 em{display:flex;flex-direction:column;text-align:left;gap:2px;white-space:normal;font-style:normal;font-size:13px;overflow-wrap:anywhere;color:#f0d99c;min-width:0;line-height:1.25}
+#panel .growth172 .arrowStats88 em{color:#b9ddb0}#panel .growth172 .arrowStats88 small{font-size:10px;font-weight:400;color:#b1c1ae}
+#panel .growth172 .arrow94Primary{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:5px}
+#panel .growth172 .arrow94Primary button{min-height:42px!important;display:flex;gap:8px;align-items:center;justify-content:flex-start;padding:5px 8px!important;min-width:0;white-space:normal;text-align:left}
+#panel .growth172 .arrow94Primary button .arrowArt88{width:34px;height:34px;flex:none}
+#panel .growth172 .arrow94Primary button small{margin-left:auto;white-space:normal}
+#panel .arrowBody88[data-view235=upgrade] :is(.arrow94Pass,.arrow94Legacy),#panel .arrowBody88[data-view235=effects] :is(.arrow94Pass,.arrow94Legacy,.arrow94Primary,.arrowDetail88>.purchaseRow172,.arrowDetail88>.reason172,.arrowDetail88>.material182),#panel .arrowBody88[data-view235=passive] :is(.arrow94Primary,.arrowDetail88,.arrow94Legacy),#panel .arrowBody88[data-view235=legacy] :is(.arrow94Primary,.arrowDetail88,.arrow94Pass){display:none!important}
+#panel .arrowBody88[data-view235=passive] .arrowData88:not(:has(.arrow94Pass))::before,#panel .arrowBody88[data-view235=legacy] .arrowData88:not(:has(.arrow94Legacy))::before{content:'이 항목에는 별도 강화가 없습니다.';display:block;padding:16px;color:#c4d4bf}
+#panel .spirit85Body[data-view235=level]:has(.spirit93Hero) .spirit85Data{display:none!important}
+#panel .spirit85Body[data-view235=level]:not(:has(.spirit93Hero)) .spirit85Data :is(.spirit85Skills,.spirit86Detail,.spirit93Passives){display:none!important}
+#panel .spirit85Body:not([data-view235=level]) .spirit93Hero{display:none!important}
+#panel .spirit85Body[data-view235=skill] :is(.spirit93Passives,.spirit93Stats),#panel .spirit85Body[data-view235=effects] :is(.spirit85Next,.spirit93Passives),#panel .spirit85Body[data-view235=passive] :is(.spirit86Detail,.spirit85Next){display:none!important}
+#panel .spirit85Body[data-view235=passive] .spirit85Data:not(:has(.spirit93Passives))::after{content:'정령 해금 후 패시브를 이용할 수 있습니다.';padding:12px;color:#c4d4bf}
+#panel .growth172 .spirit85Skills{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px}
+#panel .growth172 .spirit85Skills button{min-height:62px;padding:5px!important;white-space:normal;overflow-wrap:anywhere}
+#panel .growth172 .spirit85Skills button img{width:34px;height:34px;object-fit:contain}
+#panel .growth172 .spirit86Detail{display:block;padding:8px;font-size:13px;line-height:1.4}
+#panel .growth172 .spirit93Stats span{display:flex;flex-direction:column;gap:3px;align-items:flex-start;white-space:normal;padding:7px!important;line-height:1.3!important}
+#panel .growth172 .spirit93Stats span strong{font-size:13px;overflow-wrap:anywhere;white-space:normal}
+#panel .growth172 .spirit93Passive{min-height:72px;gap:8px;align-items:center}
+#panel .growth172 .spirit93Passive .unlockAction158{flex:0 1 44%}
+#panel .growth172 .relic117Hero .current172{grid-column:1/-1;margin:0;font-size:13px;line-height:1.35}
+#panel .growth172 .relic117Hero .shard117{max-width:none;width:100%}
+#panel .relic117Body[data-view235=upgrade] .relic117Source{display:none!important}
+#panel .relic117Body[data-view235=source] .relic117Detail>*:not(.relic117Source){display:none!important}
+#panel .growth172 .relic117Detail{padding:6px!important}
+#panel .growth172 .relic117Effect{display:flex;flex-direction:column;gap:5px;padding:9px;min-height:52px;white-space:normal}
+#panel .growth172 .relic117Source>span{display:block;white-space:normal;line-height:1.55;overflow-wrap:anywhere}
+#panel .purchaseRow172{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:8px;min-width:0}
+#panel .purchaseRow172:has(>.purchase172:only-child){grid-template-columns:minmax(0,1fr)}
+#panel .purchaseRow172:has(>.purchase172:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+#panel .purchase172{width:100%;display:grid;grid-template-rows:36px 2.6em;align-items:center;gap:3px;min-width:0;min-height:0}
+#panel .purchase172 button{height:36px!important;min-height:36px!important;max-height:36px!important;line-height:1.15!important;white-space:normal!important;font-size:13px!important}
+#panel .purchase172 .cost172{min-height:2.6em;max-height:2.6em;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere;word-break:break-word;font-size:12px;line-height:1.25;text-align:center}
+#panel .reason172.stable235{display:block;min-height:2.5em;max-height:2.5em;line-height:1.2;padding:2px 0;box-sizing:border-box;overflow:hidden;white-space:normal;overflow-wrap:anywhere;text-align:center;font-size:11px}
+#panel .growth172 .material182{padding:5px 7px;margin:0;min-width:0;flex:none}
+#panel .growth172 .material182>small{display:block;line-height:1.3;font-size:11px;white-space:normal}
+#panel .growth172 .material182 .purchaseRow172{margin:4px 0 0}
+#panel .growth172 .material182 .purchase172 button{font-size:11px!important;min-height:30px!important;height:30px!important}
+#panel .growth172 .material182 .purchase172{grid-template-rows:30px 2.6em}
+#panel .growth172 .unlockAction158 .reason172{display:none}
+#panel[data-kind=arrow88] .spirit85Note,#panel[data-kind=spirit] .spirit85Note{display:none!important}
+#panel .gear95Stats div{display:grid;grid-template-columns:1fr;gap:3px;padding:5px 0;white-space:normal;line-height:1.3}
+#panel .gear95Stats div b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;white-space:normal;overflow-wrap:anywhere;text-align:left}
+#panel .gear95Stats div em{font-style:normal;text-align:left;overflow-wrap:anywhere;white-space:normal}
+#panel .gear95Options{scrollbar-gutter:stable;min-height:0}
+#panel .gear95Actions{flex:none;gap:12px;align-items:start}
+#panel .gear95Hint{min-height:2.5em;max-height:2.5em;line-height:1.25;overflow:hidden;white-space:normal}
+#panel .gear95Option{min-height:42px;align-items:center}
+#panel .upgrade44CardHead{padding-right:0!important}#panel .upgrade44Card.recommended111{border-color:inherit!important;box-shadow:none!important}
+#panel .upgrade44Foot{min-height:42px;align-items:stretch}#panel .upgrade44Effect{white-space:normal;overflow-wrap:anywhere}
+#panel .upgrade44Why{min-height:2.4em;max-height:2.4em;line-height:1.2;overflow:hidden}
+#panel .upgrade44Nav{min-height:34px;flex:none}#panel .upgrade44Nav button{white-space:nowrap}
+#panel .simple89Hint{min-height:26px;flex:none}
+/* Desktop: use the space instead of forcing a small nested right scroll. */
+@media(min-height:601px){#panel .arrowBody88[data-view235=upgrade] .arrowStats88{grid-template-columns:repeat(3,minmax(0,1fr))}#panel .growth172 .arrowHero88{grid-template-columns:80px minmax(0,1fr);min-height:92px}#panel .growth172 .arrowHero88>.arrowArt88{width:78px!important;height:78px!important}#panel .gear95Hero{height:120px;min-height:100px}#panel .gear95Layout{min-height:0;flex:1}#dialog #panel[data-kind=settings]{height:min(540px,100%)!important}#dialog #panel[data-kind=world]{height:min(600px,100%)!important}}
+/* Short landscape: explicit effect/passive pages; keep upgrade actions on screen. */
+@media(max-height:600px){
+ #dialog #panel:is([data-kind=arrow88],[data-kind=spirit],[data-kind=relic],[data-kind=gear]){padding:6px!important;gap:4px!important}
+ #panel .panelhead{min-height:28px}#panel #close{min-height:28px;min-width:56px}
+ #panel .growth172{grid-template-columns:clamp(100px,21%,160px) minmax(0,1fr)!important;gap:6px!important}
+ #panel .tabs235{gap:3px}#panel .tabs235 button{height:27px;min-height:27px;font-size:11px!important}
+ #panel .growth172 :is(.arrowHero88,.spirit85Portrait,.relic117Hero){grid-template-columns:48px minmax(0,1fr);gap:2px 6px!important;padding:4px!important}
+ #panel .growth172 :is(.arrowHero88>.arrowArt88,.spirit85Portrait>img,.relic117Hero>img){width:44px!important;height:44px!important}
+ #panel .growth172 .arrowHero88>p,#panel .growth172 .arrowHero88>small,#panel .growth172 .spirit85Portrait small{font-size:10px!important;line-height:1.2}
+ #panel .growth172 .arrowHero88>b,#panel .growth172 .spirit85Portrait b{font-size:13px!important}
+ #panel .growth172 .arrowBody88[data-view235=upgrade] .arrowStats88{display:none!important}
+ #panel .growth172 .arrowDetail88{padding:5px!important;gap:3px}
+ #panel .growth172 .arrowDetail88>b,#panel .growth172 .spirit85Next>b{font-size:12px!important}
+ #panel .growth172 .arrowDetail88>small{font-size:11px!important}
+ #panel .growth172 .arrowStats88>div{padding:4px!important;gap:2px 4px}
+ #panel .growth172 .arrowStats88 strong,#panel .growth172 .arrowStats88 em{font-size:11px}
+ #panel .growth172 .arrow94Primary button{min-height:30px!important;padding:2px 4px!important}#panel .growth172 .arrow94Primary button .arrowArt88{width:24px;height:24px}
+ #panel .growth172 :is(.arrowData88,.spirit85Data,.relic117Detail){gap:4px!important}
+ #panel .growth172 .spirit85Skills button{min-height:42px;padding:3px!important}#panel .growth172 .spirit85Skills button img{width:24px;height:24px}
+ #panel .growth172 .spirit85Portrait .spirit93Hero{gap:4px;padding:3px 0 0}
+ #panel .growth172 .spirit85Portrait .compare235{padding:3px;gap:2px;font-size:10px}
+ #panel .growth172 .spirit86Detail{padding:4px;font-size:11px}
+ #panel .purchaseRow172{gap:4px}#panel .purchase172{grid-template-rows:28px 2.4em;gap:1px}
+ #panel .purchase172 button{height:28px!important;min-height:28px!important;max-height:28px!important;font-size:11px!important}
+ #panel .purchase172 .cost172{font-size:10px;min-height:2.4em;max-height:2.4em}
+ #panel .reason172.stable235{font-size:10px;min-height:2.4em;max-height:2.4em}
+ #panel .growth172 .spirit93Hero .reason172{min-height:1.2em;max-height:1.2em}
+ #panel .growth172 .material182 .purchase172{grid-template-rows:26px 2.4em}#panel .growth172 .material182 .purchase172 button{height:26px!important;min-height:26px!important}
+ #panel .growth172 .material182{padding:3px}
+ #panel .gear95Stats div{padding:2px 0;gap:2px}#panel .gear95Option{min-height:30px}
+ #panel .gear95Actions{gap:5px}#panel .gear95Hint{font-size:10px}
+ #panel .growth172 .relic117Hero .current172{font-size:11px}
+ #panel .growth172 .spirit93Passive{min-height:49px;gap:4px}
+ #panel .upgrade44Foot{min-height:34px}
+}
+/* Y235 final geometry fixes: modal above fixed HUD; gear selector across top. */
+#dialog.open:has(#panel:is([data-kind=arrow88],[data-kind=spirit],[data-kind=relic],[data-kind=gear],[data-kind=settings],[data-kind=world],[data-kind=bossInfo174],[data-kind=mastery222])){z-index:18!important}
+#panel .growth172 .arrowStats88>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#panel .growth172 .arrowStats88 strong,#panel .growth172 .arrowStats88 em{word-break:normal;overflow-wrap:anywhere}
+#panel .growth172 .spirit93Stats span strong{display:grid;grid-template-columns:1fr 1fr;gap:3px 6px;width:100%}
+#panel .growth172 .spirit93Stats span strong small{font-weight:400;color:#b1c1ae;font-size:10px}
+#panel .growth172 .spirit93Stats span strong em{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;font-style:normal;color:#b9ddb0}
+#panel .gear120Layout{display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,1fr)!important;grid-template-rows:76px 24px minmax(0,1fr)!important;gap:7px 12px!important;flex:1 1 0!important;min-height:0!important;align-items:stretch!important}
+#panel .gear120Layout .gear95Right{display:contents!important}
+#panel .gear120Layout .gear95Slots{grid-column:1/-1!important;grid-row:1!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;min-height:0;gap:6px}
+#panel .gear120Layout .gear95Slot{height:100%!important;min-height:0!important;min-width:0}
+#panel .gear120Layout .gear95Slot img{max-height:44px}
+#panel .gear120Layout .gear95Inspect{grid-column:1!important;grid-row:2/4!important;display:flex;min-height:0!important;max-height:100%!important;overflow-y:auto;scrollbar-gutter:stable}
+#panel .gear120Layout .gear95OptionTitle{grid-column:2!important;grid-row:2!important;min-width:0;gap:4px;align-items:center}
+#panel .gear120Layout .gear95Options{grid-column:2!important;grid-row:3!important;min-height:0!important;max-height:100%!important;overflow-y:auto!important;align-items:stretch;align-content:start;flex:none;gap:5px;scrollbar-gutter:stable}
+#panel .gear120Layout .gear95Option{flex:none;min-height:44px;grid-template-columns:minmax(0,1fr) minmax(55px,auto) 34px;gap:5px}
+#panel .gear120Layout .gear95Option>span{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 6px;align-items:center;min-width:0}
+#panel .gear120Layout .gear95Option>span b{white-space:normal;overflow-wrap:anywhere}
+#panel .gear120Layout .gear95Option>span .optionRange224{grid-column:1/-1;line-height:1.25;color:#b0c4ac;font-size:11px}
+#panel .gear95Info{min-height:0!important;flex:none;text-align:center}
+#panel .gear95Stats div>span{text-align:left}#panel .gear95Stats div b{grid-template-columns:repeat(2,minmax(0,1fr));text-align:left}
+#panel .gear95Actions{display:grid!important;grid-template-columns:minmax(0,44%) minmax(0,1fr)!important;gap:12px!important;align-items:start}
+#panel .gear95Actions .action136{display:flex;min-width:0;gap:3px}
+#panel .gear95Actions .action136>.purchaseRow172{min-width:0}
+#panel .gear95Hint{flex:none}
+#panel .upgrade44Foot{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,32%);gap:4px;align-items:stretch}
+#panel .upgrade44Foot>button{width:100%;min-width:0!important;white-space:normal;overflow-wrap:anywhere}
+#panel .upgrade44Foot .extraSkill235{display:flex;gap:2px;min-width:0;align-items:stretch}
+#panel .upgrade44Foot .extraSkill235 button{flex:1;min-width:0!important;white-space:normal;font-size:10px;padding:3px!important;overflow-wrap:anywhere}
+@media(max-height:600px){#panel .gear120Layout{grid-template-rows:44px 17px minmax(0,1fr)!important;gap:3px 6px!important}#panel .gear120Layout .gear95Option{min-height:30px;padding:2px 4px;grid-template-columns:minmax(0,1fr) minmax(42px,auto) 30px;gap:3px}#panel .gear120Layout .gear95Option>span .optionRange224{font-size:9px}#panel .gear120Layout .gear95Options{gap:2px}#panel .gear120Layout .gear95Inspect{display:grid!important;grid-template-columns:54px minmax(0,1fr);align-content:start;gap:4px;padding:4px}#panel .gear120Layout .gear95Hero{height:64px;min-height:0;grid-column:1;align-self:start}#panel .gear120Layout .gear95Info{grid-column:2;padding:0 2px}#panel .gear95Info h3{font-size:12px}#panel .gear95Info>b{font-size:12px}#panel .gear95Stats div{font-size:10px}#panel .gear95Actions{gap:6px!important}#panel .gear95Hint{min-height:1.4em;max-height:2.4em}}
+/* Separate optional high-rank material purchases from the primary upgrade view. */
+#panel .growth172 .materialPage235{display:none;min-width:0;padding:9px;border:1px solid #6b805c;border-radius:7px;background:#142c22;line-height:1.35;color:#e4e0c4}
+#panel .growth172 .materialPage235>b,#panel .growth172 .materialPage235>div>b{display:block;margin-bottom:6px;font-size:13px;color:#e9d39b}
+#panel .growth172 .materialPage235 p{font-size:12px;margin:4px;color:#c3d1ba}
+#panel .arrowBody88[data-view235=material] :is(.arrowDetail88,.arrow94Pass,.arrow94Legacy){display:none!important}
+#panel .arrowBody88[data-view235=material] .materialPage235{display:block!important}
+#panel .spirit85Body[data-view235=material] :is(.spirit86Detail,.spirit85Next,.spirit93Passives){display:none!important}
+#panel .spirit85Body[data-view235=material] .materialPage235{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#panel .spirit85Body[data-view235=material] .materialPage235>div{min-width:0}
+#panel .growth172 .materialPage235 .material182 .purchaseRow172{grid-template-columns:repeat(2,minmax(0,1fr))}
+#panel .gear117TopActions.head235{display:flex;gap:5px;flex:none;margin-left:auto}
+#panel .gear117TopActions.head235 button{height:32px;min-height:32px;padding:4px 10px!important;font-size:12px!important}
+#panel[data-kind=gear] .panelhead h2{margin-right:auto}
+#panel[data-kind=gear] .gear95Hero{height:95px;min-height:75px}
+#panel[data-kind=gear] .gear95Info{padding:5px 10px}
+#panel[data-kind=gear] .gear95Stats div{padding:3px 0}
+#panel[data-kind=gear] .gear95Actions .purchase172{grid-template-rows:36px 1.7em}
+#panel[data-kind=gear] .gear95Actions .cost172{min-height:1.7em;max-height:1.7em}
+#panel[data-kind=gear] .gear95Actions .reason172.stable235{min-height:1.3em;max-height:1.3em}
+#panel[data-kind=gear] .gear95Hint{min-height:1.4em;max-height:2.4em}
+#panel .growth172 .arrowDetail88>.reason172.stable235,#panel .growth172 .spirit93Hero>.reason172.stable235,#panel .growth172 .spirit85Next>.reason172.stable235{min-height:1.4em;max-height:1.4em}
+#panel .growth172 .arrowBody88[data-view235=upgrade] .arrowData88,#panel .growth172 .spirit85Body[data-view235=level] .spirit85Portrait{overflow-y:auto!important;scrollbar-gutter:auto}
+@media(max-height:600px){
+#panel .gear117TopActions.head235 button{height:26px;min-height:26px;font-size:10px!important;padding:2px 6px!important}
+#panel .gear120Layout{grid-template-rows:38px 17px minmax(0,1fr)!important}
+#panel .gear120Layout .gear95Option{min-height:28px!important;padding:2px 4px!important}
+#panel .gear120Layout .gear95Options{gap:2px}
+#panel .gear120Layout .gear95Slot img{max-height:30px}
+#panel[data-kind=gear] .gear95Hero{height:58px;min-height:0}
+#panel[data-kind=gear] .gear95Info{padding:2px}
+#panel[data-kind=gear] .gear95Actions .purchase172{grid-template-rows:28px 1.6em}
+#panel[data-kind=gear] .gear95Actions .cost172{min-height:1.6em;max-height:1.6em}
+#panel[data-kind=gear] .gear95Hint{min-height:1.3em;max-height:1.3em}
+#panel .growth172 .materialPage235{padding:4px}
+#panel .growth172 .materialPage235 .purchaseRow172{grid-template-columns:1fr 1fr}
+#panel .growth172 .materialPage235>b,#panel .growth172 .materialPage235>div>b{font-size:11px;margin-bottom:3px}
+#panel .growth172 .spirit85Portrait .spirit93Hero{padding:0;gap:3px}
+#panel .growth172 .arrowBody88[data-view235=upgrade] .arrowData88,#panel .growth172 .spirit85Body[data-view235=level] .spirit85Portrait{flex:0 1 auto;min-height:0;overflow-y:auto!important}
+}
+
+/* 235: artwork and relic layout finalization. */
+#app footer .menuArt235{object-fit:contain;filter:drop-shadow(0 1px 3px #000)}
+#app footer .forge235{object-fit:cover;object-position:center;border-radius:5px;border:1px solid #b69559}
+#panel .relicResonance235{display:none!important}
+#panel .relic117Body[data-view235=upgrade] .relicDescription235{display:none!important}
+#panel .relic117Body[data-view235=source] .relic117Detail>.relicDescription235{display:block!important}
+#panel .relic117Body[data-view235=resonance] .relic117Detail>*:not(.relicResonance235){display:none!important}
+#panel .relic117Body[data-view235=resonance] .relicResonance235{display:flex!important;flex-direction:column;gap:6px}
+#panel .growth172 .relic117Hero .current172{grid-column:2;display:flex;gap:4px;flex-direction:column;padding:4px 6px;min-height:0}
+#panel .growth172 .relic117Hero .current172 p{margin:0}
+#panel .growth172 .relic117Hero>img{grid-row:1/span 2}
+#panel .relic117Body[data-view235=upgrade] .relic117Detail{gap:5px!important}
+@media(max-height:600px){
+#panel .relic117Body[data-view235=upgrade] .relic117Detail{gap:3px!important;padding:4px!important}
+#panel .relic117Body[data-view235=upgrade] .relic117Detail>b{display:none}
+#panel .relic117Body .relic117Hero .current172>b{font-size:10px}
+#panel .relic117Body .relic117Hero .current172{padding:2px 4px!important}
+#panel .relic117Body .relic117Effect{padding:4px!important;margin:0!important}
+#panel .relic117Body .relicBudget224{margin:0!important;padding:3px!important;font-size:10px}
+#panel .relic117Body .reason172.stable235{min-height:1.4em;max-height:1.4em}
+}
