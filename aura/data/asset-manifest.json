@@ -1,0 +1,3402 @@
+{
+  "schemaVersion": 9,
+  "releaseReady": false,
+  "purpose": "V2 RC1: private QA candidate; actual browser, account, design and public license approval pending",
+  "runtimeData": "js/asset-data.js",
+  "assets": [
+    {
+      "key": "ORIG90.chars.u1.src",
+      "src": "assets/characters/r11_remaster_u1.webp",
+      "kind": "image",
+      "bytes": 946506,
+      "sha256": "8d0d76892bff970887cf06dbd1f14a7155efa60440b3a8b55b2613cf18f4dbc0",
+      "dimensions": "855x1063",
+      "status": "r11_optimized",
+      "source_package": "craftpix-775525-knight-characters-free-sprite.zip",
+      "source_candidate": "775525_silver_knight"
+    },
+    {
+      "key": "ORIG90.chars.u2.src",
+      "src": "assets/characters/r11_remaster_u2.webp",
+      "kind": "image",
+      "bytes": 1308226,
+      "sha256": "81ba9ba17ae974d5eec2ad57b0639183597c6a0116b3ad0a6c4d5ec1f71fda28",
+      "dimensions": "1244x914",
+      "status": "r11_optimized",
+      "source_package": "craftpix-392011-2d-fantasy-elf-free-sprite-sheets.zip",
+      "source_candidate": "392011_1"
+    },
+    {
+      "key": "ORIG90.chars.u3.src",
+      "src": "assets/characters/r11_remaster_u3.webp",
+      "kind": "image",
+      "bytes": 657506,
+      "sha256": "1e52a793e1a84bb8e923a6d2e7a47fc4e208f1699650b7deb90b9a7d42f7d5f6",
+      "dimensions": "1279x590",
+      "status": "r11_optimized",
+      "source_package": "craftpix-775525-knight-characters-free-sprite.zip",
+      "source_candidate": "775525_black_knight"
+    },
+    {
+      "key": "ORIG90.chars.u4.src",
+      "src": "assets/characters/r11_remaster_u4.webp",
+      "kind": "image",
+      "bytes": 579470,
+      "sha256": "cbc144737680433b9e23a75c42f8d424c589f668ba58e969574287297898ce19",
+      "dimensions": "1007x634",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R4)",
+      "source_candidate": "u4"
+    },
+    {
+      "key": "ORIG90.chars.u5.src",
+      "src": "assets/characters/r11_remaster_u5.webp",
+      "kind": "image",
+      "bytes": 714834,
+      "sha256": "8b23124362e989e3b8469a301b4db27ab4eafd8401efba01259a8ce6dad1c0d2",
+      "dimensions": "480x1633",
+      "status": "r11_optimized",
+      "source_package": "craftpix-775525-knight-characters-free-sprite.zip",
+      "source_candidate": "775525_bronze_knight"
+    },
+    {
+      "key": "ORIG90.chars.u6.src",
+      "src": "assets/characters/r11_remaster_u6.webp",
+      "kind": "image",
+      "bytes": 791994,
+      "sha256": "bfa4c87c129c1040e7136c7cf6d8cb49803eb5d03b8308bcbe752710276eaea4",
+      "dimensions": "2977x267",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R4)",
+      "source_candidate": "u6"
+    },
+    {
+      "key": "ORIG90.chars.u7.src",
+      "src": "assets/characters/r11_remaster_u7.webp",
+      "kind": "image",
+      "bytes": 1000120,
+      "sha256": "d5c8d9e9a9be8859b8e0bf2375ff5c08699e35e8ff69afa039ee603ff8a5e795",
+      "dimensions": "615x1516",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R4)",
+      "source_candidate": "u7"
+    },
+    {
+      "key": "ORIG90.chars.u8.src",
+      "src": "assets/characters/r11_remaster_u8.webp",
+      "kind": "image",
+      "bytes": 904694,
+      "sha256": "1363fba3a568e47c08c64a60bfab35b85b5776534aa5a095ceb8a9359df8b76a",
+      "dimensions": "2872x268",
+      "status": "r11_optimized",
+      "source_package": "craftpix-577002-wizard-character-free-sprite.zip",
+      "source_candidate": "577002_wizard_ice"
+    },
+    {
+      "key": "ORIG90.chars.u9.src",
+      "src": "assets/characters/r11_remaster_u9.webp",
+      "kind": "image",
+      "bytes": 1236440,
+      "sha256": "53a84d50044f67ce2df219e7d46a9b4f60814a7acb213c00c12643c2429ba1c6",
+      "dimensions": "459x2635",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R4)",
+      "source_candidate": "u9"
+    },
+    {
+      "key": "ORIG90.chars.e1.src",
+      "src": "assets/characters/r11_remaster_e1.webp",
+      "kind": "image",
+      "bytes": 370850,
+      "sha256": "6a64cce61e8ea853354224b58ee8dd382723740ba328828dac62f89e8998f92a",
+      "dimensions": "242x1429",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e1"
+    },
+    {
+      "key": "ORIG90.chars.e2.src",
+      "src": "assets/characters/r11_remaster_e2.webp",
+      "kind": "image",
+      "bytes": 292258,
+      "sha256": "1ea4287248d5da7e3c8520c544a55b936e5aeb15ce6843c26248cf38be09c1f8",
+      "dimensions": "765x456",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e2"
+    },
+    {
+      "key": "ORIG90.chars.e3.src",
+      "src": "assets/characters/r11_remaster_e3.webp",
+      "kind": "image",
+      "bytes": 391838,
+      "sha256": "d9226b70a9615654ffb51d27ed6b87220d07fd2048eb72d9bc712e9e86c5d357",
+      "dimensions": "379x978",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e3"
+    },
+    {
+      "key": "ORIG90.chars.e4.src",
+      "src": "assets/characters/r11_remaster_e4.webp",
+      "kind": "image",
+      "bytes": 704280,
+      "sha256": "119f6a6d7b3ec4dae7e4c05f62e73050e29801418c5b7fd5926c8fae65a77ae7",
+      "dimensions": "984x688",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e4"
+    },
+    {
+      "key": "ORIG90.chars.e5.src",
+      "src": "assets/characters/r11_remaster_e5.webp",
+      "kind": "image",
+      "bytes": 445664,
+      "sha256": "409f646e41ded388c6b5cce911e2bde278147987b765bb0944194f51009547a6",
+      "dimensions": "1774x241",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e5"
+    },
+    {
+      "key": "ORIG90.chars.e6.src",
+      "src": "assets/characters/r11_remaster_e6.webp",
+      "kind": "image",
+      "bytes": 354626,
+      "sha256": "569dc4c8d7ab11695162d6e2992653412b93e69a85c6af54b8259f2720391246",
+      "dimensions": "850x454",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e6"
+    },
+    {
+      "key": "ORIG90.chars.e7.src",
+      "src": "assets/characters/r11_remaster_e7.webp",
+      "kind": "image",
+      "bytes": 371414,
+      "sha256": "f58c9b1ee2746aaef675eaebd2a305eb2d8e8140b9bfbc5788e91f9416b7be8b",
+      "dimensions": "1532x239",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e7"
+    },
+    {
+      "key": "ORIG90.chars.e8.src",
+      "src": "assets/characters/r11_remaster_e8.webp",
+      "kind": "image",
+      "bytes": 373762,
+      "sha256": "f54a24c0d934f9f4aafb1811e55b8ffa380bc463ec19123888c5a195fdf735da",
+      "dimensions": "382x1049",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e8"
+    },
+    {
+      "key": "ORIG90.chars.e9.src",
+      "src": "assets/characters/r11_remaster_e9.webp",
+      "kind": "image",
+      "bytes": 474544,
+      "sha256": "9973bd041e48eb53b1f914edb025cbfde8b3d0167f65ef04cb137b06d082107f",
+      "dimensions": "840x611",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e9"
+    },
+    {
+      "key": "ORIG90.chars.e10.src",
+      "src": "assets/characters/r11_remaster_e10.webp",
+      "kind": "image",
+      "bytes": 352780,
+      "sha256": "65aa7c6468ba6d03329a0e844ac62231139a81ab65397fc8759597b442c15532",
+      "dimensions": "242x1429",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e10"
+    },
+    {
+      "key": "ORIG90.chars.e11.src",
+      "src": "assets/characters/r11_remaster_e11.webp",
+      "kind": "image",
+      "bytes": 436374,
+      "sha256": "c2ae400175299b4607fa66a473939128c86ab138da40259820760eb805a4a660",
+      "dimensions": "1688x239",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e11"
+    },
+    {
+      "key": "ORIG90.chars.e12.src",
+      "src": "assets/characters/r11_remaster_e12.webp",
+      "kind": "image",
+      "bytes": 487542,
+      "sha256": "eac8ce22b645a8edcf5e7d6c3d318812ff6482bb11a3aa1d1f335d4de4cd4ee8",
+      "dimensions": "2029x245",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e12"
+    },
+    {
+      "key": "ORIG90.chars.e13.src",
+      "src": "assets/characters/r11_remaster_e13.webp",
+      "kind": "image",
+      "bytes": 447630,
+      "sha256": "ca9e5fce369612ffcd323bd80936f42446d0cb9262761252601a48d41a09066b",
+      "dimensions": "1773x240",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e13"
+    },
+    {
+      "key": "ORIG90.chars.e14.src",
+      "src": "assets/characters/r11_remaster_e14.webp",
+      "kind": "image",
+      "bytes": 481848,
+      "sha256": "830c8ecb3d4d1a4d540e1c7f63f49cfa88975a0cb02fbdc2fb9f1833bfe6fdb9",
+      "dimensions": "1477x344",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e14"
+    },
+    {
+      "key": "ORIG90.chars.e15.src",
+      "src": "assets/characters/r11_remaster_e15.webp",
+      "kind": "image",
+      "bytes": 532340,
+      "sha256": "fb0633c7506003e33c69412d3b1522aed490964441ae753901d984df54cd8365",
+      "dimensions": "1462x362",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e15"
+    },
+    {
+      "key": "ORIG90.chars.e16.src",
+      "src": "assets/characters/r11_remaster_e16.webp",
+      "kind": "image",
+      "bytes": 516186,
+      "sha256": "ca75dd9af40ccc2728072a9325e64a4ca339bc2bf0af086031e3a6d750104171",
+      "dimensions": "1978x240",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e16"
+    },
+    {
+      "key": "ORIG90.chars.e17.src",
+      "src": "assets/characters/r11_remaster_e17.webp",
+      "kind": "image",
+      "bytes": 287736,
+      "sha256": "ae71a5272c886fade1aa721007a0dae64120dac47ccf7f8506473395211ec0f6",
+      "dimensions": "489x741",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e17"
+    },
+    {
+      "key": "ORIG90.chars.e18.src",
+      "src": "assets/characters/r11_remaster_e18.webp",
+      "kind": "image",
+      "bytes": 769718,
+      "sha256": "2a26dcd299a01266c287ec9f2f72b2ed0925152dcc8a0f43608151aabe006f19",
+      "dimensions": "844x1014",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e18"
+    },
+    {
+      "key": "ORIG90.chars.e19.src",
+      "src": "assets/characters/r11_remaster_e19.webp",
+      "kind": "image",
+      "bytes": 391140,
+      "sha256": "a0d287f376b08064d79d2c9b757ec8023cbf7231530f429d680506ba026e209f",
+      "dimensions": "635x560",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e19"
+    },
+    {
+      "key": "ORIG90.chars.e20.src",
+      "src": "assets/characters/r11_remaster_e20.webp",
+      "kind": "image",
+      "bytes": 494750,
+      "sha256": "c8e91e215f51d38070eeb1e9d1d4a749cb98477f9991c52e0beb80273af60104",
+      "dimensions": "633x701",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e20"
+    },
+    {
+      "key": "ORIG90.chars.e21.src",
+      "src": "assets/characters/r11_remaster_e21.webp",
+      "kind": "image",
+      "bytes": 457018,
+      "sha256": "f953ed1fc7ce56928dadef1650030cec70ec5962b9f200f4f70012bbd33e512e",
+      "dimensions": "594x695",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e21"
+    },
+    {
+      "key": "ORIG90.chars.e22.src",
+      "src": "assets/characters/r11_remaster_e22.webp",
+      "kind": "image",
+      "bytes": 383564,
+      "sha256": "06b0511e38e6735c9e240c45bf73e36f710638a2d69b6043058ab6997f8b11a4",
+      "dimensions": "3029x120",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e22"
+    },
+    {
+      "key": "ORIG90.chars.e23.src",
+      "src": "assets/characters/r11_remaster_e23.webp",
+      "kind": "image",
+      "bytes": 428448,
+      "sha256": "8a6cce590269471e254f0418b277fed1a27f396b4bda6e4faf1732fc31e04549",
+      "dimensions": "879x443",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e23"
+    },
+    {
+      "key": "ORIG90.chars.e24.src",
+      "src": "assets/characters/r11_remaster_e24.webp",
+      "kind": "image",
+      "bytes": 764908,
+      "sha256": "9616941c154aec8096de926c5a33dad79d026790f9552a161bc1fb453c3fe8e4",
+      "dimensions": "990x688",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e24"
+    },
+    {
+      "key": "ORIG90.chars.e25.src",
+      "src": "assets/characters/r11_remaster_e25.webp",
+      "kind": "image",
+      "bytes": 495190,
+      "sha256": "b2e7147e088048db5d387ecaf307175e66fe0a623dde87bfe5933788adf64863",
+      "dimensions": "998x489",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e25"
+    },
+    {
+      "key": "ORIG90.chars.e26.src",
+      "src": "assets/characters/r11_remaster_e26.webp",
+      "kind": "image",
+      "bytes": 520260,
+      "sha256": "c91b6f84467adb2fa0eca1a94bebc5d94c987cd4b0d347ef210eb39e492a81ba",
+      "dimensions": "234x1957",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e26"
+    },
+    {
+      "key": "ORIG90.chars.e27.src",
+      "src": "assets/characters/r11_remaster_e27.webp",
+      "kind": "image",
+      "bytes": 472314,
+      "sha256": "2a081c5989b9d464a96775482246e630f7b99cbb7d3c50fb680c8ea60f777a3a",
+      "dimensions": "481x948",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e27"
+    },
+    {
+      "key": "ORIG90.chars.e28.src",
+      "src": "assets/characters/r11_remaster_e28.webp",
+      "kind": "image",
+      "bytes": 460772,
+      "sha256": "0637066f9de3530b752c18c3358105e303cb9717c41b0d27bb111446da0356bc",
+      "dimensions": "618x719",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e28"
+    },
+    {
+      "key": "ORIG90.chars.e29.src",
+      "src": "assets/characters/r11_remaster_e29.webp",
+      "kind": "image",
+      "bytes": 517174,
+      "sha256": "76bc2eeeaaf952c809cd0931108d2a3ebdaab46ba80ef31f70ff755915d06839",
+      "dimensions": "962x522",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e29"
+    },
+    {
+      "key": "ORIG90.chars.e30.src",
+      "src": "assets/characters/r11_remaster_e30.webp",
+      "kind": "image",
+      "bytes": 443580,
+      "sha256": "5b23a8720f805ec69a08fe321081bc0624fc7d0801ce480bc9184d3c2a5c80dc",
+      "dimensions": "594x695",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e30"
+    },
+    {
+      "key": "ORIG90.chars.e31.src",
+      "src": "assets/characters/r11_remaster_e31.webp",
+      "kind": "image",
+      "bytes": 514656,
+      "sha256": "e876e7b1c7d61daab872ab848f60659ae894045eef74563485c70e91e9077a25",
+      "dimensions": "757x593",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e31"
+    },
+    {
+      "key": "ORIG90.chars.e32.src",
+      "src": "assets/characters/r11_remaster_e32.webp",
+      "kind": "image",
+      "bytes": 432092,
+      "sha256": "baea72a48263b903c70f31bfbf578db4953b495dd6284a05f98c058339453625",
+      "dimensions": "721x585",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e32"
+    },
+    {
+      "key": "ORIG90.chars.e33.src",
+      "src": "assets/characters/r11_remaster_e33.webp",
+      "kind": "image",
+      "bytes": 532176,
+      "sha256": "55aa68f692851abd700d51a901ebecb91ddf7092deca0c9b1a3183c0133cc311",
+      "dimensions": "974x478",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e33"
+    },
+    {
+      "key": "ORIG90.chars.e34.src",
+      "src": "assets/characters/r11_remaster_e34.webp",
+      "kind": "image",
+      "bytes": 460326,
+      "sha256": "b0fb6a14690ff210be8cf185d56af2c8785692071112aaeee50d94331ce12d4a",
+      "dimensions": "634x801",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e34"
+    },
+    {
+      "key": "ORIG90.chars.e35.src",
+      "src": "assets/characters/r11_remaster_e35.webp",
+      "kind": "image",
+      "bytes": 461662,
+      "sha256": "89ac4bf30d5b3dac1ed174e7972569d1952b8b033575b33cb9d651f52dc6fdb9",
+      "dimensions": "761x585",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e35"
+    },
+    {
+      "key": "ORIG90.chars.e36.src",
+      "src": "assets/characters/r11_remaster_e36.webp",
+      "kind": "image",
+      "bytes": 540560,
+      "sha256": "3d5703c5539c335ac8addd9b76ec3bef144b6000de2d4386139e43e7e32cb801",
+      "dimensions": "1994x241",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e36"
+    },
+    {
+      "key": "ORIG90.chars.e37.src",
+      "src": "assets/characters/r11_remaster_e37.webp",
+      "kind": "image",
+      "bytes": 316996,
+      "sha256": "ddd6936e2c7e097b172106da21c8e9fa999695b7930c874f1ba0329b2c39cb85",
+      "dimensions": "489x755",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e37"
+    },
+    {
+      "key": "ORIG90.chars.e38.src",
+      "src": "assets/characters/r11_remaster_e38.webp",
+      "kind": "image",
+      "bytes": 684248,
+      "sha256": "2c948bb4459fa4fbc8dcc6740ae538e26bc541fa98504259d2f7e57b33948f2b",
+      "dimensions": "752x957",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e38"
+    },
+    {
+      "key": "ORIG90.chars.e39.src",
+      "src": "assets/characters/r11_remaster_e39.webp",
+      "kind": "image",
+      "bytes": 460230,
+      "sha256": "4aaddf7629e1ea8ec297f5c02f7206d185bcddfd6552b86abdc59ef0d26a523b",
+      "dimensions": "508x783",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e39"
+    },
+    {
+      "key": "ORIG90.chars.e40.src",
+      "src": "assets/characters/r11_remaster_e40.webp",
+      "kind": "image",
+      "bytes": 538962,
+      "sha256": "b2746d86b9db8e83918e3102ec4a203bb0edab8db6fa8b682275ad3914d56e2f",
+      "dimensions": "1270x357",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e40"
+    },
+    {
+      "key": "ORIG90.chars.hero90.src",
+      "src": "assets/characters/r11_remaster_hero90.webp",
+      "kind": "image",
+      "bytes": 584284,
+      "sha256": "be0fe21ed4b618b6834d72118b86fa646e2c12ffe5d122a7d2482532360e89f3",
+      "dimensions": "1166x416",
+      "status": "r11_optimized",
+      "source_package": "craftpix-577002-wizard-character-free-sprite.zip",
+      "source_candidate": "577002_wizard"
+    },
+    {
+      "key": "ORIG90.chars.b1.src",
+      "src": "assets/characters/r11_remaster_b1.webp",
+      "kind": "image",
+      "bytes": 599008,
+      "sha256": "8f0bab65c873e625776b804bece37f81b5d7f7399f328c21c6d77386b0ebe56f",
+      "dimensions": "1239x453",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b1"
+    },
+    {
+      "key": "ORIG90.chars.b2.src",
+      "src": "assets/characters/r11_remaster_b2.webp",
+      "kind": "image",
+      "bytes": 486910,
+      "sha256": "8922e9d5b20517f7991205c3a235505d00d24373c5f71190bd1020a947d8e142",
+      "dimensions": "1737x293",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b2"
+    },
+    {
+      "key": "ORIG90.chars.b3.src",
+      "src": "assets/characters/r11_remaster_b3.webp",
+      "kind": "image",
+      "bytes": 524012,
+      "sha256": "9f0d5c7d81bb9773dc368cde7d83f641c6b5cdf3e540c6d39fb5ca492e9f408a",
+      "dimensions": "1741x308",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b3"
+    },
+    {
+      "key": "ORIG90.chars.b4.src",
+      "src": "assets/characters/r11_remaster_b4.webp",
+      "kind": "image",
+      "bytes": 575616,
+      "sha256": "f6cda4ebd16b55a314f4bd0c65b3d617201869fb4d1ed8931cbf8e34d4a935b4",
+      "dimensions": "637x878",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b4"
+    },
+    {
+      "key": "ORIG90.chars.b5.src",
+      "src": "assets/characters/r11_remaster_b5.webp",
+      "kind": "image",
+      "bytes": 600594,
+      "sha256": "227f81711c02b4e9a9f0c4b9e5a96b417ab625c1dbf760ab29292b0efb9bec1f",
+      "dimensions": "1234x544",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b5"
+    },
+    {
+      "key": "ORIG90.chars.b6.src",
+      "src": "assets/characters/r11_remaster_b6.webp",
+      "kind": "image",
+      "bytes": 506680,
+      "sha256": "5c5630875335a90afc8a66306e8236263dc2e05b686b1ac3a811eca0f63bdc9b",
+      "dimensions": "1495x337",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b6"
+    },
+    {
+      "key": "ORIG90.chars.b7.src",
+      "src": "assets/characters/r11_remaster_b7.webp",
+      "kind": "image",
+      "bytes": 604384,
+      "sha256": "8967396c1eb99598644ad3125a7b849ce8848deb83da3382a4f4e2d58b5af75c",
+      "dimensions": "1236x456",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b7"
+    },
+    {
+      "key": "ORIG90.chars.b8.src",
+      "src": "assets/characters/r11_remaster_b8.webp",
+      "kind": "image",
+      "bytes": 937830,
+      "sha256": "fd74d53c3d5c43acbfff78c7609fec22f05e59a7c18ee2017910b8571c2f6e69",
+      "dimensions": "585x2248",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b8"
+    },
+    {
+      "key": "ORIG90.chars.b9.src",
+      "src": "assets/characters/r11_remaster_b9.webp",
+      "kind": "image",
+      "bytes": 961854,
+      "sha256": "57117b0a6065f4c15e72220dcd9fb7559e04fa557e8b45463274312bbeef052e",
+      "dimensions": "460x2106",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b9"
+    },
+    {
+      "key": "ORIG90.chars.b10.src",
+      "src": "assets/characters/r11_remaster_b10.webp",
+      "kind": "image",
+      "bytes": 1094040,
+      "sha256": "2abebb73ab3e6ec371de2a82b850a63ab0bb47cc6d5fe44b61770ddff314916d",
+      "dimensions": "2019x777",
+      "status": "r11_optimized",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b10"
+    },
+    {
+      "key": "ORIG90.thumbs.u1",
+      "src": "assets/portraits/remaster_u1.webp",
+      "kind": "image",
+      "bytes": 20488,
+      "sha256": "47b4c324142b0b37715b0c3428434edff7ada3bf36b1e6919eebf68c3af5a0ed",
+      "dimensions": "128x128",
+      "status": "r4_ally",
+      "source_package": "craftpix-775525-knight-characters-free-sprite.zip",
+      "source_candidate": "775525_silver_knight"
+    },
+    {
+      "key": "ORIG90.thumbs.u2",
+      "src": "assets/portraits/remaster_u2.webp",
+      "kind": "image",
+      "bytes": 18838,
+      "sha256": "6a3fb45d926d9898992802e1888cf365f6a208a0c3a154ec8bcba426fe6334c2",
+      "dimensions": "128x128",
+      "status": "r4_ally",
+      "source_package": "craftpix-392011-2d-fantasy-elf-free-sprite-sheets.zip",
+      "source_candidate": "392011_1"
+    },
+    {
+      "key": "ORIG90.thumbs.u3",
+      "src": "assets/portraits/remaster_u3.webp",
+      "kind": "image",
+      "bytes": 14014,
+      "sha256": "6597a0e9035b9410507910cc79ef911868ec78ff86e4e61a6e1db4972eb6e53a",
+      "dimensions": "128x128",
+      "status": "r4_ally",
+      "source_package": "craftpix-775525-knight-characters-free-sprite.zip",
+      "source_candidate": "775525_black_knight"
+    },
+    {
+      "key": "ORIG90.thumbs.u4",
+      "src": "assets/portraits/remaster_u4.webp",
+      "kind": "image",
+      "bytes": 12390,
+      "sha256": "069df05d6c9f045e474fb57be8bbb09adc3d9351526a946d7b0295d3d5541c92",
+      "dimensions": "128x128",
+      "status": "r4_ally",
+      "source_package": "Original programmatic vector art (R4)",
+      "source_candidate": "u4"
+    },
+    {
+      "key": "ORIG90.thumbs.u5",
+      "src": "assets/portraits/remaster_u5.webp",
+      "kind": "image",
+      "bytes": 12762,
+      "sha256": "39153a5d395680dc264becc92b0a331acfacfd7828bb7f31a3831c6be5927a53",
+      "dimensions": "128x128",
+      "status": "r4_ally",
+      "source_package": "craftpix-775525-knight-characters-free-sprite.zip",
+      "source_candidate": "775525_bronze_knight"
+    },
+    {
+      "key": "ORIG90.thumbs.u6",
+      "src": "assets/portraits/remaster_u6.webp",
+      "kind": "image",
+      "bytes": 14892,
+      "sha256": "3b800cbb69c5ceed70f53dfa19afde5c3f8ff676a8fc4ff06ceedaf3581fb5fc",
+      "dimensions": "128x128",
+      "status": "r4_ally",
+      "source_package": "Original programmatic vector art (R4)",
+      "source_candidate": "u6"
+    },
+    {
+      "key": "ORIG90.thumbs.u7",
+      "src": "assets/portraits/remaster_u7.webp",
+      "kind": "image",
+      "bytes": 17188,
+      "sha256": "16064ab0b7c065adaadc85560e9af9d55fe75e308e3568fa93b88194a199357a",
+      "dimensions": "128x128",
+      "status": "r4_ally",
+      "source_package": "Original programmatic vector art (R4)",
+      "source_candidate": "u7"
+    },
+    {
+      "key": "ORIG90.thumbs.u8",
+      "src": "assets/portraits/remaster_u8.webp",
+      "kind": "image",
+      "bytes": 20448,
+      "sha256": "598c19217e1f85b06403cc13b0047bca2b7ef94f9506500f65260e1fe0ca985b",
+      "dimensions": "128x128",
+      "status": "r4_ally",
+      "source_package": "craftpix-577002-wizard-character-free-sprite.zip",
+      "source_candidate": "577002_wizard_ice"
+    },
+    {
+      "key": "ORIG90.thumbs.u9",
+      "src": "assets/portraits/remaster_u9.webp",
+      "kind": "image",
+      "bytes": 15950,
+      "sha256": "41d4fb27844ec7155dddbb134d9870a74c624bef1c6cb2a55fbefee81fca1546",
+      "dimensions": "128x128",
+      "status": "r4_ally",
+      "source_package": "Original programmatic vector art (R4)",
+      "source_candidate": "u9"
+    },
+    {
+      "key": "ORIG90.thumbs.e1",
+      "src": "assets/portraits/remaster_e1.webp",
+      "kind": "image",
+      "bytes": 10616,
+      "sha256": "1867aaca2d7c78a8cfeb2640b6e1dce2ff5ab82a77acdba19d0ae56a63157d5a",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e1"
+    },
+    {
+      "key": "ORIG90.thumbs.e2",
+      "src": "assets/portraits/remaster_e2.webp",
+      "kind": "image",
+      "bytes": 9200,
+      "sha256": "40c4095419c24f03d91940303454b4f2b24f48bd14a9c7fe8ed16d857cbe74fa",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e2"
+    },
+    {
+      "key": "ORIG90.thumbs.e3",
+      "src": "assets/portraits/remaster_e3.webp",
+      "kind": "image",
+      "bytes": 11794,
+      "sha256": "6bea5d265fe2d48f4163749a437c5c50d30002d2a5556c3d847ebabc0fe60691",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e3"
+    },
+    {
+      "key": "ORIG90.thumbs.e4",
+      "src": "assets/portraits/remaster_e4.webp",
+      "kind": "image",
+      "bytes": 14976,
+      "sha256": "31150850c6ea926c668c127bf88abf849e4c8f5206368d9f723bb72c757903d3",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e4"
+    },
+    {
+      "key": "ORIG90.thumbs.e5",
+      "src": "assets/portraits/remaster_e5.webp",
+      "kind": "image",
+      "bytes": 10592,
+      "sha256": "6754f3f1c517bf6935450019fb629830c7f2ed22a6cd57aea636f04f96d7ebae",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e5"
+    },
+    {
+      "key": "ORIG90.thumbs.e6",
+      "src": "assets/portraits/remaster_e6.webp",
+      "kind": "image",
+      "bytes": 11274,
+      "sha256": "997a905ad845c66d337e237677c9a86953fbd709a4c7bcc8a4a9325516cee7bb",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e6"
+    },
+    {
+      "key": "ORIG90.thumbs.e7",
+      "src": "assets/portraits/remaster_e7.webp",
+      "kind": "image",
+      "bytes": 10098,
+      "sha256": "9d884f41ec037901f28ad4312059895438e69661fd1aac2a097c4e573c2e0f3c",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e7"
+    },
+    {
+      "key": "ORIG90.thumbs.e8",
+      "src": "assets/portraits/remaster_e8.webp",
+      "kind": "image",
+      "bytes": 10330,
+      "sha256": "d4e4ae165fbf2fc13637fa4127c62b512e69da09c466543bf6e445ea010189ad",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e8"
+    },
+    {
+      "key": "ORIG90.thumbs.e9",
+      "src": "assets/portraits/remaster_e9.webp",
+      "kind": "image",
+      "bytes": 9872,
+      "sha256": "591b8cd86e5179fe5fabe87148bd6b3b918ad3a3dd02121cd52660a2f6ebd55f",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e9"
+    },
+    {
+      "key": "ORIG90.thumbs.e10",
+      "src": "assets/portraits/remaster_e10.webp",
+      "kind": "image",
+      "bytes": 10270,
+      "sha256": "ff6de6b46c78d994874589f1c5fc67ccedc239b840590cf4cd89a1bf25ca3b30",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e10"
+    },
+    {
+      "key": "ORIG90.thumbs.e11",
+      "src": "assets/portraits/remaster_e11.webp",
+      "kind": "image",
+      "bytes": 12610,
+      "sha256": "e8239767b8a1f85526f5175112fb36f399bcbe869b57faa23468649bd230fc80",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e11"
+    },
+    {
+      "key": "ORIG90.thumbs.e12",
+      "src": "assets/portraits/remaster_e12.webp",
+      "kind": "image",
+      "bytes": 14092,
+      "sha256": "b632053f12d86e57cbff81e548d84f7d0573bc8b7a2541ee014b5f6cd70e28de",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e12"
+    },
+    {
+      "key": "ORIG90.thumbs.e13",
+      "src": "assets/portraits/remaster_e13.webp",
+      "kind": "image",
+      "bytes": 12552,
+      "sha256": "9570819d3912a44b90fe2d42bf9808654d5aee28ae06eee77372581fec342a0c",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e13"
+    },
+    {
+      "key": "ORIG90.thumbs.e14",
+      "src": "assets/portraits/remaster_e14.webp",
+      "kind": "image",
+      "bytes": 15440,
+      "sha256": "f4a4e429d3ee90d6369e767ac5d0788e5e96a6582f2fb969e583388b6338453d",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e14"
+    },
+    {
+      "key": "ORIG90.thumbs.e15",
+      "src": "assets/portraits/remaster_e15.webp",
+      "kind": "image",
+      "bytes": 16486,
+      "sha256": "f261b910b5cd0ad7a95730ede1d4055f58e2e61039fa56547eb2e8ba5655281b",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e15"
+    },
+    {
+      "key": "ORIG90.thumbs.e16",
+      "src": "assets/portraits/remaster_e16.webp",
+      "kind": "image",
+      "bytes": 14914,
+      "sha256": "89fe800015895e5a771448ddf4d8c95336876446f7c717651d3c184f93aaf20c",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e16"
+    },
+    {
+      "key": "ORIG90.thumbs.e17",
+      "src": "assets/portraits/remaster_e17.webp",
+      "kind": "image",
+      "bytes": 8302,
+      "sha256": "c5fa90a53534de9e21b118a98ab8e374efb770a3a7730356c529b4e3ecfa86a8",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e17"
+    },
+    {
+      "key": "ORIG90.thumbs.e18",
+      "src": "assets/portraits/remaster_e18.webp",
+      "kind": "image",
+      "bytes": 11006,
+      "sha256": "03dc8501689b4bfa9855d5dad055af0987c2c1218906da9dfc44b748361b8b0b",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e18"
+    },
+    {
+      "key": "ORIG90.thumbs.e19",
+      "src": "assets/portraits/remaster_e19.webp",
+      "kind": "image",
+      "bytes": 11308,
+      "sha256": "5be1087cb647ac57f79ebec5d139aa32dd22da7a5c948f404c16c0e89c7f8659",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e19"
+    },
+    {
+      "key": "ORIG90.thumbs.e20",
+      "src": "assets/portraits/remaster_e20.webp",
+      "kind": "image",
+      "bytes": 13758,
+      "sha256": "1491c03fca39da2adee0d3e85b30b02e7b621dbfb5e43d254a66fe503b17d79b",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e20"
+    },
+    {
+      "key": "ORIG90.thumbs.e21",
+      "src": "assets/portraits/remaster_e21.webp",
+      "kind": "image",
+      "bytes": 13108,
+      "sha256": "deb15a82ff388a3de3486460ea4200385c095826f73e1f73844c633b1f8d819e",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e21"
+    },
+    {
+      "key": "ORIG90.thumbs.e22",
+      "src": "assets/portraits/remaster_e22.webp",
+      "kind": "image",
+      "bytes": 11100,
+      "sha256": "c7c4e3c1dedb2e26a3805cb2803d75a56e5966e3af3b66dd7b86a655cebb7b9f",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e22"
+    },
+    {
+      "key": "ORIG90.thumbs.e23",
+      "src": "assets/portraits/remaster_e23.webp",
+      "kind": "image",
+      "bytes": 12870,
+      "sha256": "c511e5a660c90b429c6e37771e325d967a8e2cc26292025fd3d8a53b72ed03f0",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e23"
+    },
+    {
+      "key": "ORIG90.thumbs.e24",
+      "src": "assets/portraits/remaster_e24.webp",
+      "kind": "image",
+      "bytes": 16078,
+      "sha256": "0bc5fe03400bc37469c9fab6326dee28c9af027b72867ce78c9a3741f05646a9",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e24"
+    },
+    {
+      "key": "ORIG90.thumbs.e25",
+      "src": "assets/portraits/remaster_e25.webp",
+      "kind": "image",
+      "bytes": 12148,
+      "sha256": "f97d81538dc51fedcca935dce025c95f2ab1344be8d52199189d628950d0cdc8",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e25"
+    },
+    {
+      "key": "ORIG90.thumbs.e26",
+      "src": "assets/portraits/remaster_e26.webp",
+      "kind": "image",
+      "bytes": 14600,
+      "sha256": "759764c554cd7201114ef809dad17a34a7180a4b65d28e7dcb0d2cb208b4c272",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e26"
+    },
+    {
+      "key": "ORIG90.thumbs.e27",
+      "src": "assets/portraits/remaster_e27.webp",
+      "kind": "image",
+      "bytes": 13078,
+      "sha256": "31151c5f570f5c79c45aa91b0fb8a727a83268fd588d4f5efcbf8612f5e774c2",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e27"
+    },
+    {
+      "key": "ORIG90.thumbs.e28",
+      "src": "assets/portraits/remaster_e28.webp",
+      "kind": "image",
+      "bytes": 12806,
+      "sha256": "b8d5471f883a3756b337f10f3c0c903ae3fb694e476bf54ad32e9b8f0a1775b5",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e28"
+    },
+    {
+      "key": "ORIG90.thumbs.e29",
+      "src": "assets/portraits/remaster_e29.webp",
+      "kind": "image",
+      "bytes": 10990,
+      "sha256": "61ec8a99fd429543ce05d33c43a3ba31be8cd78db9666a09ea02e952c1c1d9b1",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e29"
+    },
+    {
+      "key": "ORIG90.thumbs.e30",
+      "src": "assets/portraits/remaster_e30.webp",
+      "kind": "image",
+      "bytes": 12808,
+      "sha256": "a15f9ced5ffa05eac2dfa0ddc622f2e3016782f34b9f67006e7085cf23684375",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e30"
+    },
+    {
+      "key": "ORIG90.thumbs.e31",
+      "src": "assets/portraits/remaster_e31.webp",
+      "kind": "image",
+      "bytes": 14698,
+      "sha256": "4a26524a1984b39db9faa1dd9412f3d5436b647d09a9413b4f22e01ef04ce90a",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e31"
+    },
+    {
+      "key": "ORIG90.thumbs.e32",
+      "src": "assets/portraits/remaster_e32.webp",
+      "kind": "image",
+      "bytes": 12190,
+      "sha256": "8b4f1e632f8e9bdd099fecf064e18b67b50724046a4546bc60f24fd8f16a6d9d",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e32"
+    },
+    {
+      "key": "ORIG90.thumbs.e33",
+      "src": "assets/portraits/remaster_e33.webp",
+      "kind": "image",
+      "bytes": 14636,
+      "sha256": "9fb17dae9ad45adbada7d7a3cce1719360270f710068f2a857d7504239ca807c",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e33"
+    },
+    {
+      "key": "ORIG90.thumbs.e34",
+      "src": "assets/portraits/remaster_e34.webp",
+      "kind": "image",
+      "bytes": 13384,
+      "sha256": "4d036f7add81e5b2f2dfd90401784fc2a27061138d4233f466bb407255aee3af",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e34"
+    },
+    {
+      "key": "ORIG90.thumbs.e35",
+      "src": "assets/portraits/remaster_e35.webp",
+      "kind": "image",
+      "bytes": 13296,
+      "sha256": "8ea6fe9c9626dcf39d4564e089f17088284e43bf8a29798dc50f45ab46f88491",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e35"
+    },
+    {
+      "key": "ORIG90.thumbs.e36",
+      "src": "assets/portraits/remaster_e36.webp",
+      "kind": "image",
+      "bytes": 15432,
+      "sha256": "ca4dd9ade44796ba70ea9e363d92df5b37f9c4a4483be071f545281b3635cb91",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e36"
+    },
+    {
+      "key": "ORIG90.thumbs.e37",
+      "src": "assets/portraits/remaster_e37.webp",
+      "kind": "image",
+      "bytes": 9062,
+      "sha256": "f4cf246a9ac3aa91f26ae31093768caecd5912f5e90f0c787d45704177512bbf",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e37"
+    },
+    {
+      "key": "ORIG90.thumbs.e38",
+      "src": "assets/portraits/remaster_e38.webp",
+      "kind": "image",
+      "bytes": 12538,
+      "sha256": "c3cd29237cc4deb36e4730691215d51c5b06a12c78a60a2fcdbceaadc0cf088a",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e38"
+    },
+    {
+      "key": "ORIG90.thumbs.e39",
+      "src": "assets/portraits/remaster_e39.webp",
+      "kind": "image",
+      "bytes": 13232,
+      "sha256": "844ef692f41f6ebc8c7d17c4adda665aa37c4856341e37cffa8c9c5c8ddde2b0",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e39"
+    },
+    {
+      "key": "ORIG90.thumbs.e40",
+      "src": "assets/portraits/remaster_e40.webp",
+      "kind": "image",
+      "bytes": 14796,
+      "sha256": "345dfc54999c6d20e1c6f331dc326ba79f9e19c6fb90e044f207d545e8a8ad67",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "e40"
+    },
+    {
+      "key": "ORIG90.thumbs.hero90",
+      "src": "assets/portraits/remaster_hero90.webp",
+      "kind": "image",
+      "bytes": 19724,
+      "sha256": "1f5518bde80375175afaf44abeeb9cad4b295ea1e7f8c6da5177b910d31fc3a1",
+      "dimensions": "128x128",
+      "status": "r3_pilot",
+      "source_package": "craftpix-577002-wizard-character-free-sprite.zip",
+      "source_candidate": "577002_wizard"
+    },
+    {
+      "key": "ORIG90.thumbs.b1",
+      "src": "assets/portraits/remaster_b1.webp",
+      "kind": "image",
+      "bytes": 15584,
+      "sha256": "09873d2bf18d0276230c38cddd69bf0b14b644641b2971fa1bf93d39963cd528",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b1"
+    },
+    {
+      "key": "ORIG90.thumbs.b2",
+      "src": "assets/portraits/remaster_b2.webp",
+      "kind": "image",
+      "bytes": 13668,
+      "sha256": "9a0fa7e44b08fec47fa31841d9213c6cc22e5681a2b5599657080ba3bdceeca6",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b2"
+    },
+    {
+      "key": "ORIG90.thumbs.b3",
+      "src": "assets/portraits/remaster_b3.webp",
+      "kind": "image",
+      "bytes": 12720,
+      "sha256": "f6ceb8bfa219148cefe16e8cbf23b7c9564dd147b3aa1529630843704093a5ac",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b3"
+    },
+    {
+      "key": "ORIG90.thumbs.b4",
+      "src": "assets/portraits/remaster_b4.webp",
+      "kind": "image",
+      "bytes": 14596,
+      "sha256": "5275311f3fccad3a6d7c2a07a632338adc82e808e777cbb11d3a1dcd308aa126",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b4"
+    },
+    {
+      "key": "ORIG90.thumbs.b5",
+      "src": "assets/portraits/remaster_b5.webp",
+      "kind": "image",
+      "bytes": 13078,
+      "sha256": "ddedce3b3bfa46a164ed13518b3d460eab17b4f7cf46ff1816b8232d8168d508",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b5"
+    },
+    {
+      "key": "ORIG90.thumbs.b6",
+      "src": "assets/portraits/remaster_b6.webp",
+      "kind": "image",
+      "bytes": 12740,
+      "sha256": "f562325d6c583ed876ad7085a0b9dcfdd6f942b7a181994eb3224001877df2df",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b6"
+    },
+    {
+      "key": "ORIG90.thumbs.b7",
+      "src": "assets/portraits/remaster_b7.webp",
+      "kind": "image",
+      "bytes": 16224,
+      "sha256": "5c4f2cb1b52ac215d9ac7f77f894a98c5738557039061bd6477416ac3ee4c07e",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b7"
+    },
+    {
+      "key": "ORIG90.thumbs.b8",
+      "src": "assets/portraits/remaster_b8.webp",
+      "kind": "image",
+      "bytes": 11592,
+      "sha256": "3e313eb70fdbe1cceae3b319b69df89b7b254f9de4ec613671391bc35d8a9dc3",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b8"
+    },
+    {
+      "key": "ORIG90.thumbs.b9",
+      "src": "assets/portraits/remaster_b9.webp",
+      "kind": "image",
+      "bytes": 17652,
+      "sha256": "50bd57a94ade82b8e1748a1cdc9f43f2e274be7ae79f5f25cf50addbb75e2897",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b9"
+    },
+    {
+      "key": "ORIG90.thumbs.b10",
+      "src": "assets/portraits/remaster_b10.webp",
+      "kind": "image",
+      "bytes": 11134,
+      "sha256": "fa5ca46c49a5b3be6ff4cfa9ebf2abef5e93253b671a2e994e0c7bff6dd4e7e9",
+      "dimensions": "128x128",
+      "status": "r5_enemy",
+      "source_package": "Original programmatic vector art (R5)",
+      "source_candidate": "b10"
+    },
+    {
+      "key": "ORIG90.bgs.0.0",
+      "src": "assets/backgrounds/r6_scene_00_0.webp",
+      "kind": "image",
+      "bytes": 127468,
+      "sha256": "e5db82706480623ea448ca911f9fcd16e76f8d51c5ed7e9dee30eae811eb9499",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-516661-free-cartoon-forest-game-backgrounds.zip",
+        "files": [
+          "PNG/Cartoon_Forest_BG_01/Layers/Foreground.png"
+        ],
+        "tint": null
+      }
+    },
+    {
+      "key": "ORIG90.bgs.0.1",
+      "src": "assets/backgrounds/r6_scene_00_1.webp",
+      "kind": "image",
+      "bytes": 122636,
+      "sha256": "11d9388c7348ba38755bccb8c5b49e514d7e2bca8bb699a2d7ed4fe793087f9f",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-516661-free-cartoon-forest-game-backgrounds.zip",
+        "files": [
+          "PNG/Cartoon_Forest_BG_01/Layers/Middle_Decor.png"
+        ],
+        "tint": null
+      }
+    },
+    {
+      "key": "ORIG90.bgs.0.2",
+      "src": "assets/backgrounds/r6_scene_00_2.webp",
+      "kind": "image",
+      "bytes": 46478,
+      "sha256": "31fbadc0d7e5d91b89a9961a4bb5fa4bb1de3dbadf55b104f538c17667357f2c",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-516661-free-cartoon-forest-game-backgrounds.zip",
+        "files": [
+          "PNG/Cartoon_Forest_BG_01/Layers/Sky.png",
+          "PNG/Cartoon_Forest_BG_01/Layers/BG_Decor.png"
+        ],
+        "tint": null
+      }
+    },
+    {
+      "key": "ORIG90.bgs.1.0",
+      "src": "assets/backgrounds/r6_scene_01_0.webp",
+      "kind": "image",
+      "bytes": 114018,
+      "sha256": "83ad8571b232ac2658fbe612a056812a4b5158daa1e0aef66bf407885f9a8bcf",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-516661-free-cartoon-forest-game-backgrounds.zip",
+        "files": [
+          "PNG/Cartoon_Forest_BG_03/Layers/Foreground.png"
+        ],
+        "tint": [
+          "#a98f48",
+          0.1
+        ]
+      }
+    },
+    {
+      "key": "ORIG90.bgs.1.1",
+      "src": "assets/backgrounds/r6_scene_01_1.webp",
+      "kind": "image",
+      "bytes": 137662,
+      "sha256": "794097fb95fb0356eba5c9620a6cca90cc8b562b8951c733afbea039e85e6456",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-516661-free-cartoon-forest-game-backgrounds.zip",
+        "files": [
+          "PNG/Cartoon_Forest_BG_03/Layers/Middle_Decor.png"
+        ],
+        "tint": [
+          "#a98f48",
+          0.1
+        ]
+      }
+    },
+    {
+      "key": "ORIG90.bgs.1.2",
+      "src": "assets/backgrounds/r6_scene_01_2.webp",
+      "kind": "image",
+      "bytes": 46714,
+      "sha256": "d8175088eb9b17cb1d0307b9a9f1030d53a5d7ce174b346789eb4cedc8c0e343",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-516661-free-cartoon-forest-game-backgrounds.zip",
+        "files": [
+          "PNG/Cartoon_Forest_BG_03/Layers/Sky.png",
+          "PNG/Cartoon_Forest_BG_03/Layers/BG_Decor.png"
+        ],
+        "tint": [
+          "#a98f48",
+          0.1
+        ]
+      }
+    },
+    {
+      "key": "ORIG90.bgs.2.0",
+      "src": "assets/backgrounds/r6_scene_02_0.webp",
+      "kind": "image",
+      "bytes": 158600,
+      "sha256": "6d761193fe36578931fcd820ae50b42220e3eb53b83da5f73fd0f4c0a9a9abea",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-516661-free-cartoon-forest-game-backgrounds.zip",
+        "files": [
+          "PNG/Cartoon_Forest_BG_02/Layers/Foreground.png"
+        ],
+        "tint": [
+          "#1c344b",
+          0.16
+        ]
+      }
+    },
+    {
+      "key": "ORIG90.bgs.2.1",
+      "src": "assets/backgrounds/r6_scene_02_1.webp",
+      "kind": "image",
+      "bytes": 158422,
+      "sha256": "37fefa9f393756438601c634415ca4c85557987b7ef6aab7c58f4674924a74c9",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-516661-free-cartoon-forest-game-backgrounds.zip",
+        "files": [
+          "PNG/Cartoon_Forest_BG_02/Layers/Middle_Decor.png"
+        ],
+        "tint": [
+          "#1c344b",
+          0.16
+        ]
+      }
+    },
+    {
+      "key": "ORIG90.bgs.2.2",
+      "src": "assets/backgrounds/r6_scene_02_2.webp",
+      "kind": "image",
+      "bytes": 43778,
+      "sha256": "3895b992a28edfa09be3bfe5e781a82209707ccfa999078207df73b95fbf531b",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-516661-free-cartoon-forest-game-backgrounds.zip",
+        "files": [
+          "PNG/Cartoon_Forest_BG_02/Layers/Sky.png",
+          "PNG/Cartoon_Forest_BG_02/Layers/BG_Decor.png"
+        ],
+        "tint": [
+          "#1c344b",
+          0.16
+        ]
+      }
+    },
+    {
+      "key": "ORIG90.bgs.3.0",
+      "src": "assets/backgrounds/r6_scene_03_0.webp",
+      "kind": "image",
+      "bytes": 155138,
+      "sha256": "5778f5d44c89368580d505fb1a077aaeb1334fd29feb00792dc88f71efb5bc96",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-516661-free-cartoon-forest-game-backgrounds.zip",
+        "files": [
+          "PNG/Cartoon_Forest_BG_04/Layers/Foreground.png"
+        ],
+        "tint": [
+          "#392b50",
+          0.13
+        ]
+      }
+    },
+    {
+      "key": "ORIG90.bgs.3.1",
+      "src": "assets/backgrounds/r6_scene_03_1.webp",
+      "kind": "image",
+      "bytes": 98102,
+      "sha256": "934d68247613bb1467a3c861c9924fcdd86e28bc179ed3b87ac4029962a5205f",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-516661-free-cartoon-forest-game-backgrounds.zip",
+        "files": [
+          "PNG/Cartoon_Forest_BG_04/Layers/Middle_Decor.png"
+        ],
+        "tint": [
+          "#392b50",
+          0.13
+        ]
+      }
+    },
+    {
+      "key": "ORIG90.bgs.3.2",
+      "src": "assets/backgrounds/r6_scene_03_2.webp",
+      "kind": "image",
+      "bytes": 30792,
+      "sha256": "8a897d1dd9ee19a303d642e00abe50e6c9636fabbaea96f077df67a9f6c8afe1",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-516661-free-cartoon-forest-game-backgrounds.zip",
+        "files": [
+          "PNG/Cartoon_Forest_BG_04/Layers/Sky.png",
+          "PNG/Cartoon_Forest_BG_04/Layers/BG_Decor.png"
+        ],
+        "tint": [
+          "#392b50",
+          0.13
+        ]
+      }
+    },
+    {
+      "key": "ORIG90.bgs.4.0",
+      "src": "assets/backgrounds/r6_scene_04_0.webp",
+      "kind": "image",
+      "bytes": 17418,
+      "sha256": "ed0fd7e5da3237d39836ec8d4e4e7563f8521aaa437669a19c9982ed0b13160a",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-402033-free-horizontal-2d-game-backgrounds.zip",
+        "files": [
+          "PNG/game_background_1/layers/rocks_1.png"
+        ],
+        "tint": [
+          "#a1d9ec",
+          0.12
+        ]
+      }
+    },
+    {
+      "key": "ORIG90.bgs.4.1",
+      "src": "assets/backgrounds/r6_scene_04_1.webp",
+      "kind": "image",
+      "bytes": 39860,
+      "sha256": "7804bd56c4b2d8b896ea020c0909739ed05221fb90a5b6654ace7bd526fff653",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-402033-free-horizontal-2d-game-backgrounds.zip",
+        "files": [
+          "PNG/game_background_1/layers/rocks_2.png"
+        ],
+        "tint": [
+          "#a1d9ec",
+          0.12
+        ]
+      }
+    },
+    {
+      "key": "ORIG90.bgs.4.2",
+      "src": "assets/backgrounds/r6_scene_04_2.webp",
+      "kind": "image",
+      "bytes": 12026,
+      "sha256": "be352260cb2b14a955bed4d03647b5c786151028bfba353af3a263c571ec882f",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-402033-free-horizontal-2d-game-backgrounds.zip",
+        "files": [
+          "PNG/game_background_1/layers/sky.png",
+          "PNG/game_background_1/layers/clouds_1.png",
+          "PNG/game_background_1/layers/clouds_2.png",
+          "PNG/game_background_1/layers/clouds_3.png",
+          "PNG/game_background_1/layers/clouds_4.png"
+        ],
+        "tint": [
+          "#a1d9ec",
+          0.12
+        ]
+      }
+    },
+    {
+      "key": "ORIG90.bgs.5.0",
+      "src": "assets/backgrounds/r6_scene_05_0.webp",
+      "kind": "image",
+      "bytes": 43416,
+      "sha256": "2dc2a490ae972ab58758a38efe879082ad3c1023e69201cb65eecb329b6ce55c",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-402033-free-horizontal-2d-game-backgrounds.zip",
+        "files": [
+          "PNG/game_background_4/layers/ground.png"
+        ],
+        "tint": [
+          "#6586c7",
+          0.1
+        ]
+      }
+    },
+    {
+      "key": "ORIG90.bgs.5.1",
+      "src": "assets/backgrounds/r6_scene_05_1.webp",
+      "kind": "image",
+      "bytes": 37020,
+      "sha256": "d517dcbc9bb654a4f5a52ef0b392906b285630c671f3ef560d3dd1c66cde736c",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-402033-free-horizontal-2d-game-backgrounds.zip",
+        "files": [
+          "PNG/game_background_4/layers/rocks.png"
+        ],
+        "tint": [
+          "#6586c7",
+          0.1
+        ]
+      }
+    },
+    {
+      "key": "ORIG90.bgs.5.2",
+      "src": "assets/backgrounds/r6_scene_05_2.webp",
+      "kind": "image",
+      "bytes": 11086,
+      "sha256": "ede2d28d7f196511d3278bf8b51dcd49a2e6547ef0f47380ded2b98c557dcfb5",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "package": "craftpix-402033-free-horizontal-2d-game-backgrounds.zip",
+        "files": [
+          "PNG/game_background_4/layers/sky.png",
+          "PNG/game_background_4/layers/clouds_1.png",
+          "PNG/game_background_4/layers/clouds_2.png"
+        ],
+        "tint": [
+          "#6586c7",
+          0.1
+        ]
+      }
+    },
+    {
+      "key": "ORIG90.bgs.6.0",
+      "src": "assets/backgrounds/r6_scene_06_0.webp",
+      "kind": "image",
+      "bytes": 30674,
+      "sha256": "e8c1780aa5ea9c5f0f1cb58e2108182419ee0b25da1fda5d8023b3b819f82e02",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector scenery",
+        "theme": "cave",
+        "boss": false
+      }
+    },
+    {
+      "key": "ORIG90.bgs.6.1",
+      "src": "assets/backgrounds/r6_scene_06_1.webp",
+      "kind": "image",
+      "bytes": 29102,
+      "sha256": "b9172109337638a5708d6ec32dbb53ca2f2e1731f593b431c15b35be4f91fcb4",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector scenery",
+        "theme": "cave",
+        "boss": false
+      }
+    },
+    {
+      "key": "ORIG90.bgs.6.2",
+      "src": "assets/backgrounds/r6_scene_06_2.webp",
+      "kind": "image",
+      "bytes": 8302,
+      "sha256": "72518384d99aec2bb2d8fec00356e967790d9527ad7e88382990100ae7634c49",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector scenery",
+        "theme": "cave",
+        "boss": false
+      }
+    },
+    {
+      "key": "ORIG90.bgs.7.0",
+      "src": "assets/backgrounds/r6_scene_07_0.webp",
+      "kind": "image",
+      "bytes": 29272,
+      "sha256": "90c2ed3f8d7940befbdd515a8f0121ea609912ea59b7e5262d19bcd9db676865",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector scenery",
+        "theme": "cave",
+        "boss": true
+      }
+    },
+    {
+      "key": "ORIG90.bgs.7.1",
+      "src": "assets/backgrounds/r6_scene_07_1.webp",
+      "kind": "image",
+      "bytes": 26970,
+      "sha256": "d0436b5ad6a5c331eae12713d068961b41d50e621c189ca706b726b44012f5d9",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector scenery",
+        "theme": "cave",
+        "boss": true
+      }
+    },
+    {
+      "key": "ORIG90.bgs.7.2",
+      "src": "assets/backgrounds/r6_scene_07_2.webp",
+      "kind": "image",
+      "bytes": 7068,
+      "sha256": "632ee8cb72ce2786b1b5038d504d73a14025b1e7a7f1b581db97619a7c8c228f",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector scenery",
+        "theme": "cave",
+        "boss": true
+      }
+    },
+    {
+      "key": "ORIG90.bgs.8.0",
+      "src": "assets/backgrounds/r6_scene_08_0.webp",
+      "kind": "image",
+      "bytes": 12992,
+      "sha256": "aa21f2aa6603422db77af61f6a52565d450bfeb89ce0407ea4ea2781a36d3230",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector scenery",
+        "theme": "palace",
+        "boss": false
+      }
+    },
+    {
+      "key": "ORIG90.bgs.8.1",
+      "src": "assets/backgrounds/r6_scene_08_1.webp",
+      "kind": "image",
+      "bytes": 10870,
+      "sha256": "5112b0dc15c85c74aab73b2b4bf9e98bed355679b5554017278112a6ad1d3521",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector scenery",
+        "theme": "palace",
+        "boss": false
+      }
+    },
+    {
+      "key": "ORIG90.bgs.8.2",
+      "src": "assets/backgrounds/r6_scene_08_2.webp",
+      "kind": "image",
+      "bytes": 20344,
+      "sha256": "702d1bba8a62425b6944b1b9aed9ba0d27376fd8101e0178dffbb575a8a96043",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector scenery",
+        "theme": "palace",
+        "boss": false
+      }
+    },
+    {
+      "key": "ORIG90.bgs.9.0",
+      "src": "assets/backgrounds/r6_scene_09_0.webp",
+      "kind": "image",
+      "bytes": 14732,
+      "sha256": "12716eb817440ce925c095f1da0a5dad53780a0d5254e6c0753149bfdd8b006b",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector scenery",
+        "theme": "palace",
+        "boss": true
+      }
+    },
+    {
+      "key": "ORIG90.bgs.9.1",
+      "src": "assets/backgrounds/r6_scene_09_1.webp",
+      "kind": "image",
+      "bytes": 10350,
+      "sha256": "be34eaf212ed934608b5fc7d9a1e5d395f66f556083b120a24c44ee05e2127bc",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector scenery",
+        "theme": "palace",
+        "boss": true
+      }
+    },
+    {
+      "key": "ORIG90.bgs.9.2",
+      "src": "assets/backgrounds/r6_scene_09_2.webp",
+      "kind": "image",
+      "bytes": 21904,
+      "sha256": "c6d785fbe659e8c8b698b0d8e33f64e0e384ce9cd1e7223a2269773cc94fa1db",
+      "dimensions": "1280x720",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector scenery",
+        "theme": "palace",
+        "boss": true
+      }
+    },
+    {
+      "key": "R6_ENV.roads.0",
+      "src": "assets/environment/r6_road_0.webp",
+      "kind": "image",
+      "bytes": 1412,
+      "sha256": "6f694a009b0db5b4a4c4be8e4aabaf5f1534eed0833fda2c020d4effe65a889f",
+      "dimensions": "768x256",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 road texture",
+        "palette": 0
+      }
+    },
+    {
+      "key": "R6_ENV.roads.1",
+      "src": "assets/environment/r6_road_1.webp",
+      "kind": "image",
+      "bytes": 1358,
+      "sha256": "8a8f4017ca1f215a5436964253d9eca02a13df3b23784a405771e11a6f76a223",
+      "dimensions": "768x256",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 road texture",
+        "palette": 1
+      }
+    },
+    {
+      "key": "R6_ENV.roads.2",
+      "src": "assets/environment/r6_road_2.webp",
+      "kind": "image",
+      "bytes": 1270,
+      "sha256": "9037f8ed6dc96083b7cd6256260865e64d8395fb28fdcdfa9df086a17d566f07",
+      "dimensions": "768x256",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 road texture",
+        "palette": 2
+      }
+    },
+    {
+      "key": "R6_ENV.roads.3",
+      "src": "assets/environment/r6_road_3.webp",
+      "kind": "image",
+      "bytes": 1766,
+      "sha256": "bd6d83f15384e9fcdeb824ef1dd926eb444d99318df8d087fd80b9e12d40c5b8",
+      "dimensions": "768x256",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 road texture",
+        "palette": 3
+      }
+    },
+    {
+      "key": "R6_ENV.roads.4",
+      "src": "assets/environment/r6_road_4.webp",
+      "kind": "image",
+      "bytes": 1696,
+      "sha256": "35bf25dc6260e84263145aeb42c72720a3b7b068b3e23c7eff6776ac6741c109",
+      "dimensions": "768x256",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 road texture",
+        "palette": 4
+      }
+    },
+    {
+      "key": "R6_ENV.structures.castle",
+      "src": "assets/environment/r6_castle.webp",
+      "kind": "image",
+      "bytes": 7820,
+      "sha256": "6297f850766edb0614f7e386a7979935dc6e8d9bce7ca5d1458034a27a805e96",
+      "dimensions": "256x248",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector castle"
+      }
+    },
+    {
+      "key": "R6_ENV.structures.fortress",
+      "src": "assets/environment/r6_fortress.webp",
+      "kind": "image",
+      "bytes": 7640,
+      "sha256": "b6aaa9a82f359056ea07c1587cb5e03ee7ad0e95a87af20a07518b3366086768",
+      "dimensions": "256x248",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector fortress"
+      }
+    },
+    {
+      "key": "R6_ENV.structures.wagon",
+      "src": "assets/environment/r6_wagon.webp",
+      "kind": "image",
+      "bytes": 7114,
+      "sha256": "2f608e8f7c05daf2216dd3ad17d25b669f313c3813f9dfcad12067d63809201c",
+      "dimensions": "256x160",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector wagon"
+      }
+    },
+    {
+      "key": "R6_ENV.props.bush",
+      "src": "assets/environment/r6_bush.webp",
+      "kind": "image",
+      "bytes": 3940,
+      "sha256": "61c2786505a1a182721654e75d51cb907c793c503a4dce445080f18dc918bd19",
+      "dimensions": "128x96",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector bush"
+      }
+    },
+    {
+      "key": "R6_ENV.props.flowers",
+      "src": "assets/environment/r6_flowers.webp",
+      "kind": "image",
+      "bytes": 5012,
+      "sha256": "73fd0099e464ee7801743c210c68e0fa227ced8069e1e7979cd11ec74ae8d192",
+      "dimensions": "128x96",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector flowers"
+      }
+    },
+    {
+      "key": "R6_ENV.props.grave",
+      "src": "assets/environment/r6_grave.webp",
+      "kind": "image",
+      "bytes": 804,
+      "sha256": "c4d40c318aa0a9343f0a1de0f6bc3ddb3e131aead0352b342ed152cacbb45c93",
+      "dimensions": "128x96",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector grave"
+      }
+    },
+    {
+      "key": "R6_ENV.props.ice",
+      "src": "assets/environment/r6_ice.webp",
+      "kind": "image",
+      "bytes": 2266,
+      "sha256": "37b2f39fabbc881e8d4d5084f68e30473b3fe863d8eee9b3b477e7824c06ed1c",
+      "dimensions": "128x96",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector ice"
+      }
+    },
+    {
+      "key": "R6_ENV.props.crystal",
+      "src": "assets/environment/r6_crystal.webp",
+      "kind": "image",
+      "bytes": 2336,
+      "sha256": "e90717a901a8d7c02dc21f851216c93edd9d5bb914feed3a7d4202431ddfad26",
+      "dimensions": "128x96",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector crystal"
+      }
+    },
+    {
+      "key": "R6_ENV.props.rock",
+      "src": "assets/environment/r6_rock.webp",
+      "kind": "image",
+      "bytes": 1640,
+      "sha256": "5ae11b2f39604be7fb3af08f04514bdc77602d810b57ec012f3d1aaed9d9e206",
+      "dimensions": "128x96",
+      "status": "remaster_r6",
+      "source": {
+        "original": "R6 vector rock"
+      }
+    },
+    {
+      "key": "R7_FX.shock.src",
+      "src": "assets/effects/r7_shock.webp",
+      "kind": "image",
+      "bytes": 6220,
+      "sha256": "66853baa3e0c1eff57e50ac044294e5174730ceec8b43b2b04cc13b6d50d4506",
+      "dimensions": "720x80",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.fire.src",
+      "src": "assets/effects/r7_fire.webp",
+      "kind": "image",
+      "bytes": 49998,
+      "sha256": "8c20065f5b37b4a0f6efcbcce5808542b40e70efe0dd468a00ce26ba761ef6de",
+      "dimensions": "1408x88",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.poison.src",
+      "src": "assets/effects/r7_poison.webp",
+      "kind": "image",
+      "bytes": 51710,
+      "sha256": "7596d777b9f2697893c644129f53e75a2672213470b19ece998c3d0280e0d5be",
+      "dimensions": "1024x256",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.wind.src",
+      "src": "assets/effects/r7_wind.webp",
+      "kind": "image",
+      "bytes": 28250,
+      "sha256": "e79f50cbe66df04db8ec09ce8222e2e2e39811bbdc36eb162070b6c8048c2e1c",
+      "dimensions": "1152x224",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.strong.src",
+      "src": "assets/effects/r7_strong.webp",
+      "kind": "image",
+      "bytes": 33250,
+      "sha256": "9affec31ebc59b39d3059752b5890a4ab644b5baf20851770bf80180d34feece",
+      "dimensions": "1024x256",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.explosion.src",
+      "src": "assets/effects/r7_explosion.webp",
+      "kind": "image",
+      "bytes": 33782,
+      "sha256": "9ca62b5c998b6c827493732df6982bb7f45f99756a0cf1c3481e4f0970d46465",
+      "dimensions": "1152x288",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.fireball.src",
+      "src": "assets/effects/r7_fireball.webp",
+      "kind": "image",
+      "bytes": 29802,
+      "sha256": "2a9e90c466537b2f44a64668bfd4738054363cf3490f50f00586bdc6e7e31622",
+      "dimensions": "768x96",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.arcane.src",
+      "src": "assets/effects/r7_arcane.webp",
+      "kind": "image",
+      "bytes": 46324,
+      "sha256": "f26b99f6424a2e9943d0e0c74d856f6864842091795e9a2044dfc01ab99eff69",
+      "dimensions": "640x160",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.heal.src",
+      "src": "assets/effects/r7_heal.webp",
+      "kind": "image",
+      "bytes": 33792,
+      "sha256": "884596424bf720241dfdeedc211973cced5653695a1297b444f554d1139fd86d",
+      "dimensions": "896x208",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.ice.src",
+      "src": "assets/effects/r7_ice.webp",
+      "kind": "image",
+      "bytes": 4708,
+      "sha256": "e3cef8000f5bfe0d643ba24f03daee9a4cfe5577c66ef84472045a4f94f93126",
+      "dimensions": "768x72",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.lightning.src",
+      "src": "assets/effects/r7_lightning.webp",
+      "kind": "image",
+      "bytes": 38672,
+      "sha256": "e0424c9f1b8aa2be939415f8e0c382cc43feece2cfb38e173b3d1061bb140b72",
+      "dimensions": "768x264",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.meteor.src",
+      "src": "assets/effects/r7_meteor.webp",
+      "kind": "image",
+      "bytes": 9540,
+      "sha256": "6f447e52d7bbde879727bcb5fa53b342617729fed97a2c30400ccfc44f140161",
+      "dimensions": "960x264",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.charge.src",
+      "src": "assets/effects/r7_charge.webp",
+      "kind": "image",
+      "bytes": 14648,
+      "sha256": "10d65b57aed8f723016f3864daa0474ee21c0004323a916e289a2a1ec518dca6",
+      "dimensions": "896x168",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.judgment.src",
+      "src": "assets/effects/r7_judgment.webp",
+      "kind": "image",
+      "bytes": 36600,
+      "sha256": "42eea18ad48dc739dbe4f9ee4344a9528df3bcd4090ee162c973cb92cc4e8ee1",
+      "dimensions": "960x264",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.freeze.src",
+      "src": "assets/effects/r7_freeze.webp",
+      "kind": "image",
+      "bytes": 5206,
+      "sha256": "15489f1d4cc7664efc3480c1d1fac6f39dc657b0ab82ab2daf133d8d54e33119",
+      "dimensions": "540x104",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.hit.src",
+      "src": "assets/effects/r7_hit.webp",
+      "kind": "image",
+      "bytes": 11950,
+      "sha256": "4d96bc5f750dae80d5d97b1bb1b5c3090b50ff832f6cc11a98d562ed8780c811",
+      "dimensions": "616x88",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.arrow.src",
+      "src": "assets/effects/r7_arrow.webp",
+      "kind": "image",
+      "bytes": 1326,
+      "sha256": "e451473a37cbde1e1686f6fbd744abce950a7921736b4d63ed87aaa7b89ed2c4",
+      "dimensions": "96x28",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.bomb.src",
+      "src": "assets/effects/r7_bomb.webp",
+      "kind": "image",
+      "bytes": 3238,
+      "sha256": "d1f397e204b09c1b68b817499e8696cd1cdf1a86e0c4318be86d36935fc89e97",
+      "dimensions": "384x72",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R7_FX.guard.src",
+      "src": "assets/effects/r7_guard.webp",
+      "kind": "image",
+      "bytes": 13910,
+      "sha256": "aa74fd58c9be0fb7e7b178e31658922ac91f74dd6b5e34c1f7476b85c0fa52df",
+      "dimensions": "640x88",
+      "status": "remaster_r7"
+    },
+    {
+      "key": "R8_UI.wand.0",
+      "src": "assets/equipment/r8_wand_0.webp",
+      "kind": "image",
+      "bytes": 3446,
+      "sha256": "f6958557ea74c473e20d23e4310090a7b6ef33e43cced89817a514702afb7f20",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.wand.1",
+      "src": "assets/equipment/r8_wand_1.webp",
+      "kind": "image",
+      "bytes": 2452,
+      "sha256": "1b066f54f913783e20280fb7a954cf5826149ec5e08bdc63c1b654cc76025a58",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.wand.2",
+      "src": "assets/equipment/r8_wand_2.webp",
+      "kind": "image",
+      "bytes": 2118,
+      "sha256": "cf4ec3f107ec37bbe2cabfc0e73d739478a3a93e281b205e76b1db2738dd93de",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.wand.3",
+      "src": "assets/equipment/r8_wand_3.webp",
+      "kind": "image",
+      "bytes": 3038,
+      "sha256": "993a2cf138b5bf5337b6d14a7933abfe41fa81809dc57c56533398ee3d29d853",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.wand.4",
+      "src": "assets/equipment/r8_wand_4.webp",
+      "kind": "image",
+      "bytes": 2436,
+      "sha256": "dda1458e0e7f2eedefb5bfd7a2b72b230bcf0bd86182852802138fa1b59a78ef",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.wand.5",
+      "src": "assets/equipment/r8_wand_5.webp",
+      "kind": "image",
+      "bytes": 3138,
+      "sha256": "eaf5f1d7ae8f0417c8c34cca11c486b2496c6ddfefd744f118ed5b012aa5deec",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.wand.6",
+      "src": "assets/equipment/r8_wand_6.webp",
+      "kind": "image",
+      "bytes": 2322,
+      "sha256": "479a52211dc69078e2d037831f8ad4e65265ce1c9cd6ae82aa25083df57f2364",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.wand.7",
+      "src": "assets/equipment/r8_wand_7.webp",
+      "kind": "image",
+      "bytes": 2538,
+      "sha256": "a5b7f5f11a4659a6d97c18b3340f0c4a5252e853536daeeac6931df6833594bd",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.wand.8",
+      "src": "assets/equipment/r8_wand_8.webp",
+      "kind": "image",
+      "bytes": 3054,
+      "sha256": "ca269413e232c21814ad5197593e6751ffe179999afacbb6177b70a03c38b160",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.wand.9",
+      "src": "assets/equipment/r8_wand_9.webp",
+      "kind": "image",
+      "bytes": 2312,
+      "sha256": "51fd598f23c45281a569afe34d2acad5f7f70017f3c75b661891da9b582d6fae",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.ring.0",
+      "src": "assets/equipment/r8_ring_0.webp",
+      "kind": "image",
+      "bytes": 2890,
+      "sha256": "1fb637f1658119de50a30f5e71907e39660385dbadcfbad15059be2621ddb476",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.ring.1",
+      "src": "assets/equipment/r8_ring_1.webp",
+      "kind": "image",
+      "bytes": 3572,
+      "sha256": "1d37d63333c8490b03187c0e117ba573e16947a898c591d88d22fa000c653862",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.ring.2",
+      "src": "assets/equipment/r8_ring_2.webp",
+      "kind": "image",
+      "bytes": 2474,
+      "sha256": "3aada2449f9d2facf1fe304dbf52e5274f0a9002b0a0a471ae9997751b42902c",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.ring.3",
+      "src": "assets/equipment/r8_ring_3.webp",
+      "kind": "image",
+      "bytes": 2966,
+      "sha256": "0b960e84c235454e4dfc1a514e88515f1ec752429ed70b1e72411e9f758caa18",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.ring.4",
+      "src": "assets/equipment/r8_ring_4.webp",
+      "kind": "image",
+      "bytes": 2666,
+      "sha256": "fc45fd7c05b0925337c847e1cddc03292d561dd789ba27a94b861dc642d67322",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.ring.5",
+      "src": "assets/equipment/r8_ring_5.webp",
+      "kind": "image",
+      "bytes": 2268,
+      "sha256": "f2a8c4699dc03896bd7e222aeced1c763659ac572e7859e44d6a19cc209ca50e",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.ring.6",
+      "src": "assets/equipment/r8_ring_6.webp",
+      "kind": "image",
+      "bytes": 3210,
+      "sha256": "cfee9a689911e36e5be8efdeebc42d0ff0795847396888cff992e5a2e2b5f7b4",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.ring.7",
+      "src": "assets/equipment/r8_ring_7.webp",
+      "kind": "image",
+      "bytes": 3138,
+      "sha256": "03152da03660a2b80796e7e18b45ae49b8365ed5dcb85ef6192a8cfde283032e",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.ring.8",
+      "src": "assets/equipment/r8_ring_8.webp",
+      "kind": "image",
+      "bytes": 2526,
+      "sha256": "92202c575faabf2c6665e8c3d4b04fdc2015a4912bd91937356504f23b6d8f90",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.ring.9",
+      "src": "assets/equipment/r8_ring_9.webp",
+      "kind": "image",
+      "bytes": 2890,
+      "sha256": "e31c65b5032b034dd0c3bf40520b4a8cc4d2b026b14ef9a0611ca7590f633f7c",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.spell.0",
+      "src": "assets/ui/r8_spell_0.webp",
+      "kind": "image",
+      "bytes": 2636,
+      "sha256": "9196fa8bf08c6b56f26d1f0a8d9ef11d3b5f3f7ac8777c2e6c4455f6273ef395",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.spell.1",
+      "src": "assets/ui/r8_spell_1.webp",
+      "kind": "image",
+      "bytes": 2720,
+      "sha256": "7f4cadca761be36bc83430b03b31818c930898864a069b31cf4eaf9b61d519b8",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.spell.2",
+      "src": "assets/ui/r8_spell_2.webp",
+      "kind": "image",
+      "bytes": 1174,
+      "sha256": "786866d0ab801b855e244a0821579d620101934608d894536a63d20c31856e94",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.spell.3",
+      "src": "assets/ui/r8_spell_3.webp",
+      "kind": "image",
+      "bytes": 2934,
+      "sha256": "8598c8e45b4410d954ed8b2adc759a402bf96dda84b66df2f457e3889569fb2c",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.spell.4",
+      "src": "assets/ui/r8_spell_4.webp",
+      "kind": "image",
+      "bytes": 2276,
+      "sha256": "750ae2265a392c6ec0e61e0dc518fcf4dc7b5ba8f4015d765f453e69adcac23a",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.spell.5",
+      "src": "assets/ui/r8_spell_5.webp",
+      "kind": "image",
+      "bytes": 1594,
+      "sha256": "19bc155eaa897a6263fe4a69384d0d119e5b4f1fb582c6ece280f69717f0ef8d",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.spell.6",
+      "src": "assets/ui/r8_spell_6.webp",
+      "kind": "image",
+      "bytes": 2386,
+      "sha256": "cd51a9643a27cf3aba7fcebfb310eb877ef30256078005ca1ead5307d26f06ab",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.spell.7",
+      "src": "assets/ui/r8_spell_7.webp",
+      "kind": "image",
+      "bytes": 2294,
+      "sha256": "ae7a9d5f7d5e1872841c77dfaa828dc32b912f524b499ce3688a8b6937c13356",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.spell.8",
+      "src": "assets/ui/r8_spell_8.webp",
+      "kind": "image",
+      "bytes": 3208,
+      "sha256": "e24fe99df1e62220befaa7f7c0ffee13dd9f9e34736057b4884f715528814251",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.spell.9",
+      "src": "assets/ui/r8_spell_9.webp",
+      "kind": "image",
+      "bytes": 1988,
+      "sha256": "def2e041fe4210adeb03f6fc3e88f776b8fc5d038ed41682dc989e14568b163f",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.role.1",
+      "src": "assets/ui/r8_role_1.webp",
+      "kind": "image",
+      "bytes": 1128,
+      "sha256": "ac4cdebcdb84f179df7975f93664de903f694f51ac2e785c61a39167a695f95e",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.role.2",
+      "src": "assets/ui/r8_role_2.webp",
+      "kind": "image",
+      "bytes": 1786,
+      "sha256": "fd5939f924ff7478dbd968f1ef29b097553a73726eca64acd7538f77dc430311",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.role.3",
+      "src": "assets/ui/r8_role_3.webp",
+      "kind": "image",
+      "bytes": 2648,
+      "sha256": "22e678e147709b1d6baa72b3c6c4585da036c239dc765c5b4f1df30463f8212c",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.role.4",
+      "src": "assets/ui/r8_role_4.webp",
+      "kind": "image",
+      "bytes": 934,
+      "sha256": "9f70ff1828a236dc40fe52c0ca0fee3ea5cc095d35a01c9e0d0971c758e87842",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.role.5",
+      "src": "assets/ui/r8_role_5.webp",
+      "kind": "image",
+      "bytes": 1934,
+      "sha256": "3f6d29d1a602b60c0fe6b0472947c017b3a3207aa641fc5b78f3890e0292e486",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.role.6",
+      "src": "assets/ui/r8_role_6.webp",
+      "kind": "image",
+      "bytes": 2202,
+      "sha256": "487f9c1d84da9c4611012f7e27a8c81532af37700fac42d885f40d8760470b76",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.role.8",
+      "src": "assets/ui/r8_role_8.webp",
+      "kind": "image",
+      "bytes": 3526,
+      "sha256": "2648ed35b0ec6f0c69c380f6a9babaea98adf37fd0cf92a4c35783cff27c8c70",
+      "dimensions": "128x128",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.move.e",
+      "src": "assets/ui/r8_move_e.webp",
+      "kind": "image",
+      "bytes": 286,
+      "sha256": "c8827d1fdeb800fd08d2d0c0dce1f00bc4d46d7df72e91f9acd2235c254fab37",
+      "dimensions": "96x96",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.move.w",
+      "src": "assets/ui/r8_move_w.webp",
+      "kind": "image",
+      "bytes": 292,
+      "sha256": "8acaef27d5d6eac3e609b310ca7abbd3701095c7cf4a2385a6a58c25d6b537fe",
+      "dimensions": "96x96",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.hud.gold",
+      "src": "assets/ui/r8_hud_gold.webp",
+      "kind": "image",
+      "bytes": 1150,
+      "sha256": "8fb0af3ef0c5fdefea35bb4dbdf34879326a280d9c8711665a06c11cd97b9e34",
+      "dimensions": "64x64",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.hud.gem",
+      "src": "assets/ui/r8_hud_gem.webp",
+      "kind": "image",
+      "bytes": 1844,
+      "sha256": "23406a29b9a8a57835979381af1f820b44e45db2ac852d665b555837ed596ab4",
+      "dimensions": "64x64",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.hud.food",
+      "src": "assets/ui/r8_hud_food.webp",
+      "kind": "image",
+      "bytes": 1930,
+      "sha256": "faae99085906dd8132e3720a7908a50c2e314a95c3bd6c7b7b826c67f99f57af",
+      "dimensions": "64x64",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.hud.mana",
+      "src": "assets/ui/r8_hud_mana.webp",
+      "kind": "image",
+      "bytes": 1494,
+      "sha256": "d13c833ba69943d9e6248c07d6be773b8153f422b9fec9351e8b8888b8997b41",
+      "dimensions": "64x64",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.hud.brand",
+      "src": "assets/ui/r8_hud_brand.webp",
+      "kind": "image",
+      "bytes": 1150,
+      "sha256": "f456d80fa90751c09ab60befb451bc7b06b33dedbd25eab169a22f7256e71a07",
+      "dimensions": "64x64",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.hud.lock",
+      "src": "assets/ui/r8_hud_lock.webp",
+      "kind": "image",
+      "bytes": 884,
+      "sha256": "fe46e9652d96ec24710d85875a9b7dac8b9ebb3cc8a6766d4469ccde168a9ee0",
+      "dimensions": "64x64",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.hud.codex",
+      "src": "assets/ui/r8_hud_codex.webp",
+      "kind": "image",
+      "bytes": 752,
+      "sha256": "9feb8976a6cc7311890bf9f29b6b40712cb71490a4edf3d5a2591fe620ebf244",
+      "dimensions": "64x64",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.hud.castle",
+      "src": "assets/ui/r8_hud_castle.webp",
+      "kind": "image",
+      "bytes": 1364,
+      "sha256": "0b99c023be4d343c2bc2f137aa0bab631e928b6380f0c711a3d55914fcfeea17",
+      "dimensions": "64x64",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.hud.settings",
+      "src": "assets/ui/r8_hud_settings.webp",
+      "kind": "image",
+      "bytes": 984,
+      "sha256": "0cada9f89095feab587c3fc33f33c97a48816d3e3136d5649d42c3ef96754f58",
+      "dimensions": "64x64",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.hud.battle",
+      "src": "assets/ui/r8_hud_battle.webp",
+      "kind": "image",
+      "bytes": 1296,
+      "sha256": "6ef017ed9786452ed10e7e5465d726208eb2e414f62af0ca8b7fc2511990dc0c",
+      "dimensions": "64x64",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.hud.hp",
+      "src": "assets/ui/r8_hud_hp.webp",
+      "kind": "image",
+      "bytes": 702,
+      "sha256": "ee68b832b2a60a6ea3c08d5c1677e68afe47babcf72b64796c27242f97a0e8b2",
+      "dimensions": "64x64",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R8_UI.hud.xp",
+      "src": "assets/ui/r8_hud_xp.webp",
+      "kind": "image",
+      "bytes": 1188,
+      "sha256": "07c61dbd20b6e694f577cbf95e3e2f1ddb5f40b27742dee179f390842f896c56",
+      "dimensions": "64x64",
+      "status": "remaster_r8"
+    },
+    {
+      "key": "R9_AUDIO.sfx.alert",
+      "src": "assets/audio/r9_alert.ogg",
+      "kind": "audio",
+      "bytes": 4652,
+      "sha256": "7927dbe1bd4202ec36ebca6f6addae88355b975fb818c47bb5a6f3b31eb89c5e",
+      "duration": 0.59,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.66921,
+      "status": "remaster_r9",
+      "source": [
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.arrow",
+      "src": "assets/audio/r9_arrow.ogg",
+      "kind": "audio",
+      "bytes": 4929,
+      "sha256": "5826f45c4af008b5d2cdae1d100776d1ea64b0f8c7e496932978fd6245081b31",
+      "duration": 0.19,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.8131,
+      "status": "remaster_r9",
+      "source": [
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.boss11",
+      "src": "assets/audio/r9_boss11.ogg",
+      "kind": "audio",
+      "bytes": 7904,
+      "sha256": "48f4d9e8381b2a66e93e889e8b93592cac7c458c526e7058f49b3ab0bc0382a0",
+      "duration": 0.75,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.69254,
+      "status": "remaster_r9",
+      "source": [
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.boss27",
+      "src": "assets/audio/r9_boss27.ogg",
+      "kind": "audio",
+      "bytes": 4772,
+      "sha256": "148a9e94254fe8eee0dd4a8d3d1f2d8fee9f2dcfb1b260a3de645c481075fdb6",
+      "duration": 0.52,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.68976,
+      "status": "remaster_r9",
+      "source": [
+        "kenney_impact-sounds.zip/Audio/impactMetal_heavy_003.ogg",
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.boss28",
+      "src": "assets/audio/r9_boss28.ogg",
+      "kind": "audio",
+      "bytes": 7404,
+      "sha256": "b0cce471fe7ff95409b2a04abc9b7b5b4bd1c4024d123c504f934f93e192e30e",
+      "duration": 0.67,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.69268,
+      "status": "remaster_r9",
+      "source": [
+        "kenney_impact-sounds.zip/Audio/impactPunch_heavy_003.ogg",
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.boss29",
+      "src": "assets/audio/r9_boss29.ogg",
+      "kind": "audio",
+      "bytes": 6460,
+      "sha256": "3bff2fcdcd9fd0ac62ede8112ea4fd8f7961f5c33160c5e5029ea281f0759ae8",
+      "duration": 0.47,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.71282,
+      "status": "remaster_r9",
+      "source": [
+        "kenney_impact-sounds.zip/Audio/impactGlass_heavy_002.ogg",
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.boss40",
+      "src": "assets/audio/r9_boss40.ogg",
+      "kind": "audio",
+      "bytes": 7850,
+      "sha256": "18129a93d90eb281716e8ee924e5f08264023707a957d13915492bd9cf6d349f",
+      "duration": 0.73,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.67095,
+      "status": "remaster_r9",
+      "source": [
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.boss46",
+      "src": "assets/audio/r9_boss46.ogg",
+      "kind": "audio",
+      "bytes": 6739,
+      "sha256": "1342a6f701f5b3c330fe386b159ffed357ab8df0477f6604de558b157d4636b3",
+      "duration": 0.52,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.67033,
+      "status": "remaster_r9",
+      "source": [
+        "kenney_impact-sounds.zip/Audio/impactPlate_heavy_000.ogg",
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.castle",
+      "src": "assets/audio/r9_castle.ogg",
+      "kind": "audio",
+      "bytes": 7776,
+      "sha256": "c3c2601ba926f2277b28ae22b0cfba7a88c611acea961f6886311a9c89027312",
+      "duration": 0.77,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.69643,
+      "status": "remaster_r9",
+      "source": [
+        "kenney_impact-sounds.zip/Audio/impactWood_heavy_002.ogg",
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.click",
+      "src": "assets/audio/r9_click.ogg",
+      "kind": "audio",
+      "bytes": 3631,
+      "sha256": "f8118d7fb8e27887fd36f20cef1e611b699dbaed09a512699c0390b77ba3ea04",
+      "duration": 0.01,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.70183,
+      "status": "remaster_r9",
+      "source": [
+        "kenney_interface-sounds.zip/Audio/click_002.ogg"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.death104",
+      "src": "assets/audio/r9_death104.ogg",
+      "kind": "audio",
+      "bytes": 3858,
+      "sha256": "bbff1f3dfc016585635806a2808393991ada8c0ba1637151dbb28c80d1d5db5c",
+      "duration": 0.118,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.67288,
+      "status": "remaster_r9",
+      "source": [
+        "kenney_impact-sounds.zip/Audio/impactSoft_medium_000.ogg"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.death105",
+      "src": "assets/audio/r9_death105.ogg",
+      "kind": "audio",
+      "bytes": 4310,
+      "sha256": "e99851b7b7736ac75b29a822ae5608085931c4c64d133df8a7604c843b5dcee4",
+      "duration": 0.2656,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.68731,
+      "status": "remaster_r9",
+      "source": [
+        "kenney_impact-sounds.zip/Audio/impactWood_light_002.ogg"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.death58",
+      "src": "assets/audio/r9_death58.ogg",
+      "kind": "audio",
+      "bytes": 5441,
+      "sha256": "c69385b09d55cf231cbb454c77341470adfb9cb65bccd75bf336f04f11678ccd",
+      "duration": 0.5442,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.68222,
+      "status": "remaster_r9",
+      "source": [
+        "kenney_impact-sounds.zip/Audio/impactSoft_heavy_003.ogg",
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.fuse96",
+      "src": "assets/audio/r9_fuse96.ogg",
+      "kind": "audio",
+      "bytes": 5475,
+      "sha256": "bbdded155e749c295ff507dc50e05614d2162ab8fd544d0e3aa64456ad026b85",
+      "duration": 0.27,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.78308,
+      "status": "remaster_r9",
+      "source": [
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.hit",
+      "src": "assets/audio/r9_hit.ogg",
+      "kind": "audio",
+      "bytes": 5276,
+      "sha256": "4494673b065c25a3f7455fb19209138638f69b7ddc60d3fc092ef27f161c079a",
+      "duration": 0.4046,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.70801,
+      "status": "remaster_r9",
+      "source": [
+        "kenney_impact-sounds.zip/Audio/impactPunch_medium_001.ogg"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.level",
+      "src": "assets/audio/r9_level.ogg",
+      "kind": "audio",
+      "bytes": 5158,
+      "sha256": "0cdca3631d73fb9b40e07a7e15231956f499f1be3c592c538a87bd9047f6b815",
+      "duration": 0.68,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.66787,
+      "status": "remaster_r9",
+      "source": [
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.loot",
+      "src": "assets/audio/r9_loot.ogg",
+      "kind": "audio",
+      "bytes": 6784,
+      "sha256": "9b07daa88116ab907401ea2adccbf27558f8c8cf2b38e2db2a3e1c70332a2e0a",
+      "duration": 0.3382,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.68554,
+      "status": "remaster_r9",
+      "source": [
+        "kenney_rpg-audio.zip/Audio/handleCoins2.ogg"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.lose",
+      "src": "assets/audio/r9_lose.ogg",
+      "kind": "audio",
+      "bytes": 5785,
+      "sha256": "1a58262ec75d8310be3d8064c3324ea18ee80e88fa721d071fb7a99a9718b2d1",
+      "duration": 1.11,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.67817,
+      "status": "remaster_r9",
+      "source": [
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.merge",
+      "src": "assets/audio/r9_merge.ogg",
+      "kind": "audio",
+      "bytes": 6650,
+      "sha256": "3b48bbc02fc9d377660044ec526977027eed81f81da89c9580a44a46492d1f22",
+      "duration": 0.54,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.68915,
+      "status": "remaster_r9",
+      "source": [
+        "kenney_rpg-audio.zip/Audio/metalClick.ogg",
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.rare",
+      "src": "assets/audio/r9_rare.ogg",
+      "kind": "audio",
+      "bytes": 5268,
+      "sha256": "d823ff696579154da086312488e534c6ce152b2cead2a7f7d4576550667b9be6",
+      "duration": 0.605,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.67528,
+      "status": "remaster_r9",
+      "source": [
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.spell0",
+      "src": "assets/audio/r9_spell0.ogg",
+      "kind": "audio",
+      "bytes": 6450,
+      "sha256": "f271a4534db4ab362907cf6acae7005d6f957a8a6a6f3f308d215b191409221f",
+      "duration": 0.649,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.65567,
+      "status": "remaster_r9",
+      "source": [
+        "kenney_impact-sounds.zip/Audio/impactPunch_heavy_000.ogg",
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.spell1",
+      "src": "assets/audio/r9_spell1.ogg",
+      "kind": "audio",
+      "bytes": 7133,
+      "sha256": "c427b6d1af307ba318eb703736c2c46eb025ab3c1e07d678266509199729e8b1",
+      "duration": 0.58,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.70117,
+      "status": "remaster_r9",
+      "source": [
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.spell11",
+      "src": "assets/audio/r9_spell11.ogg",
+      "kind": "audio",
+      "bytes": 7632,
+      "sha256": "6ccbe7fb8c5055f7ec491e11aa0fcf36eb0f355c12c2e866a7f80b40f437f668",
+      "duration": 0.93,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.6793,
+      "status": "remaster_r9",
+      "source": [
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.spell2",
+      "src": "assets/audio/r9_spell2.ogg",
+      "kind": "audio",
+      "bytes": 5602,
+      "sha256": "9c496ed309f02912d97979bfe5809b5a31810a6386ffceab4c51c55a28c198c8",
+      "duration": 0.75,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.68384,
+      "status": "remaster_r9",
+      "source": [
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.spell3",
+      "src": "assets/audio/r9_spell3.ogg",
+      "kind": "audio",
+      "bytes": 4798,
+      "sha256": "15cb104812a160caf662760e824dd5c5d409028c7fbc8fafe5200992d0e4a058",
+      "duration": 0.35,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.69424,
+      "status": "remaster_r9",
+      "source": [
+        "kenney_impact-sounds.zip/Audio/impactGlass_light_002.ogg",
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.spell4",
+      "src": "assets/audio/r9_spell4.ogg",
+      "kind": "audio",
+      "bytes": 6035,
+      "sha256": "eec05e846d84298810cbee91838038ede9e68d12f834453b929d7052bcad9406",
+      "duration": 0.38,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.75734,
+      "status": "remaster_r9",
+      "source": [
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.spell5",
+      "src": "assets/audio/r9_spell5.ogg",
+      "kind": "audio",
+      "bytes": 6225,
+      "sha256": "53e1d1dddc5f79df02bc9f70ece74ca875b18a1e58d8b4535c7cae55999739ce",
+      "duration": 0.46,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.67922,
+      "status": "remaster_r9",
+      "source": [
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.spell6",
+      "src": "assets/audio/r9_spell6.ogg",
+      "kind": "audio",
+      "bytes": 7571,
+      "sha256": "3fbc76e95633fc1b72cc540d73db85cffa2e12dacfb03326f18be1ae6821a122",
+      "duration": 0.65,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.69316,
+      "status": "remaster_r9",
+      "source": [
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.spell7",
+      "src": "assets/audio/r9_spell7.ogg",
+      "kind": "audio",
+      "bytes": 6981,
+      "sha256": "94b765636fd4c95b172997597eada2b3da0096ed56bb8fcad3c067ef41e461cc",
+      "duration": 0.8,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.64469,
+      "status": "remaster_r9",
+      "source": [
+        "kenney_impact-sounds.zip/Audio/impactWood_heavy_004.ogg",
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.spell8",
+      "src": "assets/audio/r9_spell8.ogg",
+      "kind": "audio",
+      "bytes": 5190,
+      "sha256": "132e20218967cce1f31e7838de94c22e19a55d80a7ee351a1200a5129bed6564",
+      "duration": 0.605,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.69269,
+      "status": "remaster_r9",
+      "source": [
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.summon",
+      "src": "assets/audio/r9_summon.ogg",
+      "kind": "audio",
+      "bytes": 6445,
+      "sha256": "ce3f43164eeb5826fda20e01ecbfca4504ebd0f169889f6b7c023d4f3e3cb8c2",
+      "duration": 0.56,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.69502,
+      "status": "remaster_r9",
+      "source": [
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.swing",
+      "src": "assets/audio/r9_swing.ogg",
+      "kind": "audio",
+      "bytes": 6859,
+      "sha256": "7fcd96bf6507a4f74a218614e157b1fbf655f06575dde937dac27a118d74d053",
+      "duration": 0.5995,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.74441,
+      "status": "remaster_r9",
+      "source": [
+        "kenney_rpg-audio.zip/Audio/knifeSlice.ogg",
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.upgrade",
+      "src": "assets/audio/r9_upgrade.ogg",
+      "kind": "audio",
+      "bytes": 5114,
+      "sha256": "8d3377f2b59d2f3544aad67f0dc069e7b5ccdc9610bfb7c18325f369aa4c8a3e",
+      "duration": 0.54,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.69065,
+      "status": "remaster_r9",
+      "source": [
+        "kenney_impact-sounds.zip/Audio/impactMetal_medium_001.ogg",
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.sfx.win",
+      "src": "assets/audio/r9_win.ogg",
+      "kind": "audio",
+      "bytes": 6473,
+      "sha256": "0acc92debc45761ef03816ad13fb6c81c4a72d4cebc09be72295917b0f407c80",
+      "duration": 1.12,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.6984,
+      "status": "remaster_r9",
+      "source": [
+        "R9 original offline procedural layer"
+      ],
+      "license": "CC0 Kenney / original generated layers",
+      "transform": "mono 24kHz; fades and peak leveling"
+    },
+    {
+      "key": "R9_AUDIO.music.forest",
+      "src": "assets/audio/r11_r9_bgm_forest.ogg",
+      "kind": "audio",
+      "bytes": 1622389,
+      "sha256": "4b5c8c6bdbca9fd98eb7474bdf853401385f7b4a173db28bd0ae1d99acb2d3ef",
+      "duration": 109.7142,
+      "sampleRate": 44100,
+      "channels": 2,
+      "peak": 0.28894,
+      "status": "r11_optimized",
+      "source": [
+        "04 - youthful elf seeking adventure.ogg"
+      ],
+      "license": "CC0-1.0 Ragnar Random",
+      "transform": "R11 OGG re-encode, runtime volume control, native loop; listening and seamless loop not verified"
+    },
+    {
+      "key": "R9_AUDIO.music.forest_boss",
+      "src": "assets/audio/r11_r9_bgm_forest_boss.ogg",
+      "kind": "audio",
+      "bytes": 1263159,
+      "sha256": "2c02725ec0f88db135f9564971c3940ae6fc792628686526856bcced962aed43",
+      "duration": 89.6,
+      "sampleRate": 44100,
+      "channels": 2,
+      "peak": 0.32367,
+      "status": "r11_optimized",
+      "source": [
+        "01 - it is dangerous to be lonely without a sword.ogg"
+      ],
+      "license": "CC0-1.0 Ragnar Random",
+      "transform": "R11 OGG re-encode, runtime volume control, native loop; listening and seamless loop not verified"
+    },
+    {
+      "key": "R9_AUDIO.music.deadwood",
+      "src": "assets/audio/r11_r9_bgm_deadwood.ogg",
+      "kind": "audio",
+      "bytes": 949230,
+      "sha256": "965baef20225fbed6bc0d340c74c677b39ab8d6bb0981ef0cac02ab4a6f8d07a",
+      "duration": 72.0,
+      "sampleRate": 44100,
+      "channels": 2,
+      "peak": 0.30997,
+      "status": "r11_optimized",
+      "source": [
+        "07 - youthful elf in the dark world.ogg"
+      ],
+      "license": "CC0-1.0 Ragnar Random",
+      "transform": "R11 OGG re-encode, runtime volume control, native loop; listening and seamless loop not verified"
+    },
+    {
+      "key": "R9_AUDIO.music.deadwood_boss",
+      "src": "assets/audio/r11_r9_bgm_deadwood_boss.ogg",
+      "kind": "audio",
+      "bytes": 2101824,
+      "sha256": "e3d4df2063b0a1eba0cc796dc3f9ca36e589f5561f15c3a526993c371d6da25c",
+      "duration": 153.6,
+      "sampleRate": 44100,
+      "channels": 2,
+      "peak": 0.24175,
+      "status": "r11_optimized",
+      "source": [
+        "05 - tower of the vampire.ogg"
+      ],
+      "license": "CC0-1.0 Ragnar Random",
+      "transform": "R11 OGG re-encode, runtime volume control, native loop; listening and seamless loop not verified"
+    },
+    {
+      "key": "R9_AUDIO.music.ice",
+      "src": "assets/audio/r11_r9_bgm_ice.ogg",
+      "kind": "audio",
+      "bytes": 1062001,
+      "sha256": "fdd8c414843459afe932d00f0627639c292ef7d4b045d16bbd99d924f9423eee",
+      "duration": 76.8,
+      "sampleRate": 44100,
+      "channels": 2,
+      "peak": 0.21562,
+      "status": "r11_optimized",
+      "source": [
+        "03 - quest of magic cowboy dude.ogg"
+      ],
+      "license": "CC0-1.0 Ragnar Random",
+      "transform": "R11 OGG re-encode, runtime volume control, native loop; listening and seamless loop not verified"
+    },
+    {
+      "key": "R9_AUDIO.music.ice_boss",
+      "src": "assets/audio/r11_r9_bgm_ice_boss.ogg",
+      "kind": "audio",
+      "bytes": 763715,
+      "sha256": "8686828b217c36e058bd70707c577cfcd210cc578ff8248604e1a9aa17dc171a",
+      "duration": 48.0,
+      "sampleRate": 44100,
+      "channels": 2,
+      "peak": 0.32391,
+      "status": "r11_optimized",
+      "source": [
+        "06 - samurai eats ninja for breakfast.ogg"
+      ],
+      "license": "CC0-1.0 Ragnar Random",
+      "transform": "R11 OGG re-encode, runtime volume control, native loop; listening and seamless loop not verified"
+    },
+    {
+      "key": "R9_AUDIO.music.cave",
+      "src": "assets/audio/r11_r9_bgm_cave.ogg",
+      "kind": "audio",
+      "bytes": 2113877,
+      "sha256": "04b913ca1a41b7c9524beb02e98e919c716cd166bc0932b4b3c44124a28c19cf",
+      "duration": 182.07,
+      "sampleRate": 44100,
+      "channels": 2,
+      "peak": 1.02962,
+      "status": "r11_optimized",
+      "source": [
+        "11 - dungeon of qetzyl.ogg"
+      ],
+      "license": "CC0-1.0 Ragnar Random",
+      "transform": "R11 OGG re-encode, runtime volume control, native loop; listening and seamless loop not verified"
+    },
+    {
+      "key": "R9_AUDIO.music.cave_boss",
+      "src": "assets/audio/r11_r9_bgm_cave_boss.ogg",
+      "kind": "audio",
+      "bytes": 896746,
+      "sha256": "e846531b7631454413f94c61c2b3f34dbb22db22a29dfd7e8fea653f0cf5c1a6",
+      "duration": 66.4615,
+      "sampleRate": 44100,
+      "channels": 2,
+      "peak": 0.52933,
+      "status": "r11_optimized",
+      "source": [
+        "10 - the shaman is dancing.ogg"
+      ],
+      "license": "CC0-1.0 Ragnar Random",
+      "transform": "R11 OGG re-encode, runtime volume control, native loop; listening and seamless loop not verified"
+    },
+    {
+      "key": "R9_AUDIO.music.palace",
+      "src": "assets/audio/r11_r9_bgm_palace.ogg",
+      "kind": "audio",
+      "bytes": 1384166,
+      "sha256": "39e1c505f299a99810327aa5ac53d26601329937cef063fa691de0a6629a6dd4",
+      "duration": 130.9091,
+      "sampleRate": 44100,
+      "channels": 2,
+      "peak": 0.31019,
+      "status": "r11_optimized",
+      "source": [
+        "09 - the tribe is mellow.ogg"
+      ],
+      "license": "CC0-1.0 Ragnar Random",
+      "transform": "R11 OGG re-encode, runtime volume control, native loop; listening and seamless loop not verified"
+    },
+    {
+      "key": "R9_AUDIO.music.palace_boss",
+      "src": "assets/audio/r11_r9_bgm_palace_boss.ogg",
+      "kind": "audio",
+      "bytes": 735574,
+      "sha256": "4dbd877ebad3c59d7fc540dbeb8da374cd0c13d6c1d19f34724e5d7fa3f7fad3",
+      "duration": 69.8182,
+      "sampleRate": 44100,
+      "channels": 2,
+      "peak": 0.90549,
+      "status": "r11_optimized",
+      "source": [
+        "08 - poison the sultan with saltpeter world version.ogg"
+      ],
+      "license": "CC0-1.0 Ragnar Random",
+      "transform": "R11 OGG re-encode, runtime volume control, native loop; listening and seamless loop not verified"
+    }
+  ]
+}
