@@ -829,3 +829,189 @@ header #count{min-height:26px;height:28px;padding:2px 5px;background:#223a2f;bor
 }
 /* Passive-only page already identifies the selected spirit in the side rail and skill tab. */
 #panel .spirit85Body[data-view235=passive] .spirit85Portrait{display:none!important}
+
+/* Y237: stable labels, compact status and independent focus/scroll indicators. */
+#panel .passTitle236{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:20px;align-items:center;gap:5px}
+#panel .passTitle236>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#panel .passTitle236 small{white-space:nowrap;font-variant-numeric:tabular-nums}
+#panel .passiveHint236 span,#panel .passiveState236{overflow-wrap:anywhere;word-break:keep-all}
+#panel .passiveEffect236 strong,#panel .cost172{font-variant-numeric:tabular-nums}
+#panel .purchase172 button:focus-visible,#panel .tabs235 button:focus-visible,#panel .list172 button:focus-visible{outline:2px solid #f3db91;outline-offset:-3px}
+#panel .passiveCard236 .purchase172 button:disabled{opacity:.85}
+#panel .arrowData88,#panel .spirit85Data,#panel .list172{scrollbar-gutter:stable}
+@media(max-height:600px){#panel .passTitle236{min-height:15px;gap:3px}#panel .passTitle236 small{font-size:10px}}
+/* Keep a selection visually distinct from affordability: only a tiny fixed marker on list items. */
+#panel .growth172 .list172 button{position:relative}
+#panel .growth172 .list172 button.ready89{border-color:#627e69!important;box-shadow:none!important;animation:none!important}
+#panel .growth172 .list172 button.ready89::after{content:'';position:absolute;right:6px;top:6px;width:5px;height:5px;border-radius:50%;background:#dbb86b;pointer-events:none}
+#panel .growth172 .list172 button:is(.selected85,.chosen117){border-color:#e0c47e!important;box-shadow:inset 0 0 0 1px #e0c47e55!important;animation:none!important}
+
+/* Y238: one workbench frame, stable currency footprint, no reflow on status refresh. */
+#dialog.open:has(#panel:is([data-kind=growth],[data-kind=arrow88],[data-kind=spirit],[data-kind=gear],[data-kind=relic],[data-kind=world],[data-kind=dungeon],[data-kind=settings])){position:fixed!important;inset:0!important;display:flex!important;align-items:center!important;justify-content:center!important;z-index:18!important;padding:4px!important;box-sizing:border-box;background:#081c16b8;transition:none!important}
+#dialog.open #panel:is([data-kind=growth],[data-kind=arrow88],[data-kind=spirit],[data-kind=gear],[data-kind=relic],[data-kind=world],[data-kind=dungeon],[data-kind=settings]){width:min(1100px,100%)!important;max-width:100%!important;height:min(760px,100%)!important;max-height:100%!important;min-width:0!important;min-height:0!important;box-sizing:border-box;margin:0!important;padding:12px!important;gap:8px!important;border:1px solid #829568!important;border-radius:12px!important;transform:none!important;transition:none!important;overflow:hidden!important}
+#dialog.open #panel .panelhead{position:static;flex:none;min-height:34px;height:34px;max-height:34px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;margin:0;padding:0 0 3px;gap:8px}
+#dialog.open #panel .panelhead h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#dialog.open #panel #close{width:76px!important;min-width:76px!important;max-width:76px!important;flex:none}
+#panel .currencyBar136{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr)) 12px;box-sizing:border-box;width:270px;min-width:270px;max-width:270px;gap:4px;align-items:center;justify-items:stretch;overflow:hidden}
+#panel .currencyBar136 .resChip22{width:100%;min-width:0;max-width:100%;padding:2px 5px;box-sizing:border-box;overflow:hidden}
+#panel .currencyBar136 .resChip22 b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:right}
+#panel .currencyBar136 .resChip22 img{flex:none}
+#currencyPopup136{box-sizing:border-box;scrollbar-gutter:stable;overflow-anchor:none}
+#currencyPopup136 .currencyRow136{min-width:0}
+#currencyPopup136 .currencyRow136>div{min-width:0}
+#currencyPopup136 .currencyRow136 strong{overflow-wrap:anywhere;word-break:break-all;font-variant-numeric:tabular-nums}
+#panel :is(.settingsGrid22,.arrowData88,.spirit85Data,.gear95Inspect,.gear95Options,.relic117Detail,.upgrade44Grid,.modal117,.arrowHero88,.spirit85Portrait,.relic117Hero,#meterDetail118,.dungeon173,.list172){overflow-anchor:none;scrollbar-gutter:stable}
+#panel .tabs235 button{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#panel .tabs235 button:disabled{opacity:.48}
+#panel .material182>small{min-height:2.6em;max-height:2.6em;overflow:hidden;overflow-wrap:anywhere}
+#panel .purchase172 button{font-variant-numeric:tabular-nums}
+#panel .gear95Slot,#panel .upgrade44Card{min-width:0}
+#panel .gear95Slot span,#panel .gear95Slot small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#panel .ready89{animation:none!important}
+@media(max-height:600px){
+ #dialog.open #panel:is([data-kind=growth],[data-kind=arrow88],[data-kind=spirit],[data-kind=gear],[data-kind=relic],[data-kind=world],[data-kind=dungeon],[data-kind=settings]){padding:6px!important;gap:4px!important}
+ #dialog.open #panel .panelhead{min-height:29px;height:29px;max-height:29px;gap:4px;padding:0}
+ #dialog.open #panel #close{width:60px!important;min-width:60px!important;max-width:60px!important}
+ #panel .currencyBar136{width:222px;min-width:222px;max-width:222px;grid-template-columns:repeat(3,minmax(0,1fr)) 10px;gap:2px}
+ #panel .currencyBar136 .resChip22{padding:1px 3px}
+}
+/* Prevent legacy spirit grid rules from sizing a price and button as separate columns. */
+#panel .purchase172{grid-template-columns:minmax(0,1fr)!important;justify-items:stretch;align-content:center;box-sizing:border-box}
+#panel .purchase172>button{grid-column:1!important;grid-row:1!important;width:100%!important;max-width:100%!important;justify-self:stretch}
+#panel .purchase172>.cost172{grid-column:1!important;grid-row:2!important;width:100%;min-width:0;justify-self:stretch}
+
+/* Y239: up to two Korean numeric groups, fixed numeric lanes and unshrunk illustration assets. */
+#panel .currencyBar136{width:426px;min-width:426px;max-width:426px;grid-template-columns:repeat(3,minmax(0,1fr)) 12px;gap:4px;flex:none}
+#panel .currencyBar136 .resChip22{padding:2px 5px;gap:4px}
+#panel .currencyBar136 .resChip22 b{overflow:visible;text-overflow:clip;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:0}
+#panel .currencyBar136 .resChip22 :is(img,svg){flex:none;width:18px;height:18px;object-fit:contain}
+#gainTotal25{width:350px;max-width:350px;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px;padding:4px 6px}
+#gainTotal25 .gainCell25{gap:4px;justify-content:space-between}
+#gainTotal25 .gainCell25 b{overflow:visible;text-overflow:clip;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:0}
+#gainTotal25 .gainCell25 img{flex:none;object-fit:contain}
+#gainTotal25:after{right:-11px}
+#currencyPopup136{width:min(400px,94vw)}
+#currencyPopup136 .currencyRow136 strong{white-space:nowrap;word-break:normal;overflow-wrap:normal}
+.currencyExact239{display:block;font-size:12px;line-height:1.25;min-height:2.5em;max-height:2.5em;overflow:auto;overflow-wrap:anywhere;word-break:break-all;font-variant-numeric:tabular-nums;color:#c4d2bc;user-select:text}
+.price136,.amount239{font-variant-numeric:tabular-nums;white-space:nowrap}
+#panel .purchase172 .price136{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;gap:3px;overflow-wrap:normal}
+#panel .purchase172 .price136 img{margin:0;flex:none;object-fit:contain}
+#panel .purchase172 .cost172{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+#damageMeter118{width:252px}
+#damageMeter118 .meterHeader118{display:grid;grid-template-columns:minmax(0,1fr) 104px;align-items:center;gap:4px}
+#damageMeter118 .meterHeader118::before{display:none}
+#damageMeter118 .meterHeader118 b{margin:0;white-space:nowrap}
+#damageMeter118 .meterHeader118 strong,#damageMeter118 .meterRow118 b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#damageMeter118 .meterRow118{display:grid;grid-template-columns:minmax(0,1fr) 104px;align-items:center}
+#damageMeter118 .meterPeak118 b{white-space:nowrap;overflow-wrap:normal}
+header #count{width:129px;min-width:129px;max-width:129px;text-align:center;flex:none;font-variant-numeric:tabular-nums}
+#bossNumber{white-space:nowrap;font-variant-numeric:tabular-nums}
+.meterDetailRow118{grid-template-columns:minmax(0,1.1fr) minmax(128px,1fr) 42px minmax(0,1fr)}
+@media(max-width:1100px),(max-height:600px){
+ #gainTotal25{width:218px;max-width:218px;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:2px 5px;padding:3px 5px}
+ #gainTotal25 .gainCell25:first-child{grid-column:1/-1;justify-content:flex-start;gap:8px}
+ #gainTotal25 .gainCell25 b{font-size:10px}
+ #damageMeter118{top:58px;width:216px}
+ #scene:has(#notice:not([hidden])) #damageMeter118{top:122px}
+ #scene:has(#bossHud:not([hidden])) #damageMeter118{top:77px}
+ #panel .currencyBar136{width:340px;min-width:340px;max-width:340px;grid-template-columns:repeat(3,minmax(0,1fr)) 10px;gap:2px}
+ #panel .currencyBar136 .resChip22{padding:1px 3px;gap:2px}
+ #panel .currencyBar136 .resChip22 :is(img,svg){width:14px;height:14px}
+ #panel .currencyBar136 .resChip22 b{font-size:11px}
+ #damageMeter118 .meterHeader118,#damageMeter118 .meterRow118{grid-template-columns:minmax(0,1fr) 91px}
+ header #count{width:112px;min-width:112px;max-width:112px}
+ .meterDetailRow118{grid-template-columns:minmax(0,1fr) minmax(112px,1fr) 30px minmax(0,1fr)}
+}
+
+/* Y240: fixed manual-save button. */
+#app>header #manualSave240{box-sizing:border-box;flex:0 0 82px;width:82px;min-width:82px;max-width:82px;padding:0 4px;white-space:nowrap;text-align:center;color:#ffe2a3;border-color:#b59b60;font-size:13px;line-height:1.2}
+#app>header #manualSave240:focus-visible{outline:2px solid #f4d48c;outline-offset:-3px}
+@media(max-width:760px){#app>header #manualSave240{flex-basis:72px;width:72px;min-width:72px;max-width:72px;font-size:12px}}
+@media(max-width:650px){#app>header>strong{max-width:72px}#app>header #pause{padding-inline:5px}#app>header #manualSave240{flex-basis:65px;width:65px;min-width:65px;max-width:65px}}
+
+/* Y241: one-action growth cards, stable shared popup, no forced fullscreen. */
+#panel .layout241{display:grid!important;grid-template-columns:clamp(108px,18%,180px) minmax(0,1fr)!important;gap:8px!important;flex:1 1 0;min-height:0;overflow:hidden}
+#panel .body241{min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+#panel .body241 .tabs235{flex:none;display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:5px}
+#panel .content241{min-height:0;min-width:0;flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;overflow-anchor:none;display:flex;flex-direction:column;gap:8px;padding:1px 3px 4px 1px}
+#panel .hero241{flex:none;display:flex;align-items:center;justify-content:center;gap:14px;border:1px solid #57735b;border-radius:8px;padding:7px;background:#172e24;min-height:70px;text-align:center}
+#panel .hero241>img,#panel .hero241>.arrowArt88{width:72px!important;height:72px!important;object-fit:contain;flex:none}
+#panel .hero241>div{display:flex;flex-direction:column;gap:3px;min-width:0;align-items:center}
+#panel .hero241 b{font-size:17px;color:#f1dfa5}#panel .hero241 small{font-size:11px;color:#cad8c2;line-height:1.25}
+#panel .spiritHero241.large241{flex-direction:column;gap:4px;min-height:190px}
+#panel .spiritHero241.large241>img{width:160px!important;height:160px!important;max-width:100%;max-height:200px}
+#panel .directGrid241{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:stretch;flex:none}
+#panel .directGrid241.single241{grid-template-columns:minmax(0,1fr)}#panel .directGrid241.three241{grid-template-columns:repeat(3,minmax(0,1fr))}
+#panel .directCard241{min-width:0;display:flex;flex-direction:column;gap:6px;padding:9px;border:1px solid #698269;border-radius:8px;background:linear-gradient(150deg,#293f30,#172d24);box-sizing:border-box;text-align:center}
+#panel .directCard241>header{position:static!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none!important;border:0!important;padding:0!important;min-height:78px;height:auto!important}
+#panel .directCard241>header :is(img,.arrowArt88){width:48px!important;height:48px!important;object-fit:contain;flex:none}
+#panel .directCard241>header b{color:#f2dda2;font-size:14px}#panel .directCard241>header small{font-size:11px}
+#panel .directCard241 .desc241{height:2.6em;line-height:1.25;overflow:hidden;color:#becfbb;font-size:11px}
+#panel .compareGrid241{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;text-align:left;min-width:0}
+#panel .compareGrid241>div{display:flex;flex-direction:column;justify-content:center;min-width:0;gap:2px;background:#142a21;border-radius:5px;padding:4px 6px;min-height:46px;overflow-wrap:anywhere}
+#panel .compareGrid241 small{color:#bfcdb8;font-size:10px}#panel .compareGrid241 b,#panel .compareGrid241 em{font-size:12px;font-variant-numeric:tabular-nums;line-height:1.2}#panel .compareGrid241 em{font-style:normal;color:#b8deaa;min-height:1.2em}
+#panel .single241 .compareGrid241{grid-template-columns:repeat(3,minmax(0,1fr))}
+#panel .directActions241{margin-top:auto;min-width:0}#panel .directActions241>.purchaseRow172{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px;min-width:0;max-width:100%}
+#panel .directActions241>.purchaseRow172>.purchase172:only-child{grid-column:1/-1}
+#panel .directActions241 .purchase172{min-height:51px!important;height:51px!important;grid-template-rows:31px 17px!important;gap:3px!important}
+#panel .directActions241 .purchase172>button{min-height:31px!important;height:31px!important;max-height:31px!important;padding-inline:2px;font-size:12px}
+#panel .directActions241 .cost172{font-size:11px;min-height:17px!important;max-height:17px!important}
+#panel .directActions241 .reason172{display:block;min-height:1.4em;max-height:1.4em;line-height:1.4em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#panel .material241{border-top:1px solid #57735b;padding-top:4px;text-align:left}
+#panel .material241 .material182{display:block!important;min-width:0}#panel .material241 .purchaseRow172{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#panel .material241 .purchase172 .cost172{white-space:normal;overflow-wrap:anywhere;min-height:28px!important;max-height:28px!important}
+#panel .material241 .purchase172{height:64px!important;min-height:64px!important;grid-template-rows:31px 28px!important}
+#panel .miniPass241{display:flex;flex-direction:column;gap:4px;margin-top:2px}
+#panel .miniPass241 .passiveCard236{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:32px 5px 43px 32px 15px;gap:3px;padding:5px;text-align:left}
+#panel .miniPass241 .passiveCard236 header{grid-column:1/-1;display:grid!important;grid-template-columns:28px minmax(0,1fr) auto;grid-template-rows:1fr;gap:4px;text-align:left}
+#panel .miniPass241 .passiveCard236 header img{grid-row:auto;width:25px!important;height:25px!important}#panel .miniPass241 .passiveCard236 header b{font-size:11px}#panel .miniPass241 .passiveCard236 header span{font-size:10px}
+#panel .miniPass241 .passiveProgress236{grid-column:1/-1}#panel .miniPass241 .passiveEffect236{grid-column:1/-1;padding:2px;gap:1px}#panel .miniPass241 .passiveEffect236>span{font-size:10px}#panel .miniPass241 .passiveEffect236 strong{font-size:11px}
+#panel .miniPass241 .passiveHint236{grid-column:1;grid-row:4;font-size:9px;line-height:1.1;overflow:hidden}#panel .miniPass241 .purchase172{grid-column:2;grid-row:4/6;grid-template-rows:25px 14px!important;height:42px!important;min-height:42px!important;gap:2px!important}#panel .miniPass241 .purchase172 button{height:25px!important;min-height:25px!important;max-height:25px!important;font-size:11px}#panel .miniPass241 .cost172{height:14px!important;min-height:14px!important;font-size:10px}#panel .miniPass241 .passiveState236{grid-column:1;grid-row:5;font-size:9px;justify-content:start;overflow:hidden}
+#panel .integratedPass241 .passGrid236{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:none!important;width:100%}
+#panel .gear120Layout{grid-template-rows:repeat(2,minmax(0,68px)) 24px minmax(0,1fr)!important}
+#panel .gear120Layout .gear95Inspect{grid-column:1!important;grid-row:1/-1!important}
+#panel .gear120Layout .gear95Slots{grid-column:2!important;grid-row:1/3!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important}
+#panel .gear120Layout .gear95OptionTitle{grid-column:2!important;grid-row:3!important}#panel .gear120Layout .gear95Options{grid-column:2!important;grid-row:4!important}
+#panel .growthSplit241{display:grid;grid-template-columns:clamp(105px,17%,166px) minmax(0,1fr);flex:1;min-height:0;gap:8px}
+#panel .growthNav241{display:flex;flex-direction:column;gap:5px;overflow-y:auto;min-height:0}#panel .growthNav241 button{min-height:42px;text-align:left;padding:8px 10px;font-weight:600;flex:none}#panel .growthNav241 .selected85{border-color:#e0c47e;background:#405b3f}
+#panel .growthCards241{min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px}
+#panel .growthCards241 .upgrade44Grid[data-count]{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;align-content:stretch;align-items:stretch;gap:7px;flex:1;min-height:0;overflow:hidden}
+#panel .growthCards241 .upgrade44Card{min-width:0;min-height:0!important;height:auto!important;max-height:none!important;padding:8px;gap:5px;border-color:#617b61!important;box-shadow:none!important;animation:none!important}
+#panel .growthCards241 .upgrade44Card.ready89{border-color:#a99662!important}
+#panel .growthCards241 .upgrade44CardHead{gap:6px}#panel .growthCards241 .upgrade44Art{width:45px;height:45px;flex:none}#panel .growthCards241 .upgrade44CardHead b{font-size:13px}#panel .growthCards241 .upgrade44Effect{font-size:12px;overflow:auto;min-height:0;flex:1}
+#panel .growthCards241 .upgrade44Foot{display:flex;flex-direction:column;gap:2px}#panel .growthCards241 .upgrade44Foot>button{width:100%!important;min-height:30px;flex:none}#panel .growthCards241 .extraSkill235:empty{display:none}#panel .growthCards241 .upgrade44Why{min-height:1.3em;max-height:1.3em;overflow:hidden;font-size:10px}#panel .growthCards241 .upgrade44Nav{flex:none;gap:4px}
+#panel .growthCards241 .emptyGrowth216{flex:1;display:flex;align-items:center;justify-content:center;text-align:center}
+#panel .settingWrap241,#panel .dpsGroup241{min-width:0;min-height:0}#panel .dpsGroup241{display:flex;flex-direction:column;border:1px solid #617b61;border-radius:6px;background:#172e24;padding:3px;gap:2px;grid-row:span 2}
+#panel .dpsGroup241>.settingCard22{border:0;background:transparent;min-height:29px}#panel .dpsGroup241>.meterSetting128{grid-template-columns:minmax(0,1fr) auto!important;border-top:1px solid #516b54}
+#panel .settingWrap241>.settingCard22{height:100%;box-sizing:border-box}
+#goldBuff173{width:218px;box-sizing:border-box;justify-content:center;padding-bottom:10px;overflow:hidden}#goldBuff173::before,#goldBuff173::after{content:'';position:absolute;bottom:0;left:0;height:5px;border-radius:0 0 4px 4px;pointer-events:none}#goldBuff173::before{width:100%;background:#1b2419}#goldBuff173::after{width:100%;background:linear-gradient(90deg,#d6a940,#f5d77c);transform:scaleX(var(--buff241,1));transform-origin:left;transition:transform .12s linear}
+@media(max-height:600px){#panel .hero241{min-height:0;padding:3px;gap:6px}#panel .hero241>img,#panel .hero241>.arrowArt88{width:46px!important;height:46px!important}#panel .hero241 b{font-size:13px}#panel .hero241 small{font-size:10px}#panel .spiritHero241.large241{min-height:0}#panel .spiritHero241.large241>img{width:86px!important;height:86px!important}#panel .directCard241{padding:5px;gap:4px}#panel .directCard241>header{min-height:51px}#panel .directCard241>header :is(img,.arrowArt88){width:30px!important;height:30px!important}#panel .directCard241>header b{font-size:12px}#panel .compareGrid241>div{min-height:37px;padding:3px}#panel .compareGrid241 b,#panel .compareGrid241 em{font-size:10px}#panel .directActions241 .purchase172>button{font-size:10px}#panel .directActions241 .cost172{font-size:10px}#panel .growthNav241 button{min-height:29px;padding:4px;font-size:11px}#panel .growthCards241 .upgrade44Art{width:33px;height:33px}#panel .growthCards241 .upgrade44Effect{font-size:11px}#panel .growthCards241 .upgrade44Card{padding:5px;gap:3px}#panel .gear120Layout{grid-template-rows:repeat(2,minmax(0,45px)) 16px minmax(0,1fr)!important}#panel .dpsGroup241>.settingCard22{min-height:25px} }
+@media(max-height:440px){#panel .growthCards241 .upgrade44Grid[data-count]{grid-template-rows:minmax(0,1fr)!important}#panel .growthCards241 .upgrade44Nav button{font-size:10px;min-width:0;padding-inline:4px}#panel .growthCards241 .upgrade44CardHead b{font-size:11px}#panel .growthCards241 .upgrade44Foot>button{min-height:27px}#panel .content241{gap:4px}#panel .miniPass241 .passiveCard236{grid-template-columns:1fr;grid-template-rows:32px 5px 40px 26px 40px 15px}#panel .miniPass241 .passiveHint236{grid-row:4}#panel .miniPass241 .purchase172{grid-column:1;grid-row:5}#panel .miniPass241 .passiveState236{grid-row:6}}
+/* Keep the three independent arrow actions side by side; the actual material actions follow. */
+#panel .arrowThree241{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+#panel .arrowThree241 .directCard241 .compareGrid241{grid-template-columns:minmax(0,1fr);gap:3px}
+#panel .arrowThree241 .directCard241 .compareGrid241>div{min-height:36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+#panel .arrowThree241 .directCard241 .compareGrid241>div>small{grid-column:1/-1}
+#panel .arrowThree241 .passiveCard236{height:100%;grid-template-rows:82px 8px 64px minmax(34px,1fr) 55px 26px}
+#panel .arrowThree241 .directCard241 .directActions241{margin-top:auto}
+#panel .spiritSkill241>header{min-height:62px!important}#panel .spiritSkill241>header img{width:36px!important;height:36px!important}
+#panel .spiritSkill241 .compareGrid241>div{min-height:37px;padding:3px 4px;gap:1px}
+#panel .spiritSkill241 .compareGrid241>div b,#panel .spiritSkill241 .compareGrid241>div em{font-size:11px}
+#panel .spiritSkill241 .miniPass241 .passiveCard236{grid-template-rows:26px 4px 30px 26px 14px;gap:2px;padding:4px}
+#panel .spiritSkill241 .miniPass241 .passiveEffect236>span{font-size:10px}#panel .spiritSkill241 .miniPass241 .passiveEffect236>div{flex-direction:row;align-items:center;justify-content:center;gap:4px}
+#panel .spiritSkill241 .miniPass241 .passiveCard236 .purchase172{grid-template-rows:24px 13px!important;height:39px!important;min-height:39px!important}
+#panel .spiritSkill241 .miniPass241 .passiveCard236 .purchase172 button{min-height:24px!important;max-height:24px!important;height:24px!important}
+#panel .spiritSkill241 .miniPass241 .passiveCard236 .passiveHint236{line-height:1.1}
+#panel .spiritSkill241 .miniPass241 .passiveCard236 header img{width:23px!important;height:23px!important}
+@media(max-height:600px){#panel .arrowThree241 .passiveCard236{grid-template-rows:49px 6px 43px minmax(26px,1fr) 43px 24px}#panel .spiritSkill241>header{min-height:51px!important}#panel .spiritSkill241 .miniPass241 .passiveCard236 header{grid-template-columns:25px minmax(0,1fr) auto}}
+@media(max-height:440px){#panel .arrowThree241 .passiveCard236{grid-template-rows:40px 5px 38px minmax(23px,1fr) 39px 17px}#panel .spiritSkill241 .miniPass241 .passiveCard236{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:26px 4px 36px 26px 14px}#panel .spiritSkill241 .miniPass241 .passiveHint236{grid-column:1;grid-row:4}#panel .spiritSkill241 .miniPass241 .purchase172{grid-column:2;grid-row:4/6}#panel .spiritSkill241 .miniPass241 .passiveState236{grid-column:1;grid-row:5}}
+
+/* Y242: existing illustrated timer frame; the fill is inside the frame, not a second bar. */
+#goldBuff173{width:280px;height:45px;max-width:46vw;box-sizing:border-box;display:block;padding:0;border:0;border-radius:0;box-shadow:none;background:url("../assets/ui/fevertimer-42be969508.webp") center/100% 100% no-repeat;overflow:visible;isolation:isolate}
+#goldBuff173[hidden]{display:none}#goldBuff173::before,#goldBuff173::after{content:none;display:none}
+#goldBuff173 .goldBuffTrack242{position:absolute;left:10%;right:10%;top:43%;height:40%;overflow:hidden;border-radius:20px;background:#3b2d1d;box-shadow:inset 0 1px 3px #120e09cc}
+#goldBuff173 .goldBuffTrack242>i{position:absolute;inset:0;transform:scaleX(var(--buff241,1));transform-origin:left;transition:transform .12s linear;background:linear-gradient(180deg,#f6d78b,#c18a35 52%,#976121)}
+#goldBuff173 .goldBuffTrack242>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;font-size:12px;line-height:1;color:#fff8e5;text-shadow:0 1px 2px #231605,0 0 2px #231605}
+#goldBuff173 img{width:16px;height:16px;flex:none}#goldBuff173 small{width:3.1em;text-align:center;font-size:inherit;color:inherit;font-weight:800;font-variant-numeric:tabular-nums}#goldBuff173[data-urgent="true"] .goldBuffTrack242>i{background:linear-gradient(#ffd096,#b76a2b)}
+@media(max-width:900px){#goldBuff173{width:246px;height:40px}#goldBuff173 .goldBuffTrack242>span{font-size:11px;gap:3px}#goldBuff173 img{width:14px;height:14px}}
+@media(max-width:600px){#goldBuff173{width:220px;height:36px;max-width:70vw}#goldBuff173 .goldBuffTrack242>span{font-size:10px}}
