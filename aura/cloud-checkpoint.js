@@ -36,10 +36,71 @@ async function restore(){const m=await f.getDocFromServer(ref(id));if(m.exists()
 }
 async function flush(){if(!dirty||running||locked||conflict)return;if(!navigator.onLine){status.textContent='☁ 오프라인 · 로컬 백업';return;}running=true;const data=snapshot(),expected=revision,next=expected+1;status.textContent='☁ 저장 중…';try{assertAccount();const bytes=new TextEncoder().encode(data);if(bytes.length>limit)throw Error('클라우드 저장 6MB 초과');const n=Math.ceil(bytes.length/chunk);
  await f.runTransaction(db,async tx=>{assertAccount();const m=await tx.get(ref(id));if((m.exists()?m.data().revision:0)!==expected){conflict=true;throw Error('다른 기기에 최신 저장이 있습니다. 현재 백업 보존 중.');}for(let i=0;i<n;i++)tx.set(ref(id+'-part-'+i),{revision:next,bytes:f.Bytes.fromUint8Array(bytes.slice(i*chunk,(i+1)*chunk))});for(let i=n;i<count;i++)tx.delete(ref(id+'-part-'+i));tx.set(ref(id),{revision:next,chunks:n,updatedAt:f.serverTimestamp()});});
- revision=next;count=n;ack=data;dirty=snapshot()!==ack;if(dirty)pending();else try{remove.call(storage,localKey('pending'))}catch(_){};lastError='';lastSaved=Date.now();status.textContent=dirty?'☁ 자동 저장 대기':'☁ 체크포인트 저장 '+new Date(lastSaved).toLocaleTimeString('ko-KR');}catch(e){lastError=e.message;status.textContent=conflict?'⚠ 다른 기기 저장 충돌':'⚠ 저장 실패 · 재시도';console.error(e)}finally{running=false;const retry=again;again=false;if(retry&&dirty&&!conflict&&!locked&&!lastError)scheduleCheckpoint();}}
+ revision=next;count=n;ack=data;dirty=snapshot()!==ack;if(dirty)pending();else try{remove.call(storage,localKey('pending'))}catch(_){};lastError='';lastSaved=Date.now();status.textContent=dirty?'☁ 자동 저장 대기':'☁ 체크포인트 저장 '+new Date(lastSaved).toLocaleTimeString('ko-KR');void publishAuraRank();}catch(e){lastError=e.message;status.textContent=conflict?'⚠ 다른 기기 저장 충돌':'⚠ 저장 실패 · 재시도';console.error(e)}finally{running=false;const retry=again;again=false;if(retry&&dirty&&!conflict&&!locked&&!lastError)scheduleCheckpoint();}}
+
+// RC1 ranking: client-submitted, based exclusively on acknowledged save snapshots.
+function auraRankValues(raw){
+ try{
+  const obj=JSON.parse(raw),c=JSON.parse(obj[cloudKeys[0]]||'null'),v=JSON.parse(obj[cloudKeys[1]]||'null');
+  const progress=Array.isArray(c?.difficultyProgress)?c.difficultyProgress:[c];
+  let campaignRank=0;
+  for(let i=0;i<4;i++){
+   const cleared=progress[i]?.cleared;
+   if(Array.isArray(cleared))for(const n of cleared)if(Number.isInteger(n)&&n>=1&&n<=120)campaignRank=Math.max(campaignRank,i*120+n);
+   if(!Array.isArray(cleared)||!cleared.includes(120))break;
+  }
+  const survivalRank=Number.isSafeInteger(v?.best)&&v.best>=0&&v.best<=1000000?v.best:0;
+  return {campaignRank,survivalRank};
+ }catch(_){return {campaignRank:0,survivalRank:0};}
+}
+let rankName=null,rankBest=null,rankBusy=false,rankAgain=false,rankButton=null;
+const rankRef=()=>f.doc(db,'auraRankings',uid);
+const nameRef=()=>f.doc(db,'users',uid);
+const validRankName=n=>typeof n==='string'&&/^[가-힣A-Za-z0-9]{1,8}$/.test(n);
+function rankLabel(label){if(rankButton){rankButton.textContent=label;rankButton.disabled=rankBusy;}}
+async function publishAuraRank(){
+ if(!started||locked||conflict||!navigator.onLine)return;
+ if(rankBusy){rankAgain=true;return;}
+ const record=auraRankValues(ack);
+ if(!record.campaignRank&&!record.survivalRank)return;
+ if(rankBest&&record.campaignRank<=rankBest.campaignRank&&record.survivalRank<=rankBest.survivalRank)return;
+ if(rankName==='')return;
+ rankBusy=true;rankLabel('랭킹 확인 중');
+ try{
+  assertAccount();
+  if(rankName===null){const p=await f.getDocFromServer(nameRef());rankName=validRankName(p.data()?.nickname)?p.data().nickname:'';}
+  if(!rankName){rankLabel('랭킹 닉네임 등록');return;}
+  const best=await f.runTransaction(db,async tx=>{
+   assertAccount();const ref=rankRef(),old=(await tx.get(ref)).data()||{};
+   const prevC=Number.isSafeInteger(old.campaignRank)&&old.campaignRank>=0?old.campaignRank:0;
+   const prevS=Number.isSafeInteger(old.survivalRank)&&old.survivalRank>=0?old.survivalRank:0;
+   const campaignRank=Math.max(prevC,record.campaignRank),survivalRank=Math.max(prevS,record.survivalRank);
+   if(campaignRank>prevC||survivalRank>prevS)tx.set(ref,{nickname:rankName,campaignRank,survivalRank,updatedAt:f.serverTimestamp()});
+   return {campaignRank,survivalRank};
+  });
+  rankBest=best;rankLabel('랭킹 등록');
+ }catch(e){rankLabel('랭킹 재시도');console.warn('Aura ranking (save unaffected)',e);}
+ finally{rankBusy=false;if(rankButton)rankButton.disabled=false;const retry=rankAgain;rankAgain=false;if(retry&&rankName!==''&&!locked&&!conflict)void publishAuraRank();}
+}
+function installAuraRankButton(){
+ const host=document.querySelector('#app>.top');if(!host)return;
+ rankButton=document.createElement('button');rankButton.type='button';rankButton.textContent='랭킹 등록';rankButton.title='최고 기록 서버 등록 · 랭킹 조회는 봄봄게임즈 메인에서 가능';host.append(rankButton);
+ rankButton.onclick=async()=>{
+  if(rankBusy||locked||conflict)return;
+  try{
+   assertAccount();const profile=await f.getDocFromServer(nameRef());const old=profile.data()?.nickname;
+   if(validRankName(old))rankName=old;
+   else{const entered=window.prompt('공용 랭킹 닉네임 (한글/영문/숫자 1~8자)');if(entered===null)return;if(!validRankName(entered)){alert('닉네임 형식을 확인해 주세요.');return;}
+    const {claimName}=await import('../shared-nickname.js');rankName=await claimName(db,uid,entered);}
+   rankBest=null;await publishAuraRank();
+   const r=auraRankValues(ack);if(!r.campaignRank&&!r.survivalRank)alert('스테이지 또는 웨이브를 클리어한 뒤 기록이 자동 등록됩니다.');
+  }catch(e){console.warn('Aura rank registration',e);alert('랭킹 등록을 완료하지 못했습니다. 네트워크 및 규칙을 확인해 주세요.');}
+ };
+}
+
 function fail(e){console.error(e);msg.textContent='연결 오류: '+(e.code||e.message);gate.querySelector('#bbRetry').hidden=false;}
 try{const base='https://www.gstatic.com/firebasejs/11.10.0/';const [app,a,ff]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);f=ff;const instance=app.initializeApp(config);auth=a.getAuth(instance);db=f.getFirestore(instance);await a.setPersistence(auth,a.browserLocalPersistence);
- await new Promise((resolve,reject)=>{let first=true;a.onAuthStateChanged(auth,u=>{if(first){first=false;resolve(u);return}if(!u||u.uid!==uid){locked=true;location.replace('../');}},reject)}).then(async u=>{if(!u){location.replace('../');return;}uid=u.uid;await restore();assertAccount();install();for(const node of [...document.querySelectorAll('script[type="application/x-bombom-game"]')]){const s=document.createElement('script');if(node.dataset.parts){const paths=node.dataset.parts.split(',');const chunks=await Promise.all(paths.map(async path=>{const response=await fetch(path);if(!response.ok)throw Error('게임 리소스 로딩 실패: '+path);return response.text()}));assertAccount();s.textContent=chunks.join('');}else s.textContent=node.textContent;node.replaceWith(s);}original.forEach(x=>x.inert=false);gate.remove();document.body.append(status);started=true;status.textContent='☁ 계정 연결';if(dirty)flush();window.addEventListener('online',()=>{flush()});window.addEventListener('offline',()=>{if(dirty)status.textContent='☁ 오프라인 · 로컬 백업'});document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});window.addEventListener('pagehide',()=>{if(dirty)pending();flush()});status.onclick=()=>{if(conflict){alert(lastError);return}if(typeof window.save==='function'&&window.save()===false){alert('기기 저장 실패');return;}if(dirty){flush();return}alert('현재 저장 완료 · '+(u.email||'Google 계정')+(lastSaved?'\n마지막 동기화: '+new Date(lastSaved).toLocaleString('ko-KR'):''))};});
+ await new Promise((resolve,reject)=>{let first=true;a.onAuthStateChanged(auth,u=>{if(first){first=false;resolve(u);return}if(!u||u.uid!==uid){locked=true;location.replace('../');}},reject)}).then(async u=>{if(!u){location.replace('../');return;}uid=u.uid;await restore();assertAccount();install();for(const node of [...document.querySelectorAll('script[type="application/x-bombom-game"]')]){const s=document.createElement('script');if(node.dataset.parts){const paths=node.dataset.parts.split(',');const chunks=await Promise.all(paths.map(async path=>{const response=await fetch(path);if(!response.ok)throw Error('게임 리소스 로딩 실패: '+path);return response.text()}));assertAccount();s.textContent=chunks.join('');}else s.textContent=node.textContent;node.replaceWith(s);}original.forEach(x=>x.inert=false);gate.remove();document.body.append(status);started=true;status.textContent='☁ 계정 연결';installAuraRankButton();void publishAuraRank();if(dirty)flush();window.addEventListener('online',()=>{flush();void publishAuraRank()});window.addEventListener('offline',()=>{if(dirty)status.textContent='☁ 오프라인 · 로컬 백업'});document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});window.addEventListener('pagehide',()=>{if(dirty)pending();flush()});status.onclick=()=>{if(conflict){alert(lastError);return}if(typeof window.save==='function'&&window.save()===false){alert('기기 저장 실패');return;}if(dirty){flush();return}alert('현재 저장 완료 · '+(u.email||'Google 계정')+(lastSaved?'\n마지막 동기화: '+new Date(lastSaved).toLocaleString('ko-KR'):''))};});
 }catch(e){fail(e)}
 
 installHome({ready:()=>started&&!locked&&!conflict,save:async()=>{await waitIdle(()=>running);if(locked||conflict)throw Error('계정 저장을 확인하지 못했습니다. 네트워크 또는 저장 충돌 상태를 확인해 주세요.');assertAccount();if(typeof window.save==='function'&&window.save()===false)throw Error('기기 저장 실패');const before=revision;if(dirty){await flush();if(revision<=before||conflict||locked)throw Error('계정 저장을 확인하지 못했습니다. 네트워크 또는 저장 충돌 상태를 확인해 주세요.')} }});
