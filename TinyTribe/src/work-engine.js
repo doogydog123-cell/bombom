@@ -12,7 +12,7 @@ const mountain=[54,76,21,43],northApproach=[38,82,60,86],pierCorridor=[53,90,50,
 const village=[56,84,80,105],warriorRegion=[84,90,80,101];
 const shamanRegion=[64,90,35,68],ashRegion=[64,90,58,108],treeRegion=[83,94,58,70],campRegion=[83,97,88,108],sanctuaryRegion=[83,113,64,105],portalRegion=[108,132,55,83],shipRegion=[29,42,39,47];
 const pirateMapIds=['o176','o272','o346','o423'];
-function pirateStage(s){if(s.states?.[8849-8000]===3)return 19;if(s.states?.[8803-8000]===3)return 18;if(s.states?.[8797-8000]===3&&s.states?.[8783-8000]===3)return 17;if(s.states?.[8612-8000]===3&&s.states?.[8783-8000]===3)return 16;const old=oldPirateStage(s);return old===9?(s.states?.[370]===3?(s.states?.[429]===3?(s.states?.[612]===3?15:s.states?.[449]===3?14:13):12):s.states?.[359]===3?11:s.states?.[353]===3?10:9):old}
+function pirateStage(s){if(!s)return 0;if(s.states?.[8849-8000]===3)return 19;if(s.states?.[8803-8000]===3)return 18;if(s.states?.[8797-8000]===3&&s.states?.[8783-8000]===3)return 17;if(s.states?.[8612-8000]===3&&s.states?.[8783-8000]===3)return 16;const old=oldPirateStage(s);return old===9?(s.states?.[370]===3?(s.states?.[429]===3?(s.states?.[612]===3?15:s.states?.[449]===3?14:13):12):s.states?.[359]===3?11:s.states?.[353]===3?10:9):old}
 function oldPirateStage(s){return pirateOpen(s)?(s.states?.[167]===3&&s.world.done.o554?(s.states?.[191]===3?(s.states?.[199]===3?(s.states?.[205]===3?(s.states?.[207]===3&&s.world.done.o1869?(s.states?.[221]===3?(s.states?.[253]===3?(s.states?.[346]===3?9:8):7):6):5):4):3):2):1):0}
 function pirateOpen(s){return !!s?.world?.done?.o1098&&s.states?.[115]===3&&s.world.done.b200001===1&&s.states?.[156]===3}
 function bridgeReady(s){return !!s?.world?.done?.o1098&&s.states?.[115]===3&&s.states?.[156]===1}
