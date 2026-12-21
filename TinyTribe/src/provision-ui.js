@@ -8,7 +8,7 @@ for(const f of e.provision.facilities){const el=document.createElement('div');el
 const setText=(el,text)=>{if(el.textContent!==text)el.textContent=text;};
 function refresh(){const s=cached=g.state(),v=e.provision.summary(s),ok=g.storageOK;
  setText($('supplyBalance'),ok?`음식 ${v.food} · 물 ${v.water} · 새 주민 작업 ${v.budget}회분`:'저장 상태를 확인하세요.');
- setText($('supplyAdvice'),!ok?'저장 복구 후 보급할 수 있습니다.':!v.active?'첫 대화 이후 보급이 시작됩니다.':v.ready.length?'수령 가능! 지금 받아 두면 다음 보급 생산이 시작됩니다.':v.budget===0?'음식 또는 물이 부족합니다. 보급 시간과 아래 공급처를 확인하세요.':v.budget<=3?'작업 가능 횟수가 3회 이하입니다. 미리 보급하세요.':'보급을 수령해야 다음 27분 생산이 시작됩니다.');
+ setText($('supplyAdvice'),!ok?'저장 복구 후 보급할 수 있습니다.':!v.active?'첫 대화 이후 보급이 시작됩니다.':v.ready.length?'수령 가능! 지금 받아 두면 다음 보급 생산이 시작됩니다.':v.budget===0?'음식 또는 물이 부족합니다. 보급 시간과 아래 공급처를 확인하세요.':v.budget<=3?'작업 가능 횟수가 3회 이하입니다. 미리 보급하세요.':'보급을 수령하면 다음 '+fmt(5400)+' 생산이 시작됩니다.');
  for(const [i,id] of [6001,6002].entries()){const ready=ok&&v.ready.includes(id),low=ok&&v.active&&v.budget<=3&&(id===6001?v.food:v.water)<=3;hud[i].classList.toggle('supply-ready',ready);hud[i].classList.toggle('supply-low',low&&!ready);}
  resource.title=!ok?'저장 상태 확인':v.ready.length?'보급 수령 가능 · 눌러서 보급창 열기':`음식·물 보급 보기 · 새 작업 ${v.budget}회분`;
  resource.setAttribute('aria-label',resource.title);
