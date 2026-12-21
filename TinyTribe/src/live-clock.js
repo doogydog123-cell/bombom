@@ -17,7 +17,7 @@ function attach(enabled,step,reset,rate=null){let suspended=false;const c=create
 // Bounded by active jobs, not by elapsed wall time. Walking/work remain separate phases.
 function advanceResidents(lab,scheduler,dt,onResult,enabled=()=>true,workRate=1){let changed=false;while(dt>0&&enabled()&&(lab.units.some(u=>u.dest)||[...scheduler?.jobs.values()||[]].some(j=>j.phase!=='ready'))){const n=Math.min(dt,250);dt-=n;if(lab.advance(n))changed=true;for(const r of scheduler?.tick(n*workRate)||[]){onResult(r);changed=true}}return changed}
 // Keep the engine's validated small-step events. Never accumulate time without an active job.
-function drain(clock,dt,remaining,commit,enabled=()=>true){if(!enabled()||!remaining())return 0;clock+=dt;while(enabled()){const seconds=Math.min(5,remaining());if(!seconds)return 0;if(clock<seconds*1000)return clock;if(!commit(seconds))return 0;clock-=seconds*1000}return 0}
+function drain(clock,dt,remaining,commit,enabled=()=>true){if(!enabled()||!remaining())return 0;clock+=dt;while(enabled()){const seconds=Math.min(qaMode&&speed()>=10?10:5,remaining());if(!seconds)return 0;if(clock<seconds*1000)return clock;if(!commit(seconds))return 0;clock-=seconds*1000}return 0}
 const formatSeconds=seconds=>{const n=displaySeconds(seconds);return [Math.floor(n/3600)&&Math.floor(n/3600)+'시간',Math.floor(n%3600/60)&&Math.floor(n%3600/60)+'분',n%60&&n%60+'초'].filter(Boolean).join(' ')||'0초'};
 const api={qaMode,allowedSpeeds,formatSeconds,create,attach,advanceResidents,drain,DURATION_FACTOR,displaySeconds,maxSpeed,speed,configureSpeed,setSpeed,resetSpeed};g.TinyLiveClock=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

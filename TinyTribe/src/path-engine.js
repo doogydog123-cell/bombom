@@ -44,5 +44,16 @@ function create({scene,land,objects,removed=()=>false,open=()=>true,project,unpr
 // Suggest a reachable, removable natural obstacle near an inaccessible target.
 // This is a waypoint heuristic, not a promise that one removal opens the route.
 function clearanceHint(nav,units,targets,obstacles,costOf){if(!units.length||!targets.length)return null;if(nav.clearancePlan)return nav.clearancePlan(units,targets,obstacles,costOf);const distance=o=>Math.min(...targets.map(t=>Math.abs(t.x-o.x)+Math.abs(t.y-o.y)));const ordered=obstacles.filter(o=>!targets.some(t=>t.id===o.id)).map(o=>({o,d:distance(o)})).sort((a,b)=>a.d-b.d);let best=null;for(const v of ordered){if(best&&v.d>best.d)break;const plan=nav.choose(units,v.o,()=>false);if(plan&&(!best||plan.route.length<best.plan.route.length))best={...v,plan};}return best}
-const api={create,dirs,passageLock,clearanceHint};g.TinyPath=api;if(typeof module!=='undefined')module.exports=api;
+// Check prospective or active crab access using real occupancy and resident positions.
+// Building suggestions are proven by a hypothetical removal, never applied automatically.
+function diagnoseAccess(options,units,target,buildings=[]){
+ const opts={...options,removed:o=>o.id!==target.id&&options.removed(o)};
+ const nav=create(opts);if(nav.choose(units,target,()=>false))return {reachable:true};
+ const near=buildings.slice().sort((a,b)=>Math.abs(a.x-target.x)+Math.abs(a.y-target.y)-Math.abs(b.x-target.x)-Math.abs(b.y-target.y));
+ const hint=nav.clearancePlan(units,[target],near,()=>1);if(hint){const b=hint.o;const alternate=create({...opts,removed:o=>o.id===b.id||opts.removed(o)});if(alternate.choose(units,target,()=>false))return {reachable:false,blocker:b};}
+ // Prefer nearby candidates if the path spans a building footprint or starts inside one.
+ for(const b of near.slice(0,6)){if(Math.abs(b.x-target.x)+Math.abs(b.y-target.y)>12)break;const alternate=create({...opts,removed:o=>o.id===b.id||opts.removed(o)});if(alternate.choose(units,target,()=>false))return {reachable:false,blocker:b};}
+ return {reachable:false};
+}
+const api={create,dirs,passageLock,clearanceHint,diagnoseAccess};g.TinyPath=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
