@@ -12,7 +12,7 @@ function refresh(){const s=cached=g.state(),v=e.provision.summary(s),ok=g.storag
  for(const [i,id] of [6001,6002].entries()){const ready=ok&&v.ready.includes(id),low=ok&&v.active&&v.budget<=3&&(id===6001?v.food:v.water)<=3;hud[i].classList.toggle('supply-ready',ready);hud[i].classList.toggle('supply-low',low&&!ready);}
  resource.title=!ok?'저장 상태 확인':v.ready.length?'보급 수령 가능 · 눌러서 보급창 열기':`음식·물 보급 보기 · 새 작업 ${v.budget}회분`;
  resource.setAttribute('aria-label',resource.title);
- for(const f of e.provision.facilities){const r=s.provisions[f.id],{span,btn,el,fast}=rows.get(f.id);fast.hidden=!r||!v.active;fast.disabled=!ok||!r||e.balance(s,6005)<(r?TinyWork.speedPrice(r):0);setText(fast,r?('💎 '+TinyWork.speedPrice(r)+' 즉시 완료'):'완료');setText(span,`${f.name} · ${f.qty}개\n${!ok?'저장 확인 필요':!v.active?'첫 대화 이후 공급 시작':r?fmt(r)+' 남음':'수령 가능'}`);btn.disabled=!ok||!v.active||r!==0;el.classList.toggle('supply-row-ready',!btn.disabled);}
+ for(const f of e.provision.facilities){const r=s.provisions[f.id],{span,btn,el,fast}=rows.get(f.id);fast.hidden=!r||!v.active;fast.disabled=!ok||!r||e.balance(s,6005)<(r?TinyWork.speedPrice(r):0);setText(fast,r?('💎 '+TinyWork.speedPrice(r)+' 즉시 완료'):'완료');setText(span,`${f.name} · ${e.provision.supplyQty(s,f)}개\n${!ok?'저장 확인 필요':!v.active?'첫 대화 이후 공급 시작':r?fmt(r)+' 남음':'수령 가능'}`);btn.disabled=!ok||!v.active||r!==0;el.classList.toggle('supply-row-ready',!btn.disabled);}
  $('supplyFood').disabled=!ok||v.budget===0||!e.candidates(s).some(o=>o.kind===3132);
  $('supplyFood').title=v.budget===0?'베리나무도 주민 배정 시 음식과 물 1개씩 필요':'베리나무 위치 찾기';
  $('supplyWater').disabled=!ok||e.status(s,8019)<1;
