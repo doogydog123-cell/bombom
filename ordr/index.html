@@ -862,77 +862,14 @@ document.body.append(gate);
 const msg=gate.querySelector('#cloudMessage'),login=gate.querySelector('#cloudLogin'),retry=gate.querySelector('#cloudRetry');
 const original=[...document.body.children].filter(x=>x!==gate&&x.tagName!=='SCRIPT');original.forEach(x=>x.inert=true);
 retry.onclick=()=>location.reload();
-const config={apiKey:"AIzaSyCZt_8RUuoGWoZ0oB7wXxGAZIb5M5N_aKw",authDomain:"bombom-games.firebaseapp.com",projectId:"bombom-games",storageBucket:"bombom-games.firebasestorage.app",messagingSenderId:"906260317001",appId:"1:906260317001:web:e289435785ec4ec0c55098"};
-const base='https://www.gstatic.com/firebasejs/11.10.0/';
-let a,f,auth,db,uid=null,started=false,booting=false,closing=false,failed=false;
-const keys=['ordr2331.save.v1','ordr2331.save.v1.auto'],cache=new Map(),revs=new Map(),counts=new Map(),tails=new Map();
-const limit=6*1024*1024,chunk=384*1024,AUTO_SAVE_MS=600000;
-const pendingAuto=()=>`bb:${uid}:ordr:pending-auto`;
-let legacyBackup=null,autoConflict=false,checkpointTask=null,allowLeaveUntil=0;
-const slot=k=>{if(!keys.includes(k))throw Error('저장 슬롯 오류');return k===keys[0]?'ordr-manual':'ordr-auto'};
-const ref=(id,u=uid)=>f.doc(db,'users',u,'saves',id);
-const panel=document.createElement('div');panel.style.cssText='position:fixed;right:8px;bottom:8px;z-index:99999;background:#182235ee;color:white;border:1px solid #64748b;border-radius:8px;padding:5px;font:11px system-ui;display:flex;align-items:center;gap:6px';
-const status=document.createElement('span');status.setAttribute('role','status');status.title='홈·수동·10분 자동 저장만 지원 · 창 닫기 및 새로고침은 저장하지 않음';const account=document.createElement('button');account.textContent='계정 / 로그아웃';account.style.cssText='background:#334155;color:white;border:1px solid #94a3b8;border-radius:5px;padding:5px;font:inherit';panel.append(status,account);
-function report(e){console.error(e);msg.textContent='연결 오류: '+(e.code||e.message);retry.hidden=false;failed=true}
-function check(u){if(!u||auth.currentUser?.uid!==u||uid!==u)throw Error('계정 변경: 새로고침 필요')}
-function rawCheck(raw){const p=JSON.parse(raw);if(!p||p.format!=='ORDR-2.331-web-save'||p.schema!==1||!Number.isFinite(p.savedAt))throw Error('저장 형식 오류');return p}
-async function read(k){const id=slot(k),m=await f.getDocFromServer(ref(id));if(!m.exists()){revs.set(k,0);counts.set(k,0);return}
- const d=m.data();if(!Number.isSafeInteger(d.revision)||d.revision<1||!Number.isInteger(d.chunks)||d.chunks<1||d.chunks>16)throw Error('저장 정보 오류');
- const parts=await Promise.all(Array.from({length:d.chunks},(_,i)=>f.getDocFromServer(ref(id+'-part-'+i))));
- const arrays=parts.map(p=>{const v=p.data();if(v?.revision!==d.revision||!v.bytes?.toUint8Array)throw Error('저장 변경 감지: 다시 접속하세요');return v.bytes.toUint8Array()});
- const n=arrays.reduce((n,x)=>n+x.length,0);if(n>limit)throw Error('저장 용량 초과');const bytes=new Uint8Array(n);let offset=0;for(const x of arrays){bytes.set(x,offset);offset+=x.length}
- const raw=new TextDecoder('utf-8',{fatal:true}).decode(bytes);rawCheck(raw);cache.set(k,raw);revs.set(k,d.revision);counts.set(k,d.chunks);
-}
-async function persist(k,raw,u){check(u);const p=rawCheck(raw),bytes=new TextEncoder().encode(raw);if(bytes.length>limit)throw Error('클라우드 저장 6MB 초과: JSON 내보내기를 이용하세요');
- const id=slot(k),n=Math.ceil(bytes.length/chunk),expected=revs.get(k),next=expected+1;
- await f.runTransaction(db,async tx=>{check(u);const m=await tx.get(ref(id,u));if((m.exists()?m.data().revision:0)!==expected)throw Error('다른 기기의 새 저장 발견: JSON 백업 후 새로고침하세요');
- for(let i=0;i<n;i++)tx.set(ref(id+'-part-'+i,u),{revision:next,bytes:f.Bytes.fromUint8Array(bytes.slice(i*chunk,(i+1)*chunk))});
- for(let i=n;i<(counts.get(k)||0);i++)tx.delete(ref(id+'-part-'+i,u));
- tx.set(ref(id,u),{revision:next,chunks:n,savedAt:p.savedAt,updatedAt:f.serverTimestamp()});});
- revs.set(k,next);counts.set(k,n);cache.set(k,raw);
-}
-function enqueue(k,raw){const u=uid;check(u);status.textContent='☁ 저장 중…';const task=(tails.get(k)||Promise.resolve()).catch(()=>{}).then(()=>persist(k,raw,u));tails.set(k,task);task.then(()=>{status.textContent='☁ 저장 완료 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});status.title=''},e=>{console.error(e);status.textContent='⚠ 저장 실패';status.title=e.message}).finally(()=>{if(tails.get(k)===task)tails.delete(k);if(tails.size)status.textContent='☁ 저장 중…'});return task}
-function checkpoint(reason){
- if(!['manual','auto','home'].includes(reason))return Promise.reject(Error('허용되지 않은 저장 경로'));
- if(!started||auth.currentUser?.uid!==uid)return Promise.reject(Error('계정 연결 확인 필요'));
- if(reason==='auto'&&(document.hidden||closing||checkpointTask||autoConflict||ended||!navigator.onLine))return Promise.resolve(false);
- const task=(async()=>{if(checkpointTask)await checkpointTask.catch(()=>{});check(uid);
-  if(!navigator.onLine)throw Error('인터넷 연결 확인 필요');
-  if(autoConflict&&!ended)throw Error('저장 충돌 또는 복원 오류 · 파일 백업 후 다시 접속하세요');
-  const prefs=[...prefMemory];
-  if(!ended){const raw=pack917();await enqueue(reason==='manual'?keys[0]:keys[1],raw);}
-  commitPrefs(prefs);status.textContent=ended?'☁ 설정 저장 완료 · 종료된 전투는 제외':'☁ 저장 완료 '+new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});return true;
- })();checkpointTask=task;task.catch(e=>{if(e.message.includes('다른 기기'))autoConflict=true;status.textContent='⚠ 저장 실패 · 수동 저장으로 재시도';status.title=e.message;}).finally(()=>{if(checkpointTask===task)checkpointTask=null;});return task;
-}
-window.ORDRSave={hasBackup:()=>!!legacyBackup,downloadBackup(){if(!legacyBackup)return;const url=URL.createObjectURL(new Blob([legacyBackup],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='ordr-old-pending.ordrsave.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}};
-async function launch(user){if(booting||started||failed)return;booting=true;uid=user.uid;login.hidden=true;msg.textContent='계정 저장 확인 중…';
- try{for(const k of keys)await read(k);check(uid);
- await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='./game.js?v=1.0.1-save10m';s.onload=resolve;s.onerror=()=>reject(Error('게임 코드 로딩 실패'));document.body.append(s)});
- check(uid);
- try{installFX2()}catch(e){console.warn('FX r2 초기화 실패',e)}
- try{installStats3()}catch(e){console.warn('UI r3 통계 초기화 실패',e)}
- // Existing local-only slots are never uploaded during boot. Optional explicit import stays in memory until checkpoint.
- const legacy=[];for(const k of keys){if(cache.has(k))continue;try{const old=localStorage.getItem(k);if(old){parse917(old);legacy.push(old);}}catch(_){}}
- try{const p=JSON.parse(localStorage.getItem(pendingAuto())||'null');if(p){rawCheck(p.raw);legacyBackup=p.raw;}}catch(e){console.warn('이전 미전송 백업 형식 오류 · 원본 보존',e)}
- read917=k=>cache.get(k)||null;
- saveAction917=async k=>{try{if(!ended&&read917(k)&&!confirm('기존 수동 저장을 덮어쓸까요?'))return;await checkpoint('manual');notice(ended?'설정 저장 완료 · 종료된 전투 제외':'클라우드 저장 완료');openSave917()}catch(e){alert('저장 실패: '+e.message)}};
- const candidates=[...cache.values()].sort((x,y)=>rawCheck(y).savedAt-rawCheck(x).savedAt);let newest=null,restoreIssue=null;
- for(const raw of candidates){try{load917(raw);newest=raw;break}catch(e){restoreIssue=e;console.warn('저장 복원 후보 실패',e)}}
- if(candidates.length&&!newest)throw restoreIssue||Error('복원 가능한 저장 없음');
- if(restoreIssue){autoConflict=true;alert('최신 저장 복원 실패: 이전 정상 저장을 불러왔습니다. 기존 클라우드 저장 보호를 위해 저장을 중지합니다. JSON 내보내기를 권장합니다.');}
- if(!newest&&legacy.length&&confirm('기존 기기 저장을 불러올까요? 다음 정식 저장 시에만 계정에 반영됩니다.')){const raw=legacy.sort((x,y)=>rawCheck(y).savedAt-rawCheck(x).savedAt)[0];load917(raw);newest=raw;}
- autoSave917=false;
- setInterval(()=>{void checkpoint('auto').catch(e=>console.warn(e))},AUTO_SAVE_MS);
- installHome({ready:()=>started&&!closing,warning:'현재 진행을 저장한 뒤 홈으로 이동합니다. 종료된 전투는 저장하지 않습니다.',save:async()=>{closing=true;try{check(uid);if(!paused&&!ended)setPause();await checkpoint('home');allowLeaveUntil=Date.now()+5000;}finally{closing=false}}});
- account.title=user.email||'Google 계정';account.onclick=async()=>{if(closing||checkpointTask||!confirm((user.email||'Google 계정')+'\n로그아웃하면 미저장 진행이 사라집니다. 저장 없이 로그아웃할까요?'))return;closing=true;account.disabled=true;try{allowLeaveUntil=Date.now()+5000;await a.signOut(auth);location.reload()}catch(e){allowLeaveUntil=0;closing=false;account.disabled=false;alert('로그아웃 실패: '+e.message)}};
- window.addEventListener('beforeunload',e=>{if(started&&Date.now()>allowLeaveUntil&&(!ended||prefMemory.size||checkpointTask)){e.preventDefault();e.returnValue=''}});
- for(const type of ['pointerdown','keydown','pageshow'])window.addEventListener(type,()=>{allowLeaveUntil=0;},true);
- original.forEach(x=>x.inert=false);document.body.append(panel);gate.remove();started=true;status.textContent=autoConflict?'⚠ 복원 경고 · 자동 저장 중지':newest?'☁ 저장 복원 완료':'☁ 클라우드 연결';try{installUX1()}catch(e){console.warn('UX r1 초기화 실패',e)}try{installUI4()}catch(e){console.warn('UI r4 초기화 실패',e)}try{installReward5()}catch(e){console.warn('UI r5 보상 초기화 실패',e)}
- }catch(e){report(e)}finally{booting=false}}
-try{const [app,aa,ff]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);a=aa;f=ff;const instance=app.initializeApp(config);auth=a.getAuth(instance);db=f.getFirestore(instance);await a.setPersistence(auth,a.browserLocalPersistence);const provider=new a.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
- login.onclick=async()=>{login.disabled=true;msg.textContent='Google 로그인 중…';try{await a.signInWithPopup(auth,provider)}catch(e){msg.textContent='로그인 실패: '+(e.code||e.message);login.disabled=false;retry.hidden=false}};
- a.onAuthStateChanged(auth,user=>{if(started&&user?.uid!==uid){location.reload();return}if(user)launch(user);else if(!booting&&!started&&!failed){msg.textContent='Google 계정으로 로그인하면 게임을 시작할 수 있습니다.';login.hidden=false;login.disabled=false}},report);
-}catch(e){report(e)}
 
-</script>
-</body></html>
+import {defense} from '../defense-record.js';
+try{
+ const record=await defense('ordr',()=>typeof ended!=='undefined'&&!ended&&round>0);
+ await new Promise((ok,no)=>{const s=document.createElement('script');s.src='./game.js?v=3';s.onload=ok;s.onerror=no;document.body.append(s)});
+ for(const install of [installFX2,installStats3,installUX1,installUI4,installReward5])try{install()}catch(e){console.warn(e)}
+ const end=finish;finish=function(win,msg){const fresh=!ended;const out=end(win,msg);if(fresh&&ended)record(win,round,difficulty,kills);return out};
+ original.forEach(x=>x.inert=false);gate.remove();
+ setInterval(()=>{if(prefMemory.size)commitPrefs([...prefMemory])},5000);
+}catch(e){msg.textContent=e.message;retry.hidden=false}
+</script></body></html>

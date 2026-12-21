@@ -1366,4 +1366,4 @@ captureShared();if(requestedWorld!==1)switchWorld(requestedWorld,true);else appl
 $('boxBtn').onclick=()=>claimBox();$('goldBtn').onclick=startGold;$('shopBtn').onclick=()=>openMenu('shop');setInterval(()=>{if(document.hidden){let t=performance.now();simulate(t);if(t-lastSave>=5000){save();lastSave=t}}},250);drawThing();renderPanel();updateHUD(now);if(s.rollbackNotice){s.rollbackNotice=false;showModal('밸런스 개편 안내','월드 간 성장 계승 구조로 개편되면서, 2월드 이후 진행 기록이 초기화되고 1월드 최종 승급심사 직전 상태로 돌아왔습니다. 1월드의 능력치·장비·재화는 그대로 보존되어 있습니다. 최종 승급심사를 다시 통과하면 새 밸런스의 2월드에 진입할 수 있습니다.');save();}window.arrowSaveNow=()=>{simulate(performance.now());save();return saveOK};
 window.arrowSnapshot=()=>JSON.stringify(packWorldSave(goldMode?{...s,progress:goldMode.previous}:s));
 window.arrowNotify=notify;save();window.arrowGameStarted=true;requestAnimationFrame(frame);
-</script><script type="module" src="./account.js?v=0.14.4"></script></body></html>
+</script><script type="module" src="./account.js?v=3-restore"></script></body></html>

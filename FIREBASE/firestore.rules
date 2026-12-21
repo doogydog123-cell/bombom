@@ -5,7 +5,7 @@ service cloud.firestore {
 
     // 기존 전체 게임 계정 및 저장 규칙
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if googlePlayer() && request.auth.uid == userId;
 
       match /saves/{gameId} {
         function apartmentSave() {
@@ -13,7 +13,7 @@ service cloud.firestore {
             || gameId.matches('apartment-profile-v1-part-[0-9]+');
         }
         function ownGoogleSave() {
-          return request.auth != null && request.auth.uid == userId
+          return googlePlayer() && request.auth.uid == userId
             && request.auth.token.firebase.sign_in_provider == 'google.com';
         }
         function validApartment(rev) {
@@ -60,7 +60,7 @@ service cloud.firestore {
         allow update: if gameId == 'aura-profile-v1' && ownGoogleSave()
           && validAura(resource.data.revision + 1)
           && (!resource.data.get('practice', false) || request.resource.data.practice);
-        allow read, write: if !auraSave() && gameId != 'arrowmaster' && !apartmentSave() && request.auth != null && request.auth.uid == userId;
+        allow read, write: if !auraSave() && gameId != 'arrowmaster' && !apartmentSave() && googlePlayer() && request.auth.uid == userId;
         allow get: if apartmentSave() && ownGoogleSave();
         allow create: if gameId == 'apartment-profile-v1' && ownGoogleSave()
           && validApartment(1);
@@ -71,7 +71,7 @@ service cloud.firestore {
       // Tiny Tribe YAR103: one account-owned cloud snapshot, Google sign-in only.
       match /tinyTribe/profile-v1 {
         function ownGoogle() {
-          return request.auth != null && request.auth.uid == userId
+          return googlePlayer() && request.auth.uid == userId
             && request.auth.token.firebase.sign_in_provider == 'google.com';
         }
         function validTinySave() {
@@ -95,7 +95,7 @@ service cloud.firestore {
 
     // 기존 무한지뢰찾기 랭킹
     match /minesweeperRankings/{uid} {
-      allow read: if request.auth != null;
+      allow read: if googlePlayer();
 
       function validRank() {
         let d = request.resource.data;
@@ -111,11 +111,11 @@ service cloud.firestore {
           && d.updatedAt == request.time;
       }
 
-      allow create: if request.auth != null
+      allow create: if googlePlayer()
         && request.auth.uid == uid
         && validRank();
 
-      allow update: if request.auth != null
+      allow update: if googlePlayer()
         && request.auth.uid == uid
         && validRank()
         && request.resource.data.rankKey >= resource.data.rankKey
@@ -157,9 +157,9 @@ match /runStyleRankings/{board}/players/{uid} {
       && d.version == '0.1.21'
       && d.updatedAt == request.time;
   }
-  allow read: if request.auth != null && validBoard();
-  allow create: if request.auth != null && request.auth.uid == uid && validRank();
-  allow update: if request.auth != null && request.auth.uid == uid && validRank()
+  allow read: if googlePlayer() && validBoard();
+  allow create: if googlePlayer() && request.auth.uid == uid && validRank();
+  allow update: if googlePlayer() && request.auth.uid == uid && validRank()
     && request.resource.data.rankKey > resource.data.rankKey;
   allow delete: if false;
 }
@@ -167,7 +167,7 @@ match /runStyleRankings/{board}/players/{uid} {
 // 기존 firestore.rules의 match /databases/{database}/documents 내부에 추가.
 // 기존 users 저장 허용 및 다른 게임 랭킹 규칙은 유지.
 match /onsenRankings/{uid} {
-  allow read: if request.auth != null;
+  allow read: if googlePlayer();
   function validRank() {
     let d = request.resource.data;
     let profile = get(/databases/$(database)/documents/users/$(uid)).data;
@@ -182,8 +182,8 @@ match /onsenRankings/{uid} {
       && d.regions == saved.regions && d.score == saved.score && d.rankKey == saved.rankKey
       && d.updatedAt == request.time;
   }
-  allow create: if request.auth != null && request.auth.uid == uid && validRank();
-  allow update: if request.auth != null && request.auth.uid == uid
+  allow create: if googlePlayer() && request.auth.uid == uid && validRank();
+  allow update: if googlePlayer() && request.auth.uid == uid
     && validRank() && request.resource.data.rankKey >= resource.data.rankKey;
   allow delete: if false;
 }
@@ -191,7 +191,7 @@ match /onsenRankings/{uid} {
 // 하이퍼올림픽 종목별 및 종합 랭킹
 match /hyperOlympicRankings/{board}/players/{uid} {
 
-  allow read: if request.auth != null;
+  allow read: if googlePlayer();
 
   function isTimeBoard() {
     return board in ['dash', 'hurdle', 'swim'];
@@ -237,11 +237,11 @@ match /hyperOlympicRankings/{board}/players/{uid} {
       && d.updatedAt == request.time;
   }
 
-  allow create: if request.auth != null
+  allow create: if googlePlayer()
     && request.auth.uid == uid
     && validRank();
 
-  allow update: if request.auth != null
+  allow update: if googlePlayer()
     && request.auth.uid == uid
     && validRank()
     && request.resource.data.rankKey >= resource.data.rankKey;
@@ -251,7 +251,7 @@ match /hyperOlympicRankings/{board}/players/{uid} {
 
     // 기존 한붓그리기 랭킹
     match /oneLineRankings/{uid} {
-      allow read: if request.auth != null;
+      allow read: if googlePlayer();
 
       function validOneLineRank() {
         let d = request.resource.data;
@@ -269,15 +269,18 @@ match /hyperOlympicRankings/{board}/players/{uid} {
           && d.rankKey is int
           && d.rankKey == d.regions * 1000000000 + d.score
           && d.updatedAt == request.time
-          && exists(/databases/$(database)/documents/users/$(uid)/saves/oneline)
-          && get(/databases/$(database)/documents/users/$(uid)/saves/oneline).data.cleared == d.score;
+          && ((exists(/databases/$(database)/documents/users/$(uid)/checkpoints/oneline)
+            && get(/databases/$(database)/documents/users/$(uid)/checkpoints/oneline).data.cleared == d.score
+            && !get(/databases/$(database)/documents/users/$(uid)/checkpoints/oneline).data.practice)
+            || (!exists(/databases/$(database)/documents/users/$(uid)/checkpoints/oneline)
+            && get(/databases/$(database)/documents/users/$(uid)/saves/oneline).data.cleared == d.score));
       }
 
-      allow create: if request.auth != null
+      allow create: if googlePlayer()
         && request.auth.uid == uid
         && validOneLineRank();
 
-      allow update: if request.auth != null
+      allow update: if googlePlayer()
         && request.auth.uid == uid
         && validOneLineRank()
         && request.resource.data.rankKey >= resource.data.rankKey
@@ -288,7 +291,7 @@ match /hyperOlympicRankings/{board}/players/{uid} {
 
     // 기존 수박게임 랭킹
     match /suikaRankings/{uid} {
-      allow read: if request.auth != null;
+      allow read: if googlePlayer();
 
       function valid() {
         let d = request.resource.data;
@@ -317,11 +320,11 @@ match /hyperOlympicRankings/{board}/players/{uid} {
         && d.updatedAt == request.time;
       }
 
-      allow create: if request.auth != null
+      allow create: if googlePlayer()
         && request.auth.uid == uid
         && valid();
 
-      allow update: if request.auth != null
+      allow update: if googlePlayer()
         && request.auth.uid == uid
         && valid()
         && request.resource.data.nickname ==
@@ -344,7 +347,7 @@ match /hyperOlympicRankings/{board}/players/{uid} {
 
     // 신규 스위트 크러시 사가 랭킹
     match /sweetCrushRankings/{uid} {
-      allow read: if request.auth != null;
+      allow read: if googlePlayer();
 
       function validSweetCrushRank() {
         let d = request.resource.data;
@@ -376,11 +379,11 @@ match /hyperOlympicRankings/{board}/players/{uid} {
           && d.updatedAt == request.time;
       }
 
-      allow create: if request.auth != null
+      allow create: if googlePlayer()
         && request.auth.uid == uid
         && validSweetCrushRank();
 
-      allow update: if request.auth != null
+      allow update: if googlePlayer()
         && request.auth.uid == uid
         && validSweetCrushRank()
         && (request.resource.data.rankKey >= resource.data.rankKey || get(/databases/$(database)/documents/users/$(uid)).data.nickname == 'ChiChi')
@@ -392,7 +395,7 @@ match /hyperOlympicRankings/{board}/players/{uid} {
     // v0.12.0 — ADD or replace only this unified match block. Keep all other game rules.
     // Enables unified world ranking while preserving legacy 1-world records.
     match /arrowMasterWorldRankings/{uid} {
-      allow read: if request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+      allow read: if googlePlayer() && request.auth.token.firebase.sign_in_provider == 'google.com';
       function validWorldRank() {
         let d = request.resource.data;
         let p = get(/databases/$(database)/documents/users/$(uid)).data;
@@ -414,8 +417,8 @@ match /hyperOlympicRankings/{board}/players/{uid} {
           && (d.world == 1 || (s.stage == 13 && s.cleared == true))
           && d.updatedAt == request.time;
       }
-      allow create: if request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.uid == uid && validWorldRank();
-      allow update: if request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.uid == uid && validWorldRank()
+      allow create: if googlePlayer() && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.uid == uid && validWorldRank();
+      allow update: if googlePlayer() && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.uid == uid && validWorldRank()
         && (request.resource.data.rankKey > resource.data.rankKey
           || (request.resource.data.rankKey == 101001
           && getAfter(/databases/$(database)/documents/users/$(uid)/saves/arrowmaster).data.worldRankKey == 101001
@@ -426,7 +429,7 @@ match /hyperOlympicRankings/{board}/players/{uid} {
 
     // 붕어빵 타이쿤 3 — 기존 documents 블록 안에 추가 (다른 규칙 유지)
     match /fishbunRankings/{board}/players/{uid} {
-      allow read: if request.auth != null
+      allow read: if googlePlayer()
         && board in ['normal', 'burning', 'rush', 'diary', 'training'];
 
       function validFishbunRank() {
@@ -446,9 +449,9 @@ match /hyperOlympicRankings/{board}/players/{uid} {
           && d.updatedAt is timestamp && d.updatedAt == request.time;
       }
 
-      allow create: if request.auth != null && request.auth.uid == uid
+      allow create: if googlePlayer() && request.auth.uid == uid
         && validFishbunRank();
-      allow update: if request.auth != null && request.auth.uid == uid
+      allow update: if googlePlayer() && request.auth.uid == uid
         && validFishbunRank()
         && request.resource.data.rankKey > resource.data.rankKey
         && request.resource.data.nickname == resource.data.nickname;
@@ -457,7 +460,7 @@ match /hyperOlympicRankings/{board}/players/{uid} {
 
     // Kingdom Factory — client-submitted beta leaderboard, not server-verified gameplay.
     match /kingdomFactoryRankings/{uid} {
-      allow read: if request.auth != null;
+      allow read: if googlePlayer();
       function validKingdomRank() {
         let d = request.resource.data;
         let p = get(/databases/$(database)/documents/users/$(uid)).data;
@@ -472,15 +475,15 @@ match /hyperOlympicRankings/{board}/players/{uid} {
           && s.bestWave == d.bestWave && s.version == d.version
           && s.updatedAt == request.time && d.updatedAt == request.time;
       }
-      allow create: if request.auth != null && request.auth.uid == uid && validKingdomRank();
-      allow update: if request.auth != null && request.auth.uid == uid && validKingdomRank()
+      allow create: if googlePlayer() && request.auth.uid == uid && validKingdomRank();
+      allow update: if googlePlayer() && request.auth.uid == uid && validKingdomRank()
         && request.resource.data.bestWave > resource.data.bestWave;
       allow delete: if false;
     }
 
     // 스위트 크러쉬 사가 R2.0 — 무한 모험 전용 랭킹 (클라이언트 제출)
     match /sweetCrushEndlessRankings/{uid} {
-      allow read: if request.auth != null;
+      allow read: if googlePlayer();
 
       function validEndlessRank() {
         let d = request.resource.data;
@@ -493,9 +496,9 @@ match /hyperOlympicRankings/{board}/players/{uid} {
           && d.updatedAt == request.time;
       }
 
-      allow create: if request.auth != null
+      allow create: if googlePlayer()
         && request.auth.uid == uid && validEndlessRank();
-      allow update: if request.auth != null
+      allow update: if googlePlayer()
         && request.auth.uid == uid && validEndlessRank()
         && request.resource.data.stage > resource.data.stage
         && request.resource.data.nickname == resource.data.nickname;
@@ -534,9 +537,9 @@ match /hyperOlympicRankings/{board}/players/{uid} {
           && s.account.profiles[d.princess].records[d.difficulty].bestCleared == d.cleared
           && s.updatedAt == request.time && d.updatedAt == request.time;
       }
-      allow read: if request.auth != null && validBoard();
-      allow create: if request.auth != null && request.auth.uid == uid && validBulletQueenRank();
-      allow update: if request.auth != null && request.auth.uid == uid && validBulletQueenRank()
+      allow read: if googlePlayer() && validBoard();
+      allow create: if googlePlayer() && request.auth.uid == uid && validBulletQueenRank();
+      allow update: if googlePlayer() && request.auth.uid == uid && validBulletQueenRank()
         && (request.resource.data.rankKey > resource.data.rankKey
           || (request.resource.data.rankKey == resource.data.rankKey && !('reached' in resource.data)));
       allow delete: if false;
@@ -544,7 +547,7 @@ match /hyperOlympicRankings/{board}/players/{uid} {
 
     // Aura Knights V2 — client-submitted best records; not server-verified gameplay.
     match /auraRankings/{uid} {
-      allow read: if request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+      allow read: if googlePlayer() && request.auth.token.firebase.sign_in_provider == 'google.com';
       function validAuraRank(oldCampaign, oldSurvival) {
         let save = get(/databases/$(database)/documents/users/$(uid)/saves/aura-profile-v1).data;
         let d = request.resource.data;
@@ -559,8 +562,8 @@ match /hyperOlympicRankings/{board}/players/{uid} {
           && (d.survivalRank == oldSurvival || (!save.runPractice && d.survivalRank == save.survivalRank))
           && d.updatedAt == request.time;
       }
-      allow create: if request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.uid == uid && validAuraRank(0, 0);
-      allow update: if request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.uid == uid && validAuraRank(resource.data.campaignRank, resource.data.survivalRank)
+      allow create: if googlePlayer() && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.uid == uid && validAuraRank(0, 0);
+      allow update: if googlePlayer() && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.uid == uid && validAuraRank(resource.data.campaignRank, resource.data.survivalRank)
         && request.resource.data.campaignRank >= resource.data.campaignRank
         && request.resource.data.survivalRank >= resource.data.survivalRank
         && (request.resource.data.campaignRank > resource.data.campaignRank
@@ -569,6 +572,50 @@ match /hyperOlympicRankings/{board}/players/{uid} {
     }
 
     // 기타 접근 차단
+    function googlePlayer() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    match /users/{uid}/checkpoints/{game} {
+      function player() {
+        return googlePlayer() && request.auth.uid == uid &&
+          game in ['bulletqueen','deepmine1','deepmine2','fishbun','ForgeKnight','hyperolympic',
+            'kingdomfactory','minesweeper','oneline','sweetcrush','onsen','runstyle','suika','thelastwall','wanderer'];
+      }
+      function snapshot(n) {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['revision','bytes','encoding','updatedAt','practice','cleared'])
+          && (game != 'oneline' || (d.cleared is int && d.cleared >= 0 && d.cleared <= 1000))
+          && d.revision is int && d.revision == n && d.updatedAt == request.time
+          && d.bytes is bytes && d.bytes.size() > 0 && d.bytes.size() <= 921600
+          && d.encoding in ['json','gzip'] && d.practice is bool;
+      }
+      allow get: if player();
+      allow create: if player() && snapshot(1);
+      allow update: if player() && snapshot(resource.data.revision+1)
+        && (!resource.data.practice || request.resource.data.practice);
+    }
+    match /seasonRecords/{board}/players/{uid} {
+      function recordOK() {
+        let d = request.resource.data;
+        return googlePlayer() && request.auth.uid == uid
+          && board in ['bulletqueen','naruto-rd','ordr','suika-classic','suika-endless','suika-rta']
+          && d.keys().hasOnly(['nickname','rankKey','value','extra','updatedAt'])
+          && d.nickname is string && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$')
+          && d.nickname == get(/databases/$(database)/documents/users/$(uid)).data.nickname
+          && d.updatedAt == request.time && d.rankKey is int && d.rankKey > 0 && d.rankKey <= 9007199254740991
+          && d.value is int && d.value >= 0 && d.value <= 1000000000
+          && d.extra is int && d.extra >= 0 && d.extra <= 1000000000
+          && (!(board in ['naruto-rd','ordr']) || (d.value <= 185 && d.extra < 100000000 && d.rankKey == d.value * 100000000 + d.extra))
+          && (board != 'bulletqueen' || d.rankKey == d.value)
+          && (board != 'suika-classic' || (d.extra < 100000 && d.rankKey == d.value * 100000 + d.extra))
+          && (board != 'suika-endless' || (d.extra < 1000000000 && d.rankKey == d.value * 1000000000 + d.extra))
+          && (board != 'suika-rta' || (d.value > 0 && d.rankKey == 86400001 - d.value));
+      }
+      allow read: if googlePlayer();
+      allow create: if recordOK();
+      allow update: if recordOK() && request.resource.data.rankKey > resource.data.rankKey;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

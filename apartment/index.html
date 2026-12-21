@@ -1173,4 +1173,4 @@ function init106(){let ss=$('speedSelect103');let badge=document.createElement('
 }
 
 loadMap(mapName);selectModel();initGame();initDistrict();initShell22();initUI35();initContent43();init47();audio59.init();ui60.init();init102();init103();init104();init106();Promise.all(Object.entries(D.images).map(([id,src])=>new Promise((ok,bad)=>{let im=new Image();ims[id]=im;im.onload=ok;im.onerror=bad;im.src=src}))).then(()=>{ready=true;$('ready').textContent=`${Object.keys(ims).length} 조각 로드 완료`;last=perfStart=performance.now();requestAnimationFrame(tick)}).catch(e=>{$('ready').textContent='이미지 로드 실패';console.error(e)});
-</script><script type="module" src="./bombom.js?v=106"></script></body></html>
+</script><script type="module" src="./bombom.js?v=3-restore"></script></body></html>

@@ -1,3 +1,4 @@
+import {intro,restoreNotice} from '../checkpoint.js';
 const gate=document.getElementById('bbGate'), status=document.getElementById('bbStatus'), msg=document.getElementById('bbMessage');
 function parse(payload){if(typeof payload!=='string'||payload.length>150000)throw Error('저장 크기 오류');const s=JSON.parse(payload);if(!Number.isInteger(s.stage)||s.stage<1||s.stage>13||!Number.isInteger(s.target)||s.target<1||s.target>s.stage||!Array.isArray(s.levels)||s.levels.length!==13||!s.levels.every((x,i)=>Number.isInteger(x)&&x>=1&&x<=[10,10,10,10,4,7,3,4,4,2,10,5,2][i])||!Array.isArray(s.up)||s.up.length!==6||!s.up.every(x=>Number.isSafeInteger(x)&&x>=1)||!Number.isFinite(s.gold)||s.gold<0||!Number.isFinite(s.gem)||s.gem<0||!Array.isArray(s.counts)||s.counts.length!==13||!Array.isArray(s.bonus)||s.bonus.length!==13)throw Error('저장 데이터 오류');return s;}
 function metric(payload){const s=parse(payload),stage=s.stage,level=s.levels[stage-1],cleared=stage===13&&s.clearEarth===true;return {stage,level,cleared,rankKey:stage*1000+(cleared?100:0)+level};}
@@ -221,6 +222,7 @@ function launch(payload){
  },1000);
 }
 async function boot(){
+ await intro();
  if(!guest){
   cloud=await import('./cloud.js?v=0144');
   remote=await cloud.connect(()=>{
@@ -236,6 +238,7 @@ async function boot(){
  await navigator.locks.request(slot,{ifAvailable:true},async lock=>{
   if(!lock)throw Error('다른 탭에서 플레이 중입니다. 해당 탭을 닫고 다시 시도하세요.');
   record=JSON.parse(localStorage.getItem(slot));
+  if(!guest&&!record&&ack)await restoreNotice('서버 저장 '+time(remote.time));
   let payload=ack;practice=!!remote.practice;
   if(record){
    validate(record.payload);

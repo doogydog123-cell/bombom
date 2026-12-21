@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>수박 게임 - Suika Orchard</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <script src="./matter.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -246,7 +246,7 @@
             <!-- 사운드 / BGM / 리스타트 컨트롤 -->
             <div id="headerTools" class="flex items-center gap-1.5 flex-wrap">
                 <a href="../" aria-label="봄봄 게임즈 홈" title="홈" class="wood-panel rounded-xl px-2 py-1 text-xs font-bold">⌂<span class="desktopToolLabel"> 홈</span></a>
-                <button type="button" id="orchardManualSave" disabled class="wood-panel rounded-xl px-2 py-1 text-xs font-bold" aria-label="수동 저장" title="수동 저장 · 10분 자동 저장">💾<span class="desktopToolLabel"> 저장</span></button>
+                <button type="button" id="orchardManualSave" disabled class="wood-panel rounded-xl px-2 py-1 text-xs font-bold" aria-label="수동 저장" title="수동 저장 · 신기록·해금 저장">💾<span class="desktopToolLabel"> 저장</span></button>
                 <button id="orchardRank" class="wood-panel rounded-xl px-2 py-1 text-xs font-bold" aria-label="랭킹" title="랭킹">🏆<span class="desktopToolLabel"> 랭킹</span></button>
                 <button id="btnSfxToggle" onclick="toggleSfx()" title="효과음 켜기/끄기"
                     class="btn-bounce wood-panel px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1">
@@ -384,13 +384,13 @@
 
             <!-- 모드별 클리어 & 특수 룰 요약 -->
             <div class="mt-1 bg-[#fff2d9] rounded-xl p-2.5 border border-[#e5be8a] text-[11px] leading-relaxed text-[#6e4119] space-y-1">
-                <div class="font-bold text-[#4a2c11]">📌 게임 규칙 & 클리어 조건</div><p>💾 홈·수동·10분 자동 저장만 지원합니다. 창 닫기 및 새로고침 시 저장하지 않으며, 진행 중인 판은 재개되지 않습니다.</p>
+                <div class="font-bold text-[#4a2c11]">📌 게임 규칙 & 클리어 조건</div><p>💾 홈·수동·신기록·해금 저장만 지원합니다. 창 닫기 및 새로고침 시 저장하지 않으며, 진행 중인 판은 재개되지 않습니다.</p>
                 <p>• <span class="font-bold text-rose-600">빨간 점선</span> 위로 과일이 <span class="font-bold">2초</span> 이상 넘치면 종료됩니다.</p>
                 <p>• 되돌리기는 한 판에 한 번, 마지막 투하 직전으로 복원합니다. RTA 시간은 계속 흐릅니다.</p><p>• <span class="font-bold text-emerald-700">수박 + 수박</span> 합체 시 <span class="font-bold">+200점</span> 보너스와 함께 대폭발하며 공간이 확보됩니다!</p>
             </div>
         </aside>
     <button id="mobileGuide" type="button" aria-label="과일 진화 도감과 게임 규칙" onclick="openFruitGuide()"><span>진화</span><span id="mobileFruitStrip" aria-hidden="true"></span><span>도감 ›</span></button></main>
-    <dialog id="fruitGuide" class="orchard" aria-label="과일 진화 도감"><div style="display:flex;align-items:center;justify-content:space-between"><h2 class="font-jua text-xl">🍓 과일 진화 도감</h2><button type="button" onclick="document.getElementById('fruitGuide').close()" style="min-height:40px;padding:6px 12px">✕ 닫기</button></div><div id="evolutionChartMobile" class="guide-grid"></div><div id="mobileRules" style="font-size:12px;line-height:1.5"></div><div id="mobileRankStatus"></div><p style="font-size:11px;margin-top:8px">완료한 기록과 모드 해금만 저장합니다. 홈·수동·10분 자동 저장 외에는 저장하지 않습니다. 창 닫기·강제 종료·새로고침 시 미저장 기록은 사라지며, 진행 중인 판은 재개되지 않습니다.</p></dialog>
+    <dialog id="fruitGuide" class="orchard" aria-label="과일 진화 도감"><div style="display:flex;align-items:center;justify-content:space-between"><h2 class="font-jua text-xl">🍓 과일 진화 도감</h2><button type="button" onclick="document.getElementById('fruitGuide').close()" style="min-height:40px;padding:6px 12px">✕ 닫기</button></div><div id="evolutionChartMobile" class="guide-grid"></div><div id="mobileRules" style="font-size:12px;line-height:1.5"></div><div id="mobileRankStatus"></div><p style="font-size:11px;margin-top:8px">완료한 기록과 모드 해금만 저장합니다. 홈·수동·신기록·해금 저장 외에는 저장하지 않습니다. 창 닫기·강제 종료·새로고침 시 미저장 기록은 사라지며, 진행 중인 판은 재개되지 않습니다.</p></dialog>
 
     <div id="orchardGate"><div><h2 class="font-jua text-3xl">🍉 BOMBOM GAMES</h2><p id="gateText">계정 기록 확인 중…</p><a href="../" class="underline">메인으로 돌아가기</a><p><button onclick="location.reload()" class="wood-panel rounded-lg p-2 mt-3">다시 시도</button></p></div></div>
     <script type="application/x-bombom-game">
@@ -649,7 +649,7 @@
         let classicUnlocked=!!profile.unlocked, undoUsed=false, undoSnapshot=null, fruitQueue=[], fruitCursor=0, runFinalized=false, dropCount=0, bannerTimer=null, comboFlash=0;
         let mobileNoticeTimer;function notice(s){document.getElementById('orchardNotice').textContent=s;const t=document.getElementById('mobileNoticeToast');clearTimeout(mobileNoticeTimer);t.hidden=true;if(/해금!|복원 완료|^🔒|클리어!/.test(s)){t.textContent=s;t.hidden=false;mobileNoticeTimer=setTimeout(()=>{t.hidden=true;},2400);}}
         function syncProfile(){window.orchardAccount.save({unlocked:classicUnlocked,classic:bestScores.classic,endless:bestScores.endless,rtaMs:bestRtaMs});}
-        function finalizeRun(){if(runFinalized||!dropCount)return;runFinalized=true;if(gameMode!=='rta')bestScores[gameMode]=Math.max(bestScores[gameMode],score);syncProfile();}
+        function finalizeRun(){if(runFinalized||!dropCount)return;runFinalized=true;if(gameMode!=='rta')bestScores[gameMode]=Math.max(bestScores[gameMode],score);syncProfile();if(gameMode!=='rta'||rtaFinished)window.bbFruit(gameMode,score,watermelonCount,rtaElapsedMs);}
         function updateLocks(){
           document.documentElement.dataset.mode=gameMode;
           for(const [m,id,label] of [['classic','btnModeClassic','🏆 클래식'],['endless','btnModeEndless','♾️ 무한 모드'],['rta','btnModeRTA','⏱️ 타임어택']]){
@@ -1634,6 +1634,6 @@
             requestAnimationFrame(gameLoop);
         };
     </script>
-<script type="module" src="./account.js?v=1.2.1-save10m"></script>
+<script type="module" src="../game-entry.js?v=3"></script>
 </body>
 </html>

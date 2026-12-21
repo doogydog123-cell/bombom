@@ -1,3 +1,4 @@
+import {intro,restoreNotice} from '../checkpoint.js';
 // Aura-only checkpoint cloud bridge. Shared cloud-game.js is unchanged.
 const game=document.documentElement.dataset.bombomGame;
 if(game!=='aura')throw Error('Aura-only cloud bridge');
@@ -348,6 +349,7 @@ async function launch(raw){
  }
 }
 async function boot(){
+ await intro();
  if(!guest&&!await connect())return;
  slot='aura:'+(qa?'qa':guest?'guest':'uid:'+uid);
  if(!navigator.locks)throw Error('HTTPS와 탭 잠금을 지원하는 브라우저가 필요합니다.');
@@ -361,6 +363,7 @@ async function boot(){
    const p=JSON.parse(previous);
    if(p.data&&p.data!==ack){decode(p.data);current={...p,dirty:true,time:0}}
   }
+  if(!guest&&!current&&ack)await restoreNotice('서버 저장 '+time(lastSaved));
   if(current){
    decode(current.data);
    let local=guest||current.data===ack||(!revision&&!current.revision);

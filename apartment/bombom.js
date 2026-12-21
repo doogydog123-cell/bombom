@@ -1,3 +1,4 @@
+import {intro,restoreNotice} from '../checkpoint.js';
 
 const keys=['dreamhouse.dx.master.v021','dreamhouse.dx.master.v021.bak','dreamhouse.dx.master.v020','dreamhouse.dx.master.v020.bak','dreamhouse.dx.master.v019','dreamhouse.dx.master.v019.bak','dreamhouse.dx.expert.v018','dreamhouse.dx.expert.v018.bak','dreamhouse.dx.hard.v017','dreamhouse.dx.hard.v017.bak','dreamhouse.dx.normal.v016','dreamhouse.dx.normal.v016.bak','dreamhouse.dx.beginner.v015','dreamhouse.dx.beginner.v015.bak'];
 const gate=document.createElement('div');gate.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#10151e;color:white;display:grid;place-items:center;text-align:center;font:16px system-ui;padding:20px';gate.innerHTML='<div style="max-width:400px"><h2>BOMBOM GAMES</h2><p id="bbMessage">계정 저장 확인 중…</p><a href="../" style="color:#e7bf76">메인 페이지로 돌아가기</a><p><button id="bbRetry" hidden>다시 시도</button></p></div>';document.body.append(gate);
@@ -283,6 +284,7 @@ function start(raw,legacy){
   },1000);
 }
 async function boot(){
+ await intro();
   if(!guest)await connect();
   if(!navigator.locks)throw Error('탭 잠금이 가능한 HTTPS 브라우저를 사용해 주세요.');
   await navigator.locks.request(slot(),{ifAvailable:true},async lock=>{
@@ -291,7 +293,8 @@ async function boot(){
     current=JSON.parse(localStorage.getItem(slot()));
     let legacy=guest?null:await readCloud();
     if(!guest)ensureAccount();
-    let raw=ack;
+    if(!guest&&!current&&ack)await restoreNotice('서버 저장 '+display(serverTime));
+  let raw=ack;
     if(current?.raw&&current.raw!==ack){
       if(guest||(!revision&&!current.revision)){
         raw=current.raw;
