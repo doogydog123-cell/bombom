@@ -42,7 +42,25 @@ service cloud.firestore {
           && validArrow(resource.data.revision + 1)
           && (!resource.data.get('practice', false) || request.resource.data.practice
             || request.resource.data.worldRankKey == 101001);
-        allow read, write: if gameId != 'arrowmaster' && !apartmentSave() && request.auth != null && request.auth.uid == userId;
+        function auraSave() {
+          return gameId == 'aura-profile-v1' || gameId.matches('aura-profile-v1-part-[0-9]+');
+        }
+        function validAura(rev) {
+          let d = request.resource.data;
+          return d.keys().hasOnly(['bytes','encoding','revision','updatedAt','practice','runPractice','campaignRank','survivalRank'])
+            && d.revision is int && d.revision == rev && d.updatedAt == request.time
+            && d.bytes is bytes && d.bytes.size() > 0 && d.bytes.size() <= 921600
+            && d.encoding in ['json','gzip'] && d.practice is bool && d.runPractice is bool
+            && d.campaignRank is int && d.campaignRank >= 0 && d.campaignRank <= 480
+            && d.survivalRank is int && d.survivalRank >= 0 && d.survivalRank <= 1000000
+            && (!d.practice || d.campaignRank == 0) && (!d.runPractice || d.survivalRank == 0);
+        }
+        allow get: if auraSave() && ownGoogleSave();
+        allow create: if gameId == 'aura-profile-v1' && ownGoogleSave() && validAura(1);
+        allow update: if gameId == 'aura-profile-v1' && ownGoogleSave()
+          && validAura(resource.data.revision + 1)
+          && (!resource.data.get('practice', false) || request.resource.data.practice);
+        allow read, write: if !auraSave() && gameId != 'arrowmaster' && !apartmentSave() && request.auth != null && request.auth.uid == userId;
         allow get: if apartmentSave() && ownGoogleSave();
         allow create: if gameId == 'apartment-profile-v1' && ownGoogleSave()
           && validApartment(1);
@@ -526,8 +544,9 @@ match /hyperOlympicRankings/{board}/players/{uid} {
 
     // Aura Knights V2 — client-submitted best records; not server-verified gameplay.
     match /auraRankings/{uid} {
-      allow read: if request.auth != null;
-      function validAuraRank() {
+      allow read: if request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+      function validAuraRank(oldCampaign, oldSurvival) {
+        let save = get(/databases/$(database)/documents/users/$(uid)/saves/aura-profile-v1).data;
         let d = request.resource.data;
         return d.keys().hasAll(['nickname','campaignRank','survivalRank','updatedAt'])
           && d.keys().hasOnly(['nickname','campaignRank','survivalRank','updatedAt'])
@@ -536,10 +555,12 @@ match /hyperOlympicRankings/{board}/players/{uid} {
           && d.campaignRank is int && d.campaignRank >= 0 && d.campaignRank <= 480
           && d.survivalRank is int && d.survivalRank >= 0 && d.survivalRank <= 1000000
           && (d.campaignRank > 0 || d.survivalRank > 0)
+          && (d.campaignRank == oldCampaign || (!save.practice && d.campaignRank == save.campaignRank))
+          && (d.survivalRank == oldSurvival || (!save.runPractice && d.survivalRank == save.survivalRank))
           && d.updatedAt == request.time;
       }
-      allow create: if request.auth != null && request.auth.uid == uid && validAuraRank();
-      allow update: if request.auth != null && request.auth.uid == uid && validAuraRank()
+      allow create: if request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.uid == uid && validAuraRank(0, 0);
+      allow update: if request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com' && request.auth.uid == uid && validAuraRank(resource.data.campaignRank, resource.data.survivalRank)
         && request.resource.data.campaignRank >= resource.data.campaignRank
         && request.resource.data.survivalRank >= resource.data.survivalRank
         && (request.resource.data.campaignRank > resource.data.campaignRank
