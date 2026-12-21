@@ -5,9 +5,10 @@ const DURATION_FACTOR=0.3;
 const maxSpeed=level=>level>=3?2:level>=2?1.5:1;
 let selected=1,levelProvider=()=>1;const clocks=new Set();
 const speed=()=>Math.min(selected,maxSpeed(levelProvider()));
-function configureSpeed(provider){levelProvider=provider;selected=1}
-function setSpeed(value){if(![1,1.5,2].includes(value)||value>maxSpeed(levelProvider()))return false;for(const c of clocks)c.poll();selected=value;return true}
-function resetSpeed(){selected=1;for(const c of clocks)c.reset()}
+function savedSpeed(){try{const v=Number(g.localStorage?.getItem('tinytribe.speed.v95'));return [1,1.5,2].includes(v)?v:1}catch{return 1}}
+function configureSpeed(provider){levelProvider=provider;selected=savedSpeed()}
+function setSpeed(value){if(![1,1.5,2].includes(value)||value>maxSpeed(levelProvider()))return false;for(const c of clocks)c.poll();selected=value;try{g.localStorage?.setItem('tinytribe.speed.v95',String(value))}catch{}return true}
+function resetSpeed(){selected=savedSpeed();for(const c of clocks)c.reset()}
 const displaySeconds=seconds=>Math.ceil(seconds*DURATION_FACTOR/speed()-1e-9);
 function attach(enabled,step,reset,rate=null){let suspended=false;const c=create(()=>performance.now(),()=>!suspended&&enabled(),dt=>step(dt*(rate===null?speed()/DURATION_FACTOR:rate*speed())),reset);clocks.add(c);setInterval(()=>{if(document.hidden&&!suspended)c.poll()},250);document.addEventListener('visibilitychange',()=>c.poll());window.addEventListener('pagehide',()=>{suspended=true;c.reset()});window.addEventListener('pageshow',()=>{suspended=false;c.reset()});return c}
 // Bounded by active jobs, not by elapsed wall time. Walking/work remain separate phases.

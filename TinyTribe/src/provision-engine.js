@@ -13,10 +13,11 @@ function create(base,master,scene){
  function validate(p){check(exact(p,facilities.map(f=>f.id).join(','))&&facilities.every(f=>Number.isSafeInteger(p[f.id])&&p[f.id]>=0&&p[f.id]<=f.seconds),'보급 저장 오류');return p}
  function change(s,id,delta){const qty=base.balance(s,id)+delta;check(Number.isSafeInteger(qty)&&qty>=0,'보급 자원 부족');if(qty)s.economy.balances[id]=qty;else delete s.economy.balances[id]}
  function transition(s,e){
-  if(!['workAssign','supplyAdvance','supplyClaim'].includes(e?.type))return {...base.transition(split(s),e),provisions:copy(s.provisions)};
+  if(!['workAssign','supplyAdvance','supplyClaim','supplyFinish'].includes(e?.type))return {...base.transition(split(s),e),provisions:copy(s.provisions)};
   validate(s.provisions);const n=copy(s);
-  if(e.type==='workAssign'){check(exact(e,'type,id,cycle')&&base.eligible(s,e.id)&&e.cycle===base.cycles(s,e.id)+1,'작업 배정 조건 오류');const fail=missing(s);check(!fail.length,fail.map(id=>id===6001?'음식 1개 필요':'물 1개 필요').join(' · '));for(const id of [6001,6002]){const cost=(base.ruleFor(e.id,s).cost||[]).filter(x=>x[0]===id&&x[1]>0).reduce((sum,x)=>sum+x[1],0);check(base.balance(s,id)>=cost+1,(id===6001?'음식 ':'물 ')+(cost+1)+'개 필요 (작업 배정 포함)');change(n,id,-1);}}
+  if(e.type==='workAssign'){const count=e.count??1;check((exact(e,'type,id,cycle')||exact(e,'type,id,cycle,count')&&Number.isInteger(count)&&count>=2&&count<=TinyWork.batchLimit(base,s,e.id))&&base.eligible(s,e.id)&&e.cycle===base.cycles(s,e.id)+1,'작업 배정 조건 오류');const fail=missing(s);check(!fail.length,fail.map(id=>id===6001?'음식 1개 필요':'물 1개 필요').join(' · '));for(const id of [6001,6002]){const cost=(base.ruleFor(e.id,s).cost||[]).filter(x=>x[0]===id&&x[1]>0).reduce((sum,x)=>sum+x[1],0);check(base.balance(s,id)>=cost+count,(id===6001?'음식 ':'물 ')+(cost+count)+'개 필요 (작업 배정 포함)');change(n,id,-count);}}
   else if(e.type==='supplyAdvance'){check(exact(e,'type,seconds')&&active(s)&&Number.isSafeInteger(e.seconds)&&e.seconds>=1&&e.seconds<=60&&facilities.some(f=>s.provisions[f.id]>0),'보급 시간 오류');for(const f of facilities)n.provisions[f.id]=Math.max(0,n.provisions[f.id]-e.seconds)}
+  else if(e.type==='supplyFinish'){const f=facilities.find(f=>f.id===e.id);check(exact(e,'type,id')&&active(s)&&f&&s.provisions[f.id]>0,'진행 중 보급만 즉시 완료 가능');change(n,6005,-TinyWork.speedPrice(s.provisions[f.id]));n.provisions[f.id]=0;}
   else {const f=facilities.find(f=>f.id===e.id);check(exact(e,'type,id')&&active(s)&&f&&s.provisions[f.id]===0,'보급 수령 대기 중');change(n,f.item,f.qty);n.provisions[f.id]=f.seconds;}
   return n;
  }
