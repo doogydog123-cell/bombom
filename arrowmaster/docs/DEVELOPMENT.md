@@ -1,4 +1,7 @@
 # 개발 현황
+## v0.14.4
+index.html은 기존 월드 패킹과 게임 실행을 유지한다. account.js는 저장과 화면을 관리하며 Google 계정 모드에서만 cloud.js를 불러온다. 로그인 시 통합 랭킹만 조회한다. 이전 버전 기록은 아래에 보존한다.
+
 - 기준일: 2026-12-16. 확인된 게임 버전 v0.14.2 (HTML title 및 account.js 쿼리 버전 일치).
 - 게임 기준 커밋: 7117bf431ca5657c3ba84d09410d6c2ce3ad8948, 메시지: Expose confirmed account reset in Arrow Master v0.14.2 settings.
 - 공개 저장소 main 기준 정적 분석. 실제 공개 페이지 반영 및 실기기 실행은 이번 문서 작업에서 확인하지 않았다.
