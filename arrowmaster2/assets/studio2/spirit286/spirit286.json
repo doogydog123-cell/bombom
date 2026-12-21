@@ -1,0 +1,152 @@
+{
+  "fireball": {
+    "key": "fire",
+    "variant": 0,
+    "file": "yar286_fireball.webp"
+  },
+  "lava": {
+    "key": "fire",
+    "variant": 1,
+    "file": "yar286_lava.webp"
+  },
+  "meteor": {
+    "key": "fire",
+    "variant": 2,
+    "file": "yar286_meteor.webp"
+  },
+  "lightning": {
+    "key": "shock",
+    "variant": 0,
+    "file": "yar286_lightning.webp"
+  },
+  "chain": {
+    "key": "shock",
+    "variant": 1,
+    "file": "yar286_chain.webp"
+  },
+  "storm": {
+    "key": "shock",
+    "variant": 2,
+    "file": "yar286_storm.webp"
+  },
+  "iceArrow": {
+    "key": "ice",
+    "variant": 0,
+    "file": "yar286_iceArrow.webp"
+  },
+  "iceBurst": {
+    "key": "ice",
+    "variant": 1,
+    "file": "yar286_iceBurst.webp"
+  },
+  "blizzard": {
+    "key": "ice",
+    "variant": 2,
+    "file": "yar286_blizzard.webp"
+  },
+  "venomDart": {
+    "key": "poison",
+    "variant": 0,
+    "file": "yar286_venomDart.webp"
+  },
+  "poisonCloud": {
+    "key": "poison",
+    "variant": 1,
+    "file": "yar286_poisonCloud.webp"
+  },
+  "venomField": {
+    "key": "poison",
+    "variant": 2,
+    "file": "yar286_venomField.webp"
+  },
+  "windBlade": {
+    "key": "wind",
+    "variant": 0,
+    "file": "yar286_windBlade.webp"
+  },
+  "gust": {
+    "key": "wind",
+    "variant": 1,
+    "file": "yar286_gust.webp"
+  },
+  "tornado": {
+    "key": "wind",
+    "variant": 2,
+    "file": "yar286_tornado.webp"
+  },
+  "rockfall": {
+    "key": "earth",
+    "variant": 0,
+    "file": "yar286_rockfall.webp"
+  },
+  "quake": {
+    "key": "earth",
+    "variant": 1,
+    "file": "yar286_quake.webp"
+  },
+  "earthBreak": {
+    "key": "earth",
+    "variant": 2,
+    "file": "yar286_earthBreak.webp"
+  },
+  "lightArrow": {
+    "key": "holy",
+    "variant": 0,
+    "file": "yar286_lightArrow.webp"
+  },
+  "holyBurst": {
+    "key": "holy",
+    "variant": 1,
+    "file": "yar286_holyBurst.webp"
+  },
+  "blessing": {
+    "key": "holy",
+    "variant": 2,
+    "file": "yar286_blessing.webp"
+  },
+  "darkOrb": {
+    "key": "dark",
+    "variant": 0,
+    "file": "yar286_darkOrb.webp"
+  },
+  "gravity": {
+    "key": "dark",
+    "variant": 1,
+    "file": "yar286_gravity.webp"
+  },
+  "darkBurst": {
+    "key": "dark",
+    "variant": 2,
+    "file": "yar286_darkBurst.webp"
+  },
+  "timeBolt": {
+    "key": "time",
+    "variant": 0,
+    "file": "yar286_timeBolt.webp"
+  },
+  "timeWave": {
+    "key": "time",
+    "variant": 1,
+    "file": "yar286_timeWave.webp"
+  },
+  "timeEcho": {
+    "key": "time",
+    "variant": 2,
+    "file": "yar286_timeEcho.webp"
+  },
+  "guardStrike": {
+    "key": "guard",
+    "variant": 0,
+    "file": "yar286_guardStrike.webp"
+  },
+  "guardWave": {
+    "key": "guard",
+    "variant": 1,
+    "file": "yar286_guardWave.webp"
+  },
+  "guardBless": {
+    "key": "guard",
+    "variant": 2,
+    "file": "yar286_guardBless.webp"
+  }
+}
