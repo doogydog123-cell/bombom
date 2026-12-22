@@ -78,7 +78,7 @@ Object.assign(KIND,{
  lasr:{name:'광선 포대',k:.85,r:25,hp:95,big:.5,z:2.6,cols:['#6a626c',BONE,'#433d47']},
  bay:{name:'격납고',k:.92,r:32,hp:150,big:.5,z:2.2,cols:['#6a626c',RUST,'#433d47']},
  jet:{name:'엔진 분사구',k:.92,r:33,hp:240,big:.5,z:2.2,cols:['#6a626c','#433d47',HULLH]},
- citadel:{name:'전함의 함교',k:.92,r:100,hp:2500,big:2,z:.86,cols:[HULLC,HULLD,BONE,FLESH2]}});
+ citadel:{name:'전함의 함교',k:.92,r:100,hp:2100,big:2,z:.86,cols:[HULLC,HULLD,BONE,FLESH2]}});
 ENEMIES.push('fighter','misl','frig','lasr','bay','jet','citadel');
 Object.assign(FIRE,{fighter:2.2,misl:99,frig:2.6,lasr:3.2,bay:99,jet:2.5,citadel:3});
 
@@ -114,7 +114,18 @@ function shipTick(dt){
   s.dead+=dt;s.sy=(s.sy||0)+dt*(20+70*s.dead);s.next=(s.next||0)-dt;if(s.next<=0&&s.dead<4.2){s.next=.13;const x=rand(40,L-40),u=(x-s.x)/s.z;if(u>0&&u<SLEN){const y=s.y+lerp(prof(HT,u),prof(HB,u),Math.random()*.7)*s.z;boom(x,y,rand(70,170));debris(x,y,3,360,[HULLC,HULLD,RUST],11);jolt(P.shakeBig*.3);Snd.play('kill',.6)}}return}
  if(MS.state!=='play')return;
  const say1=(n,d,t)=>{if(s.hint<n&&MS.d>d&&MS.d<d+320){s.hint=n;say(t,'#ffc83d',2.4)}};
- say1(1,7450,'엔진 뒤로 돌아 위로 올라가라!');say1(2,9300,'함교를 넘어 왼쪽으로!')}
+ const v=G.vert;say1(1,7400,v?'엔진 뒤로! 화면 위 끝까지 올라가라':'엔진 뒤로! 오른쪽 끝까지 나가라');say1(2,7900,v?'전함이 내려온다! 왼쪽으로 돌아라':'전함이 내려온다! 위로 돌아라');say1(3,9300,v?'함교를 넘어 아래로!':'함교를 넘어 왼쪽으로!')}
+/* 전함을 도는 길 안내: 갈 곳에는 노란 화살표, 전함이 덮칠 곳에는 붉은 빗금. 화면 좌표로 그린다 */
+function shipGuide(w,h){
+ const s=MS.ship,p=player;if(!s||s.out||s.dead||MS.state!=='play'||MS.back>0||!p||p.dying)return;const d=MS.d,v=G.vert,Z=fieldZ,at2=(x,y)=>v?[y*Z,(L-x)*Z]:[x*Z,y*Z],tail=s.x+SLEN*s.z;
+ const row=(x0,y0,x1,y1)=>{const [ax,ay]=at2(x0,y0),[bx,by]=at2(x1,y1),g=Math.atan2(by-ay,bx-ax);for(let i=0;i<4;i++){const u=i/3,al=.25+.75*Math.max(0,Math.sin(time*7-i*1.1));ctx.save();ctx.translate(lerp(ax,bx,u),lerp(ay,by,u));ctx.rotate(g);ctx.lineCap='round';ctx.lineJoin='round';for(const [c,q] of [[INK,13],['#ffc83d',7]]){ctx.globalAlpha=al;ctx.strokeStyle=c;ctx.lineWidth=q;ctx.beginPath();ctx.moveTo(-8,-15);ctx.lineTo(8,0);ctx.lineTo(-8,15);ctx.stroke()}ctx.restore()}};
+ if(d>7850&&d<8760&&tail>0){// 전함이 내려올 자리
+  const y0=s.y+HB[HB.length-1][1]*s.z,[ax,ay]=at2(0,y0),[bx,by]=at2(tail,S),X=Math.min(ax,bx),Y=Math.min(ay,by),W=Math.abs(bx-ax),H=Math.abs(by-ay),k=seg(d,7850,7950)*(1-seg(d,8600,8760));
+  ctx.save();ctx.beginPath();ctx.rect(X,Y,W,H);ctx.clip();ctx.globalAlpha=k*(.1+.05*Math.sin(time*9));ctx.fillStyle='#ff3a2a';ctx.fillRect(X,Y,W,H);ctx.globalAlpha=k*.3;ctx.strokeStyle='#ff5a4a';ctx.lineWidth=7;ctx.beginPath();for(let q=-H-((time*30)%36);q<W+36;q+=36){ctx.moveTo(X+q,Y+H);ctx.lineTo(X+q+H,Y)}ctx.stroke();ctx.restore()}
+ if(d>7350&&d<8250&&p.x<L*.74)row(L*.5,S*.86,L*.8,S*.86);
+ if(d>7900&&d<8760&&p.x>L*.62&&p.y>S*.34)row(L*.88,S*.72,L*.88,S*.3);
+ if(d>9350&&d<10700){const b=s.x+1480*s.z;if(p.x>Math.max(L*.3,b-60))row(L*.62,S*.12,L*.3,S*.12)}
+ ctx.globalAlpha=1}
 /* 전함에 부딪혔을 때. 벽 규칙을 그대로 따른다 */
 function hullCheck(p,dt){
  const s=MS.ship;if(!s||s.out||p.dying)return;const m=size(p),r=15*m,u=(p.x-s.x)/s.z;if(u<0||u>SLEN)return;

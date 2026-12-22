@@ -77,10 +77,13 @@ let grab=null;cv.onpointerdown=e=>{Snd.init();if(MS.pause){msPause(false);return
 cv.onpointermove=e=>{if(!drag.on)return;const [x,y]=toWorld(e);drag.x=clamp(x+grab[0],48,L-70);drag.y=clamp(y+grab[1],20,S-20)};cv.onpointerup=cv.onpointercancel=()=>drag.on=false;
 
 /* ---------- 반복 ---------- */
-function resize(){const k=Math.min(2,Math.max(1,cv.clientWidth*devicePixelRatio/(G.vert?SH:LW)||1));const w=Math.round((G.vert?SH:LW)*k),h=Math.round((G.vert?LW:SH)*k);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
+/* 느린 컴퓨터: 28fps 아래가 3초쯤 이어지면 그림 해상도만 낮춘다. 규칙과 속도는 그대로다 */
+let lowQ=1,slowFor=0;
+const easeLoad=raw=>{slowFor=raw>=.25?slowFor:raw>.036?slowFor+raw:Math.max(0,slowFor-raw*2);if(slowFor>3&&lowQ>.5){lowQ=lowQ>.7?.7:.5;slowFor=0;resize()}};
+function resize(){const k=Math.max(.6,Math.min(2,Math.max(1,cv.clientWidth*devicePixelRatio/(G.vert?SH:LW)||1))*lowQ);const w=Math.round((G.vert?SH:LW)*k),h=Math.round((G.vert?LW:SH)*k);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
 addEventListener('resize',resize);
 let prev=performance.now(),fps=60,sT=0;
 function frame(now){const raw=Math.min(.25,(now-prev)/1000);prev=now;fps+=(1/Math.max(.001,raw)-fps)*.05;let dt=Math.min(.04,raw)*G.speed;if(stepOnce){dt=1/60;stepOnce=false}
- liveTick(raw,dt>0&&!MS.pause);if(dt>0&&!MS.pause)for(let n=dt>.02?2:1,i=0;i<n;i++)tick(dt/n);render();warmTick();if((sT+=raw)>.3){sT=0;$('stat').textContent=`${Math.round(fps)}fps · 총알 ${bullets.length}`}requestAnimationFrame(frame)}
+ liveTick(raw,dt>0&&!MS.pause);if(dt>0&&!MS.pause)for(let n=dt>.02?2:1,i=0;i<n;i++)tick(dt/n);render();if(dt>0&&!MS.pause)easeLoad(raw);warmTick();if((sT+=raw)>.3){sT=0;$('stat').textContent=`${Math.round(fps)}fps · 총알 ${bullets.length}`}requestAnimationFrame(frame)}
 markPreset();panel();sync();requestAnimationFrame(frame);
 sprLoad().then(mixBake).then(cast).then(()=>WARM.on=true);

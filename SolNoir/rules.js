@@ -82,8 +82,8 @@ function wallCheck(p,dt){
  if(wallNow()==='kill'){p.wt=0;star(wx,wy,90,{life:.15});killPlayer();return}
  if((p.wcd||0)>time)return;p.wcd=time+.25;p.wt=0;p.bv=side*P.wallBounce;poke(p,-3);star(wx,wy,46);sparks(wx,wy,9*P.sparks,320,'#ffc06a',side*Math.PI/2,2.2);jolt(3);Snd.play('hitbig');
  if(wallNow()==='hurt')takeHit({dmg:1})}
-/* 적과 몸이 부딪혔을 때. 일반 1칸, 센 적 2칸, 중간 보스와 보스는 바로 격추. 판정은 그림보다 작다 */
-const bodyDmg=e=>e.boss||e.mid?(P.bossTouch?{kill:true}:{dmg:2}):{dmg:KIND[e.id].big>=.5||e.id==='rock'&&e.scale>1.3?2:1};
+/* 적과 몸이 부딪혔을 때. 일반 1칸, 센 적 2칸, 중간 보스와 보스는 바로 격추(체력이 가득할 때만 1칸 남는다). 판정은 그림보다 작다 */
+const bodyDmg=e=>e.boss||e.mid?(P.bossTouch?{dmg:99}:{dmg:2}):{dmg:KIND[e.id].big>=.5||e.id==='rock'&&e.scale>1.3?2:1};
 const bodyTouch=e=>P.bodyRule==='kill'?killPlayer():takeHit(bodyDmg(e));
 function bodyHit(e,dt){
  const p=player;if(P.bodyRule==='safe'||e.id==='carrier'||e.id==='bud'||!p||p.dying||invul(p))return;// 아이템 운반기는 부딪혀도 괜찮다

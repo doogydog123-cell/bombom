@@ -7,6 +7,7 @@ function pwLose(){if(P.loseMode==='none'||DF().soft)return;if(P.loseMode==='all'
 /* 넓은 전장에서는 화면에서 느껴지는 속도가 줄지 않게 조금 더 빨라진다 */
 const pwSpd=()=>(1+PW.speed*.16)*(MS.on&&fieldZ<1?fieldZ**-.5:1),podHave=()=>MS.on?PW.lv>0:P.podOn;
 const ITEM={bomb:'#ffc83d',hp:'#58d67c',red:'#ff5a4a',blue:'#4fa8ff',yellow:'#ffd23d',bit:'#8ffff0',missile:'#ff9a3a',speed:'#c9a2ff'};
+if(SPR.item?.hp)ITEM.hp='#ff7ac0';// 심장 캡슐에 맞춰 분홍빛
 const LNAME={red:'나선 레이저',blue:'반사 레이저',yellow:'지형 레이저'};
 function pwGet(k){
  if(LNAME[k]){const had=PW.lv;PW.lv=Math.min(3,PW.lv+1);if(had===3&&PW.laser===k){ST.score+=3000;say('+3,000',ITEM[k]);return}

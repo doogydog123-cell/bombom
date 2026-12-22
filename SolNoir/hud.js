@@ -20,7 +20,7 @@ function drawGuard(p){
 
 function bossBar(w,h,a){
  const b=bar;if(!b)return;
- const e=b.e,big=!!e.boss,n=b.n,m=G.vert?w-44:w*(big?.56:.36),z=P.uiScale,bh=(big?13:8)*z,sh=b.hit*P.barShake,x=(w-m)/2+rand(-sh,sh),y=(P.barPos==='top'?(G.vert?92:30)*(.4+z*.6):h-(G.vert?92:66)*(.4+z*.6))+rand(-sh,sh)*.5,al=a*(1-seg(b.out,.35,.7));
+ const e=b.e,big=!!e.boss,n=b.n,m=G.vert?w-44:w*(big?.56:.36),z=P.uiScale,bh=(big?(G.vert?9:13):8)*z,sh=b.hit*P.barShake,x=(w-m)/2+rand(-sh,sh),y=(P.barPos==='top'?(G.vert?92:30)*(.4+z*.6):h-(G.vert?92:66)*(.4+z*.6))+rand(-sh,sh)*.5,al=a*(1-seg(b.out,.35,.7));
  const hp=clamp(e.hp/e.max,0,1),cur=Math.max(0,Math.ceil(hp*n-1e-6)-1),grow=outCubic(b.fill),f=v=>clamp(v*n-cur,0,1)*grow,now=f(hp);
  ctx.globalAlpha=al;txt(e.name||(big?'갑각 요새':'장갑함'),x+4,y-7,(big?15:12)*z);if(!big)txt('중간 보스',x+m,y-7,11*z,'#ffc83d','right');
  ctx.fillStyle=INK;slant(x-5,y-3,m+9,bh+6);ctx.fillStyle='#26343a';slant(x,y,m,bh);

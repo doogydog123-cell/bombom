@@ -28,4 +28,3 @@ function endArt(w,h,t){
  ctx.fillStyle=bk;ctx.fillRect(0,0,w,h);ctx.imageSmoothingQuality='high';ctx.drawImage(im,X,Y,W,H);if(v){let q=ctx.createLinearGradient(0,H*.8,0,H);q.addColorStop(0,bk+'00');q.addColorStop(1,bk);ctx.fillStyle=q;ctx.fillRect(0,H*.8,w,h)}
  petals(w,v?H:h,12,34,.95);if(!v){const q=ctx.createLinearGradient(0,0,w*.55,0);const cc=day?'10,50,120':'74,26,78';q.addColorStop(0,`rgba(${cc},.5)`);q.addColorStop(1,`rgba(${cc},0)`);ctx.globalAlpha=seg(t,1.6,2.6);ctx.fillStyle=q;ctx.fillRect(0,0,w,h);ctx.globalAlpha=1}
  if(t<2){ctx.fillStyle='#fff6e6';ctx.globalAlpha=1-seg(t,.3,2);ctx.fillRect(0,0,w,h);ctx.globalAlpha=1}return true}
-if(SPR.item?.hp)ITEM.hp='#ff7ac0';// 심장 캡슐에 맞춰 분홍빛

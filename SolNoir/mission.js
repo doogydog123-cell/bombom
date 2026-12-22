@@ -25,7 +25,7 @@ const ROUTE1=[
  [4680,'carrier',{item:'missile'}],[4710,'cross',{n:8}],[4790,'crab',{y:.4}],[4820,'crab',{y:.6}],[4890,'stair',{y:.7,dir:-1,n:6}],[4980,'hatch',{}],[5010,'hatch',{top:1}],[5045,'vee',{y:.5,n:5}],[5080,'carrier',{item:'bit'}],[5120,'wave',{y:.5,n:6}],
  // ⑦ 마지막 공습: 다시 하늘이 열린다
  [5200,'check',{}],[5215,'vee',{y:.36,n:5}],[5230,'carrier',{item:'yellow'}],[5255,'snake',{y:.55,n:7}],[5290,'swoop',{n:6}],[5380,'gunner',{y:.32}],[5410,'turret',{}],[5470,'snake',{y:.36,n:9}],[5560,'carrier',{item:'hp'}],[5600,'swoop',{n:7,x:.74}],
- [5690,'vee',{y:.5,n:7}],[5720,'behind',{y:.25,n:4}],[5800,'circle',{y:.4,n:8}],[5880,'carrier',{item:'red'}],[5910,'cross',{n:10}],[6000,'stair',{y:.25,dir:1,n:8}],[6100,'wave',{y:.36,n:6}],[6170,'carrier',{item:'blue'}],
+ [5690,'vee',{y:.5,n:7}],[5720,'behind',{y:.25,n:4}],[5800,'circle',{y:.4,n:8}],[5880,'carrier',{item:'red'}],[5910,'cross',{n:10}],[6000,'stair',{y:.25,dir:1,n:8}],[6100,'wave',{y:.36,n:6}],[6170,'carrier',{item:'blue'}],[6225,'vee',{y:.6,n:5}],[6300,'swoop',{n:5}],
  [6500,'boss',{}]];
 /* 지형 [거리, 천장 두께, 바닥 두께]. 음수면 그쪽 벽이 없다. 매번 똑같다 */
 const LAND1=[[0,30,38],[1250,30,40],[1480,-40,62],[1700,-40,92],[1920,-40,54],[2130,-40,94],[2290,-40,80],[2440,96,102],[2560,122,116],[2700,122,116],[2880,22,28],[3560,22,28],[3740,64,-40],[3950,96,-40],[4130,52,-40],[4310,34,-40],[4540,34,-40],[4700,36,44],
@@ -142,6 +142,7 @@ function pwHud(w,h){// 오른쪽 위: 진행도와 파워업
  if(PW.lv&&PW.laser)ic(PW.laser,PW.lv===3?'최대':String(PW.lv));if(PW.bits)ic('bit',PW.bits>1?'2':'');if(PW.missile)ic('missile',PW.missile>2?'최대':PW.missile>1?'2':'');if(PW.speed)ic('speed',PW.speed>1?'2':'');ctx.restore()}
 function msHud(w,h){
  if(MS.state==='ending'){drawEnding(w,h);return}
+ shipGuide(w,h);
  if(MS.warn){const y=G.vert?h-70:h*MS.warn.y,a=.5+.5*Math.sin(time*16);ctx.globalAlpha=a;ctx.fillStyle='#ff5a4a';ctx.beginPath();if(G.vert){const X=w*MS.warn.y;ctx.moveTo(X-16,y+26);ctx.lineTo(X,y);ctx.lineTo(X+16,y+26)}else{ctx.moveTo(12,y-18);ctx.lineTo(40,y);ctx.lineTo(12,y+18)}ctx.fill();ctx.globalAlpha=1}
  if(MS.dive){// 위아래에서 뛰어드는 곳을 미리 알린다
   const q=MS.dive,s=q.low?-1:1;ctx.globalAlpha=.5+.5*Math.sin(time*16);ctx.fillStyle='#ff5a4a';ctx.beginPath();if(G.vert){const X=q.low?w-12:12,Y=h*(1-q.x);ctx.moveTo(X,Y-18);ctx.lineTo(X+s*28,Y);ctx.lineTo(X,Y+18)}else{const X=w*q.x,Y=q.low?h-12:12;ctx.moveTo(X-18,Y);ctx.lineTo(X,Y+s*28);ctx.lineTo(X+18,Y)}ctx.fill();ctx.globalAlpha=1}
@@ -150,11 +151,11 @@ function msHud(w,h){
  if(MS.pause){ctx.fillStyle='rgba(5,8,12,.7)';ctx.fillRect(0,0,w,h);txt('일시정지',c,h/2,40,'#ffffff','center',900);txt('P를 누르면 계속합니다',c,h/2+34,16,'#8fd8cc','center')}
  if(MS.state==='title'){
   const ta=titleArt(w,h);if(!ta){ctx.fillStyle='rgba(5,9,13,.62)';ctx.fillRect(0,0,w,h)}ctx.save();G.vert=false;ctx.translate(v?c+10:w*.75,v?h*.33:h*.5+Math.sin(time*1.6)*7);if(!ta||G.who!=='plane'&&(ctx.translate(v?-w*.28:w*.14,v?-h*.03:h*.2),ctx.scale(.62,.62),1))drawRig(ctx,G.who,{...POSE(),t:time,mx:.2,ly:Math.sin(time*2)*.3},G.who==='plane'?(v?2.1:2.7):(v?2:2.7),{rim:1});G.vert=v;ctx.restore();
-  const x=v?c:w*.07,al=v?'center':'left',y=v?h*.13:h*.3;const lock=hidLocked();txt(`◀  ${stgName(MS.n)}  ▶`,x,y,20,MS.m.hid?'#ffd06a':'#8fd8cc',al,900);if(MS.diff>=2)petRow(x,y-(v?46:42),al);txt(lock?'???':MS.m.title,x,y+(v?46:58),v?42:54,'#ffffff',al,900);
-  const cw=v?96:74,gp=6,X1=v?c-(cw*4+gp*3)/2:x,cy=v?h*.455:h*.465;diffChips(X1,cy,cw,gp);txt((P.lifeMode==='hp'?`체력 ${hpMax()}칸 · `:'')+DIFF[MS.diff].d,x,cy+48,13,DIFF[MS.diff].c,al,700);
-  const bs=bestOf(),Y=cy+(v?92:84);if(bs)txt('최고 '+bs.toLocaleString(),ta&&!v?w*.64:v?c:w*.75,v?h*.44:h*(ta?.97:.8),15,'#ffc83d','center');
+  const x=v?c:w*.07,al=v?'center':'left',y=v?h*.468:h*.452;drawLogo(v?c-156:x-12,v?0:4,v?312:326);const lock=hidLocked();txt(`◀  ${stgName(MS.n)}  ▶`,x,y,20,MS.m.hid?'#ffd06a':'#8fd8cc',al,900);txt(lock?'???':MS.m.title,x,y+(v?40:35),v?36:34,'#ffffff',al,900);
+  const cw=v?96:74,gp=6,X1=v?c-(cw*4+gp*3)/2:x,cy=y+(v?56:47),pr=MS.diff>=2?24:0;if(pr)petRow(x,cy+68,al);diffChips(X1,cy,cw,gp);txt((P.lifeMode==='hp'?`체력 ${hpMax()}칸 · `:'')+DIFF[MS.diff].d,x,cy+48,13,DIFF[MS.diff].c,al,700);
+  const bs=bestOf(),Y=cy+(v?84:78)+pr;if(bs)txt('최고 '+bs.toLocaleString(),ta&&!v?w*.64:v?c:w*.75,v?h*.95:h*(ta?.97:.8),15,'#ffc83d','center');
   if(lock){const q=lockText();txt('여는 조건',x,Y,v?16:17,'#ffc83d',al);q.forEach((s,i)=>txt(s,x,Y+24+i*22,v?15:16,'#e8d8ff',al))}else txt(Math.sin(time*5)>-.4?'스페이스 또는 화면을 눌러 출격':'',x,Y,v?18:20,'#ffc83d',al);if(!lock)
-  [['← →','스테이지 고르기'],['↑ ↓','난이도 고르기'],['방향키','이동'],['Z','모았다 떼면 차지포'],['C','포드 쏘기 / 부르기'],['F','포드 앞뒤 바꾸기'],['X · P','폭탄 · 일시정지']].forEach(([a,b],i)=>{const q=Y+30+i*20,kx=v?w*.2:x;txt(a,kx,q,13,'#8ffff0');txt(b,kx+62,q,13,'#dfe9ea')})}
+  [['← →','스테이지 고르기'],['↑ ↓','난이도 고르기'],['방향키','이동'],['Z','모았다 떼면 차지포'],['C','포드 쏘기 / 부르기'],['F','포드 앞뒤 바꾸기'],['X · P','폭탄 · 일시정지']].forEach(([a,b],i)=>{const q=Y+(v?32+i*20:24+(i%4)*17),kx=v?w*.27:x+(i>3?172:0);txt(a,kx,q,v?13:12,'#8ffff0');txt(b,kx+(v?62:50),q,v?13:12,'#dfe9ea')})}
  if(MS.state==='clear'){const t=MS.tally;ctx.fillStyle=`rgba(5,9,13,${.72*seg(t,1.6,2.2)})`;ctx.fillRect(0,0,w,h);const z=1+.6*(1-outCubic(seg(t,.6,.95)));if(t>.6)txt(`${stgName(MS.n)} CLEAR`,c,h*.27,(v?38:58)*z,'#ffffff','center',900);
   const m=MS.time||0,row=[['난이도',DIFF[MS.diff].name],['걸린 시간',`${m/60|0}분 ${String(m%60|0).padStart(2,'0')}초`],['격추',`${MS.kills}기`],['당한 횟수',`${MS.deaths}번`],['보너스',MS.bonus.toLocaleString()],['점수',ST.score.toLocaleString()]],X=v?w*.12:w*.27,R=v?w*.88:w*.6;
   row.forEach(([a,b],i)=>{if(t<2.1+i*.24)return;const y=h*.37+i*31;txt(a,X,y,18,'#8fd8cc');txt(b,R,y,20,i===5?'#ffc83d':'#ffffff','right')});
