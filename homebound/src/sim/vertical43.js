@@ -212,6 +212,20 @@ HB.drawMap43=(c,w,W,H)=>{
   if(!/exit|up|down|lobby|stairs|garage|street|rest|camp|gun[123]|service42|shop41b|clinic41b|depart|short44|yard44|police45|home45|exit45|finalExit45|finalRest45|backStreet44|return44|endRest|kitchen44|kitchenExit44/i.test(o.id))continue;
   c.fillStyle='#dbc390';rect(o.x-7,o.y-7,14,14);
  }
+ // YAR68: distinguish the staff-room objective, locked exit, and visible circuit controls.
+ if(w.storyMode&&!w.rest&&w.chapter===1&&['hotel2F41b','service42'].includes(w.story.scene)){
+  const labels=w.story.scene==='hotel2F41b'?{service42:'전력실',door41b:'비상문',key41b:'열쇠',lobby41b:'1층'}:{note42:'메모',switchA42:'A',switchB42:'B',switchC42:'C',startTrap42:'셔터',alarm42:'경보',vent42:'밸브',serviceDone42:'출구'};
+  for(const o of m.portals){
+   const label=labels[o.id];if(!label||o.secret43)continue;
+   const allowed=w.portalAllowed(o.id),locked=o.id==='door41b'&&!allowed&&!w.story.flags.detourOpen41b;
+   if(!allowed&&!locked)continue;
+   // Avoid exposing a hidden key before the route makes it relevant.
+   if(o.id==='key41b'&&!w.story.flags.serviceDone42)continue;
+   const x=ox+o.x*s,y=oy+o.y*s;c.save();c.font='bold 10px sans-serif';c.textAlign='center';c.textBaseline='middle';
+   c.fillStyle=locked?'#782f31':'#263939';c.strokeStyle=locked?'#f19b91':'#f0d19a';c.lineWidth=1.5;
+   const tw=c.measureText(label).width+8,tx=Math.max(tw/2+1,Math.min(W-tw/2-1,x));c.fillRect(tx-tw/2,y-7,tw,14);c.strokeRect(tx-tw/2,y-7,tw,14);c.fillStyle='#fff3db';c.fillText(label,tx,y);c.restore();
+  }
+ }
  c.save();c.translate(ox+p.x*s,oy+p.y*s);c.rotate(p.aim||0);c.fillStyle='#92e0df';c.beginPath();c.moveTo(5,0);c.lineTo(-3,-3);c.lineTo(-3,3);c.closePath();c.fill();c.restore();
 };
 

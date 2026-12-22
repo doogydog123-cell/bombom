@@ -50,7 +50,7 @@ for(const [k,v] of Object.entries(HB3.actors)){let a=JSON.parse(fs.readFileSync(
   const w=new HB.StoryWorld(42);HB.Episode47.enable(w);w.enemies=[];assert(w.storyRest('mid',{x:200,y:200}));
   const d=JSON.parse(HB.Save50.encode(w));d.version='0.0.51-beta1';const raw=JSON.stringify(d);
   const s=new Map([[HB.PREV_STORY_SAVE52,raw]]),store={getItem:k=>s.get(k)||null,setItem:(k,v)=>s.set(k,v)};
-  assert(HB.Save50.load(store,true).world.rest);assert.equal(HB.Save50.key(w),'homebound-story-v67');assert.equal(s.get(HB.PREV_STORY_SAVE52),raw);assert(!s.has(HB.STORY_SAVE_KEY));
+  assert(HB.Save50.load(store,true).world.rest);assert.equal(HB.Save50.key(w),'homebound-story-v68');assert.equal(s.get(HB.PREV_STORY_SAVE52),raw);assert(!s.has(HB.STORY_SAVE_KEY));
  });
  console.log(JSON.stringify(R,null,2));if(Object.values(R).some(v=>!v))process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1});

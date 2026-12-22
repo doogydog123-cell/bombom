@@ -1,12 +1,37 @@
 'use strict';
 // YAR12 adapter. No damage, collision, random stream or inventory ownership.
 HB.Art={ready:false,images:new Map(),atlases:{},data:HB.COURIER};
+// YAR68: bounded image requests, bounded retry, optional visual-only failures.
+HB.Art.loadImage68=async function(src){
+ let error;
+ for(let attempt=0;attempt<3;attempt++){
+   if(attempt)await new Promise(r=>setTimeout(r,Math.min(1000,350*attempt)));
+   const im=new Image();let timer;
+   try{
+     im.src=src;
+     await Promise.race([im.decode(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('이미지 응답 시간 초과')),12000);})]);
+     return im;
+   }catch(e){error=e;}finally{clearTimeout(timer);}
+ }
+ throw error;
+};
 HB.Art.load=async function(){
- const entries=Object.entries(HB.COURIER_IMAGES);let loaded=0,failed=false;const progress=document.getElementById('loadStatus66');
- await Promise.all(entries.map(async ([name,src])=>{
-   const im=new Image();im.src=src;this.images.set(name,im);try{await im.decode();}catch(e){failed=true;throw Error('이미지 파일: '+name+' ('+src.slice(0,120)+')');}
-   loaded++;if(progress&&!failed)progress.textContent=`캐릭터 및 효과 에셋 준비 중… ${loaded}/${entries.length}`;
- }));
+ const entries=Object.entries(HB.COURIER_IMAGES);let cursor=0,loaded=0,fatal=null;
+ const progress=document.getElementById('loadStatus66');this.ready=false;this.images.clear();this.atlases={};this.warnings68=[];
+ const worker=async()=>{
+   while(!fatal&&cursor<entries.length){
+     const [name,src]=entries[cursor++];
+     try{this.images.set(name,await this.loadImage68(src));}
+     catch(e){
+       const message='이미지 파일: '+name+' ('+src.slice(0,120)+')';
+       if(name.startsWith('fx/')){this.warnings68.push(message);console.warn(message+' · 선택 효과 생략 또는 대체',e);}
+       else{fatal=Error(message+' · 3회 시도 실패');return;}
+     }
+     loaded++;if(progress&&!fatal)progress.textContent=`캐릭터 및 효과 에셋 준비 중… ${loaded}/${entries.length}`+(this.warnings68.length?` · 대체 ${this.warnings68.length}`:'');
+   }
+ };
+ await Promise.all(Array.from({length:Math.min(6,entries.length)},worker));
+ if(fatal)throw fatal;
  for(const [id,d] of Object.entries(HB.SPRITES))this.atlases[id]=HBAtlas.create(d,'',this.images);
  HB.Move=HBMove.create({spec:HB.MOVE_SPEC,move:HB.MOVE_DATA,standing:HB.SPRITES,images:this.images});
  this.ready=true;
@@ -62,8 +87,8 @@ HB.Art.enemy=function(c,e,now,dead=false){
  return true
 };
 HB.Art.fx=function(c,k,x,y,progress,width,angle=0,alpha=1){
- const d=HB.EFFECTS.sheets[k],p=HB.EFFECTS.particles[k];if(!d)return;
- const im=this.images.get('fx/'+d.image);if(!im)return;
+ let d=HB.EFFECTS.sheets[k],p=HB.EFFECTS.particles[k];if(!d)return;
+ let im=this.images.get('fx/'+d.image);if(!im&&['wood','metal','glass','soil'].includes(k)){d=HB.EFFECTS.sheets.concrete;p=HB.EFFECTS.particles.concrete;im=this.images.get('fx/'+d.image);}if(!im)return;
  const f=HB.clamp(Math.floor(progress*d.frames),0,d.frames-1),n=d.framePx;
  c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha*=alpha;c.globalCompositeOperation=p.blend;
  c.drawImage(im,(f%d.columns)*n,Math.floor(f/d.columns)*n,n,n,-width/2,-width/2,width,width);c.restore()
