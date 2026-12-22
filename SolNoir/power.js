@@ -28,7 +28,9 @@ function pwFire(){
  for(const b of bits)shots.push({k:'pod',x:b.x+12,y:b.y,vx:900,vy:0,d:2.5,r:5})}
 const helix=(s,dt)=>{s.t+=dt;s.y0+=0;s.y=s.y0+Math.sin(s.ph-s.t*17)*s.A*Math.min(1,s.t*7)};
 const bolt=(s,dt)=>{s.t+=dt;if(s.t>2)s.dead=true;const c=Math.max(6,ceilY(s.x)+5),f=Math.min(S-6,floorY(s.x)-5);if(s.y<c&&s.vy<0||s.y>f&&s.vy>0){s.vy*=-1;s.y=clamp(s.y,c,f);star(s.x,s.y,24,{c:'#a8d8ff'})}};
-const crawl=(s,dt)=>{s.t+=dt;if(s.t>3)s.dead=true;const c=Math.max(12,ceilY(s.x)+9),f=Math.min(S-12,floorY(s.x)-9);if(s.vx===0){if(s.y<c||s.y>f||P.wall<=0&&(s.y<20||s.y>S-20)){s.vx=s.s*560;s.vy=0}}else s.y=s.q<0?c:f;if(Math.random()<dt*24)add({k:'glow',x:s.x,y:s.y,s:26,life:.2,c:'#ffb02e'})};
+const crawl=(s,dt)=>{s.t+=dt;if(s.t>3||s.leap&&(s.y<-20||s.y>S+20))s.dead=true;const c=Math.max(12,ceilY(s.x)+9),f=Math.min(S-12,floorY(s.x)-9);if(s.vx===0){if(s.y<c||s.y>f||P.wall<=0&&(s.y<20||s.y>S-20)){s.vx=s.s*560;s.vy=0}}else if(!s.leap){s.y=s.q<0?c:f;
+  // 벽을 타다가 보스 옆에 오면 뛰어올라 문다
+  const e=enemies.find(e=>(e.boss||e.mid)&&!e.dying&&!e.dead&&(e.x-s.x)*s.s>-26&&Math.abs(e.x-s.x)<Math.max(26,Math.abs(e.y-s.y)*1.25));if(e){s.leap=true;const a=Math.atan2(e.y-s.y,e.x-s.x);s.vx=Math.cos(a)*760;s.vy=Math.sin(a)*760}}if(Math.random()<dt*24)add({k:'glow',x:s.x,y:s.y,s:26,life:.2,c:'#ffb02e'})};
 const homing=(s,dt)=>{s.t+=dt;if(s.t>2.6)s.dead=true;let b=null,m=1e9;for(const e of enemies)if(!e.dead&&!e.dying&&!e.falling&&e.x<L+10&&e.x>0){const d=Math.hypot(e.x-s.x,e.y-s.y);if(d<m){m=d;b=e}}
  const a=Math.atan2(s.vy,s.vx),w=b?Math.atan2(b.y-s.y,b.x-s.x):0,da=Math.atan2(Math.sin(w-a),Math.cos(w-a)),v=Math.min(640,220+s.t*620),n=a+clamp(da,-7*dt,7*dt);s.vx=Math.cos(n)*v;s.vy=Math.sin(n)*v;if(Math.random()<dt*45)add({k:'smoke',x:s.x,y:s.y,s:7,life:.3})};
 function pwUpdate(dt){
