@@ -3,10 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#05060d">
 <title>흑양 · SOL NOIR</title>
+<meta name="description" content="검은 태양을 향해 날아가는 2D 슈팅 게임">
 <link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="play.css">
 </head>
-<body>
+<body class="pub">
+<div class="screen" id="screen"><canvas id="cv" tabindex="0" aria-label="흑양 게임 화면"></canvas></div>
+<div id="loading">불러오는 중…</div>
+<div id="pubBar" hidden><button id="pbHome" hidden>처음 화면</button><button id="pbOpt">설정</button><button id="pbFull">전체 화면</button></div>
+<dialog id="opt" aria-labelledby="opTitle">
+  <h2 id="opTitle">설정</h2>
+  <div class="opRow"><span>화면 방향</span><div class="seg" id="opDir"><button data-v="h">가로</button><button data-v="v">세로</button></div></div>
+  <div class="opRow"><span>기체</span><div class="seg" id="opWho"><button data-v="plane">비행기</button><button data-v="pilot">캐릭터</button></div></div>
+  <div class="opRow"><span>발사</span><div class="seg" id="opAuto"><button data-v="1">자동</button><button data-v="0">직접</button></div></div>
+  <label class="opRow"><span>효과음</span><input id="opSfx" type="range" min="0" max="1" step=".05"></label>
+  <label class="opRow"><span>음악</span><input id="opBgm" type="range" min="0" max="1" step=".05"></label>
+  <div class="shBar"><button id="opKeys">키 설정</button><span class="grow"></span><button id="opClose" class="main">닫기</button></div>
+</dialog>
+<dialog id="keyset" aria-labelledby="ksTitle">
+  <h2 id="ksTitle">키 설정</h2>
+  <p id="ksMsg" role="status"></p>
+  <div id="ksRows"></div>
+  <div class="ksPad"><span class="ksStick" aria-hidden="true"><i id="ksDot"></i></span><span id="ksPad"></span></div>
+  <div class="ksOpt"><label>스틱이 반응하기 시작하는 정도 <input id="ksDz" type="range" min=".05" max=".5" step=".01"> <b id="ksDzN"></b></label><label><input id="ksRum" type="checkbox"> 진동</label></div>
+  <div class="shBar"><button id="ksReset">처음 값으로</button><span class="grow"></span><button id="ksClose" class="main">닫기</button></div>
+</dialog>
+<div id="toast" role="status"></div>
+<!-- 게임 코드가 쓰는 스튜디오 부품. 공개용에서는 보이지 않는다 -->
+<div id="studio" hidden>
 <header>
   <h1>슈팅 스튜디오</h1>
   <div class="seg" id="mode" role="group" aria-label="화면 종류"><button data-v="play">플레이</button><button data-v="battle">전투 시험</button><button data-v="view">모션 보기</button></div>
@@ -14,12 +40,12 @@
   <label class="pick">스테이지 <select id="stageSel"></select></label>
   <label class="pick">난이도 <select id="diffSel"></select></label>
   <div class="grow"></div>
+  <button id="keyBtn">키 설정</button>
   <button id="soundBtn" aria-pressed="true">소리 켜짐</button>
 </header>
 <main>
   <section class="left">
     <div class="cast" id="cast"></div>
-    <div class="screen" id="screen"><canvas id="cv" tabindex="0" aria-label="시험 화면"></canvas></div>
     <div class="bar" id="triggers"></div>
     <div class="bar sub">
       <div class="seg" id="speed" role="group" aria-label="재생 속도"><button data-v="0">정지</button><button data-v="0.25">¼</button><button data-v="0.5">½</button><button data-v="1">1배</button></div>
@@ -51,7 +77,8 @@
     <div class="shBar"><button id="shLoad">붙여 넣은 글 불러오기</button><button id="shPick">파일에서 불러오기</button><button id="shUndo" hidden>불러오기 전으로 되돌리기</button><input id="shPickIn" type="file" accept=".txt" hidden></div>
   </details>
 </dialog>
-<div id="toast" role="status"></div>
+</div>
+<script>window.PUB=true</script>
 <script src="art.js"></script>
 <script src="foes.js"></script>
 <script src="heroes.js"></script>
@@ -80,10 +107,14 @@
 <script src="art-end.js"></script>
 <script src="art-hidden.js"></script>
 <script src="art-trio.js"></script>
+<script src="art-podui.js"></script>
+<script src="art-last.js"></script>
+<script src="art-warn.js"></script>
 <script src="art-pilot2.js"></script>
 <script src="audio.js"></script>
 <script src="params.js"></script>
 <script src="difficulty.js"></script>
+<script src="input.js"></script>
 <script src="engine.js"></script>
 <script src="rules.js"></script>
 <script src="render.js"></script>
@@ -113,7 +144,13 @@
 <script src="live.js"></script>
 <script src="boss.js"></script>
 <script src="gimmick.js"></script>
+<script src="podenergy.js"></script>
+<script src="moves.js"></script>
+<script src="warnfx.js"></script>
+<script src="art-rigs7.js"></script>
 <script src="share.js"></script>
 <script src="ui.js"></script>
+<script src="keyset.js"></script>
+<script src="play.js"></script>
 </body>
 </html>

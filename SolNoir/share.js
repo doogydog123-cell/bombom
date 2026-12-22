@@ -19,9 +19,9 @@ function report(){
  STAGES.forEach((s,i)=>{const q=stageDiff(i),n=notes[i].trim();if(!Object.keys(q).length&&!n)return;st[i]=q;out.push('',`■ ${s.name}`,...Object.entries(q).map(([k,v])=>line(k,v,s.v[k])));if(n)out.push('메모: '+n)});
  const c=commonDiff();let last='';if(Object.keys(c).length){out.push('','■ 모든 스테이지 공통');for(const [k,v] of Object.entries(c)){if(INFO[k].t!==last)out.push(`(${last=INFO[k].t})`);out.push(line(k,v,BASEP[k]))}}
  if(out.length<=(cheat.length?4:3))out.push('','처음 값에서 바꾼 것이 없습니다.');
- out.push('',CODE+' '+JSON.stringify({v:1,who:G.who,vert:G.vert,diff:MS.diff,s:st,p:c,n:Object.fromEntries(notes.map((n,i)=>[i,n.trim()]).filter(q=>q[1]))}));return out.join('\n')}
+ out.push('',CODE+' '+JSON.stringify({v:1,r:9,who:G.who,vert:G.vert,diff:MS.diff,s:st,p:c,n:Object.fromEntries(notes.map((n,i)=>[i,n.trim()]).filter(q=>q[1]))}));return out.join('\n')}
 /* 글에서 설정을 꺼내 범위 안의 값만 받아들인다 */
-function parseShare(txt){const i=txt.lastIndexOf(CODE+' {"v":');if(i<0)return null;let o;try{o=JSON.parse(txt.slice(i+CODE.length).trim().split('\n')[0])}catch{return null}if(!o||o.v!==1)return null;for(const i in o.s||{})patOld(o.s[i],+i);
+function parseShare(txt){const i=txt.lastIndexOf(CODE+' {"v":');if(i<0)return null;let o;try{o=JSON.parse(txt.slice(i+CODE.length).trim().split('\n')[0])}catch{return null}if(!o||o.v!==1)return null;for(const i in o.s||{})patOld(o.s[i],+i);if(!o.r){const g=o.p?.bossHp??3;if(o.p)delete o.p.bossHp;o.s??={};for(let i=1;i<STAGES.length;i++){const q=o.s[i]??={};q.bHp=clamp(Math.round((q.bHp??1)*STAGES[i].v.bHp*g/3*10)/10,.2,5)};if(o.s[0])for(const k of ['bHp','bPat','mPat'])delete o.s[0][k]}
  const ok=(k,v,b)=>{const q=INFO[k];if(!q||typeof v!==typeof b)return b;if(typeof v==='number')return Number.isFinite(v)?clamp(v,q.a,q.b):b;if(q.fix)return q.fix(v);if(q.o)return q.o.some(z=>z[0]===v)?v:b;return v};
  return {who:PLAYERS.includes(o.who)?o.who:G.who,vert:!!o.vert,diff:DIFF[o.diff]?o.diff:1,p:Object.fromEntries(Object.keys(BASEP).filter(k=>!STAGE_KEYS.includes(k)).map(k=>[k,o.p&&k in o.p?ok(k,o.p[k],BASEP[k]):BASEP[k]])),
   s:STAGES.map((s,i)=>Object.fromEntries(STAGE_KEYS.map(k=>[k,o.s?.[i]&&k in o.s[i]?ok(k,o.s[i][k],s.v[k]):s.v[k]]))),n:STAGES.map((_,i)=>typeof o.n?.[i]==='string'?o.n[i].slice(0,2000):'')}}

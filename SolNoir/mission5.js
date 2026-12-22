@@ -107,7 +107,7 @@ function attack5(e,a,n,fan){
  const z=zz(e);
  if(e.id==='leuko')fan(e.x-20*z,e.y,n(2),.22,150);
  if(e.id==='tendril'){const s=e.pose.seg?.at(-1);if(s){const x=e.x+s[0],y=e.y+s[1];foe(x,y,Math.atan2((player?.y??y)-y,(player?.x??0)-x),195)}}
- if(e.id==='echo'){if(e.n++%3===2&&!e.mir)addRay(e,{ox:-34,w:22,t0:.8,dur:.45});else{e.burst=n(3);e.bt=0}}
+ if(e.id==='echo'){if(e.n++%3===2&&!e.mir)addRay(e,{ox:-34,w:22,t0:1.05,dur:.45});else{e.burst=n(3);e.bt=0}}
  if(e.id==='aorta'){const m=e.n++%3;if(m===0){e.pose.open=1;fan(e.x-44*z*(e.pose.fd||1),e.y,n(5),.2,185)}else if(m===1)e.rip=0;else{e.pose.open=1;for(const s of [-1,1])enemies.push(mkEnemy('leuk2',e.x-30*z*(e.pose.fd||1),e.y,{path:leuk2Path,vx:-120,vy:s*130,nofire:true}))}}}
 
 /* 몸통은 단단하고 머리가 약점 */
@@ -219,5 +219,5 @@ function drawEnding(w,h){
  o(2,d=>txt('작전 완료',x,y+d,v?48:60,'#ffffff',al,900));o(3,d=>txt(MS.m.ending||'생체 핵이 멈췄다. 이제 돌아갈 시간이다.',x,y+34+d,v?15:17,'#ffd8a8',al,700));
  [['난이도',DIFF[MS.diff].name],['지나온 스테이지',R.from===MS.n?stgName(MS.n):`${R.from<5?R.from+1:stgName(R.from)} → ${MS.n<5?MS.n+1:'히든 '+(MS.n-4)}`],['전체 시간',`${R.t/60|0}분 ${String(R.t%60|0).padStart(2,'0')}초`],['격추',`${R.kills}기`],['당한 횟수',`${R.deaths}번`],['최종 점수',ST.score.toLocaleString()]].forEach(([a,b],i)=>o(4+i*.28,d=>{const Y=y+80+i*27+d,k=v?w*.16:x;txt(a,k,Y,16,ea?'#ffe3ee':'#8fd8cc');txt(b,v?w*.84:x+300,Y,18,i===5?'#ffc83d':'#ffffff','right')}));
  o(6.2,()=>txt(MS.test?'시험 플레이':full&&!R.deaths?'한 번도 당하지 않고 완주! 전설이다':full?'1스테이지부터 완주!':'1스테이지부터 이어서 완주에 도전해 보자',EX,EY,17,'#8ffff0',EL));if(MS.diff<3)o(6.8,()=>txt(`다음 도전: ${DIFF[MS.diff+1].name}`,EX,EY+25,15,DIFF[MS.diff+1].c,EL));
- if(t>7&&Math.sin(time*5)>-.4)txt('스페이스 또는 화면을 누르면 처음으로',w/2,h*.965,15,'#ffffff','center');
+ if(t>7&&Math.sin(time*5)>-.4)txt(okN()+' 또는 화면을 누르면 처음으로',w/2,h*.965,15,'#ffffff','center');
  if(t<1){ctx.fillStyle=`rgba(255,255,255,${1-t})`;ctx.fillRect(0,0,w,h)}}

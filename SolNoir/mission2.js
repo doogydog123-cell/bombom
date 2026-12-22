@@ -56,7 +56,8 @@ const minePath=(e,dt)=>{e.nofire=true;e.x-=dt*(e.arm?40:scv*.62+20);e.y=keepIn(e
  if(e.arm){e.arm+=dt;e.pose.charge=clamp(e.arm/.8,.01,1);if(e.arm>.8){for(let i=0;i<10;i++)foe(e.x,e.y,i*TAU/10+.3,165);finish(e)}}return 0};
 /* 열차: 같은 선로를 따라 줄지어 간다. 기관차를 부수면 전부 폭발한다 */
 const railY=(x,by)=>by+Math.sin(x*.0052)*S*.17,carPath=(e,dt)=>{e.x-=dt*165;const y=railY(e.x,e.by);e.y=y;e.rot=Math.atan2(railY(e.x+8,e.by)-railY(e.x-8,e.by),16);e.pose.lead=e.lead;return 0};
-const floatPath=(e,dt)=>{e.x-=dt*(e.age<9?115:190);const y=e.by+Math.sin(e.age*1.7)*S*.13,m=(y-e.y)/dt/150;e.y=y;return m};
+const floatPath=(e,dt)=>{const y=floatPath0(e,dt),c=ceilY(e.x)+30,f=floorY(e.x)-30;if(f>c)e.y=clamp(e.y,c,f);return y};/* 벽 속에 묻히지 않게 한다 */
+const floatPath0=(e,dt)=>{e.x-=dt*(e.age<9?115:190);const y=e.by+Math.sin(e.age*1.7)*S*.13,m=(y-e.y)/dt/150;e.y=y;return m};
 /* 중간 보스: 여왕 해파리 */
 const queenPath=(e,dt)=>{e.x+=(L*.73-e.x)*Math.min(1,dt*1.1);const y=S/2+Math.sin(e.age*.8)*S*.27,m=(y-e.y)/dt/160;e.y=y;e.kid=(e.kid??3)-dt;if(e.kid<=0&&e.x<L*.85){e.kid=5;for(const s of [-1,1])enemies.push(mkEnemy('squid',e.x-40,e.y+s*70,{path:squidPath,hp:20,max:20,scale:.8}))}return m};
 const mkQueen=()=>{const h=1500*P.midHp*DF().boss;return mkEnemy('squid',L+140,S/2,{mid:true,name:'여왕 오징어',scale:2.7,hp:h,max:h,path:queenPath,wait:2.4})};
@@ -70,7 +71,7 @@ const bez=(a,b,c,d,t)=>{const u=1-t;return [0,1].map(i=>u*u*u*a[i]+3*u*u*t*b[i]+
 const LEGS=[[0,[-330,40],[-350,340],2],[1,[-470,250],[-330,-150],3],[2,[-420,420],[-360,60],0],[3,[-120,-190],[-430,60],1]],LEG=2.7,GAP=1.15,EELN=17;
 function eelAt(T){if(T<0)return null;const n=Math.floor(T/(LEG+GAP)),u=(T-n*(LEG+GAP)-GAP)/LEG;if(u<0||u>1)return null;const [a,b,c,d]=LEGS[n%LEGS.length],p=bez(HOLES[a],b,c,HOLES[d],u),q=bez(HOLES[a],b,c,HOLES[d],Math.min(1,u+.01)),r=bez(HOLES[a],b,c,HOLES[d],Math.max(0,u-.01));return [p[0],p[1],Math.atan2(q[1]-r[1],q[0]-r[0])]}
 function nestPose(e,dt){
- const p=e.pose,h=e.hp/e.max,live=!e.dying;/* 화면을 덮는 기믹을 쓸 때는 구멍 속에서 기다린다 */const hu=(e.et||0)%(LEG+GAP),hush=e.hush&&hu>GAP*.9&&hu<GAP;e.hx=hush?(e.hx||0)+dt:0;if(live&&!hush)e.et=(e.et||0)+dt*(h>.67?.85:h>.34?1.05:1.25);const T=e.et||0;p.eel=[];for(let i=0;i<EELN;i++)p.eel.push(eelAt(Math.min(T,T-i*.088+e.hx)));
+ const p=e.pose,h=e.hp/e.max,live=!e.dying;/* 화면을 덮는 기믹을 쓸 때는 구멍 속에서 기다린다 */const hu=(e.et||0)%(LEG+GAP),hush=e.hush&&hu>GAP*.9&&hu<GAP;e.hx=hush?(e.hx||0)+dt:0;if(live&&!hush)e.et=(e.et||0)+dt*(h>.67?.85:h>.34?1.05:1.25)*(MS.on?[.76,.88,1,1][MS.diff]:1);const T=e.et||0;p.eel=[];for(let i=0;i<EELN;i++)p.eel.push(eelAt(Math.min(T,T-i*.088+e.hx)));
  const n=Math.floor(T/(LEG+GAP)),u=T-n*(LEG+GAP);p.hole=[0,0,0,0];if(u<GAP+.3)p.hole[LEGS[n%4][0]]=clamp(u/GAP,0,1);
  if(battle()&&u>=GAP&&u-dt*1.3<GAP&&live)Snd.play('slash',.7);
  if(battle()&&player&&!player.dying&&live&&P.bodyRule!=='safe'&&!invul(player)){const z=zz(e);for(let i=0;i<EELN;i++){const s=p.eel[i];if(s&&hitMe(e.x+e.kx+s[0]*z,e.y+s[1]*z,lerp(20,9,i/EELN)*z*.9)){bodyTouch(e);break}}}}
@@ -84,7 +85,7 @@ const nestAct=(e,dt)=>{
   at0(O+1.6,()=>{if(ph===0)fan(e.x-20*z,e.y,1,0,155,'big');else if(enemies.length<7)for(let i=0;i<(ph===2?3:2);i++)enemies.push(mkEnemy('rock',L+60,er(e,S*.15,S*.9),{path:rockPath,scale:er(e,.9,1.6),nofire:true}))});
   at0(O+2.4,()=>{if(ph===2)fan(e.x-20*z,e.y,3,.3,165,'big')})}
  if(u>X+.6)e.ct=0;return 0};
-const mkNest=()=>{const h=KIND.nest.hp*P.bossHp*DF().boss;return mkEnemy('nest',L+300,S/2,{boss:true,giant:true,name:KIND.nest.name,nofire:true,hp:h,max:h,scale:S/480,path:nestAct})};
+const mkNest=()=>{const h=KIND.nest.hp*P.bossHp*DF().boss*(MS.on&&MS.diff<2?.85:1);return mkEnemy('nest',L+300,S/2,{boss:true,giant:true,name:KIND.nest.name,nofire:true,hp:h,max:h,scale:S/480,path:nestAct})};
 
 /* ---------- 구간 (거리 150이 약 1초) ---------- */
 Object.assign(DO,{

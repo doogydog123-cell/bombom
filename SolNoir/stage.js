@@ -3,7 +3,7 @@
    STAGE_KEYS에 있는 값은 스테이지마다 따로 저장된다. */
 const STAGE_KEYS=['scroll','pace','bgFar','bgNear','camZoom','sizeAll','swarm','wall','bgLight','bossCam','bossScroll','foeSpd','shotSpd','foeDen','foeHp'];
 /* 중간 보스와 보스 값(boss.js). 처음 값 */
-const BOSSV={Hp:1,Def:0,Size:1,Den:1,Shot:1,Rate:1,Own:true,Pat:'',Sup:0,SupD:true,Mob:'none',MobN:4,MobT:7};
+const BOSSV={Hp:1,Def:0,Size:1,Den:1,Shot:1,Rate:1,Own:true,Pat:'',Sup:0,SupD:true,Mob:'none',MobN:4,MobT:7,Rage:false};
 for(const s of 'mb')for(const k in BOSSV)STAGE_KEYS.push(s+k);
 const STAGES=[
  {name:'1 생체 통로',kind:'tunnel',c:{a:'#0a1216',b:'#1d3036',z:'#0c1214',far:'#172529',near:'#203238',wall:'#2f4248',dk:'#1c2a2f',hi:'#42595d',spot:'#5c2a38',spot2:'#8f3f50',dust:'#4d6b68'},
@@ -26,22 +26,22 @@ const STAGES=[
 /* [중간 보스, 보스]의 추가 패턴. 읽는 법은 gimmick.js의 "패턴 목록" */
 /* [중간 보스, 보스]. 보스마다 주제가 다르다. 끝 숫자 2는 어려움부터, 3은 지옥만 (형식은 gimmick.js의 패턴 목록) */
 const BOSSPAT=[
- // 장갑함: 기본 포격 연습 / 심연의 모체: 굵은 광선과 총알 벽
- ['fan:2,pillar:2.2,ring+aim:2.2:0:2,homing:2.2,stop:2.2:1,bounce+pillar:2.2:1:3','ray+fan:1.8,wall:2.2,petal:1.8,core:2,split+aim:1.8:0:2,zoneH:2:1,stop+pillar:2:1,duel:2:1,cage:2:1:3,squeeze+fan:1.8:2,rush:1.8:2,ring+ray:1.8:2:2'],
+ // 장갑함: 보스 패턴을 약하게 미리 보여 준다 / 심연의 모체: 한 번에 하나씩, 체력이 줄면 같은 패턴이 거세진다(Rage)
+ ['ray:2.8,pillar:2.8,wall:2.8:0:1,petal:2.8:0:2,core:2.8:0:3','ray:2.5,wall:2.5,pillar:2.5,volt:2.5:1:1,core:2.5:0:1,petal:2.5:0:2,zoneH:2.5:0:2,duel:2.5:0:3,cage:2.5:0:3'],
  // 여왕 오징어: 회전 / 별을 먹는 둥지: 빨아들이고 돌을 던진다
- ['spiral:2.2,homing:2.2,double:2.4,petal+homing:2.2:0:2,stop:2.2:1,pull:2.2:1:3','pull:2,petal+stream:1.8,rush:2,double:1.8,core:2:1,zoneC:2:1,spiral+pillar:1.8:1:2,stop+aim:1.8:2,squeeze:1.8:2,clock:2:2:3,rush+homing:1.8:2:2'],
+ ['spiral:2.2,homing:2.2,double:2.4,petal+homing:2.2:0:2,stop:2.2:1,pull:2.2:1:3','pull:2,petal:1.8,rush:2,double:1.8,petal+stream:1.8:0:2,core:2:1,zoneC:2:1,spiral+pillar:1.8:1:2,stop:1.8:2,squeeze:1.8:2,stop+aim:1.8:2:2,clock:2:2:3,rush+homing:1.8:2:2'],
  // 강습 순양함, 전함의 함교: 조준 사격과 미사일
  ['aim+stream:2,homing:2.2,split:2.2,ray+homing:2.2:0:2,pillar:2:1,rush+aim:2.2:1:3','homing+stream:2,pillar:1.8,ray+split:1.8,duel:2.2,shield:2.2:1,bounce+aim:1.8:1,zoneV:2.2:1,rush:1.8:1:2,core:2:2,squeeze+homing:1.8:2:2,zoneH:2:2:3'],
  // 협곡 장갑차, 삼위일체: 튕기고 돌진한다
- ['pillar:2,split+stream:2.2,rush:2.2,bounce:2.2:1,ray+pillar:2.2:1:2,rush+aim:2.2:1:3','bounce+homing:2,zoneV:2,rush:2,fan+pillar:1.8,cage:2:1,petal+aim:1.8:1,tunnel:2:1,spiral+ray:1.8:1:2,duel:2:2,squeeze+stream:1.8:2,grid:2:2:3'],
+ ['pillar:2,split+stream:2.2,rush:2.2,bounce:2.2:1,ray+pillar:2.2:1:2,rush+aim:2.2:1:3','bounce+homing:2,zoneV:2,rush:2,fan+pillar:1.8,volt:2,cage:2:1,petal+aim:1.8:1,tunnel:2:1,spiral+ray:1.8:1:2,duel:2:2,squeeze+stream:1.8:2,grid:2:2:3'],
  // 대동맥 벌레, 생체 핵: 퍼지는 탄과 보호막
- ['ring:2.8,stop:3,homing+aim:2.8:0:2,petal:3:1,split+pillar:3:1:3','petal:2,core:2.2,double+pillar:1.8,zoneC:2:1,shield:2:1,cage:2:1,spiral+aim:1.8:1:2,stop+homing:1.8:2,zoneR:2:2,ring+ray:1.8:2:2,shadow:2:2:3'],
+ ['ring:2.8,stop:3,homing+aim:2.8:0:2,petal:3:1,split+pillar:3:1:3','petal:2,core:2.2,double+pillar:1.8,zoneC:2:1,volt:2:1,shield:2:1,cage:2:1,spiral+aim:1.8:1:2,stop+homing:1.8:2,zoneR:2:2,ring+ray:1.8:2:2,shadow:2:2:3'],
  // 히든 1: 지나온 보스들의 공격을 차례로 되살리고, 그림자가 쫓아온다
- ['homing+pillar:2,split:2,rush+stream:2,petal+aim:2,grid:2:1,double+homing:2:1:3','ray+fan:1.6,shadow+petal:1.8,wall:1.8,pull:1.8,rush+homing:1.6,grid:1.8:1,shield+pillar:1.8:1,bounce+aim:1.6:1,tunnel:1.8:1,shadow+stop:1.8:1:3,duel:1.8:2,core+pillar:1.8:2,zoneC:1.8:2,squeeze+homing:1.6:2,clock:1.8:2:3'],
+ ['homing+pillar:2,split:2,rush+stream:2,petal+aim:2,grid:2:1,double+homing:2:1:3','ray+fan:1.6,shadow+petal:1.8,wall:1.8,pull:1.8,rush+homing:1.6,volt:1.8,grid:1.8:1,shield+pillar:1.8:1,bounce+aim:1.6:1,tunnel:1.8:1,shadow+stop:1.8:1:3,duel:1.8:2,core+pillar:1.8:2,zoneC:1.8:2,squeeze+homing:1.6:2,clock:1.8:2:3'],
  // 히든 2: 하늘 전체를 쓴다. 시계 바늘과 바둑판
  ['stop+pillar:2,clock:2,rush+aim:2,wall:2,double+homing:1.8:1,shadow+ring:2:1:3','petal+homing:1.6,clock:1.8,rush+stream:1.6,grid:1.8,double+pillar:1.6,duel:1.8:1,zoneC:1.6:1,shadow+spiral:1.8:1,tunnel:1.8:1,cage:1.8:1,shield+rush:1.8:2,zoneR:1.6:2,stop+ray:1.6:2,core+aim:1.8:2,pull:1.8:2:3,shadow+petal:1.6:2:3']];
 const MIDMOB=['vee','circle','cross','stair','wave','vee','circle'];
-STAGES.forEach((s,i)=>{for(const r of 'mb')for(const k in BOSSV)s.v[r+k]=BOSSV[k];s.v.mMob=MIDMOB[i];s.v.bSup=24;s.v.mHp=[2.5,2,2,2,1.1,1.6,1.6][i];[s.v.mPat,s.v.bPat]=BOSSPAT[i]});
+STAGES.forEach((s,i)=>{for(const r of 'mb')for(const k in BOSSV)s.v[r+k]=BOSSV[k];s.v.mMob=MIDMOB[i];s.v.bSup=24;s.v.mRage=s.v.bRage=i===0;s.v.bHp=[1,2.4,2,2.7,2.2,2.9,3][i];s.v.mHp=[2.5,2,2,2,1.1,1.6,1.6][i];[s.v.mPat,s.v.bPat]=BOSSPAT[i]});
 for(const s of STAGES)s.v={foeSpd:1,shotSpd:1,foeDen:1,foeHp:1,...s.v};
 let stage=0,stageSet=STAGES.map(s=>({...s.v}));
 const stagePull=()=>{for(const k of STAGE_KEYS)stageSet[stage][k]=P[k]},stagePush=()=>{for(const k of STAGE_KEYS)P[k]=stageSet[stage][k]};

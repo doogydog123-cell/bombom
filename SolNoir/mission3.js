@@ -13,15 +13,23 @@ const rayPos=r=>{const u=r.a1===undefined?0:clamp((r.t-r.t0)/r.dur,0,1);return r
 const rayW=r=>{const u=r.t-r.t0;return u<0?0:r.w*Math.min(1,u*14)*clamp((r.dur-u)/.12,0,1)};
 function rayTick(dt){
  for(const r of rays){const was=r.t;r.t+=dt;if(r.src.dead||r.src.dying||r.src.falling||r.t>r.t0+r.dur){r.dead=true;continue}
+  if(!r.jet&&was<r.t0-.2&&r.t>=r.t0-.2)warnBeep(1.5);
   if(was<r.t0&&r.t>=r.t0){const [x,y,a]=rayPos(r);Snd.play(r.jet?'missile':'laser',.8);if(!r.jet)jolt(P.shakeBig*.22*Math.min(1,r.w/38));star(x+Math.cos(a)*8,y+Math.sin(a)*8,r.w*3,{c:'#ffd38a'})}
   const w=rayW(r);if(w<=0)continue;const [x,y,a]=rayPos(r),c=Math.cos(a),s=Math.sin(a);
   if(Math.random()<dt*30)sparks(x+c*rand(10,60),y+s*rand(10,60),1.2*P.sparks,260,'#ffb35a',a,.6);
   const p=player;if(!p||p.dying||invul(p)||w<r.w*.6)continue;if(hullOf(p).some(([a,b,q])=>{const dx=a-x,dy=b-y,f=dx*c+dy*s;return f>0&&f<r.len&&Math.abs(dy*c-dx*s)<w*.5*(r.jet?.8+.35*f/r.len:1)+q}))takeHit()}
  rays=rays.filter(live)}
+/* 예고: 실제로 맞는 폭 그대로 노란 띠. 양쪽에서 조여들어 다 닫히면 쏜다. 붉은색은 맞는 동안에만 쓴다 */
+function rayWarn(r,len=r.len){
+ const left=r.t0-r.t,u=clamp(r.t/r.t0,0,1),h=r.w*(r.jet?.55:.5);
+ if(r.a1!==undefined&&!r.clk){ctx.save();ctx.rotate(-rayPos(r)[2]);ctx.globalAlpha=.1+.05*Math.sin(time*18);ctx.fillStyle='#ffd23d';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,len,Math.min(r.a,r.a1),Math.max(r.a,r.a1));ctx.fill();ctx.restore()}
+ ctx.fillStyle='#ffd23d';ctx.globalAlpha=.1+.12*u;ctx.fillRect(0,-h,len,h*2);ctx.globalAlpha=.42;ctx.fillRect(0,-h,len,h*u);ctx.fillRect(0,h-h*u,len,h*u);
+ ctx.globalAlpha=.55+.4*u;ctx.fillStyle='#ffe58a';for(const s of [-1,1])ctx.fillRect(0,s*h-1.2,len,2.4);if(left<.09){ctx.globalAlpha=.85;ctx.fillStyle='#ffffff';ctx.fillRect(0,-h,len,h*2)}
+ ctx.globalAlpha=1;ctx.fillStyle='#ffd23d';disc(0,0,Math.max(5,h*.8*u));ctx.fillStyle='#ffffff';disc(0,0,Math.max(2,h*.4*u))}
+let beepT=0;const warnBeep=(v=1)=>{if(Math.abs(time-beepT)<.05)return;beepT=time;Snd.play('tick',1.3,v)};
 function drawRays(){
  for(const r of rays){const [x,y,a]=rayPos(r);ctx.save();ctx.translate(x,y);ctx.rotate(a);
-  if(r.t<r.t0){const u=r.t/r.t0;if(r.a1!==undefined&&!r.clk){ctx.save();ctx.rotate(-a);ctx.globalAlpha=.1+.08*Math.sin(time*18);ctx.fillStyle='#ff4a3a';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r.len,Math.min(r.a,r.a1),Math.max(r.a,r.a1));ctx.fill();ctx.restore()}
-   ctx.globalAlpha=.25+.45*u*(Math.sin(time*50)>0?1:.5);ctx.fillStyle='#ff4a3a';ctx.fillRect(0,-1.5-u*1.5,r.jet?r.len:r.len,3+u*3);ctx.globalAlpha=1;ctx.fillStyle='#ffb08a';disc(0,0,r.w*.45*u);ctx.fillStyle='#ffffff';disc(0,0,r.w*.22*u)}
+  if(r.t<r.t0)rayWarn(r);
   else{const w=rayW(r)*(1+.07*Math.sin(time*70));
    if(r.jet)for(const [c,k,l] of [['#9c2a16',1.25,1],['#ff6a1f',1,.94],['#ffc14a',.66,.8],['#ffffff',.34,.55]]){ctx.fillStyle=c;const h=w*k/2,q=r.len*l*(1+.04*Math.sin(time*60+k*9));ctx.beginPath();ctx.moveTo(0,-h*.7);ctx.bezierCurveTo(q*.3,-h*1.5,q*.75,-h*1.3,q,0);ctx.bezierCurveTo(q*.75,h*1.3,q*.3,h*1.5,0,h*.7);ctx.fill()}
    else for(const [c,k] of [['#5c101c',1.35],['#ff3a3a',1.05],['#ffb08a',.66],['#ffffff',.36]]){ctx.fillStyle=c;disc(0,0,w*k*.72);ctx.fillRect(0,-w*k/2,r.len,w*k)}}

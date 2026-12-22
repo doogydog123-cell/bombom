@@ -136,7 +136,7 @@ const msPause=v=>{if(MS.on&&MS.state==='play'){MS.pause=v??!MS.pause;window.MSPA
 
 /* ---------- 화면 ---------- */
 function msDraw(){// 고리를 잇는 뼈대
- const r=MS.ring;if(!r)return;ctx.lineCap='round';for(const [c,w] of [[INK,15],['#5f6c79',9],['#8794a0',3]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.arc(r.x,r.y,r.r,r.a-.1,r.a+8*TAU/12+.1);ctx.stroke()}
+ const r=MS.ring;if(!r)return;ctx.lineCap='round';if(!ringArt(r))for(const [c,w] of [[INK,15],['#5f6c79',9],['#8794a0',3]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.arc(r.x,r.y,r.r,r.a-.1,r.a+8*TAU/12+.1);ctx.stroke()}
  ctx.strokeStyle='#5c1f31';ctx.lineWidth=5;for(let i=0;i<9;i+=2){const a=r.a+i*TAU/12;ctx.beginPath();ctx.moveTo(r.x+Math.cos(a)*r.r,r.y+Math.sin(a)*r.r);ctx.quadraticCurveTo(r.x+Math.cos(a+.5)*r.r*.5,r.y+Math.sin(a+.5)*r.r*.5,r.x,r.y);ctx.stroke()}}
 function pwHud(w,h){// 오른쪽 위: 진행도와 파워업
  ctx.save();ctx.globalAlpha=P.uiAlpha;ctx.translate(w,0);ctx.scale(P.uiScale,P.uiScale);ctx.translate(-w,0);
@@ -151,16 +151,16 @@ function msHud(w,h){
   const q=MS.dive,s=q.low?-1:1;ctx.globalAlpha=.5+.5*Math.sin(time*16);ctx.fillStyle='#ff5a4a';ctx.beginPath();if(G.vert){const X=q.low?w-12:12,Y=h*(1-q.x);ctx.moveTo(X,Y-18);ctx.lineTo(X+s*28,Y);ctx.lineTo(X,Y+18)}else{const X=w*q.x,Y=q.low?h-12:12;ctx.moveTo(X-18,Y);ctx.lineTo(X,Y+s*28);ctx.lineTo(X+18,Y)}ctx.fill();ctx.globalAlpha=1}
  if(MS.fade>0){ctx.fillStyle=`rgba(5,8,12,${MS.fade})`;ctx.fillRect(0,0,w,h)}
  const v=G.vert,c=w/2;
- if(MS.pause){ctx.fillStyle='rgba(5,8,12,.7)';ctx.fillRect(0,0,w,h);txt('일시정지',c,h/2,40,'#ffffff','center',900);txt('P를 누르면 계속합니다',c,h/2+34,16,'#8fd8cc','center')}
+ if(MS.pause){ctx.fillStyle='rgba(5,8,12,.7)';ctx.fillRect(0,0,w,h);txt('일시정지',c,h/2,40,'#ffffff','center',900);txt('계속하기: '+(DEV==='pad'?okN():kn('pause')),c,h/2+34,16,'#8fd8cc','center');if(DEV==='pad')txt(btnName(1)+' 길게: 처음 화면'+'.'.repeat(Math.min(3,PAD.back*4|0)),c,h/2+60,14,'#dfe9ea','center')}
  if(MS.state==='title'){
   const ta=titleArt(w,h);if(!ta){ctx.fillStyle='rgba(5,9,13,.62)';ctx.fillRect(0,0,w,h)}ctx.save();G.vert=false;ctx.translate(v?c+10:w*.75,v?h*.33:h*.5+Math.sin(time*1.6)*7);if(!ta||G.who!=='plane'&&(ctx.translate(v?-w*.28:w*.14,v?-h*.03:h*.2),ctx.scale(.62,.62),1))drawRig(ctx,G.who,{...POSE(),t:time,mx:.2,ly:Math.sin(time*2)*.3},G.who==='plane'?(v?2.1:2.7):(v?2:2.7),{rim:1});G.vert=v;ctx.restore();
   const x=v?c:w*.07,al=v?'center':'left',y=v?h*.468:h*.452;logoTick();const tall=logoTall()&&!v,sx=tall?x+8+238/LOGO.c[1]:x;drawLogo(v?c:x-8,v?6:10,v?(logoTall()?184:168):tall?238:172,al,w,h);ctx.globalAlpha=logoMenu();const lock=hidLocked();txt(`◀  ${stgName(MS.n)}  ▶`,sx,y,20,MS.m.hid?'#ffd06a':'#8fd8cc',al,900);txt(lock?'???':MS.m.title,sx,y+(v?40:35),v?36:34,'#ffffff',al,900);
-  const cw=v?96:74,gp=6,X1=v?c-(cw*4+gp*3)/2:x,cy=y+(v?56:47),pr=MS.diff>=2?24:0;if(pr)petRow(x,cy+68,al);diffChips(X1,cy,cw,gp);txt((P.lifeMode==='hp'?`체력 ${hpMax()}칸 · `:'')+DIFF[MS.diff].d,x,cy+48,13,DIFF[MS.diff].c,al,700);
+  const cw=v?96:74,gp=6,X1=v?c-(cw*4+gp*3)/2:x,cy=y+(v?56:47),pr=MS.diff>=2?24:0;if(pr)petRow(x,cy+68,al);diffChips(X1,cy,cw,gp);stgArrows(`◀  ${stgName(MS.n)}  ▶`,sx,y,al);txt((P.lifeMode==='hp'?`체력 ${hpMax()}칸 · `:'')+DIFF[MS.diff].d,x,cy+48,13,DIFF[MS.diff].c,al,700);
   const bs=bestOf(),Y=cy+(v?84:78)+pr;if(bs)txt('최고 '+bs.toLocaleString(),ta&&!v?w*.64:v?c:w*.75,v?h*.95:h*(ta?.97:.8),15,'#ffc83d','center');
-  if(lock){const q=lockText();txt('여는 조건',x,Y,v?16:17,'#ffc83d',al);q.forEach((s,i)=>txt(s,x,Y+24+i*22,v?15:16,'#e8d8ff',al))}else txt(Math.sin(time*5)>-.4?'스페이스 또는 화면을 눌러 출격':'',x,Y,v?18:20,'#ffc83d',al);if(!lock)
-  [['← →','스테이지 고르기'],['↑ ↓','난이도 고르기'],['방향키','이동'],['Z','모았다 떼면 차지포'],['C','포드 거리'],['F','포드 앞뒤 바꾸기'],['X · P','폭탄 · 일시정지']].forEach(([a,b],i)=>{const q=Y+(v?32+i*20:24+(i%4)*17),kx=v?w*.27:x+(i>3?172:0);txt(a,kx,q,v?13:12,'#8ffff0');txt(b,kx+(v?62:50),q,v?13:12,'#dfe9ea')});ctx.globalAlpha=1}
+  if(lock){const q=lockText();txt('여는 조건',x,Y,v?16:17,'#ffc83d',al);q.forEach((s,i)=>txt(s,x,Y+24+i*22,v?15:16,'#e8d8ff',al))}else txt(Math.sin(time*5)>-.4?okN()+' 또는 화면을 눌러 출격':'',x,Y,v?18:20,'#ffc83d',al);if(!lock)
+  [['← →','스테이지 고르기'],['↑ ↓','난이도 고르기'],[mvN(),'이동'],[kn('charge'),'모았다 떼면 차지포'],[kn('bomb'),'폭탄'],[kn('roll'),'대쉬'],[kn('podD'),'포드 거리'],[kn('podF'),'포드 앞뒤 바꾸기'],[kn('pause'),'일시정지']].forEach(([a,b],i)=>{const q=Y+(v?32+i*20:24+(i%5)*17),kx=v?w*.27:x+(i>4?172:0);txt(a,kx,q,v?13:12,'#8ffff0');txt(b,kx+Math.max(v?62:50,ctx.measureText(a).width+9),q,v?13:12,'#dfe9ea')});ctx.globalAlpha=1}
  if(MS.state==='clear'){const t=MS.tally;ctx.fillStyle=`rgba(5,9,13,${.72*seg(t,1.6,2.2)})`;ctx.fillRect(0,0,w,h);const z=1+.6*(1-outCubic(seg(t,.6,.95)));if(t>.6)txt(`${stgName(MS.n)} CLEAR`,c,h*.27,(v?38:58)*z,'#ffffff','center',900);
   const m=MS.time||0,row=[['난이도',DIFF[MS.diff].name],['걸린 시간',`${m/60|0}분 ${String(m%60|0).padStart(2,'0')}초`],['격추',`${MS.kills}기`],['당한 횟수',`${MS.deaths}번`],['보너스',MS.bonus.toLocaleString()],['점수',ST.score.toLocaleString()]],X=v?w*.12:w*.27,R=v?w*.88:w*.6;
   row.forEach(([a,b],i)=>{if(t<2.1+i*.24)return;const y=h*.37+i*31;txt(a,X,y,18,'#8fd8cc');txt(b,R,y,20,i===5?'#ffc83d':'#ffffff','right')});
   if(t>3.7){const k=1+1.4*(1-outCubic(seg(t,3.7,3.95)));txt(MS.rank,v?c:w*.75,v?h*.8:h*.6,130*k,{S:'#ffc83d',A:'#ff7a6a',B:'#6fb8ff',C:'#b9c6c9'}[MS.rank],'center',900);if(MS.fresh||!MS.best)txt(MS.fresh?'최고 기록!':'시험 플레이(기록 안 함)',v?c:w*.75,v?h*.86:h*.7,18,'#8ffff0','center')}
-  if(t>3.9&&MS.note)txt(MS.note[0],c,h*.885,v?14:18,MS.note[1],'center');if(t>4.2&&Math.sin(time*5)>-.4)txt(nextStage()>4?'스페이스 또는 화면을 누르면 히든 스테이지로!':nextStage()>=0?'스페이스 또는 화면을 누르면 다음 스테이지':'스페이스 또는 화면을 눌러 계속',c,h*.94,16,'#dfe9ea','center')}}
+  if(t>3.9&&MS.note)txt(MS.note[0],c,h*.885,v?14:18,MS.note[1],'center');if(t>4.2&&Math.sin(time*5)>-.4)txt(nextStage()>4?okN()+' 또는 화면을 누르면 히든 스테이지로!':nextStage()>=0?okN()+' 또는 화면을 누르면 다음 스테이지':okN()+' 또는 화면을 눌러 계속',c,h*.94,16,'#dfe9ea','center')}}

@@ -10,7 +10,7 @@ const DIFF=[
 /* 전함 밑처럼 피할 자리가 좁은 스테이지(ease)는 어려움·지옥에서 늘어나는 양을 그 비율만큼만 올린다 */
 const EASED={},easeOf=(d,k)=>EASED[d+'_'+k]??=(q=>({...q,n:1+(q.n-1)*k,w:1+(q.w-1)*k,m:1+(q.m-1)*k,cap:1+(q.cap-1)*k,v:1+(q.v-1)*k,tele:1+(q.tele-1)*k}))(DIFF[d]);
 const DF=()=>!MS.on?DIFF[1]:MS.diff>1&&MS.m?.ease?easeOf(MS.diff,MS.m.ease):DIFF[MS.diff];
-const dens=()=>P.density*P.foeDen*DF().n*(BOSSK?P[BOSSK+'Den']:1);
+let RAGE=1;const dens=()=>P.density*P.foeDen*DF().n*(BOSSK?P[BOSSK+'Den']*RAGE:1);
 
 const wallNow=()=>DF().soft&&P.wallRule==='kill'?'hurt':P.wallRule;
 const lives0=()=>Math.max(0,P.lives+DF().lives),bombs0=()=>Math.min(P.bombStart+DF().bombs,P.bombMax);
@@ -26,5 +26,7 @@ function diffChips(x,y,cw,gap){
  CHIPS=[];DIFF.forEach((d,i)=>{const X=x+i*(cw+gap),on=i===MS.diff;CHIPS.push([X,y,cw,28,()=>setDiff(i)]);
   ctx.fillStyle=INK;ctx.fillRect(X-2,y-2,cw+4,32);ctx.fillStyle=on?d.c:'#1d2b31';ctx.fillRect(X,y,cw,28);
   ctx.font='800 15px system-ui,"Malgun Gothic",sans-serif';ctx.textAlign='center';ctx.fillStyle=on?'#10181c':'#a9babd';ctx.fillText(d.name,X+cw/2,y+19.5)})}
+/* 스테이지 이름 양쪽 화살표도 누를 수 있다 */
+function stgArrows(t,x,y,al){ctx.font='900 20px system-ui,"Malgun Gothic",sans-serif';const w=ctx.measureText(t).width,X=al==='center'?x-w/2:x;CHIPS.push([X-14,y-24,42,32,()=>msPick(MS.n-1)],[X+w-28,y-24,42,32,()=>msPick(MS.n+1)])}
 function msPress(e){if(!MS.on||MS.state!=='title')return false;const r=cv.getBoundingClientRect(),w=G.vert?SH:LW,h=G.vert?LW:SH,x=(e.clientX-r.left)/r.width*w,y=(e.clientY-r.top)/r.height*h;
  for(const [a,b,c,d,f] of CHIPS)if(x>=a-3&&x<=a+c+3&&y>=b-4&&y<=b+d+4){f();return true}return false}

@@ -62,7 +62,7 @@ function takeHit(h={}){
  const p=player;if(!p||p.dying||invul(p)||p.pend>0)return;
  if(battle()&&lethal(h)&&(ST.bombs>0||G.freeBomb)&&!cut&&!beam&&!well){
   if(P.autoBomb){say('자동 폭탄','#ffc83d');bomb();return}
-  if(P.deathBomb>0&&!G.auto){p.pend=P.deathBomb;p.hit=h;slow=Math.max(slow,P.deathBomb);p.fl=.08;Snd.play('deny');return}}
+  if(dbT()>0&&!G.auto){p.pend=p.pmx=dbT();p.hit=h;slow=Math.max(slow,p.pend);p.fl=.08;Snd.play('deny');return}}
  applyHit(h)}
 function applyHit(h){
  const p=player;if(!p||p.dying)return;p.pend=0;h=h||p.hit||{};p.hit=null;
@@ -100,9 +100,10 @@ function hitMe(x,y,r){const p=player,k=size(p)*P.hitPl,X=x-p.x,Y=y-p.y,q=95*k+r;
 
 /* 적과 몸이 부딪혔을 때. 일반 1칸, 센 적 2칸, 중간 보스와 보스는 바로 격추(체력이 가득할 때만 1칸 남는다). 판정은 그림보다 작다 */
 const bodyDmg=e=>e.boss||e.mid?(P.bossTouch?{dmg:99}:{dmg:2}):{dmg:KIND[e.id].big>=.5||e.id==='rock'&&e.scale>1.3?2:1};
-const bodyTouch=e=>P.bodyRule==='kill'?killPlayer():takeHit(bodyDmg(e));
+/* 즉사 규칙이어도 총알처럼 '맞은 순간 폭탄'의 기회는 준다 */
+const bodyTouch=e=>takeHit(P.bodyRule==='kill'?{...bodyDmg(e),kill:true}:bodyDmg(e));
 function bodyHit(e,dt){
- const p=player;if(P.bodyRule==='safe'||e.id==='carrier'||e.id==='bud'||!p||p.dying||invul(p))return;// 아이템 운반기는 부딪혀도 괜찮다
+ const p=player;if(P.bodyRule==='safe'||e.id==='carrier'||e.id==='bud'||!p||p.dying||invul(p)||dashing(p)&&dashThru(e))return;// 아이템 운반기는 부딪혀도 괜찮다
  const k=e.boss||e.mid?.8:.88,r=e.id==='cell'?.8:1;
  if(targets(e).some(([a,b,c])=>hitMe(a,b,c*k*r)))bodyTouch(e)}
 const WALLC={safe:'#7c9a98',push:'#7fc4d8',hurt:'#f0a23c',kill:'#ff5548'};

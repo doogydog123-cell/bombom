@@ -55,7 +55,7 @@ let targets=e=>{if(e.id==='nucleus')return nucTargets(e);if(e.pose.seg&&(e.id===
 const touch=(e,x,y,r)=>targets(e).some(([a,b,c])=>(a-x)**2+(b-y)**2<(c+r)**2);
 function damage(e,d,x,y,heavy=0){
  if(!(d>0)||e.shut||e.dead||e.dying||e.falling)return;
- if(e.gens&&bxShield(e,x,y))return;if(e.core&&(heavy>=.5||beam||well||cut))d=e.hp;
+ if(e.gens&&bxShield(e,x,y))return;if(e.core&&(heavy>=1||beam||well||cut))d=e.hp;
  if((OPENB.has(e.id)||GUARD[e.id])&&battle()&&!(d=(GUARD[e.id]||(e.id==='triad'?triGuard:motherGuard))(e,d,x,y,heavy)))return;
  const role=bossRole(e);if(role&&battle())d*=1-P[role+'Def'];
  const big=KIND[e.id].big,lg=big>=1;hits++;
@@ -108,7 +108,7 @@ function shootGun(){
  for(const o of [-6,5])shots.push({k:'gun',x,y:y+o,vx:980,vy:0,d:5,r:5});
  if(P.muzzle>0)add({k:'muzzle',x:x+4,y,s:26*P.muzzle,life:.05});
  if(P.shells){const [gx,gy]=fallDir();add({k:'shell',x:x-34,y:y+4,vx:rand(-190,-110),vy:G.vert?rand(60,120):rand(-150,-70),gx:gx*700,gy:gy*700,spin:rand(-20,20),life:.6})}
- if(podOut())for(const q of [-1,1])shots.push({k:'pod',x:pod.x+pod.side*16,y:pod.y,vx:pod.side*860,vy:90*q,d:PW.lv>1?3:2,r:5});
+ if(podOut())for(const q of [-1,1])shots.push({k:'pod',x:pod.x+pod.side*16,y:pod.y,vx:pod.side*860,vy:90*q,d:(PW.lv>1?3:2)*podWk(),r:5});
  pwFire();Snd.play('gun')}
 function wave(lv){
  const [x,y]=nose(),p=player;lv=clamp(lv,.15,1);p.charge=0;p.kx-=P.chRecoil*lv;p.pose.fire=1.6*lv*P.recoil;poke(p,-3*lv);jolt(P.chShake*lv*.8);
@@ -138,8 +138,8 @@ function updatePod(dt){
  else{if(d.want)d.side=d.want;else if(!d.first)d.side=d.x>p.x?1:-1;const dx=ax()-d.x,dy=p.y-d.y,m=Math.hypot(dx,dy),v=P.podSpd*1.2*dt;
   if(m<=v+4){d.mode=podStep?'go':'on';d.first=false;d.want=0;poke(d,-3);poke(p,-1.5);star(d.x,d.y,50,{c:'#b8fff4'});ring(d.x,d.y,80,{c:'#6ff0dc'});Snd.play('hitbig')}else{d.x+=dx/m*v;d.y+=dy/m*v}}
  const r=19*d.scale*size(d);
- if(P.podGuard)for(const b of bullets)if(!(d.rest>0)&&!b.dead&&!b.pierce&&(b.x-d.x)**2+(b.y-d.y)**2<(r+b.r+3)**2){b.dead=true;d.rest=podRest();star(b.x,b.y,22,{c:'#b8fff4'});sparks(b.x,b.y,2*P.sparks,200,'#8ffff0');poke(d,-1)}
- if(d.tick<=0){d.tick=.08;for(const e of enemies)if(touch(e,d.x,d.y,r))damage(e,podHit(),d.x+10,d.y)}
+ podTick(dt);if(P.podGuard)for(const b of bullets)if(!b.dead&&!b.pierce&&(b.x-d.x)**2+(b.y-d.y)**2<(r+b.r+3)**2&&podBlock(d)){b.dead=true;star(b.x,b.y,22,{c:'#b8fff4'});sparks(b.x,b.y,2*P.sparks,200,'#8ffff0');poke(d,-1)}
+ if(d.tick<=0){d.tick=.08;for(const e of enemies)if(touch(e,d.x,d.y,r))damage(e,podHit()*podWk(),d.x+10,d.y)}
  if(d.mode!=='on'&&Math.random()<dt*40)add({k:'glow',x:d.x,y:d.y,s:44,life:.25,c:'#36e0c0'})}
 
 /* ---------- 필살기 ---------- */
@@ -272,7 +272,7 @@ const ceilY=x=>MS.on?msCeil(x):STAGES[stage].kind==='space'?-60:(30+20*(bump(x+s
 
 /* ---------- 플레이어 ---------- */
 function newPlayer(ent=true){player=actor(G.who,G.mode==='view'?L/2:L*.23,S/2,{inv:0,binv:0,pend:0,hurt:0,charge:0,vx:0,vy:0,wait:0,trail:[],autoT:rand(2,3.5)});if(ent)enter(player)}
-function input(){const k=(a,b)=>keys.has(a)||keys.has(b)?1:0,ix=k('ArrowRight','KeyD')-k('ArrowLeft','KeyA'),iy=k('ArrowDown','KeyS')-k('ArrowUp','KeyW');return G.vert?[-iy,ix]:[ix,iy]}
+function input(){const k=a=>BIND.kb[a].some(c=>c&&keys.has(c))?1:0;let ix=k('right')-k('left'),iy=k('down')-k('up');if(!ix&&!iy&&PAD.on){ix=PAD.vx;iy=PAD.vy}return G.vert?[-iy,ix]:[ix,iy]}
 function updatePlayer(dt){
  const p=player,o=p.pose,v=G.mode==='view';
  if(p.dying){
@@ -281,28 +281,28 @@ function updatePlayer(dt){
   if(p.dying>.8){if(fxArt()&&SFX.down&&G.who==='plane')add({k:'down',x:p.x,y:p.y,s:250,life:1.15});else boom(p.x,p.y,130);star(p.x,p.y,190,{life:.16});ring(p.x,p.y,340,{w:14,life:.5});debris(p.x,p.y,G.who==='plane'?22:7,420,G.who==='plane'?['#f3f6fa','#e8413c','#67738c','#37aee6']:['#e8413c','#f3f6fa','#4a566f'],G.who==='plane'?11:6);smoke(p.x,p.y,9,60);jolt(P.shakeBig);flash=Math.max(flash,P.flash*.5);Snd.play('killbig');player=null;pod=null;respawnT=1.1;lostLife()}
   return}
  let [mx,my]=v?[hold.weave?Math.sin(time*2.1)*.5:hold.mx,hold.weave?Math.sin(time*4.2):hold.my]:input();
- const foc=keys.has('ShiftLeft')||keys.has('ShiftRight'),ox=p.x,oy=p.y;
+ const foc=held('focus'),ox=p.x,oy=p.y;
  if(v){p.x=L/2;p.y=S/2}
  else{
-  if(G.auto){let ty=S/2+Math.sin(time*.9)*S*.2+Math.sin(time*2.1)*18;const t=enemies.find(e=>e.x>p.x+80);if(t&&time%7>3.2)ty=t.y;const tx=L*(.22+Math.sin(time*.6)*.06),m=P.speed*.8*dt;p.x+=clamp(tx-p.x,-m,m);p.y+=clamp((ty-p.y)*dt*4,-m,m)}
+  if(p.dsh>0)dashMove(p,dt);else if(G.auto){let ty=S/2+Math.sin(time*.9)*S*.2+Math.sin(time*2.1)*18;const t=enemies.find(e=>e.x>p.x+80);if(t&&time%7>3.2)ty=t.y;const tx=L*(.22+Math.sin(time*.6)*.06),m=P.speed*.8*dt;p.x+=clamp(tx-p.x,-m,m);p.y+=clamp((ty-p.y)*dt*4,-m,m)}
   else if(drag.on){const d=Math.hypot(drag.x-p.x,drag.y-p.y);if(d>1){const k=Math.min(1,P.speed*pwSpd()*2.2*dt/d);p.x+=(drag.x-p.x)*k;p.y+=(drag.y-p.y)*k}}
-  else{const l=Math.hypot(mx,my)||1,s=P.speed*pwSpd()*(foc?P.focus:1),k=P.inertia>0?Math.min(1,dt/(P.inertia/1000)*2.3):1;p.vx+=(mx/l*s-p.vx)*k;p.vy+=(my/l*s-p.vy)*k;p.x+=p.vx*dt;p.y+=p.vy*dt}
+  else{const l=Math.max(1,Math.hypot(mx,my)),s=P.speed*pwSpd()*(foc?P.focus:1),k=P.inertia>0?Math.min(1,dt/(P.inertia/1000)*2.3):1;p.vx+=(mx/l*s-p.vx)*k;p.vy+=(my/l*s-p.vy)*k;p.x+=p.vx*dt;p.y+=p.vy*dt}
   if(p.bv){p.y+=p.bv*dt;p.bv*=Math.exp(-dt*7);if(Math.abs(p.bv)<8)p.bv=0}
-  p.x=clamp(p.x,48,L-70);wallCheck(p,dt);if(!p.dying)hullCheck(p,dt);if(!p.dying)terrCheck(p,dt);if(p.dying)return;mx=clamp((p.x-ox)/dt/P.speed,-1,1);my=clamp((p.y-oy)/dt/P.speed,-1,1)}
+  p.x=clamp(p.x,48,L-70);wallCheck(p,dt);if(!p.dying)hullCheck(p,dt);if(!p.dying)terrCheck(p,dt);if(p.dying)return;mx=clamp((p.x-ox)/dt/P.speed,-1,1);my=clamp((p.y-oy)/dt/P.speed,-1,1);dashTick(p,dt,mx,my)}
  p.inv=Math.max(0,p.inv-dt);p.binv=Math.max(0,p.binv-dt);if(p.pend>0){p.pend-=dt;if(p.pend<=0){applyHit();if(p.dying)return}}p.hurt=Math.max(0,p.hurt-dt);const hu=clamp(p.hurt/Math.max(.05,P.hurtTime),0,1);o.hurt=Math.min(1,hu*2);
  p.rot=(G.vert?0:o.my*P.tilt*DEG)-o.hurt*.22-(p.spinH||0)*(1-hu)*(hu>0?1:0);
- if(p.rolling){p.rolling+=dt;const u=clamp(p.rolling/.45,0,1),a=(1-(1-u)**2)*TAU*p.rd;if(G.who==='plane')o.roll=a;else p.rot+=a;if(u>=1){p.rolling=0;o.roll=0;poke(p,1)}}
+ if(p.rolling){p.rolling+=dt;const u=clamp(p.rolling/.32,0,1),a=(1-(1-u)**2)*TAU*p.rd;if(G.who==='plane')o.roll=a;else p.rot+=a;if(u>=1){p.rolling=0;o.roll=0;poke(p,1)}}
  if(p.enter){p.enter+=dt;const u=outBack(p.enter/.6);p.kx=(u-1)*300;mx=1;if(p.enter>=.6){p.enter=0;p.kx=0}}
  o.power=(v&&view.act==='power')||beam||well?1:0;
  // 사격과 차지
  if(!v&&G.auto&&!siren){p.autoT-=dt;if(p.autoT<0&&!(p.chHold>0)){p.chHold=P.chTime+.15;p.autoT=rand(5,7)}}
- const charging=p.chHold>0||(!v&&keys.has('KeyZ'));if(p.chHold>0)p.chHold-=dt;
+ p.ccd=Math.max(0,(p.ccd||0)-dt);const charging=!(p.ccd>0)&&(p.chHold>0||(!v&&held('charge')));if(p.chHold>0)p.chHold-=dt;
  if(charging&&p.hurt<=0&&!beam&&!cut){
   const was=p.charge;p.charge=Math.min(1,p.charge+dt/P.chTime);if(was===0)Snd.play('charge',.7);const [x,y]=nose();
-  if(was<1&&p.charge>=1){ring(x,y,120,{c:'#8ffff0'});star(x,y,70,{c:'#b8fff4',life:.14});Snd.play('ready')}
+  glowTick(p,dt);if(was<1&&p.charge>=1){ring(x,y,120,{c:'#8ffff0'});star(x,y,70,{c:'#b8fff4',life:.14});Snd.play('ready')}
   if(Math.random()<dt*50*P.chGather){const a=rand(0,TAU),r=rand(40,90);add({k:'gather',x,y,tx:x-p.x,ty:y-p.y,sx:Math.cos(a)*r,sy:Math.sin(a)*r,life:rand(.18,.34),s:rand(2,4.5)})}}
- else if(p.charge>0){if(p.charge>.12)wave(p.charge);p.charge=0}
- p.wait-=dt;const fire=v?view.act==='fire':(G.autofire||keys.has('Space'))&&!charging;
+ else if(p.charge>0){const n=chStep(p.charge);if(n&&p.hurt<=0)wave(n);p.charge=0;p.chn=0}
+ p.wait-=dt;const fire=v?view.act==='fire':(G.autofire||held('fire'))&&!charging;
  if(fire&&p.wait<=0&&p.hurt<=0&&!beam&&!well&&!cut&&!p.enter){p.wait=.085;shootGun()}
  secondary(p,dt,mx,my);p.trail.unshift([p.x+p.kx,p.y,p.rot]);p.trail.length=Math.min(16,p.trail.length)}
 
@@ -326,14 +326,14 @@ function update(dt){
   if(s.x>L+90||s.x<-60){s.dead=true;continue}
   if(battle&&!w&&!s.nw&&(s.y<ceilY(s.x)||s.y>floorY(s.x))){s.dead=true;star(s.x,s.y,16);sparks(s.x,s.y,1.5*P.sparks,180,'#ffe08a',Math.PI,2);continue}
   if(w){s.trail-=dt;if(s.trail<=0){s.trail=.035;add({k:'glow',x:s.x-s.s*.6,y:s.y+rand(-.4,.4)*s.s,s:s.s*1.7,life:.26,c:'#36e0c0'})}
-   for(const b of bullets)if(Math.hypot(b.x-s.x,b.y-s.y)<s.r+b.r){b.dead=true;star(b.x,b.y,20,{c:'#b8fff4'})}}
-  for(const e of enemies){if(e.dead||e.dying||e.falling||e.x>L+4&&!e.boss&&!e.mid||!touch(e,s.x,s.y,s.r))continue;// 화면에 들어온 적만 맞는다
+   if(s.full)waveSweep(s)}
+  for(const e of enemies){if(e.dead||e.dying||e.falling||e.x>L+4&&!e.boss&&!e.mid||!touch(e,s.x,s.y,s.r*(s.full?1.3:1)))continue;// 화면에 들어온 적만 맞는다
    if(w){if(s.seen.has(e))continue;s.seen.add(e);damage(e,s.d,s.x,s.y,s.lv)}else{s.dead=true;damage(e,s.d,s.x+4,s.y);break}}
   if(!w&&!s.dead&&solid(s.x,s.y,6)){s.dead=true;star(s.x,s.y,16);sparks(s.x,s.y,1.5*P.sparks,180,'#ffe08a',Math.PI,2)}}
  for(const b of bullets){
   b.t+=dt;b.up?.(b,dt);b.x+=b.vx*dt;b.y+=b.vy*dt;
   if(b.x<-20||b.x>L+20||b.y<-20||b.y>S+20||(battle&&(b.y<ceilY(b.x)-4||b.y>floorY(b.x)+4||solid(b.x,b.y,16))))b.dead=true;
-  else if(!b.dead&&player&&!player.dying&&!invul(player)&&hitMe(b.x,b.y,b.r*.8)){b.dead=true;takeHit()}}
+  else if(!b.dead&&player&&!player.dying&&!invul(player)&&(b.pierce||!dashing(player))&&hitMe(b.x,b.y,b.r*.8)){b.dead=true;takeHit()}}
  enemies=enemies.filter(live);shots=shots.filter(live);bullets=bullets.filter(live);
  if(!battle)viewTick(dt)}
 function fx(dt){for(const p of parts){if(p.delay>0){p.delay-=dt;continue}p.t+=dt;const f=Math.exp(-p.drag*dt);p.vx=p.vx*f+p.gx*dt;p.vy=p.vy*f+p.gy*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.spin*dt}parts=parts.filter(p=>p.t<p.life)}
@@ -348,7 +348,7 @@ function tick(dt){
  let q=dt;if(slow>0){slow-=dt;q*=.35}q=Math.max(1e-4,q);update(q);fx(q)}
 
 /* ---------- 모션 보기 ---------- */
-const VIEW_ACTS={player:[['idle','대기'],['up','위로'],['down','아래로'],['fwd','앞으로'],['back','뒤로'],['weave','흔들기'],['fire','발사'],['charge','차지포'],['roll','구르기'],['hurt','피격'],['power','필살 자세'],['die','격추'],['enter','등장']],
+const VIEW_ACTS={player:[['idle','대기'],['up','위로'],['down','아래로'],['fwd','앞으로'],['back','뒤로'],['weave','흔들기'],['fire','발사'],['charge','차지포'],['roll','대쉬'],['hurt','피격'],['power','필살 자세'],['die','격추'],['enter','등장']],
  enemy:[['idle','대기'],['up','위로'],['down','아래로'],['aim','쏘기 예고'],['shoot','공격'],['hurt','피격'],['multi','연속 피격'],['heavy','차지포 맞기'],['half','반쯤 부서짐'],['die','격추'],['enter','등장']]};
 const EVERY={roll:1,hurt:1.4,die:2.9,enter:1.5,shoot:1.6,multi:1.9,heavy:1.3};
 function clearWorld(){enemies=[];rays=[];shots=[];bullets=[];parts=[];queue=[];cut=beam=siren=pod=player=bar=well=null;items=[];stageReset();stop=slow=flash=red=shake=0;spawnT=.4;respawnT=0}

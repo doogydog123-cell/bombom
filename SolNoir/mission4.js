@@ -30,10 +30,10 @@ function drawCanyon(){
  if(!MS.on||!MS.m.isles)return;const c=STAGES[3].c,b=P.bgLight,C=q=>shade(q,b),rim=P.wallTint&&wallNow()!=='safe'?WALLC[wallNow()]:C(c.hi);
  for(const q of MS.m.isles){const x0=wX(q[0]),x1=wX(q[1]);if(x1<-40||x0>L+40)continue;const y=S*q[2],N=Math.ceil((x1-x0)/26),top=[],bot=[];
   for(let i=0;i<=N;i++){const x=lerp(x0,x1,i/N),h=isleH(q,i/N);top.push([x,y-h]);bot.push([x,y+h])}
-  const pa=poly([...top,...bot.slice().reverse()]);ctx.lineJoin='round';ctx.strokeStyle=INK;ctx.lineWidth=9;ctx.stroke(pa);ctx.fillStyle=C(c.wall);ctx.fill(pa);ctx.save();ctx.clip(pa);ctx.fillStyle=C(c.dk);ctx.fillRect(x0,y+q[3]*.25,x1-x0,q[3]);
+  const pa=poly([...top,...bot.slice().reverse()]);ctx.lineJoin='round';ctx.strokeStyle=INK;ctx.lineWidth=9;ctx.stroke(pa);ctx.fillStyle=C(c.wall);ctx.fill(pa);const W=bgArt('canyonWall');ctx.save();ctx.clip(pa);if(W){/* 절벽 원화를 입힌다 */const H=q[3]*3.4,w=W.width*H/W.height;for(let X=x0-40;X<x1;X+=w)if(X<L+60&&X+w>-60)ctx.drawImage(W,X,y-H*.5,w+1,H);ctx.globalAlpha=.42;ctx.fillStyle=INK;ctx.fillRect(x0,y+q[3]*.35,x1-x0,q[3]);ctx.globalAlpha=1;ctx.restore();ctx.strokeStyle=rim;ctx.lineWidth=2.6;ctx.stroke(pa);continue}ctx.fillStyle=C(c.dk);ctx.fillRect(x0,y+q[3]*.25,x1-x0,q[3]);
   for(let i=1;i<N;i+=2){const [x,t]=top[i];ctx.fillStyle=C(i%4===1?c.dk:c.hi);ctx.beginPath();ctx.moveTo(x-14,t+10);ctx.lineTo(x+26,t+13);ctx.lineTo(x+14,t+22);ctx.lineTo(x-8,t+20);ctx.fill();ctx.strokeStyle=C(c.dk);ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,t);ctx.lineTo(x+10*(hash(i)-.3),t+24);ctx.lineTo(x-8,t+52);ctx.stroke()}ctx.restore();
   ctx.strokeStyle=rim;ctx.lineWidth=2.6;ctx.stroke(pa)}
- for(const q of MS.gates){const x=wX(q.d);if(x>L+60||x<-q.w-40)continue;const y=gateY(q);if(q.flesh){drawValve(q,x,y,gateGap(q));continue}
+ for(const q of MS.gates){const x=wX(q.d);if(x>L+60||x<-q.w-40)continue;const y=gateY(q);if(gateArt(q,x,y))continue;if(q.flesh){drawValve(q,x,y,gateGap(q));continue}
   for(const s of [-1,1]){const e=y+s*q.gap/2,end=s<0?-70:S+70,h=Math.abs(end-e),t=Math.min(e,end);ctx.fillStyle=INK;ctx.fillRect(x+8,t,q.w-16,h);ctx.fillStyle=C('#6b5a55');ctx.fillRect(x+13,t,q.w-26,h);ctx.fillStyle=C('#4a3c3a');ctx.fillRect(x+q.w*.55,t,q.w*.45-13,h);
    for(let k=0;k*34<h;k++){ctx.fillStyle=C('#8f7a70');ctx.fillRect(x+18,e+s*(48+k*34),q.w-36,4)}
    const H=34,f=s<0?e-H:e;ctx.fillStyle=INK;ctx.fillRect(x-5,f-4,q.w+10,H+8);ctx.fillStyle='#d9a53a';ctx.fillRect(x-1,f,q.w+2,H);ctx.save();ctx.beginPath();ctx.rect(x-1,f,q.w+2,H);ctx.clip();ctx.fillStyle='#2b2422';for(let k=-1;k<6;k++){ctx.beginPath();ctx.moveTo(x+k*26,f+H);ctx.lineTo(x+k*26+13,f+H);ctx.lineTo(x+k*26+31,f);ctx.lineTo(x+k*26+18,f);ctx.fill()}ctx.restore();
@@ -133,7 +133,7 @@ function triPose(e,dt){// 세 부분의 자리. k=0 합체, k=1 분리
  for(const r of rays)if(r.src===e&&r.part!==undefined)p.qc[r.part]=Math.max(p.qc[r.part],Math.min(1,r.t/r.t0));p.join=1-(e.k||0)}
 const triAct=(e,dt)=>{
  const p=e.pose,q=p.q,z=S/545,al=triAlive(e),lone=al===1,D=DF();e.in=Math.min(1,(e.in||0)+dt/1.6);
- e.ct=(e.ct||0)+dt;const C=lone?1e9:13.4,u=e.ct,split=lone||u>3.6&&u<10.6,was=e.k||0;e.k=clamp(was+(split?dt/.9:-dt/.9),0,1);
+ e.ct=(e.ct||0)+dt;const C=lone?1e9:13.4,u=e.ct,split=!e.hush&&(lone||u>3.6&&u<10.6),was=e.k||0;e.k=clamp(was+(split?dt/.9:-dt/.9),0,1);
  if(split&&was===0){for(const s of q)if(s[3]>0)ring(e.x+s[0],e.y+s[1],150,{c:'#ffd38a'});jolt(P.shakeBig*.4);Snd.play('slash')}
  if(!split&&was>0&&e.k===0){jolt(P.shakeBig*.5);Snd.play('hitbig',1.2,.7,true);flash=Math.max(flash,P.flash*.2)}
  p.open=split?1:0;const k=e.k*e.k*(3-2*e.k);e.oa=(e.oa||0)+dt*(al===3?.62:al===2?.72:.8)*k;

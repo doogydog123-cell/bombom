@@ -1,0 +1,16 @@
+/* 공개용 화면: 게임만 창에 꽉 차게 */
+body.pub{background:#05060d;display:grid;place-items:center;overflow:hidden;height:100vh;height:100dvh}
+.pub .screen{border-radius:0;margin:0;width:min(100vw,calc(100vh*var(--r)));width:min(100vw,calc(100dvh*var(--r)))}
+.pub canvas:focus-visible{outline:none}
+.pub [hidden]{display:none!important}
+#loading{position:fixed;inset:0;display:grid;place-items:center;color:#ffd9a0;font-size:18px;letter-spacing:.08em;background:#05060d}
+#pubBar{position:fixed;top:12px;right:14px;display:flex;gap:8px}
+#pubBar button{background:rgba(12,14,30,.78);border-color:#6a5a48;color:#ffe9c8;font-size:15px;padding:8px 15px}
+#pubBar button:hover{background:#2a2438}
+#opt{width:min(420px,94vw);max-height:94vh;overflow:auto;background:var(--pane);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+#opt::backdrop{background:rgba(4,5,12,.72)}
+#opt h2{margin:0 0 12px;font-size:18px}
+.opRow{display:grid;grid-template-columns:90px 1fr;align-items:center;min-height:44px}
+.opRow .seg button{flex:1;padding:8px}
+.opRow input{width:100%;accent-color:var(--acc)}
+#opt .shBar{margin-top:14px}

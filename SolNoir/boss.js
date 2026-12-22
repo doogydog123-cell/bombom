@@ -10,8 +10,8 @@ const bxAt=e=>bxOut(e,e.x,e.y),bxMuz=e=>bxOut(e,e.x-Math.min(110,rad(e)*.8)*(pla
 const bxEvery=(r,gap,n,f)=>{while(r.q<n&&r.t>=r.q*gap)f(r.q++);return r.q>=n};
 const bxCnt=k=>Math.max(1,Math.round(k*dens()));
 const EXTRA={
- wall(e,r){return bxEvery(r,1.5,e.hp/e.max<.67?2:1,q=>bulletWall(e,r.i+q))&&r.t>3},
- ray(e,r){return bxEvery(r,1,1,()=>addRay(e,{ox:-24*size(e),a:bxFace(e),w:clamp(64*size(e),40,84),t0:1.05,dur:.75}))},
+ wall(e,r){const n=!bxSoft(e)&&e.hp/e.max<.67?2:1;return bxEvery(r,1.5,n,q=>bulletWall(e,r.i+q))&&r.t>3},
+ ray(e,r){return bxEvery(r,1,1,()=>addRay(e,{ox:-24*size(e),a:bxFace(e),w:clamp(64*size(e),40,84)*(bxSoft(e)?.7:1),t0:1.05,dur:.75}))},
  aim(e,r){return bxEvery(r,.85,e.hp/e.max<.5?3:2,()=>addRay(e,{ox:-20*size(e),a:aimAt(e),w:30,t0:.95,dur:.4}))},
  fan(e,r){return bxEvery(r,.38,3,()=>{const [x,y]=bxMuz(e),a=Math.atan2((player?.y??y)-y,(player?.x??0)-x),n=bxCnt(7);for(let i=0;i<n;i++)foe(x,y,a+(i-(n-1)/2)*.17,200);star(x,y,44,{c:'#ffb38a'});Snd.play('missile',.7)})},
  ring(e,r){return bxEvery(r,.5,2,q=>{const [x,y]=bxAt(e),n=bxCnt(20);for(let i=0;i<n;i++)foe(x,y,(i+q*.5)*TAU/n,150);ring(x,y,120,{c:'#ffb38a',w:5});Snd.play('missile')})},
@@ -20,7 +20,7 @@ const EXTRA={
 /* 총알 벽: 위에서 아래까지 꽉 찬 붉은 탄이 한 줄로 밀려온다. 뚫린 곳은 하나뿐이고 위, 아래, 가운데 차례다. 포드도 이 탄은 못 막는다 */
 function bulletWall(e,k){
  const X=Math.max(e.x-110*size(e),L*.62);let c=20,f=S-20;for(let x=40;x<X;x+=60){c=Math.max(c,ceilY(x));f=Math.min(f,floorY(x))}
- let y0;const gap=[170,150,136,124][MS.on?MS.diff:1]/2;y0=lerp(c+gap+16,f-gap-16,[.06,.94,.5][k%3]);
+ let y0;const gap=[170,150,136,124][MS.on?MS.diff:1]/2*(bxSoft(e)?1.3:1);y0=lerp(c+gap+16,f-gap-16,[.06,.94,.5][k%3]);
  // 바로 앞 벽의 빈틈에서 다음 빈틈까지 갈 수 있는 거리로 맞춘다
  if(e.wt!==undefined&&time-e.wt<3.4){const R=bxReach(1.75);y0=clamp(y0,e.wy-R,e.wy+R)}e.wt=time;e.wy=y0;
  for(let y=10;y<S;y+=38)if(Math.abs(y-y0)>gap&&y>ceilY(X)&&y<floorY(X)){foe(X,y,Math.PI,175,'big');bullets[bullets.length-1].pierce=true;add({k:'glow',x:X,y,s:30,life:.3,c:'#ff5a3a'})}
@@ -31,22 +31,22 @@ const bxPhase=e=>e.hp/e.max<.34?2:e.hp/e.max<.67?1:0,BXREST=[1.35,1,.8,.6],BXSID
 function bossExtra(e,dt,s){
  const X=e.xp??={t:1.6,n:0,run:null,co:null},lv=MS.on?MS.diff:1;if(e.dying||e.falling||G.peace&&!X.run||!player||player.dying||cut)return;
  if(X.co&&(X.co.t+=dt)>=0&&EXTRA[X.co.k](e,X.co))X.co=null;
- if(X.run){X.run.t+=dt;X.run.dt=dt;if(EXTRA[X.run.k](e,X.run)){X.t=X.run.rest*BXREST[lv];X.run=null}return}
- if(e.x>L+40||e.age<2.5||e.sig||e.ks||e.sft>0)return;X.t-=dt;if(X.t>0||X.co||zonesOf(e)||rays.some(r=>r.src===e||r.src.by===e))return;
+ if(X.run){X.run.t+=dt;X.run.dt=dt;if(EXTRA[X.run.k](e,X.run)){X.t=X.run.rest*BXREST[lv]*rageRest(e);X.run=null}return}
+ if(e.x>L+40||e.age<2.5||e.sig||e.ks||e.sft>0)return;if(rageOn(e)&&hasRay(e))return;X.t-=dt;if(X.t>0||X.co||zonesOf(e)||hasRay(e))return;
  const ph=bxPhase(e),list=patParse(P[s+'Pat']).filter(q=>q[2]<=ph&&q[3]<=lv);if(!list.length)return;
  // 체력 단계가 바뀌면 새로 풀린 패턴부터 쓴다
  if(X.ph!==ph){X.ph=ph;const k=list.findIndex(q=>q[2]===ph);if(ph&&k>=0)X.i=k}
- X.i=(X.i??e.seq??0)%list.length;const [k,rest,,,co]=list[X.i];if(BXQUIET.has(k)&&e.pose.eel?.some(Boolean)){e.hush=true;return}X.i++;patRun(e,k,rest,co);
- if(!X.co&&!BXQUIET.has(k)&&(e.boss&&(lv===3||lv===2&&ph>0)||k==='core')){const c=BXSIDE.filter(q=>q!==k&&!(k==='wall'&&q==='aim'));X.co={k:c[X.n%c.length],t:-1.1,q:0,i:X.n}}
+ X.i=(X.i??e.seq??0)%list.length;const [k,rest,,,co]=list[X.i];if(BXQUIET.has(k)&&(e.pose.eel?.some(Boolean)||e.id==='triad'&&e.k>.02)){e.hush=true;return}if(!bxCalm(X,dt,k))return;X.i++;patRun(e,k,rest,co);
+ if(!rageOn(e)&&!X.co&&!BXQUIET.has(k)&&(e.boss&&(lv===3||lv===2&&ph>0)||k==='core')){const c=BXSIDE.filter(q=>q!==k&&!(k==='wall'&&q==='aim'));X.co={k:c[X.n%c.length],t:-1.1,q:0,i:X.n}}
  X.n++}
-function patRun(e,k,rest=3,co=''){const X=e.xp??={t:0,n:0,run:null,co:null};X.use??={};X.use[k]=(X.use[k]??-1)+1;X.run={k,t:0,q:0,i:X.use[k],rest};if(patCo(k,co))X.co={k:co,t:-.7,q:0,i:X.use[k]}}
+function patRun(e,k,rest=3,co=''){const X=e.xp??={t:0,n:0,run:null,co:null};X.use??={};X.use[k]=(X.use[k]??-1)+1;X.run={k,t:0,q:0,i:X.use[k],rest};X.calm=0;if(patCo(k,co))X.co={k:co,t:-.7,q:0,i:X.use[k]}}
 /* 조절판의 "지금 쓰기" */
 function patNow(k,co=''){const e=enemies.find(e=>(bossSide==='m'?e.mid:e.boss)&&!e.dying&&!e.dead);if(!e||e.x>L+40){toast((bossSide==='m'?'중간 보스':'보스')+'가 나와 있을 때 쓸 수 있습니다');return}ZONES=ZONES.filter(z=>z.e!==e);rays=rays.filter(r=>r.src!==e&&r.src.by!==e);e.xp&&(e.xp.co=null);patRun(e,k,2,co);cv.focus({preventScroll:true})}
 {const U=updateEnemy;updateEnemy=function(e,dt){
  const s=G.mode==='view'?null:bossRole(e);if(!s||e.dead)return U(e,dt);
  if(!e.own){e.own=1;e.hp*=P[s+'Hp'];e.max*=P[s+'Hp']}
- const o=G.peace;BOSSK=s;if(e.xp?.run)e.hush=BXQUIET.has(e.xp.run.k);else if(e.xp?.t>0)e.hush=false;if(!P[s+'Own']||e.xp?.run&&BXQUIET.has(e.xp.run.k))G.peace=true;
- try{U(e,e.dying?dt:dt*P[s+'Rate']);G.peace=o;bossExtra(e,dt,s)}finally{G.peace=o;BOSSK=null}}}
+ const o=G.peace;BOSSK=s;if(e.xp?.run)e.hush=BXQUIET.has(e.xp.run.k);else if(e.xp?.t>0)e.hush=false;if(!P[s+'Own']||e.xp?.calm>0||e.xp?.run&&BXQUIET.has(e.xp.run.k)||rageOn(e)&&(e.xp?.run||hasRay(e)))G.peace=true;RAGE=rageN(e);
+ try{U(e,e.dying?dt:dt*P[s+'Rate']);G.peace=o;bossExtra(e,dt,s)}finally{G.peace=o;BOSSK=null;RAGE=1}}}
 /* 함께 나오는 잡몹 */
 const MOBY=[.3,.7,.5];
 function bossMob(dt){
@@ -57,7 +57,7 @@ function bossMob(dt){
  let j=0;for(const q of queue)if(!old.has(q)){const sd=MS.n*1009+i*131+ ++j*7919,f=q.f;q.f=()=>{setSeed(sd);return f()}}}
 /* 보급: 정한 시간마다 위에서 운반체가 내려온다. 어려울수록 뜸하고, 격추되면 바로 하나 온다. 지금 모자란 것을 준다 */
 const SUPX=[.7,1,1.4,1.9];
-function supItem(n){if(!PW.lv||PW.lv<(n%2?4:2))return PW.laser||'red';const need=[PW.missile<2&&'missile',PW.bits<2&&'bit',PW.lv<4&&(PW.laser||'red'),PW.speed<2&&'speed',ST.hp<hpMax()&&'hp',ST.bombs<P.bombMax&&'bomb'].filter(Boolean);return need.length?need[n%need.length]:'bomb'}
+function supItem(n){if(!PW.lv||PW.lv<(n%2?4:2))return PW.laser||'red';const need=[P.podGuard&&P.podEnergy&&(PE.warn>0||PE.v<podCells()*.5)&&'energy',PW.missile<2&&'missile',PW.bits<2&&'bit',PW.lv<4&&(PW.laser||'red'),PW.speed<2&&'speed',ST.hp<hpMax()&&'hp',ST.bombs<P.bombMax&&'bomb'].filter(Boolean);return need.length?need[n%need.length]:'bomb'}
 function bossSup(dt){
  if(MS.state!=='play'||siren||MS.hold!=='mid'&&MS.hold!=='boss')return;const e=enemies.find(e=>bossRole(e)&&!e.dying&&!e.dead);if(!e)return;const s=bossRole(e);
  if(!player||player.dying){e.supDie=true;return}

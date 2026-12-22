@@ -1,22 +1,26 @@
 'use strict';
 const $=id=>document.getElementById(id),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 /* ---------- 저장 ---------- */
-const KEY='shooting_studio_v1';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}
+/* 공개용(index.html)은 스튜디오에서 만진 값을 읽지 않는다. 고른 기체·방향·난이도·발사·소리만 따로 기억한다 */
+const PUBLIC=!!window.PUB,KEY=PUBLIC?'solnoir_play_v1':'shooting_studio_v1';let store={};try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
+if(PUBLIC){const {who,vert,diff,auto,vol,bgmVol}=store;store={ver:10,who,vert:vert??innerHeight>innerWidth,diff,p:{sfxVol:vol,bgmVol}};G.autofire=auto!==false}
 Object.assign(P,PRESETS.rtype);/* 처음 값이 바뀐 항목: 예전 처음 값 그대로였다면 새 값을 쓰고, 직접 바꾼 값은 지킨다 */
 const OLD1={wallRule:'kill',bodyRule:'kill',lifeMode:'one',wallGrace:.04,deathBomb:.1,beamT:1.3,hpMax:3};
 for(const k in P)if(typeof store.p?.[k]===typeof P[k]&&!(!store.ver&&k in OLD1&&store.p[k]===OLD1[k]))P[k]=store.p[k];
-if(Array.isArray(store.stages))store.stages.forEach((s,i)=>{patOld(s,i);if(!(store.ver>=7))patNew(s,i);if(!(store.ver>=6)&&s?.mHp===1)delete s.mHp;if(stageSet[i])for(const k of STAGE_KEYS)if(s?.[k]!==undefined&&typeof s[k]===typeof stageSet[i][k]&&!(k.endsWith('Pat')&&(s[k]=patFix(s[k]),false))&&!(!(store.ver>=3)&&(i===1&&k==='wall'&&s[k]===0||i===2&&k==='foeDen'&&s[k]===1)))stageSet[i][k]=s[k]});
+if(Array.isArray(store.stages))store.stages.forEach((s,i)=>{patOld(s,i);if(!(store.ver>=7))patNew(s,i);if(!(store.ver>=8)&&i===1&&typeof s?.bPat==='string'&&patFix(s.bPat)===patFix(PAT7))delete s.bPat;if(!(store.ver>=10)&&PAT9[i]&&typeof s?.bPat==='string'&&patFix(s.bPat)===patFix(PAT9[i]))delete s.bPat;if(!(store.ver>=6)&&s?.mHp===1)delete s.mHp;if(stageSet[i])for(const k of STAGE_KEYS)if(s?.[k]!==undefined&&typeof s[k]===typeof stageSet[i][k]&&!(k.endsWith('Pat')&&(s[k]=patFix(s[k]),false))&&!(!(store.ver>=3)&&(i===1&&k==='wall'&&s[k]===0||i===2&&k==='foeDen'&&s[k]===1)))stageSet[i][k]=s[k]});
 /* 1스테이지와 공통 기본값을 새로 정하기 전의 처음 값. 그대로 쓰던 사람은 새 값으로 넘어온다 */
 if(store.p&&!(store.ver>=4)){const o={sizePl:1,sizeBoss:1,camTime:1.6,ghost:.25,stopKill:26,debris:1.5,gravity:300,smoke:1.5,stopHurt:130,shakeHurt:12,bombClear:'all',lives:3,checkpoint:true,bodyRule:'hurt',bossGauge:3,bossHp:1.5,speed:250},s={scroll:55,bgFar:.18,bgNear:.38,camZoom:1,sizeAll:1,swarm:1,wall:1.25,foeHp:1};
  for(const k in o)if(P[k]===o[k])P[k]=PRESETS.rtype[k];for(const k in s)if(stageSet[0][k]===s[k])stageSet[0][k]=STAGES[0].v[k]}
 /* 스크롤이 진행까지 빠르게 하던 때에 맞춰 줄여 둔 적 수. 이제 진행은 따로 가므로 새 값으로 넘어온다 */
 if(store.ver<5&&stageSet[0].scroll===225&&stageSet[0].swarm===.4)stageSet[0].swarm=STAGES[0].v.swarm;
+/* 9판: 공통 보스 체력(3배)을 스테이지별 전용 체력으로 옮겼다. 1스테이지 보스는 새로 짠 값을 쓴다 */
+if(store.p&&!(store.ver>=9)){const g=P.bossHp;stageSet.forEach((q,i)=>{if(i)q.bHp=clamp(Math.round((store.stages?.[i]?.bHp??1)*STAGES[i].v.bHp*g/3*10)/10,.2,5)});P.bossHp=1;for(const k of ['bHp','bPat','mPat'])stageSet[0][k]=STAGES[0].v[k];if(P.chTime===1.4)P.chTime=1.6}
 const notes=STAGES.map((_,i)=>typeof store.notes?.[i]==='string'?store.notes[i]:'');
 stage=clamp(store.stage|0,0,STAGES.length-1);stagePush();stageReset();
 resetRun();
 let tab=TABS.some(t=>t.id===store.tab)?store.tab:'stage';
 if(PLAYERS.includes(store.who))G.who=store.who;G.vert=!!store.vert;if(DIFF[store.diff])MS.diff=store.diff;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({ver:7,p:{...P},stage,stages:(stagePull(),stageSet),diff:MS.diff,tab,who:G.who,vert:G.vert,notes}))}catch{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(PUBLIC?{who:G.who,vert:G.vert,diff:MS.diff,auto:G.autofire,vol:P.sfxVol,bgmVol:P.bgmVol}:{ver:10,p:{...P},stage,stages:(stagePull(),stageSet),diff:MS.diff,tab,who:G.who,vert:G.vert,notes}))}catch{}};
 let tt;const toast=s=>{$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),1800)};
 const segOn=(id,v)=>{for(const b of $(id).children){const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};
 const segInit=(id,f)=>$(id).addEventListener('click',e=>{const v=e.target.dataset?.v;if(v!==undefined)f(v)});
@@ -32,7 +36,7 @@ function cast(){
 /* ---------- 실행 단추 ---------- */
 const nearest=big=>enemies.filter(e=>!e.dying&&!e.falling&&(big===(KIND[e.id].big>=1))).sort((a,b)=>a.x-b.x)[0];
 function killOne(big){let e=nearest(big);if(!e){e=mkEnemy(big?'armor':'gunner',L*.7,S/2,{stay:L*.7});enemies.push(e)}kill(e)}
-let itemN=2;const BATTLE=[['차지포',()=>{if(player&&!player.dying)player.chHold=P.chTime+.1}],['포드 거리 바꾸기',podToggle],['포드 앞뒤 바꾸기',podFlip],['폭탄',bomb],['구르기',doRoll],['내가 맞기',()=>{if(player){player.pend=0;player.inv=player.binv=0;if(!cut)takeHit({dmg:1})}}],['내가 격추',killPlayer],['작은 적 격추',()=>killOne(false)],['큰 적 격추',()=>killOne(true)],['중간 보스',()=>bossIn(true)],['보스',()=>bossIn()],['아이템',()=>drop(Object.keys(ITEM)[(itemN++)%8],L*.66,S/2+rand(-60,60))],['처음부터',()=>{clearWorld();resetRun()}]];
+let itemN=2;const BATTLE=[['차지포',()=>{if(player&&!player.dying)player.chHold=P.chTime+.1}],['포드 거리 바꾸기',podToggle],['포드 앞뒤 바꾸기',podFlip],['폭탄',bomb],['대쉬',doRoll],['내가 맞기',()=>{if(player){player.pend=0;player.inv=player.binv=0;if(!cut)takeHit({dmg:1})}}],['내가 격추',killPlayer],['작은 적 격추',()=>killOne(false)],['큰 적 격추',()=>killOne(true)],['중간 보스',()=>bossIn(true)],['보스',()=>bossIn()],['아이템',()=>drop(Object.keys(ITEM)[(itemN++)%9],L*.66,S/2+rand(-60,60))],['처음부터',()=>{clearWorld();resetRun()}]];
 const jump=(d,lv)=>()=>{if(MS.state!=='play')msStart();MS.test=true;MS.cp=MS.m.route.reduce((a,q)=>q[1]==='check'&&q[0]<=d?q[0]:a,0);msFrom(d,lv)};
 const PLAY=()=>[...BATTLE.slice(0,5),['처음 화면',()=>msTitle()],['일시정지',()=>msPause()],...MS.m.jumps.map(([n,d,lv])=>['▸ '+n,jump(d,lv)])];
 const TOG={play:[['autofire','자동 발사'],['god','무적(시험용)'],['auto','자동 조종'],['freeBomb','폭탄 무한'],['showHit','판정 보기']],battle:[['auto','자동 조종'],['autofire','자동 발사'],['immortal','안 죽는 표적'],['peace','적 사격 멈춤'],['endless','게임 오버 없음'],['freeBomb','폭탄 무한'],['showHit','판정 보기'],['gray','흑백']],view:[['repeat','동작 반복'],['showHit','판정 보기'],['gray','흑백']]};
@@ -42,7 +46,9 @@ function sync(){
  if(v)for(const [a,n] of VIEW_ACTS[isPl(G.subj)?'player':'enemy']){const b=el('button',{textContent:n,onclick:()=>{viewAct(a);for(const c of tr.children)c.classList.toggle('on',c===b)}});b.classList.toggle('on',view.act===a);tr.append(b)}
  else for(const [n,f] of MS.on?PLAY():BATTLE)tr.append(el('button',{textContent:n,onclick:()=>{f();cv.focus({preventScroll:true})}}));
  $('toggles').replaceChildren(...TOG[MS.on?'play':G.mode].map(([k,n])=>el('label',{},el('input',{type:'checkbox',checked:!!G[k],id:'t_'+k,onchange(){G[k]=this.checked;if(k==='showHit'&&$('x_showHit'))$('x_showHit').checked=G[k];if(k==='gray')cv.classList.toggle('gray',this.checked);if(k==='auto'&&player)player.vx=player.vy=0}}),n)));
- $('keys').innerHTML=v?'위에서 대상을, 아래에서 동작을 고르세요. 속도를 ¼로 낮추면 자세가 잘 보입니다.':'<b>방향키/WASD</b> 이동 · <b>Shift</b> 정밀 이동 · <b>Space</b> 발사 · <b>Z</b> 모았다 떼면 차지포 · <b>C</b> 포드 거리(앞에서만) · <b>F</b> 포드 앞뒤 바꾸기 · <b>X</b> 폭탄 · <b>V</b> 구르기'+(MS.on?' · <b>P</b> 일시정지<br>▸ 단추는 그 구간부터 시작합니다. 시작 화면에서 ←→ 스테이지, ↑↓ 난이도를 고릅니다.':'')}
+ hintLine()}
+/* 화면 아래 조작 안내 */
+function hintLine(){$('keys').innerHTML=G.mode==='view'?'위에서 대상을, 아래에서 동작을 고르세요. 속도를 ¼로 낮추면 자세가 잘 보입니다.':`<b>${mvN()}</b> 이동 · `+[['focus','정밀 이동'],['fire','발사'],['charge','모았다 떼면 차지포'],['podD','포드 거리(앞에서만)'],['podF','포드 앞뒤 바꾸기'],['bomb','폭탄'],['roll','대쉬'],...(MS.on?[['pause','일시정지']]:[])].map(([a,n])=>`<b>${kn(a).replace('<','&lt;')}</b> ${n}`).join(' · ')+(MS.on?'<br>▸ 단추는 그 구간부터 시작합니다. 시작 화면에서 좌우로 스테이지, 위아래로 난이도를 고릅니다.':'')}
 /* 보스 패턴 목록: 더하기, 순서, 쉬는 시간, 나오는 때, 삭제 */
 function patEditor(k,touched){
  const box=el('div',{className:'pats'}),draw=()=>{const a=patParse(P[k]),set=()=>{P[k]=patStr(a);const y=$('panel').scrollTop;touched(k);draw();$('panel').scrollTop=y};
@@ -71,7 +77,7 @@ function panel(){
   // 게임 화면 아래의 "판정 보기"와 같은 칸. 크기를 만지면서 바로 볼 수 있게 여기에도 둔다
   if(k==='hitPl')box.append(el('label',{className:'check'},el('input',{type:'checkbox',id:'x_showHit',checked:!!G.showHit,onchange(){G.showHit=this.checked;const o=$('t_showHit');if(o)o.checked=G.showHit}}),el('span',{},'판정 보기',el('small',{textContent:'맞는 곳을 빨간색으로 칠해 보여줍니다. 게임 화면 아래에 있는 것과 같습니다.'}))))}
  for(const [k,n0,d] of (t.checks||[]).filter(q=>mine(q[0])))box.append(el('label',{className:'check'},el('input',{type:'checkbox',id:'p_'+k,checked:P[k],onchange(){P[k]=this.checked;touched(k)}}),el('span',{},label(n0),...(d?[el('small',{textContent:d})]:[]))));
- if(tab==='snd'){const names={gun:'발사',laser:'레이저',missile:'적 발사',hit:'명중',hitbig:'묵직한 명중',kill:'격추',killbig:'큰 격추',shatter:'부서짐',bosskill:'보스 격추',hurt:'피격',fall:'추락',roll:'구르기',enter:'등장',charge:'모으기',slam:'차지포',slash:'베기',beam:'광선',burst:'필살 폭발',siren:'보스 경고',gravity:'중력',deny:'폭탄 없음',get:'아이템',ready:'차지 완료',check:'체크포인트',tick:'메뉴',open:'약점 열림',combo:'연속 격추',beat:'심장 박동'};box.append(el('div',{className:'sounds'},...Snd.names.map(n=>el('button',{textContent:names[n]||n,onclick(){Snd.init();Snd.play(n)}}))))}
+ if(tab==='snd'){const names={gun:'발사',laser:'레이저',missile:'적 발사',hit:'명중',hitbig:'묵직한 명중',kill:'격추',killbig:'큰 격추',shatter:'부서짐',bosskill:'보스 격추',hurt:'피격',fall:'추락',roll:'대쉬',enter:'등장',charge:'모으기',slam:'차지포',slash:'베기',beam:'광선',burst:'필살 폭발',siren:'보스 경고',gravity:'중력',deny:'폭탄 없음',get:'아이템',ready:'차지 완료',check:'체크포인트',tick:'메뉴',open:'약점 열림',combo:'연속 격추',beat:'심장 박동'};box.append(el('div',{className:'sounds'},...Snd.names.map(n=>el('button',{textContent:names[n]||n,onclick(){Snd.init();Snd.play(n)}}))))}
  box.scrollTop=0;markNeeds()}
 TABS.forEach(t=>{const b=el('button',{textContent:t.name,onclick(){tab=t.id;save();panel()}});b.dataset.v=t.id;$('tabs').append(b)});
 const same=(a,b)=>Object.keys(a).every(k=>STAGE_KEYS.includes(k)||a[k]===b[k]);
@@ -90,11 +96,13 @@ segInit('speed',v=>{G.speed=+v;segOn('speed',v)});
 let stepOnce=false;$('stepBtn').onclick=()=>{G.speed=0;segOn('speed','0');stepOnce=true};
 
 /* ---------- 입력 ---------- */
-const MOVE=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'];
 const manual=()=>{if(G.auto){G.auto=false;if($('t_auto'))$('t_auto').checked=false;if(player){player.vx=player.vy=0;player.chHold=0}}};
-addEventListener('keydown',e=>{if($('share').open)return;Snd.init();if(G.mode!=='battle'||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target.type!=='checkbox')return;
- const btn=e.target.tagName==='BUTTON'||e.target.type==='checkbox';if(e.code==='Space'&&btn)return;
- if(MOVE.includes(e.code)||e.code==='Space')e.preventDefault();if(MOVE.includes(e.code)||e.code==='KeyZ')manual();if(MS.on&&!e.repeat&&!btn){if(e.code==='KeyP'||e.code==='Escape'){msPause();return}if((e.code==='Space'||e.code==='Enter')&&msKey())return;if(MS.state==='title'&&(e.code==='ArrowLeft'||e.code==='ArrowRight')){msPick(MS.n+(e.code==='ArrowLeft'?-1:1));return}if(MS.state==='title'&&(e.code==='ArrowUp'||e.code==='ArrowDown')){setDiff(MS.diff+(e.code==='ArrowUp'?-1:1));return}}keys.add(e.code);if(e.repeat)return;({KeyX:bomb,KeyC:podToggle,KeyF:podFlip,KeyV:doRoll})[e.code]?.()});
+addEventListener('keydown',e=>{if(dialogOpen())return;Snd.init();if(G.mode!=='battle'||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&e.target.type!=='checkbox')return;
+ const btn=e.target.tagName==='BUTTON'||e.target.type==='checkbox',c=e.code,a=actOf('kb',c),go=c==='Space'||c==='Enter';if(go&&btn)return;setDev('kb');
+ // 메뉴에서는 방향키와 스페이스가 늘 통한다
+ const dir=c.startsWith('Arrow')?c.slice(5).toLowerCase():DIRS.includes(a)?a:'';if(a||dir||go)e.preventDefault();if(DIRS.includes(a)||a==='charge')manual();
+ if(MS.on&&!e.repeat&&!btn){if(a==='pause'||c==='Escape'){msPause();return}if((go||a==='fire')&&msKey())return;if(MS.state==='title'&&dir){menuMove(dir);return}}
+ keys.add(c);if(!e.repeat&&a)actDo(a)});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();msPause(true);drag.on=false});addEventListener('pointerdown',()=>Snd.init());
 const toWorld=e=>{const r=cv.getBoundingClientRect(),u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;return G.vert?[(1-v)*L,u*S]:[u*L,v*S]};
 let grab=null;cv.onpointerdown=e=>{Snd.init();if(MS.pause){msPause(false);return}if(msPress(e)||msKey())return;if(G.mode!=='battle'||!player)return;cv.setPointerCapture(e.pointerId);manual();const [x,y]=toWorld(e);grab=[player.x-x,player.y-y];drag.on=true;drag.x=player.x;drag.y=player.y};
@@ -107,7 +115,7 @@ const easeLoad=raw=>{slowFor=raw>=.25?slowFor:raw>.036?slowFor+raw:Math.max(0,sl
 function resize(){const k=Math.max(.6,Math.min(2,Math.max(1,cv.clientWidth*devicePixelRatio/(G.vert?SH:LW)||1))*lowQ);const w=Math.round((G.vert?SH:LW)*k),h=Math.round((G.vert?LW:SH)*k);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
 addEventListener('resize',resize);
 let prev=performance.now(),fps=60,sT=0;
-function frame(now){const raw=Math.min(.25,(now-prev)/1000);prev=now;fps+=(1/Math.max(.001,raw)-fps)*.05;let dt=Math.min(.04,raw)*G.speed;if(stepOnce){dt=1/60;stepOnce=false}
+function frame(now){const raw=Math.min(.25,(now-prev)/1000);prev=now;padPoll(raw);fps+=(1/Math.max(.001,raw)-fps)*.05;let dt=Math.min(.04,raw)*G.speed;if(stepOnce){dt=1/60;stepOnce=false}
  liveTick(raw,dt>0&&!MS.pause);if(dt>0&&!MS.pause)for(let n=dt>.02?2:1,i=0;i<n;i++)tick(dt/n);render();if(dt>0&&!MS.pause)easeLoad(raw);warmTick();if((sT+=raw)>.3){sT=0;$('stat').textContent=`${Math.round(fps)}fps · 총알 ${bullets.length}`}requestAnimationFrame(frame)}
 markPreset();panel();sync();requestAnimationFrame(frame);
 sprLoad().then(mixBake).then(cast).then(()=>WARM.on=true);

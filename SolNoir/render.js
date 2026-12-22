@@ -39,7 +39,7 @@ function drawShots(){
   else if(fxArt())s.k==='pod'?bit('pod',.125,.19):bit('gun',.15,.22);
   else{const c=s.k==='pod'?['#127a70','#8ffff0']:['#c25a10','#ffd76a'];ctx.lineCap='round';for(const [cc,w,l] of [[c[0],7,13],[c[1],4.6,12],['#ffffff',2,8]]){ctx.strokeStyle=cc;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(-l,0);ctx.lineTo(l*.6,0);ctx.stroke()}}
   ctx.restore()}ctx.globalAlpha=1}
-function drawBullets(){for(const b of bullets){const r=b.r*P.bulletSize*bulletK()*(1+.1*Math.sin(b.t*16));if(b.pierce){// 포드를 뚫는 탄은 붉은색
+function drawBullets(){for(const b of bullets){const r=b.r*P.bulletSize*bulletK()*(1+.1*Math.sin(b.t*16));if(b.pierce){if(fxArt()&&BIT.z_red){ctx.fillStyle='#ff2a4a44';disc(b.x,b.y,r*2.6);ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.t*2.2);bit('z_red',r*1.9);ctx.restore();continue}// 포드를 뚫는 탄은 붉은색
   for(const [c,k] of [['#ff2a4a44',2.5],[INK,1.9],['#e0122f',1.6],['#ff6a7c',1.05],['#ffffff',.5]]){ctx.fillStyle=c;disc(b.x,b.y,r*k)}continue}if(fxArt()){const v=Math.hypot(b.vx,b.vy),far=b.k!=='big'&&v>235;ctx.fillStyle=INK;if(!far)disc(b.x,b.y,r*1.75);ctx.save();ctx.translate(b.x,b.y);if(far){ctx.rotate(Math.atan2(b.vy,b.vx)+Math.PI);bit('eL',r*.0215,r*.026)}else if(b.k==='big'){const c=STAGES[stage].kind==='core';ctx.rotate(c?0:b.t*7);bit(c?'eP':'eB',r*(c?.0145:.0083))}else bit('eS',r*.0212);ctx.restore();continue}for(const [c,k] of [[INK,1.65],[b.k==='big'?'#ff4a5a':'#ff7a3a',1.35],['#ffe08a',.92],['#ffffff',.52]]){ctx.fillStyle=c;disc(b.x,b.y,r*k)}}}
 function drawBeam(){
  if(!beam||!player)return;const [x,y]=nose(),h=beamH(),X=x+player.kx-6;if(fxArt()&&BIT.nvL)return beamArt(X,y,h);
@@ -52,12 +52,12 @@ function drawBeam(){
 /* ---------- 배우 ---------- */
 function drawPlayer(){
  const p=player;if(!p)return;const gh=p.rolling?Math.max(P.ghost,.6):P.ghost*clamp((Math.abs(p.pose.mx)+Math.abs(p.pose.my))*1.4,0,1);
- if(gh>0&&!p.dying)for(const i of [10,5])if(p.trail[i]){const k=[p.x,p.y,p.rot],[a,b,c]=p.trail[i];p.x=a-p.kx-i*2.2;p.y=b;p.rot=c;drawActor(ctx,p,{alpha:gh*(i>5?.22:.38),fl:.8,flc:[90,200,255]});[p.x,p.y,p.rot]=k}
+ drawGhosts(p);if(gh>0&&!p.dying&&!p.rolling)for(const i of [10,5])if(p.trail[i]){const k=[p.x,p.y,p.rot],[a,b,c]=p.trail[i];p.x=a-p.kx-i*2.2;p.y=b;p.rot=c;drawActor(ctx,p,{alpha:gh*(i>5?.22:.38),fl:.8,flc:[90,200,255]});[p.x,p.y,p.rot]=k}
  const blinkOff=p.inv>0&&P.blink>0&&!p.dying&&!p.enter&&p.hurt<=0&&!p.rolling&&!(p.binv>0)&&Math.sin(time*P.blink*TAU/2)>.2,full=p.charge>=1&&p.fl<=0;
  // 원화는 어두운 부분이 배경에 묻히지 않게 옅은 청록 테두리를 두른다
  const rc=R.rimc,art=G.who==='plane'?P.heroArt&&P.look!=='bright'&&sprReady(G.vert?'planeTop':'plane'):pilotOn();R.rimc='#b9e6ea';
  drawActor(ctx,p,{rim:art?P.rim*.75:0,alpha:blinkOff?.35:1,fl:full?.18+.16*Math.sin(time*34):0,flc:full?[143,255,240]:undefined});R.rimc=rc;
- if(p.charge>0){const [x,y]=nose(),r=(7+19*p.charge)*P.chSize*(1+.12*Math.sin(time*46));for(const [c,k] of [['#127a70',1.25],['#36e0c0',1],['#d8fff8',.62]]){ctx.fillStyle=c;disc(x+p.kx+4,y,r*k)}}
+ if(p.charge>0)drawGlow(p);drawDash(p);
  if(G.showHit&&battle()){ctx.strokeStyle=WALLC[wallNow()];ctx.lineWidth=1.5;ctx.setLineDash([6,5]);for(const f of [x=>ceilY(x)+20*size(p),x=>floorY(x)-22*size(p)]){ctx.beginPath();for(let x=0;x<=L;x+=14)ctx.lineTo(x,f(x));ctx.stroke()}ctx.setLineDash([])}
  if(G.showHit){ctx.fillStyle='#ff2a4a';ctx.globalAlpha=.5;ctx.beginPath();for(const [x,y,r] of hullOf(p)){ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,TAU)}ctx.fill();ctx.globalAlpha=1}}
 function world(){
@@ -66,7 +66,7 @@ function world(){
   drawActor(ctx,e,{rim:P.rim,fl:e.dying?.3+.3*Math.sin(time*40):0});if(dig)ctx.restore();
   if(G.showHit){ctx.strokeStyle='#7dff9a';ctx.lineWidth=1.5;for(const [x,y,r] of targets(e)){ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.stroke()}}
   if(G.mode==='battle'&&P.miniHp&&K.big&&!e.boss&&!e.mid&&e.hp<e.max&&e.hp>0){const w=rad(e)*1.3;ctx.save();ctx.translate(e.x,e.y);if(G.vert)ctx.rotate(Math.PI/2);ctx.translate(0,-rad(e)-22);ctx.fillStyle=INK;ctx.fillRect(-w/2-2,-2,w+4,8);ctx.fillStyle='#ffc83d';ctx.fillRect(-w/2,0,w*e.pose.hp,4);ctx.restore()}}
- drawShots();if(pod){drawActor(ctx,pod);drawPodRest()}pwDraw();drawItems();drawPlayer();if(player)drawGuard(player);drawBeam();drawWell();drawRays();drawParts(true);drawBullets()}
+ drawShots();if(pod){drawActor(ctx,pod);drawPodState()}pwDraw();drawItems();drawPlayer();if(player)drawGuard(player);drawBeam();drawWell();drawRays();drawParts(true);drawBullets()}
 
 /* ---------- 컷인(화면 좌표) ---------- */
 function drawCut(w,h){
