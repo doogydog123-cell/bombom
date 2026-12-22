@@ -8,9 +8,9 @@ const SAND='#b07a56',SAND2='#6f4734',TEAL='#6f8f98',TEAL2='#43606b',TEAL3='#c4dd
 const isleH=(q,u)=>q[3]*Math.pow(Math.sin(Math.PI*clamp(u,0,1)),.55);
 const gateY=(q,dt=0)=>S*(q.y+q.osc*Math.sin((time+dt)*q.sp+q.ph));
 function blocks(x,dt=0){
- const out=[];if(!MS.on||!MS.m.isles)return out;const D=MS.d+(MS.hold?0:scv*dt)+x;
+ const out=[];if(!MS.on||!MS.m.isles)return out;const X=(MS.hold?0:scv*dt)+x,D=wU(X);
  for(const q of MS.m.isles)if(D>q[0]&&D<q[1]){const h=isleH(q,(D-q[0])/(q[1]-q[0]));out.push([S*q[2]-h,S*q[2]+h])}
- for(const q of MS.gates)if(D>q.d&&D<q.d+q.w){const y=gateY(q,dt),g=gateGap(q,dt);out.push([-60,y-g/2],[y+g/2,S+60])}
+ for(const q of MS.gates)if(X>wX(q.d)&&X<wX(q.d)+q.w){const y=gateY(q,dt),g=gateGap(q,dt);out.push([-60,y-g/2],[y+g/2,S+60])}
  return out}
 /* 전함, 바위섬, 압착문을 한 번에 본다. 막혔으면 가까운 출구 쪽(-1 위, 1 아래) */
 function solid(x,y,pad=0){const h=MS.ship?inHull(x,y,pad):0;if(h)return h;if(!MS.on||!MS.m.isles)return 0;for(const [a,b] of blocks(x))if(y>a+pad&&y<b-pad)return a<0?1:b>S?-1:y-a<b-y?-1:1;return 0}
@@ -19,7 +19,7 @@ function terrCheck(p,dt){
  for(const [a,b] of blocks(p.x)){if(p.y<=a-r||p.y>=b+r)continue;const side=a<0?1:b>S?-1:p.y-a<b-p.y?-1:1,Y=side<0?a-r:b+r;p.y+=clamp(Y-p.y,-900*dt,900*dt);crash(p,side,dt);return}
  const v=MS.ava;if(v&&p.x<v.x+18){p.x=Math.min(L-70,p.x+Math.min(500*dt,v.x+18-p.x));crash(p,p.y<S/2?1:-1,dt)}}
 function canyonTick(dt){
- if(!MS.m.isles)return;MS.gates=MS.gates.filter(q=>q.d+q.w>MS.d-60);
+ if(!MS.m.isles)return;MS.gates=MS.gates.filter(q=>wX(q.d)+q.w>-60);
  const v=MS.ava;MS.boost=MS.m.flow?flowAt(MS.d):v&&!v.out?1.6:1;if(!v)return;
  v.t+=dt;v.out=MS.d>v.end;v.x+=((v.out?-420:L*(.11+.035*Math.sin(v.t*1.1))*Math.min(1,v.t/2.2)-(1-Math.min(1,v.t/2.2))*160)-v.x)*Math.min(1,dt*(v.out?1.4:2.2));shake=Math.max(shake,P.shakeBig*.09);
  if(Math.random()<dt*22)debris(v.x+rand(-30,20),rand(30,S-30),1,320,[SAND,SAND2,'#8a6550'],10);if(Math.random()<dt*26)smoke(v.x+rand(-40,30),rand(20,S-20),1,60);
@@ -28,12 +28,12 @@ function canyonTick(dt){
 const flingPath=(e,dt)=>{e.vx??=er(e,290,370);e.vy??=er(e,-50,50);e.sp??=er(e,3,6);e.nofire=true;e.x+=e.vx*dt;e.y+=e.vy*dt;e.rot+=e.sp*dt;if(e.x>L+70||solid(e.x,e.y,6))e.x>L+70?e.dead=true:finish(e);return 0};
 function drawCanyon(){
  if(!MS.on||!MS.m.isles)return;const c=STAGES[3].c,b=P.bgLight,C=q=>shade(q,b),rim=P.wallTint&&wallNow()!=='safe'?WALLC[wallNow()]:C(c.hi);
- for(const q of MS.m.isles){const x0=q[0]-MS.d,x1=q[1]-MS.d;if(x1<-40||x0>L+40)continue;const y=S*q[2],N=Math.ceil((x1-x0)/26),top=[],bot=[];
+ for(const q of MS.m.isles){const x0=wX(q[0]),x1=wX(q[1]);if(x1<-40||x0>L+40)continue;const y=S*q[2],N=Math.ceil((x1-x0)/26),top=[],bot=[];
   for(let i=0;i<=N;i++){const x=lerp(x0,x1,i/N),h=isleH(q,i/N);top.push([x,y-h]);bot.push([x,y+h])}
   const pa=poly([...top,...bot.slice().reverse()]);ctx.lineJoin='round';ctx.strokeStyle=INK;ctx.lineWidth=9;ctx.stroke(pa);ctx.fillStyle=C(c.wall);ctx.fill(pa);ctx.save();ctx.clip(pa);ctx.fillStyle=C(c.dk);ctx.fillRect(x0,y+q[3]*.25,x1-x0,q[3]);
   for(let i=1;i<N;i+=2){const [x,t]=top[i];ctx.fillStyle=C(i%4===1?c.dk:c.hi);ctx.beginPath();ctx.moveTo(x-14,t+10);ctx.lineTo(x+26,t+13);ctx.lineTo(x+14,t+22);ctx.lineTo(x-8,t+20);ctx.fill();ctx.strokeStyle=C(c.dk);ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,t);ctx.lineTo(x+10*(hash(i)-.3),t+24);ctx.lineTo(x-8,t+52);ctx.stroke()}ctx.restore();
   ctx.strokeStyle=rim;ctx.lineWidth=2.6;ctx.stroke(pa)}
- for(const q of MS.gates){const x=q.d-MS.d;if(x>L+60||x<-q.w-40)continue;const y=gateY(q);if(q.flesh){drawValve(q,x,y,gateGap(q));continue}
+ for(const q of MS.gates){const x=wX(q.d);if(x>L+60||x<-q.w-40)continue;const y=gateY(q);if(q.flesh){drawValve(q,x,y,gateGap(q));continue}
   for(const s of [-1,1]){const e=y+s*q.gap/2,end=s<0?-70:S+70,h=Math.abs(end-e),t=Math.min(e,end);ctx.fillStyle=INK;ctx.fillRect(x+8,t,q.w-16,h);ctx.fillStyle=C('#6b5a55');ctx.fillRect(x+13,t,q.w-26,h);ctx.fillStyle=C('#4a3c3a');ctx.fillRect(x+q.w*.55,t,q.w*.45-13,h);
    for(let k=0;k*34<h;k++){ctx.fillStyle=C('#8f7a70');ctx.fillRect(x+18,e+s*(48+k*34),q.w-36,4)}
    const H=34,f=s<0?e-H:e;ctx.fillStyle=INK;ctx.fillRect(x-5,f-4,q.w+10,H+8);ctx.fillStyle='#d9a53a';ctx.fillRect(x-1,f,q.w+2,H);ctx.save();ctx.beginPath();ctx.rect(x-1,f,q.w+2,H);ctx.clip();ctx.fillStyle='#2b2422';for(let k=-1;k<6;k++){ctx.beginPath();ctx.moveTo(x+k*26,f+H);ctx.lineTo(x+k*26+13,f+H);ctx.lineTo(x+k*26+31,f);ctx.lineTo(x+k*26+18,f);ctx.fill()}ctx.restore();

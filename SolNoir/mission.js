@@ -31,7 +31,10 @@ const ROUTE1=[
 const LAND1=[[0,30,38],[1250,30,40],[1480,-40,62],[1700,-40,92],[1920,-40,54],[2130,-40,94],[2290,-40,80],[2440,96,102],[2560,122,116],[2700,122,116],[2880,22,28],[3560,22,28],[3740,64,-40],[3950,96,-40],[4130,52,-40],[4310,34,-40],[4540,34,-40],[4700,36,44],
  [4930,116,48],[5170,50,124],[5410,128,54],[5650,54,130],[5850,104,102],[6000,104,102],[6150,-40,56],[6420,-40,62],[6580,34,42],[9999,34,42]];
 const land=(u,k)=>{let i=0;while(i<MS.m.land.length-2&&u>MS.m.land[i+1][0])i++;const a=MS.m.land[i],b=MS.m.land[i+1],t=clamp((u-a[0])/(b[0]-a[0]),0,1);return lerp(a[k],b[k],t*t*(3-2*t))};
-const msCeil=x=>(land(MS.d+x,1)+8*bump(x+scroll,1.7))*P.wall/1.25+squeeze(x,1),msFloor=x=>S-(land(MS.d+x,2)+8*bump(x+scroll,4.2))*P.wall/1.25-squeeze(x,2);
+/* 스크롤(배경과 벽이 흐르는 속도)과 진행(적이 나오는 순서)은 따로 간다. wK배만큼 벽을 옆으로 늘려, 벽은 스크롤 속도로 흐르고 진행은 P.pace를 따른다.
+   화면 오른쪽 끝(적이 나오는 자리)을 기준으로 늘리므로 포대는 늘 제 벽에 붙는다. wU: 화면 x → 진행 거리, wX: 진행 거리 → 화면 x */
+const wK=()=>MS.m.rate?1:Math.max(20,P.scroll)/Math.max(5,P.pace),wU=x=>MS.d+L+60+(x-L-60)/wK(),wX=d=>L+60+(d-MS.d-L-60)*wK();
+const msCeil=x=>(land(wU(x),1)+8*bump(x+scroll,1.7))*P.wall/1.25+squeeze(x,1),msFloor=x=>S-(land(wU(x),2)+8*bump(x+scroll,4.2))*P.wall/1.25-squeeze(x,2);
 
 MISSIONS.push({route:ROUTE1,land:LAND1,title:'생체 통로',end:6500,marks:[3620,6500],par:210,music:['stage','boss'],mid:()=>mkMid(),boss:()=>mkMother(),
  jumps:[['열린 하늘',690,1],['좁은 목',1500,2],['포탑 고리',2250,2],['바닥 없는 다리',2840,2],['중간 보스',3620,2],['굽이치는 길',3790,2],['마지막 공습',5200,3],['보스',6500,3]]});MS.m=MISSIONS[0];
@@ -110,13 +113,13 @@ function msTick(dt){// 적 등장. waves() 대신 불린다
  if(MS.hold){if(siren)return;const b=enemies.some(e=>e.boss||e.mid);if(b)return;if(MS.hold==='mid'&&MS.chain?.length){const e=MS.chain.shift()();enemies.push(e);say(e.name||KIND[e.id].name,'#ff9a7a',1.4);Snd.play('deny');return}
   if(MS.hold==='boss'){MS.hold='end';MS.state='clear';if(MS.ship)MS.ship.dead=.01;MS.tally=0;enemies.forEach(e=>finish(e));for(const b of bullets){b.dead=true;star(b.x,b.y,20)}queue=[];MS.time=MS.t;MS.kills=kills-MS.kill0;msRecord();Bgm.play('clear');return}
   if(MS.hold==='end')return;MS.hold=null}
- if(!player&&MS.i>0)return;
- MS.d+=(MS.m.rate||Math.max(20,scv))*dt;
+ if(!player&&MS.i>0||MS.sun?.q)return;
+ MS.d+=(MS.m.rate?P.pace:Math.max(20,scv)/wK())*dt;
  budTick();
  while(MS.i<MS.m.route.length&&MS.m.route[MS.i][0]<=MS.d){const [d,k,o]=MS.m.route[MS.i];MS.now=d;if(spawnRow(k,o)===false)break;MS.i++;if(MS.hold)break}}
 /* 체크포인트나 구간에서 다시 시작 */
 function msFrom(d,lv=0,carry=null){
- clearWorld();MS.d=Math.max(0,d-1);MS.i=MS.m.route.findIndex(r=>r[0]>=d);if(MS.i<0)MS.i=MS.m.route.length-1;MS.ship=null;MS.gates=[];MS.mem=[];MS.ava=null;MS.chain=null;MS.budUp=d>(MS.m.bud?.[0]??1e9);MS.boost=1;if(MS.m.shipFrom&&d>MS.m.shipFrom+10)shipStart();MS.hold=null;MS.ring=MS.warn=MS.dive=null;MS.back=0;MS.fade=1;pwReset();if(carry)Object.assign(PW,carry);if(lv){PW.lv=lv;PW.laser='red';PW.speed=1}
+ clearWorld();MS.d=Math.max(0,d-1);MS.i=MS.m.route.findIndex(r=>r[0]>=d);if(MS.i<0)MS.i=MS.m.route.length-1;MS.ship=null;MS.gates=[];MS.mem=[];MS.ava=null;MS.chain=null;MS.budUp=d>(MS.m.bud?.[0]??1e9);MS.boost=1;if(MS.m.shipFrom&&d>MS.m.shipFrom+10)shipStart();MS.hold=null;MS.ring=MS.warn=MS.dive=null;MS.back=0;MS.fade=1;pwReset();if(carry)Object.assign(PW,carry);if(lv){PW.lv=Math.min(4,lv+1);PW.laser='red';PW.speed=1}
  Bgm.play(MS.m.music[0]);scroll=MS.d;setSeed(MS.d|0);
  // 압착문·판막·심장 박동도 다시 시작할 때마다 같은 박자로
  time=100;stopSum=0;FIRED=[];Object.assign(BT,{ph:0,v:0,n:0,amp:6});Object.assign(PW,{ph:0,lt:0,mt:0});newPlayer();player.inv=2.2}
@@ -139,7 +142,7 @@ function pwHud(w,h){// 오른쪽 위: 진행도와 파워업
  ctx.save();ctx.globalAlpha=P.uiAlpha;ctx.translate(w,0);ctx.scale(P.uiScale,P.uiScale);ctx.translate(-w,0);
  const x=w-16,n=(G.vert?96:150)/Math.max(1,P.uiScale),u=clamp(MS.d/MS.m.end,0,1);if(MS.on){ctx.fillStyle=INK;ctx.fillRect(x-n-2,12,n+4,9);ctx.fillStyle='#26343a';ctx.fillRect(x-n,14,n,5);ctx.fillStyle='#8fd8cc';ctx.fillRect(x-n,14,n*u,5);for(const d of MS.m.marks){ctx.fillStyle='#ff5a4a';ctx.fillRect(x-n+n*d/MS.m.end-2,11,4,11)}ctx.fillStyle='#ffffff';disc(x-n+n*u,16.5,5)}
  let X=x-9;const ic=(k,t)=>{ctx.save();ctx.translate(X,MS.on?40:22);ctx.scale(.58,.58);drawGem(k);ctx.restore();if(t){txt(t,X-12,(MS.on?45:27),12,'#ffffff','right');X-=t.length*13}X-=27};
- if(PW.lv&&PW.laser)ic(PW.laser,PW.lv===3?'최대':String(PW.lv));if(PW.bits)ic('bit',PW.bits>1?'2':'');if(PW.missile)ic('missile',PW.missile>2?'최대':PW.missile>1?'2':'');if(PW.speed)ic('speed',PW.speed>1?'2':'');ctx.restore()}
+ if(PW.lv&&PW.laser)ic(PW.laser,PW.lv===4?'최대':String(PW.lv));if(PW.bits)ic('bit',PW.bits>1?'2':'');if(PW.missile)ic('missile',PW.missile>2?'최대':PW.missile>1?'2':'');if(PW.speed)ic('speed',PW.speed>1?'2':'');ctx.restore()}
 function msHud(w,h){
  if(MS.state==='ending'){drawEnding(w,h);return}
  shipGuide(w,h);
@@ -155,7 +158,7 @@ function msHud(w,h){
   const cw=v?96:74,gp=6,X1=v?c-(cw*4+gp*3)/2:x,cy=y+(v?56:47),pr=MS.diff>=2?24:0;if(pr)petRow(x,cy+68,al);diffChips(X1,cy,cw,gp);txt((P.lifeMode==='hp'?`체력 ${hpMax()}칸 · `:'')+DIFF[MS.diff].d,x,cy+48,13,DIFF[MS.diff].c,al,700);
   const bs=bestOf(),Y=cy+(v?84:78)+pr;if(bs)txt('최고 '+bs.toLocaleString(),ta&&!v?w*.64:v?c:w*.75,v?h*.95:h*(ta?.97:.8),15,'#ffc83d','center');
   if(lock){const q=lockText();txt('여는 조건',x,Y,v?16:17,'#ffc83d',al);q.forEach((s,i)=>txt(s,x,Y+24+i*22,v?15:16,'#e8d8ff',al))}else txt(Math.sin(time*5)>-.4?'스페이스 또는 화면을 눌러 출격':'',x,Y,v?18:20,'#ffc83d',al);if(!lock)
-  [['← →','스테이지 고르기'],['↑ ↓','난이도 고르기'],['방향키','이동'],['Z','모았다 떼면 차지포'],['C','포드 쏘기 / 부르기'],['F','포드 앞뒤 바꾸기'],['X · P','폭탄 · 일시정지']].forEach(([a,b],i)=>{const q=Y+(v?32+i*20:24+(i%4)*17),kx=v?w*.27:x+(i>3?172:0);txt(a,kx,q,v?13:12,'#8ffff0');txt(b,kx+(v?62:50),q,v?13:12,'#dfe9ea')});ctx.globalAlpha=1}
+  [['← →','스테이지 고르기'],['↑ ↓','난이도 고르기'],['방향키','이동'],['Z','모았다 떼면 차지포'],['C','포드 거리'],['F','포드 앞뒤 바꾸기'],['X · P','폭탄 · 일시정지']].forEach(([a,b],i)=>{const q=Y+(v?32+i*20:24+(i%4)*17),kx=v?w*.27:x+(i>3?172:0);txt(a,kx,q,v?13:12,'#8ffff0');txt(b,kx+(v?62:50),q,v?13:12,'#dfe9ea')});ctx.globalAlpha=1}
  if(MS.state==='clear'){const t=MS.tally;ctx.fillStyle=`rgba(5,9,13,${.72*seg(t,1.6,2.2)})`;ctx.fillRect(0,0,w,h);const z=1+.6*(1-outCubic(seg(t,.6,.95)));if(t>.6)txt(`${stgName(MS.n)} CLEAR`,c,h*.27,(v?38:58)*z,'#ffffff','center',900);
   const m=MS.time||0,row=[['난이도',DIFF[MS.diff].name],['걸린 시간',`${m/60|0}분 ${String(m%60|0).padStart(2,'0')}초`],['격추',`${MS.kills}기`],['당한 횟수',`${MS.deaths}번`],['보너스',MS.bonus.toLocaleString()],['점수',ST.score.toLocaleString()]],X=v?w*.12:w*.27,R=v?w*.88:w*.6;
   row.forEach(([a,b],i)=>{if(t<2.1+i*.24)return;const y=h*.37+i*31;txt(a,X,y,18,'#8fd8cc');txt(b,R,y,20,i===5?'#ffc83d':'#ffffff','right')});

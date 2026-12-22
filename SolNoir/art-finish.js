@@ -9,7 +9,7 @@ function rayEnd(x,y,a,len){const c=Math.cos(a),s=Math.sin(a),out=f=>{const X=x+c
 {const old=drawRays;drawRays=function(){
  if(!fxArt()||!BIT.bm)return old();const all=rays;rays=all.filter(r=>r.jet);old();rays=all;
  for(const r of all){if(r.jet)continue;const [x,y,a]=rayPos(r),[len,hit]=rayEnd(x,y,a,r.len);ctx.save();ctx.translate(x,y);ctx.rotate(a);
-  if(r.t<r.t0){const u=r.t/r.t0;if(r.a1!==undefined){ctx.save();ctx.rotate(-a);ctx.globalAlpha=.1+.08*Math.sin(time*18);ctx.fillStyle='#ff4a3a';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r.len,Math.min(r.a,r.a1),Math.max(r.a,r.a1));ctx.fill();ctx.restore()}
+  if(r.t<r.t0){const u=r.t/r.t0;if(r.a1!==undefined&&!r.clk){ctx.save();ctx.rotate(-a);ctx.globalAlpha=.1+.08*Math.sin(time*18);ctx.fillStyle='#ff4a3a';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r.len,Math.min(r.a,r.a1),Math.max(r.a,r.a1));ctx.fill();ctx.restore()}
    ctx.globalAlpha=.3+.5*u*(Math.sin(time*50)>0?1:.5);bit('bl',len/64,(5+5*u)/28);ctx.globalAlpha=1;for(const [c,k] of [['#5c0a18',.58],['#ff3a3a',.46],['#ffb08a',.34],['#ffffff',.24]]){ctx.fillStyle=c;disc(0,0,r.w*k*u)}}
   else{const w=rayW(r)*(1+.07*Math.sin(time*70)),k=w*1.35/88;if(w>.5){bit('bm',len/64,k);if(hit){ctx.save();ctx.translate(len,0);const q=k;bit('bt',q*(1+.12*Math.sin(time*55)),q*(Math.sin(time*31)>0?1:-1));ctx.restore()}bit('bh',k*88/74)}}
   ctx.restore()}ctx.globalAlpha=1}}

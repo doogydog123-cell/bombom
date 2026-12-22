@@ -1,14 +1,28 @@
 'use strict';
 const pct=v=>Math.round(v*100)+'%',ms=v=>Math.round(v)+'ms',px=v=>v+'px',tx=v=>(+v).toFixed(2)+'배',num=v=>String(v),sec=v=>(+v).toFixed(2)+'초',dg=v=>v+'도';
+/* 보스 탭: 스테이지마다 중간 보스(m)와 보스(b)를 따로. 이름 앞의 "보스 "는 조절판에서 떼고 보인다 */
+const PATS=[['기믹',[['zoneH','안전지대: 가로줄'],['zoneV','안전지대: 세로줄'],['zoneR','안전지대: 무작위'],['zoneC','안전지대: 원 (무작위)'],['core','큰 암석 부수기'],['duel','받아치는 광선 (차지포)'],['shield','보호막 발생기'],['grid','안전지대: 바둑판'],['clock','시계 바늘 광선'],['shadow','나를 쫓는 그림자'],['cage','광선 감옥'],['pull','빨아들이기'],['tunnel','굽이치는 총알 통로'],['wall','총알 벽 (빈틈으로 통과)'],['rush','돌진하는 암석']]],
+ ['광선',[['ray','굵은 정면 광선'],['aim','나를 노리는 광선'],['squeeze','위아래에서 좁혀 오는 광선'],['pillar','따라오는 번개 기둥']]],
+ ['총알',[['fan','부채꼴 3연발'],['stream','조준 연속탄'],['ring','둥근 고리탄'],['petal','꽃잎 파동'],['spiral','회전하는 탄'],['double','이중 회전'],['stop','멈췄다 달려드는 탄'],['bounce','벽에 튕기는 탄'],['split','분열탄'],['homing','추적 미사일 (격추 가능)'],['rain','위에서 떨어지는 탄']]]];
+const MOBS=[['none','안 나옴'],['vee','V자 편대'],['stair','계단 편대'],['circle','둥근 편대'],['cross','교차 편대'],['wave','물결 편대'],['swoop','급강하'],['behind','뒤에서 기습'],['gunner','포격병 (튼튼함)']];
+function BOSSTAB(){const T={id:'boss',name:'보스',stage:true,side:true,intro:'스테이지마다 따로 저장됩니다. 지금 싸우고 있는 보스에도 바로 적용됩니다.',picks:[],items:[],checks:[],lists:[]};
+ for(const [s,n] of [['m','중간 보스 '],['b','보스 ']]){
+  T.lists.push([s+'Pat',n+'추가 패턴']);T.picks.push([s+'Mob',n+'함께 나오는 잡몹',MOBS]);
+  T.items.push([s+'Den',n+'총알 수',.3,3,.1,tx,''],[s+'Shot',n+'총알 속도',.4,2.5,.05,tx,''],[s+'Rate',n+'공격 빠르기',.5,2,.05,tx,'움직임도 함께 빨라집니다.'],
+   [s+'Hp',n+'전용 체력',.2,5,.1,tx,'"게임 UI" 탭의 공통 체력 배율에 곱해집니다.'],[s+'Def',n+'방어력',0,.9,.05,pct,'받는 피해를 이만큼 줄입니다.'],[s+'Size',n+'전용 크기',.4,2,.05,tx,'"크기" 탭의 공통 크기에 곱해집니다.'+(s==='b'?' 3스테이지 함교는 전함에 붙어 있어 그대로입니다.':'')],
+   [s+'MobN',n+'잡몹 수',1,16,1,num,'한 번에 나오는 수입니다. 어려움과 지옥은 더 많습니다.'],[s+'MobT',n+'잡몹 간격',2,20,.5,sec,''],[s+'Sup',n+'보급 간격',0,90,1,sec,'0이면 안 나옵니다. 쉬움은 0.7배, 어려움은 1.4배, 지옥은 1.9배로 늘어납니다.']);
+  T.checks.push([s+'Own',n+'원래 공격 쓰기','끄면 추가 패턴만 씁니다.'],[s+'SupD',n+'격추되면 바로 보급','되살아난 뒤 곧바로 하나 내려옵니다.'])}
+ return T}
 /* [키, 이름, 최소, 최대, 간격, 표시, 설명] · checks: [키, 이름, 설명] · picks: [키, 이름, [[값, 표시]…]] */
 const TABS=[
  {id:'stage',name:'스테이지',stage:true,intro:'여기 값은 스테이지마다 따로 저장됩니다. 화면 배율을 낮추면 카메라가 물러나 전장이 넓어지고, 모든 기체가 작아 보입니다.',items:[
   ['camZoom','화면 배율',.4,1.5,.05,pct,'60%쯤이면 광활하고, 120%쯤이면 갑갑하고 긴장됩니다.'],['sizeAll','모든 기체 크기',.4,1.8,.05,tx,'전장 넓이는 그대로 두고 나와 적만 함께 커지거나 작아집니다. 판정도 같이 바뀝니다.'],
   ['swarm','적 등장 수',.4,4,.1,tx,'떼로 나오는 적의 수입니다. 이미 나온 적은 그대로이고 다음 무리부터 바뀝니다.'],
-  ['foeSpd','적 움직임 속도',.4,2.5,.05,tx,'보스, 중간 보스, 벽에 붙은 포대는 그대로입니다.'],['shotSpd','적 총알 속도',.4,2.5,.05,tx,''],['foeDen','적 총알 수',.3,3,.1,tx,'이 스테이지에만 적용됩니다.'],['foeHp','적 체력',.3,4,.1,tx,'다음에 나오는 적부터 적용됩니다. 보스 체력은 "게임 UI"에 있습니다.'],
-  ['scroll','스크롤 속도',0,500,5,num,'벽과 지형이 지나가는 속도입니다.'],['bgNear','가까운 배경 속도',0,1,.02,pct,'스크롤 속도 기준입니다.'],['bgFar','먼 배경 속도',0,.6,.02,pct,'가까운 배경과 차이가 클수록 깊고 넓어 보입니다.'],
+  ['foeSpd','적 움직임 속도',.4,2.5,.05,tx,'보스, 중간 보스, 벽에 붙은 포대는 그대로입니다.'],['shotSpd','적 총알 속도',.4,2.5,.05,tx,''],['foeDen','적 총알 수',.3,3,.1,tx,'이 스테이지에만 적용됩니다.'],['foeHp','적 체력',.3,4,.1,tx,'다음에 나오는 적부터 적용됩니다. 보스는 "보스" 탭에 있습니다.'],
+  ['scroll','스크롤 속도',0,500,5,num,'벽과 배경이 지나가는 속도입니다. 속도감만 바뀌고 스테이지 길이는 그대로입니다.'],['pace','진행 속도',20,400,5,num,'적이 나오는 빠르기입니다. 낮출수록 스테이지가 길어지고 적도 띄엄띄엄 나옵니다.'],['bgNear','가까운 배경 속도',0,1,.02,pct,'스크롤 속도 기준입니다.'],['bgFar','먼 배경 속도',0,.6,.02,pct,'가까운 배경과 차이가 클수록 깊고 넓어 보입니다.'],
   ['wall','벽이 조여 오는 정도',0,1.8,.05,tx,'0이면 벽이 없는 열린 공간입니다.'],['bgLight','배경 밝기',.2,1.4,.05,pct,''],
   ['bossCam','보스전 카메라 거리',.5,1.4,.05,pct,'100%보다 낮으면 보스가 나올 때 카메라가 물러납니다.'],['bossScroll','보스전 스크롤',0,2,.05,pct,'평소 스크롤 속도 기준입니다. 0이면 멈춥니다.']]},
+ BOSSTAB(),
  {id:'size',name:'크기',intro:'모든 스테이지에 공통으로 적용됩니다. 스테이지마다 다르게 하려면 스테이지 탭의 "모든 기체 크기"를 쓰세요.',items:[
   ['sizePl','내 기체',.4,2,.05,tx,''],['sizeEn','일반 적',.4,2,.05,tx,''],['sizeBoss','보스와 중간 보스',.4,2.2,.05,tx,'내 기체를 줄이고 보스를 키우면 거대한 느낌이 납니다.'],['camTime','배율이 바뀌는 시간',.1,5,.1,sec,'보스 등장이나 스테이지 전환 때 카메라가 움직이는 시간입니다.']],
   checks:[['bulletKeep','멀어져도 총알은 잘 보이게','끄면 총알도 기체처럼 작아집니다.']]},
@@ -30,12 +44,12 @@ const TABS=[
   ['sparks','불똥 양',0,3,.1,tx,''],['hitSize','명중 섬광 크기',0,2.5,.05,tx,''],
   ['muzzle','총구 불꽃',0,2,.05,tx,''],['recoil','발사 반동',0,3,.05,tx,''],['shakeHit','맞을 때 화면 흔들림',0,4,.1,px,'']],
   checks:[['dmgNum','피해 숫자 보이기',''],['shells','탄피 튀기기','']]},
- {id:'charge',name:'차지·포드',intro:'R-TYPE식 핵심 무기입니다. Z를 눌렀다 떼면 차지포, C를 누르면 포드를 쏘거나 부릅니다.',items:[
+ {id:'charge',name:'차지·포드',intro:'R-TYPE식 핵심 무기입니다. Z를 눌렀다 떼면 차지포, C를 누를 때마다 포드가 멀어졌다 돌아옵니다. 포드는 코앞에 있을 때만 쏘고, 크리스털을 먹을수록 네 단계까지 강해집니다.',items:[
   ['chTime','끝까지 모으는 시간',.4,2.5,.1,sec,''],['chSize','차지포 크기',.5,2,.05,tx,''],
   ['chStop','차지포 명중 멈칫',0,200,5,ms,''],['chShake','차지포 흔들림',0,24,.5,px,''],
   ['chRecoil','쏠 때 뒤로 밀림',0,60,2,px,''],['chGather','빛이 모이는 양',0,2.5,.1,tx,''],
   ['podSpd','포드 날아가는 속도',250,1000,25,num,''],['podSize','포드 크기',.6,1.8,.05,tx,'']],
-  checks:[['podOn','포드 달기',''],['podGuard','포드가 적 총알 막기','']]},
+  checks:[['podOn','포드 달기',''],['podGuard','포드가 적 총알 막기','하나 막으면 잠깐 쉽니다. 포드 레벨이 오를수록 빨리 다시 막습니다.']]},
  {id:'kill',name:'격추',intro:'작은 적은 짧고 시원하게, 큰 적은 뜸을 들이다 크게 터지는 것이 기본입니다.',
   picks:[['deathStyle','격추 방식',[['auto','적마다 다르게'],['boom','폭발'],['shatter','부서짐'],['fall','추락 후 폭발']]]],items:[
   ['stopKill','작은 적 멈칫',0,80,1,ms,''],['stopBig','큰 적 멈칫',0,260,5,ms,''],
@@ -64,7 +78,7 @@ const TABS=[
    ['lifeMode','목숨 방식',[['hp','체력 여러 칸'],['one','한 번 맞으면 격추']]],
    ['shotRule','총알·광선에 맞으면',[['kill','바로 격추'],['hurt','체력 1칸']]],['loseMode','격추되면 무장을',[['one','한 단계씩 잃음'],['all','모두 잃음'],['none','안 잃음']],'쉬움에서는 언제나 안 잃습니다.']],items:[
   ['wallGrace','벽을 봐주는 시간',0,.6,.02,sec,'이 시간보다 오래 닿아 있어야 판정됩니다. 살짝 스친 것을 봐줍니다.'],['wallBounce','벽에서 튕기는 힘',0,600,20,num,''],
-  ['hpMax','체력 칸 수',1,6,1,num,'보통 기준입니다. 쉬움은 1칸 많고 어려움은 1칸, 지옥은 2칸 적습니다. 닿으면 일반 적 1칸, 센 적 2칸이 닳습니다.'],['hitCore','내가 맞는 곳 크기',1,12,.5,px,'작을수록 총알이 아슬아슬하게 스쳐 갑니다.'],['nearHold','적이 코앞에서 안 쏘는 거리',0,260,10,px,'이보다 가까우면 쏘지 않습니다.'],['fireCap','동시에 쏘는 적 한도',1,20,1,num,'0.9초 동안 쏠 수 있는 적의 수입니다. 어려움과 지옥은 조금 더 많습니다.'],['lives','남은 기체 수',0,5,1,num,'']],
+  ['hpMax','체력 칸 수',1,6,1,num,'보통 기준입니다. 쉬움은 1칸 많고 어려움은 1칸, 지옥은 2칸 적습니다. 닿으면 일반 적 1칸, 센 적 2칸이 닳습니다.'],['hitPl','내가 맞는 곳 크기',.1,1.2,.05,pct,'100%면 기체 그림에 딱 맞습니다. 기체 크기를 바꾸면 함께 변합니다. 바로 아래 "판정 보기"를 켜면 모양이 보입니다.'],['nearHold','적이 코앞에서 안 쏘는 거리',0,260,10,px,'이보다 가까우면 쏘지 않습니다.'],['fireCap','동시에 쏘는 적 한도',1,20,1,num,'0.9초 동안 쏠 수 있는 적의 수입니다. 어려움과 지옥은 조금 더 많습니다.'],['lives','남은 기체 수',0,5,1,num,'']],
   checks:[['checkpoint','격추되면 체크포인트부터','플레이에서 적용됩니다. 끄면 그 자리에서 되살아납니다.'],['bossTouch','보스에 닿으면 바로 격추','체력이 가득하면 1칸 남고 삽니다. 끄면 체력이 2칸 닳습니다.'],['wallInv','무적 중에는 벽도 안전','끄면 무적이어도 벽에 부딪히면 판정됩니다.'],['wallTint','벽 테두리를 규칙 색으로','']]},
  {id:'ui',name:'게임 UI',intro:'값을 바꾸면 보스가 없어도 예시 막대가 잠깐 나옵니다.',
   picks:[['barPos','보스 체력 위치',[['top','위'],['bottom','아래']]]],items:[
@@ -80,7 +94,7 @@ const TABS=[
   ['bgmVol','배경 음악',0,1.5,.05,pct,'플레이할 때 나옵니다.'],['sfxVol','효과음 전체',0,1,.05,pct,''],['shotVol','발사음',0,1,.05,pct,''],['hitVol','명중음',0,1,.05,pct,''],
   ['duck','큰 소리 때 나머지 줄이기',0,1,.05,pct,'폭발이나 피격 순간 자잘한 소리와 음악이 비켜 줍니다.'],['bass','저음(묵직함)',0,1.5,.05,pct,''],['crack','파열음(시원함)',0,1.5,.05,pct,''],['pitchVar','음높이 변화',0,.25,.01,pct,'']]}
 ];
-const REC={bgmVol:.6,duck:.55,loseMode:'one',shotRule:'kill',bossTouch:true,hitCore:3,nearHold:100,fireCap:5,comboDrop:4,shardEvery:40,shardNeed:3,checkpoint:true,look:'dark',heroArt:true,camZoom:1,sizeAll:1,swarm:1,bgNear:.38,bgFar:.18,bossCam:.85,bossScroll:.5,sizePl:1,sizeEn:1,sizeBoss:1,camTime:1.6,bulletKeep:true,bob:3,bobSpd:1,tilt:12,ease:12,soft:1,stretch:1,flame:1,ghost:.25,
+const REC={bgmVol:.6,duck:.55,loseMode:'one',shotRule:'kill',bossTouch:true,hitPl:.8,nearHold:100,fireCap:5,comboDrop:4,shardEvery:40,shardNeed:3,checkpoint:true,look:'dark',heroArt:true,camZoom:1,sizeAll:1,swarm:1,bgNear:.38,bgFar:.18,bossCam:.85,bossScroll:.5,sizePl:1,sizeEn:1,sizeBoss:1,camTime:1.6,bulletKeep:true,bob:3,bobSpd:1,tilt:12,ease:12,soft:1,stretch:1,flame:1,ghost:.25,
  stopHit:0,hitFlash:.8,flashMs:60,knock:4,jitter:2,sparks:1,hitSize:1,muzzle:1,recoil:1,shakeHit:0,dmgNum:false,shells:true,
  chTime:1.2,chSize:1,chStop:70,chShake:9,chRecoil:20,chGather:1,podSpd:620,podSize:1,podOn:true,podGuard:true,
  deathStyle:'auto',stopKill:18,stopBig:110,shakeKill:1.4,shakeBig:13,boomSize:1.15,debris:1,gravity:420,smoke:1,ring:1,zoom:.05,slowBig:.35,
@@ -96,7 +110,8 @@ const ZERO=['bob','tilt','soft','stretch','ghost','stopHit','hitFlash','knock','
 const OFF={...Object.fromEntries(ZERO.map(k=>[k,0])),shells:false,deathStyle:'boom',boomSize:.7,ease:30};
 const PRESETS={
  rec:REC,
- rtype:{...REC,wallGrace:.1,bombStart:2,bombMax:3,deathBomb:.2,bob:1.5,ease:9,tilt:7,soft:.8,stretch:.5,stopKill:26,stopBig:170,shakeKill:1,shakeBig:16,boomSize:1.3,debris:1.5,gravity:300,smoke:1.5,slowBig:.5,chTime:1.4,chSize:1.25,chStop:110,chShake:13,chRecoil:28,chGather:1.5,speed:250,density:.8,bass:1.1,crack:.65},
+ rtype:{...REC,wallGrace:.1,bombStart:2,bombMax:3,deathBomb:.2,bob:1.5,ease:9,tilt:7,soft:.8,stretch:.5,stopKill:4,stopBig:170,shakeKill:1,shakeBig:16,boomSize:1.3,debris:1,gravity:200,smoke:1,slowBig:.5,chTime:1.4,chSize:1.25,chStop:110,chShake:13,chRecoil:28,chGather:1.5,speed:300,density:.8,bass:1.1,crack:.65,
+  sizePl:.8,sizeBoss:1.25,camTime:2,ghost:.2,stopHurt:0,shakeHurt:2,bombClear:'near',lives:5,checkpoint:false,bodyRule:'kill',bossGauge:4,bossHp:3},
  light:{...REC,loseMode:'none',shotRule:'hurt',checkpoint:false,wallRule:'safe',bombTime:'slow',deathBomb:.25,hpMax:4,bob:4,ease:18,tilt:18,soft:1.4,stretch:1.6,stopKill:10,stopBig:70,shakeKill:.8,shakeBig:8,boomSize:1.1,debris:1.6,gravity:700,smoke:.4,chTime:.9,speed:370,bass:.5,crack:1},
  off:{...REC,...OFF}
 };

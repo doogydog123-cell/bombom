@@ -8,15 +8,15 @@ const NEED={hpMax:oneHit,hurtKnock:oneHit,hurtSpin:oneHit,hurtTime:oneHit,clearR
  wallBounce:[()=>hasWall()&&(P.wallRule==='push'||P.wallRule==='hurt'),'벽 규칙이 "튕겨남"이나 "피격"일 때만 쓰입니다.'],
  cutSlow:[()=>P.bombTime==='slow','컷인 동안 전투가 "느리게 계속"일 때만 쓰입니다.'],bombAfter:[()=>P.bombInv==='after','폭탄 무적이 "끝나고 조금 더"일 때만 쓰입니다.'],invShow:[()=>P.bombInv!=='none','폭탄 무적이 "없음"이라서 쓰이지 않습니다.'],
  beamW:[()=>G.who==='plane','비행기 폭탄에만 쓰입니다.'],beamT:[()=>G.who==='plane','비행기 폭탄에만 쓰입니다.'],
- checkpoint:[()=>MS.on,'플레이에서만 쓰입니다.'],podOn:[()=>!MS.on,'플레이에서는 포드를 주워야 합니다.']};
+ checkpoint:[()=>MS.on,'플레이에서만 쓰입니다.'], ...Object.fromEntries(['mMobN','mMobT','bMobN','bMobT'].map(k=>[k,[()=>P[k[0]+'Mob']!=='none','잡몹이 "안 나옴"입니다.']])),podOn:[()=>!MS.on,'플레이에서는 포드를 주워야 합니다.']};
 function markNeeds(){markChanged();for(const k in NEED){const i=$('p_'+k);if(!i)continue;const row=i.closest('label'),ok=NEED[k][0]();let n=row.querySelector('.need');row.classList.toggle('idle',!ok);if(!ok&&!n){n=el('small',{className:'need'});row.append(n)}if(n)n.textContent=ok?'':'지금은 적용 안 됨: '+NEED[k][1]}}
 const UIKEYS=()=>TABS.find(t=>t.id==='ui');
 /* 값 하나가 바뀐 순간 */
 function applied(k){
- markNeeds();if(!battle()){if(['ui','rule','bomb','stage','size'].includes(tab))toast('"모션 보기"에서는 안 보입니다. 플레이나 전투 시험에서 확인하세요');return}
+ markNeeds();if(!battle()){if(['ui','rule','bomb','stage','boss','size'].includes(tab))toast('"모션 보기"에서는 안 보입니다. 플레이나 전투 시험에서 확인하세요');return}
  if(k==='hpMax'||k==='lifeMode')ST.hp=hpMax();if(k==='lives')ST.lives=lives0();if(k==='bombStart'||k==='bombMax')ST.bombs=bombs0();
  // 이미 나와 있는 보스에도 바로 적용
- for(const e of enemies)if(e.hp>0&&(e.boss&&k==='bossHp'||e.mid&&k==='midHp')){const r=e.hp/e.max,base=e.base||(e.id==='armor'?1300:e.id==='squid'?1500:KIND[e.id].hp);e.max=base*DF().boss*(e.boss?P.bossHp:P.midHp);e.hp=e.max*r}
+ for(const e of enemies)if(e.hp>0&&(e.boss&&(k==='bossHp'||k==='bHp')||e.mid&&(k==='midHp'||k==='mHp'))){const r=e.hp/e.max,base=e.base||(e.id==='armor'?1300:e.id==='squid'?1500:KIND[e.id].hp);e.own=1;e.max=base*DF().boss*(e.boss?P.bossHp*P.bHp:P.midHp*P.mHp);e.hp=e.max*r}
  if(tab!=='ui')return;told(k);
  PREV=4;if(!bar||bar.e.fake&&k==='midHp'!==!bar.e.boss){const mid=k==='midHp',n=mid?1:P.bossGauge,e={fake:true,boss:!mid,mid,name:mid?'중간 보스 예시':'보스 예시',hp:1,max:1,x:L*.7,y:S/2};bar={e,n,left:n,fill:1,lag:1,wait:0,hit:0,last:1,out:0,brk:0}}
  const b=bar,h=()=>clamp(b.e.hp/b.e.max,0,1);

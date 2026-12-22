@@ -55,7 +55,9 @@ let targets=e=>{if(e.id==='nucleus')return nucTargets(e);if(e.pose.seg&&(e.id===
 const touch=(e,x,y,r)=>targets(e).some(([a,b,c])=>(a-x)**2+(b-y)**2<(c+r)**2);
 function damage(e,d,x,y,heavy=0){
  if(!(d>0)||e.shut||e.dead||e.dying||e.falling)return;
+ if(e.gens&&bxShield(e,x,y))return;if(e.core&&(heavy>=.5||beam||well||cut))d=e.hp;
  if((OPENB.has(e.id)||GUARD[e.id])&&battle()&&!(d=(GUARD[e.id]||(e.id==='triad'?triGuard:motherGuard))(e,d,x,y,heavy)))return;
+ const role=bossRole(e);if(role&&battle())d*=1-P[role+'Def'];
  const big=KIND[e.id].big,lg=big>=1;hits++;
  if(heavy||e.fl<=0)e.hv=heavy>0;e.fl=Math.max(e.fl,P.flashMs/1000*(heavy?1.6:1));e.jit=Math.max(e.jit,.09+heavy*.1);
  e.kx=Math.min(P.knock*3,e.kx+P.knock*(lg?.25:.7)*(1+heavy*2));poke(e,(lg?-.5:-1.5)*(1+heavy));e.lxv+=(1+heavy*4)*(lg?.3:1);
@@ -64,7 +66,7 @@ function damage(e,d,x,y,heavy=0){
  if(P.dmgNum)add({k:'num',x:x+rand(-8,8),y:y-10,vx:G.vert?60:rand(-15,15),vy:G.vert?0:-70,drag:2,life:.6,txt:Math.round(d),s:heavy?26:15});
  if(heavy){halt(P.chStop*heavy);jolt(P.chShake*heavy)}else{halt(P.stopHit);jolt(P.shakeHit)}
  if(heavy)Snd.play('hitbig',1.35,.8,true);else Snd.play('hit',1,big?.72:1);
- if(!G.immortal||e.boss||e.mid){e.hp-=d;e.pose.hp=clamp(e.hp/e.max,0,1)}
+ if(!G.immortal||e.boss||e.mid){hitScore(e,Math.min(d,e.hp),x,y);e.hp-=d;e.pose.hp=clamp(e.hp/e.max,0,1)}
  if((e.boss||e.mid)&&ST.combo)ST.comboT=Math.max(ST.comboT,1);// 보스를 때리는 동안은 콤보가 이어진다
  if(e.hp<=0)kill(e)}
 function kill(e){
@@ -106,7 +108,7 @@ function shootGun(){
  for(const o of [-6,5])shots.push({k:'gun',x,y:y+o,vx:980,vy:0,d:5,r:5});
  if(P.muzzle>0)add({k:'muzzle',x:x+4,y,s:26*P.muzzle,life:.05});
  if(P.shells){const [gx,gy]=fallDir();add({k:'shell',x:x-34,y:y+4,vx:rand(-190,-110),vy:G.vert?rand(60,120):rand(-150,-70),gx:gx*700,gy:gy*700,spin:rand(-20,20),life:.6})}
- if(pod&&pod.mode==='on')for(const q of [-1,1])shots.push({k:'pod',x:pod.x+pod.side*16,y:pod.y,vx:pod.side*860,vy:90*q,d:3,r:5});
+ if(podOut())for(const q of [-1,1])shots.push({k:'pod',x:pod.x+pod.side*16,y:pod.y,vx:pod.side*860,vy:90*q,d:PW.lv>1?3:2,r:5});
  pwFire();Snd.play('gun')}
 function wave(lv){
  const [x,y]=nose(),p=player;lv=clamp(lv,.15,1);p.charge=0;p.kx-=P.chRecoil*lv;p.pose.fire=1.6*lv*P.recoil;poke(p,-3*lv);jolt(P.chShake*lv*.8);
@@ -114,23 +116,30 @@ function wave(lv){
  star(x,y,s*3,{life:.12,c:'#b8fff4'});ring(x,y,s*4,{c:'#6ff0dc',w:9*lv+2});sparks(x,y,16*lv*P.sparks,640,'#8ffff0',0,1.5);
  if(lv>.8)flash=Math.max(flash,P.flash*.25);Snd.play('slam',.5+lv*.5);Snd.play('laser')}
 function podToggle(){
- if(!pod||pod.mode==='flip')return;
- if(pod.mode==='on'){pod.mode='go';pod.want=0;pod.v=P.podSpd*pod.side;ring(pod.x,pod.y,90,{c:'#6ff0dc'});Snd.play('roll')}else pod.mode='back'}
-/* 앞뒤 바꾸기: 붙어 있으면 몸을 돌아 반대편으로, 떨어져 있으면 반대편에 붙으러 온다 */
-function podFlip(){if(!pod||!player||player.dying||pod.mode==='flip')return;Snd.play('roll');if(pod.mode==='on'){pod.mode='flip';pod.ft=0}else{pod.want=-pod.side;pod.mode='back'}}
+ if(!pod||!player||player.dying||pod.mode==='flip'||pod.first)return;
+ if(pod.side<0||pod.want<0)return;// 뒤에 있을 때는 늘 코앞에 붙어 있다
+ podStep=(podStep+1)%4;pod.want=0;pod.mode=podStep?'go':'back';ring(pod.x,pod.y,60+podStep*14,{c:'#6ff0dc'});Snd.play('roll',1,.85+podStep*.12)}
+/* 포드 거리: 1 코앞, 2 조금 앞, 3 더 앞, 4 멀리. 화면 끝이 가까우면 남은 자리를 나눠 쓴다.
+   코앞(1)에서만 쏜다. 멀리 보내면 쏘지 않고 총알을 막고 부딪히기만 한다 */
+let podStep=0;const podOut=()=>pod&&pod.mode==='on';
+/* 포드 레벨 1~4: 막은 뒤 다시 막기까지 걸리는 시간, 부딪히는 피해, 크기 */
+const PODLV=()=>clamp(PW.lv,1,4)-1,podRest=()=>[1.2,.7,.45,.25][PODLV()],podHit=()=>[3,5,8,8][PODLV()],podBig=()=>[.8,.9,1,1.1][PODLV()];
+const podGap=(p,s)=>{const near=(s>0?94:86)*size(p),room=Math.max(near,s>0?L-120-p.x:p.x-40);return podStep?Math.max(near,Math.min(room*podStep/3,L*[0,.17,.34,.52][podStep])):near};
+/* 앞뒤 바꾸기: 거리는 늘 코앞으로 돌아간다. 붙어 있으면 몸을 돌아, 떨어져 있으면 날아와서 반대편에 붙는다 */
+function podFlip(){if(!pod||!player||player.dying||pod.mode==='flip')return;Snd.play('roll');const far=podStep;podStep=0;if(pod.mode==='on'&&!far){pod.mode='flip';pod.ft=0}else{pod.want=-(pod.want||pod.side);pod.mode='back'}}
 function updatePod(dt){
  if(!podHave()||!player){pod=null;return}
  if(!pod)pod=actor('pod',MS.on?-30:player.x+320,player.y,{mode:'back',side:1,v:0,tick:0,first:true});
- const d=pod,p=player,ax=()=>p.x+p.kx+(d.side>0?(G.who==='plane'||G.vert?82:86):-76)*size(p);
- secondary(d,dt,0,0);d.scale=P.podSize;d.pose.power=d.mode==='on'?0:1;d.tick-=dt;
+ const d=pod,p=player,ax=()=>p.x+p.kx+d.side*(d.side>0?94:86)*size(p);
+ secondary(d,dt,0,0);d.scale=P.podSize*podBig();d.rest=Math.max(0,(d.rest||0)-dt);d.pose.power=d.mode==='on'?0:1;d.tick-=dt;
  if(d.mode==='on'){d.x=ax();d.y=p.y+p.ky+2}
- else if(d.mode==='flip'){d.ft+=dt/.2;const u=Math.min(1,d.ft),a=u*Math.PI,R0=82*size(p);d.x=p.x+p.kx+Math.cos(a)*d.side*R0;d.y=p.y+p.ky+2-Math.sin(a)*R0*.62;if(u>=1){d.side*=-1;d.mode='on';poke(d,-3);star(d.x,d.y,50,{c:'#b8fff4'});Snd.play('hitbig',.6)}}
- else if(d.mode==='go'){d.v*=Math.exp(-dt*1.1);d.x+=d.v*dt;if(d.x>L-60||d.x<40){d.x=clamp(d.x,40,L-60);d.v=0}d.y+=(p.y-d.y)*Math.min(1,dt*1.2)}
+ else if(d.mode==='flip'){d.ft+=dt/.2;const u=Math.min(1,d.ft),a=u*Math.PI,R0=90*size(p);d.x=p.x+p.kx+Math.cos(a)*d.side*R0;d.y=p.y+p.ky+2-Math.sin(a)*R0*.62;if(u>=1){d.side*=-1;d.mode=podStep?'go':'on';poke(d,-3);star(d.x,d.y,50,{c:'#b8fff4'});Snd.play('hitbig',.6)}}
+ else if(d.mode==='go'){const X=p.x+d.side*podGap(p,d.side),v=P.podSpd*1.3*dt;d.x+=clamp((X-d.x)*Math.min(1,dt*12),-v,v);d.y+=(p.y+2-d.y)*Math.min(1,dt*[0,14,9,6][podStep])}
  else{if(d.want)d.side=d.want;else if(!d.first)d.side=d.x>p.x?1:-1;const dx=ax()-d.x,dy=p.y-d.y,m=Math.hypot(dx,dy),v=P.podSpd*1.2*dt;
-  if(m<=v+4){d.mode='on';d.first=false;d.want=0;poke(d,-3);poke(p,-1.5);star(d.x,d.y,50,{c:'#b8fff4'});ring(d.x,d.y,80,{c:'#6ff0dc'});Snd.play('hitbig')}else{d.x+=dx/m*v;d.y+=dy/m*v}}
- const r=19*P.podSize*size(d);
- if(P.podGuard)for(const b of bullets)if(!b.dead&&(b.x-d.x)**2+(b.y-d.y)**2<(r+b.r+3)**2){b.dead=true;star(b.x,b.y,22,{c:'#b8fff4'});sparks(b.x,b.y,2*P.sparks,200,'#8ffff0');poke(d,-1)}
- if(d.tick<=0){d.tick=.08;for(const e of enemies)if(touch(e,d.x,d.y,r))damage(e,d.mode==='on'?8:14,d.x+10,d.y)}
+  if(m<=v+4){d.mode=podStep?'go':'on';d.first=false;d.want=0;poke(d,-3);poke(p,-1.5);star(d.x,d.y,50,{c:'#b8fff4'});ring(d.x,d.y,80,{c:'#6ff0dc'});Snd.play('hitbig')}else{d.x+=dx/m*v;d.y+=dy/m*v}}
+ const r=19*d.scale*size(d);
+ if(P.podGuard)for(const b of bullets)if(!(d.rest>0)&&!b.dead&&!b.pierce&&(b.x-d.x)**2+(b.y-d.y)**2<(r+b.r+3)**2){b.dead=true;d.rest=podRest();star(b.x,b.y,22,{c:'#b8fff4'});sparks(b.x,b.y,2*P.sparks,200,'#8ffff0');poke(d,-1)}
+ if(d.tick<=0){d.tick=.08;for(const e of enemies)if(touch(e,d.x,d.y,r))damage(e,podHit(),d.x+10,d.y)}
  if(d.mode!=='on'&&Math.random()<dt*40)add({k:'glow',x:d.x,y:d.y,s:44,life:.25,c:'#36e0c0'})}
 
 /* ---------- 필살기 ---------- */
@@ -167,7 +176,8 @@ const FIRE={gunner:1.7,worm:2.4,turret:1.6,armor:2.2,boss:1.4,drone:3.4,dart:9};
 /* 정해진 난수. 암기 게임이라 적의 자리와 쏘는 때는 매번 같아야 한다. er은 적마다 따로 이어지는 순서 */
 let GS=1;const gs=()=>GS=(Math.imul(GS,1664525)+1013904223)>>>0,gr=(a,b)=>a+(b-a)*(gs()/4294967296),setSeed=n=>{GS=Math.imul(n+1,2654435761)>>>0;gs();gs()},er=(e,a,b)=>{const o=GS;GS=e.sd??=7;const v=gr(a,b);e.sd=GS;GS=o;return v};
 const mkEnemy=(id,x,y,o={})=>{const e=actor(id,x,y,{by:y,hp:KIND[id].hp,max:KIND[id].hp,wait:FIRE[id]*gr(.45,.9),sd:gs(),age:0,n:0,...o});e.pose.t=gr(0,3);e.pose.mx=1;if(!e.boss&&!e.mid){const q=DF().hp*P.foeHp;e.hp*=q;e.max*=q}return e};
-const foe=(x,y,a,v,k='orb')=>{v*=DF().v*P.shotSpd;if(MS.on&&fieldZ<1)v*=fieldZ**-.5;if(bullets.length<700)bullets.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:k==='big'?8:5,k,t:rand(0,9)})};
+let BOSSK=null;// 지금 움직이는 것이 보스(b)인지 중간 보스(m)인지. 총알 속도와 수에 쓴다
+const foe=(x,y,a,v,k='orb')=>{v*=DF().v*P.shotSpd*(BOSSK?P[BOSSK+'Shot']:1);if(MS.on&&fieldZ<1)v*=fieldZ**-.5;if(bullets.length<700)bullets.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:k==='big'?8:5,k,t:rand(0,9)})};
 const aimAt=e=>{const [x,y]=G.mode==='view'||!player?[e.x-300,e.y]:[player.x,player.y];return Math.atan2(y-e.y,x-e.x)};
 function attack(e){
  const n=k=>Math.max(1,Math.round(k*dens())),a=aimAt(e),r=rad(e),z=size(e),mx=e.x+Math.cos(a)*r*1.6,my=e.y+Math.sin(a)*r*1.6;
@@ -323,7 +333,7 @@ function update(dt){
  for(const b of bullets){
   b.t+=dt;b.up?.(b,dt);b.x+=b.vx*dt;b.y+=b.vy*dt;
   if(b.x<-20||b.x>L+20||b.y<-20||b.y>S+20||(battle&&(b.y<ceilY(b.x)-4||b.y>floorY(b.x)+4||solid(b.x,b.y,16))))b.dead=true;
-  else if(!b.dead&&player&&!player.dying&&!invul(player)&&(b.x-player.x)**2+(b.y-player.y)**2<(b.r*.8+P.hitCore)**2){b.dead=true;takeHit()}}
+  else if(!b.dead&&player&&!player.dying&&!invul(player)&&hitMe(b.x,b.y,b.r*.8)){b.dead=true;takeHit()}}
  enemies=enemies.filter(live);shots=shots.filter(live);bullets=bullets.filter(live);
  if(!battle)viewTick(dt)}
 function fx(dt){for(const p of parts){if(p.delay>0){p.delay-=dt;continue}p.t+=dt;const f=Math.exp(-p.drag*dt);p.vx=p.vx*f+p.gx*dt;p.vy=p.vy*f+p.gy*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.spin*dt}parts=parts.filter(p=>p.t<p.life)}

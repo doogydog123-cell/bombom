@@ -8,15 +8,15 @@ const PLASM='#cdb6d6',PLASM2='#8f6fa6',NUC='#5e2f7a',CLOT='#e0a24a',CLOT2='#9a5f
 const BT={ph:0,rate:.75,v:0,n:0,amp:6};
 function beatTick(dt){const w=BT.ph;BT.ph+=dt*BT.rate;const u=BT.ph%1,k=(c,s)=>Math.exp(-(((u-c)/s)**2));BT.v=k(.1,.055)+.55*k(.32,.06);if(Math.floor(BT.ph)>Math.floor(w)){BT.n++;return true}return false}
 /* 벽이 안쪽으로 밀려 나온 양. 박동 + 조이는 구간의 물결 */
-function squeeze(x,k){const m=MS.m;if(!m.core)return 0;let s=BT.v*BT.amp;const b=m.bulge,u=MS.d+x;if(u>b[0]&&u<b[1]){const a=seg(u,b[0],b[0]+500)*(1-seg(u,b[1]-500,b[1])),q=Math.max(0,Math.sin(u*TAU/560+time*.55+(k===1?0:Math.PI*.8)));s+=a*S*.2*q*q}return s}
+function squeeze(x,k){const m=MS.m;if(!m.core)return 0;let s=BT.v*BT.amp;const b=m.bulge,u=wU(x);if(u>b[0]&&u<b[1]){const a=seg(u,b[0],b[0]+500)*(1-seg(u,b[1]-500,b[1])),q=Math.max(0,Math.sin(u*TAU/560+time*.55+(k===1?0:Math.PI*.8)));s+=a*S*.2*q*q}return s}
 const flowAt=d=>{const f=MS.m.flow;let i=0;while(i<f.length-2&&d>f[i+1][0])i++;return lerp(f[i][1],f[i+1][1],clamp((d-f[i][0])/(f[i+1][0]-f[i][0]),0,1))};
 
 /* ---------- 세포막: 쏘면 터지고, 두면 다시 자란다 ---------- */
-const cellPath=(e,dt)=>{e.nofire=true;const m=e.mem;e.x=m.d-MS.d+e.col*36*size(e);const a=ceilY(e.x)+15,b=floorY(e.x)-15;e.y=lerp(a,b,(e.row+(e.col%2)*.5)/(m.rows-.5));e.pose.row=e.row;e.scale=.3+.7*outBack(Math.min(1,e.age/.7));e.shut=e.age<.3;if(e.x<-60)e.dead=true;return 0};
+const cellPath=(e,dt)=>{e.nofire=true;const m=e.mem;e.x=wX(m.d)+e.col*36*size(e);const a=ceilY(e.x)+15,b=floorY(e.x)-15;e.y=lerp(a,b,(e.row+(e.col%2)*.5)/(m.rows-.5));e.pose.row=e.row;e.scale=.3+.7*outBack(Math.min(1,e.age/.7));e.shut=e.age<.3;if(e.x<-60)e.dead=true;return 0};
 /* 한 칸이 터지면 위아래 칸도 함께 터져 길이 열린다 */
 function cellPop(e){if(e.mem)for(const c of enemies)if(c!==e&&c.mem===e.mem&&!c.dead&&Math.abs(c.row-e.row)===1&&Math.abs(c.col-e.col)<2){c.hp=1;finish(c)}}
 function memTick(dt){
- for(const m of MS.mem){m.out=m.d-MS.d<-120;for(const s of m.slots){if(s.e&&!s.e.dead)continue;s.t-=dt;if(s.t>0||m.out)continue;const x=m.d-MS.d+s.col*36,near=player&&x<player.x+280;if(near&&s.e)continue;
+ for(const m of MS.mem){m.out=wX(m.d)<-120;for(const s of m.slots){if(s.e&&!s.e.dead)continue;s.t-=dt;if(s.t>0||m.out)continue;const x=wX(m.d)+s.col*36,near=player&&x<player.x+280;if(near&&s.e)continue;
    s.e=mkEnemy('cell',x,S/2,{mem:m,col:s.col,row:s.row,path:cellPath,nofire:true});s.t=3.2*DF().tele;enemies.push(s.e)}}
  MS.mem=MS.mem.filter(m=>!m.out)}
 function coreTick(dt){

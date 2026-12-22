@@ -10,7 +10,7 @@ const DIFF=[
 /* 전함 밑처럼 피할 자리가 좁은 스테이지(ease)는 어려움·지옥에서 늘어나는 양을 그 비율만큼만 올린다 */
 const EASED={},easeOf=(d,k)=>EASED[d+'_'+k]??=(q=>({...q,n:1+(q.n-1)*k,w:1+(q.w-1)*k,m:1+(q.m-1)*k,cap:1+(q.cap-1)*k,v:1+(q.v-1)*k,tele:1+(q.tele-1)*k}))(DIFF[d]);
 const DF=()=>!MS.on?DIFF[1]:MS.diff>1&&MS.m?.ease?easeOf(MS.diff,MS.m.ease):DIFF[MS.diff];
-const dens=()=>P.density*P.foeDen*DF().n;
+const dens=()=>P.density*P.foeDen*DF().n*(BOSSK?P[BOSSK+'Den']:1);
 
 const wallNow=()=>DF().soft&&P.wallRule==='kill'?'hurt':P.wallRule;
 const lives0=()=>Math.max(0,P.lives+DF().lives),bombs0=()=>Math.min(P.bombStart+DF().bombs,P.bombMax);

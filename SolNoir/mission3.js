@@ -16,11 +16,11 @@ function rayTick(dt){
   if(was<r.t0&&r.t>=r.t0){const [x,y,a]=rayPos(r);Snd.play(r.jet?'missile':'laser',.8);if(!r.jet)jolt(P.shakeBig*.22*Math.min(1,r.w/38));star(x+Math.cos(a)*8,y+Math.sin(a)*8,r.w*3,{c:'#ffd38a'})}
   const w=rayW(r);if(w<=0)continue;const [x,y,a]=rayPos(r),c=Math.cos(a),s=Math.sin(a);
   if(Math.random()<dt*30)sparks(x+c*rand(10,60),y+s*rand(10,60),1.2*P.sparks,260,'#ffb35a',a,.6);
-  const p=player;if(!p||p.dying||invul(p)||w<r.w*.6)continue;const dx=p.x-x,dy=p.y-y,f=dx*c+dy*s;if(f>0&&f<r.len&&Math.abs(dy*c-dx*s)<w*.5*(r.jet?.8+.35*f/r.len:1)+3)takeHit()}
+  const p=player;if(!p||p.dying||invul(p)||w<r.w*.6)continue;if(hullOf(p).some(([a,b,q])=>{const dx=a-x,dy=b-y,f=dx*c+dy*s;return f>0&&f<r.len&&Math.abs(dy*c-dx*s)<w*.5*(r.jet?.8+.35*f/r.len:1)+q}))takeHit()}
  rays=rays.filter(live)}
 function drawRays(){
  for(const r of rays){const [x,y,a]=rayPos(r);ctx.save();ctx.translate(x,y);ctx.rotate(a);
-  if(r.t<r.t0){const u=r.t/r.t0;if(r.a1!==undefined){ctx.save();ctx.rotate(-a);ctx.globalAlpha=.1+.08*Math.sin(time*18);ctx.fillStyle='#ff4a3a';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r.len,Math.min(r.a,r.a1),Math.max(r.a,r.a1));ctx.fill();ctx.restore()}
+  if(r.t<r.t0){const u=r.t/r.t0;if(r.a1!==undefined&&!r.clk){ctx.save();ctx.rotate(-a);ctx.globalAlpha=.1+.08*Math.sin(time*18);ctx.fillStyle='#ff4a3a';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r.len,Math.min(r.a,r.a1),Math.max(r.a,r.a1));ctx.fill();ctx.restore()}
    ctx.globalAlpha=.25+.45*u*(Math.sin(time*50)>0?1:.5);ctx.fillStyle='#ff4a3a';ctx.fillRect(0,-1.5-u*1.5,r.jet?r.len:r.len,3+u*3);ctx.globalAlpha=1;ctx.fillStyle='#ffb08a';disc(0,0,r.w*.45*u);ctx.fillStyle='#ffffff';disc(0,0,r.w*.22*u)}
   else{const w=rayW(r)*(1+.07*Math.sin(time*70));
    if(r.jet)for(const [c,k,l] of [['#9c2a16',1.25,1],['#ff6a1f',1,.94],['#ffc14a',.66,.8],['#ffffff',.34,.55]]){ctx.fillStyle=c;const h=w*k/2,q=r.len*l*(1+.04*Math.sin(time*60+k*9));ctx.beginPath();ctx.moveTo(0,-h*.7);ctx.bezierCurveTo(q*.3,-h*1.5,q*.75,-h*1.3,q,0);ctx.bezierCurveTo(q*.75,h*1.3,q*.3,h*1.5,0,h*.7);ctx.fill()}
@@ -239,7 +239,7 @@ const citaAct=(e,dt)=>{
   at0(O+1.1,()=>{if(ph<2)fan(e.x-20*z,e.y,ph?5:3,.16,195);else{const d=e.cn%2?1:-1;addRay(e,{ox:-14*z,a:Math.PI+d*.82,a1:Math.PI+d*.1,w:28*z,t0:.9,dur:1.2})}});
   at0(O+2.2,()=>{if(ph===1)fan(e.x-20*z,e.y,3,.3,160,'big');if(ph&&MS.on&&e.cn%2===0)DO.behind({y:.32,n:3})})}
  if(u>X+.7)e.ct=0;return 0};
-const mkCitadel=()=>{const h=KIND.citadel.hp*P.bossHp*DF().boss,s=MS.ship;if(s){s.awake=true;shipMove()}const x=s?s.x+1480*s.z:L+200,y=s?s.y-205*s.z:S/2,e=mkEnemy('citadel',x,y,{boss:true,giant:true,name:KIND.citadel.name,nofire:true,hp:h,max:h,base:2500,path:citaAct});e.scale=S/615/(size(e)*KIND.citadel.k);
+const mkCitadel=()=>{const h=KIND.citadel.hp*P.bossHp*DF().boss,s=MS.ship;if(s){s.awake=true;shipMove()}const x=s?s.x+1480*s.z:L+200,y=s?s.y-205*s.z:S/2,e=mkEnemy('citadel',x,y,{boss:true,giant:true,name:KIND.citadel.name,nofire:true,hp:h,max:h,base:KIND.citadel.hp,path:citaAct});e.scale=S/615/(size(e)*KIND.citadel.k);
  if(s){for(let i=0;i<9;i++)boom(x+rand(-40,190),y+rand(-130,90),rand(60,120),{delay:i*.05});debris(x+60,y-40,26,520,[HULLC,HULLD,RUST],14);ring(x,y,620,{w:16,life:.6,c:'#ffb35a'});jolt(P.shakeBig);e.fl=.2;e.hv=true;Snd.play('killbig')}return e};
 
 /* ---------- 구간 (거리 100이 1초) ---------- */

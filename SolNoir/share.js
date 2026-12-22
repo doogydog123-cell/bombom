@@ -2,7 +2,7 @@
 /* ---------- 설정 보내기: 처음 값에서 바꾼 것만 글로 모으고, 그 글로 다시 되살린다 ---------- */
 const BASEP=PRESETS.rtype,CODE='[설정코드]';
 /* 항목 이름표: 키 → {탭, 이름, 표시, 범위, 고를 수 있는 값} */
-const INFO={};for(const t of TABS){for(const [k,n,a,b,,f] of t.items||[])INFO[k]={t:t.name,n,f,a,b};for(const [k,n] of t.checks||[])INFO[k]={t:t.name,n,f:v=>v?'켬':'끔'};for(const [k,n,o] of t.picks||[])INFO[k]={t:t.name,n,o,f:v=>(o.find(q=>q[0]===v)||[,v])[1]}}
+const INFO={};for(const t of TABS){for(const [k,n,a,b,,f] of t.items||[])INFO[k]={t:t.name,n,f,a,b};for(const [k,n] of t.checks||[])INFO[k]={t:t.name,n,f:v=>v?'켬':'끔'};for(const [k,n] of t.lists||[])INFO[k]={t:t.name,n,f:patText,fix:patFix};for(const [k,n,o] of t.picks||[])INFO[k]={t:t.name,n,o,f:v=>(o.find(q=>q[0]===v)||[,v])[1]}}
 const baseOf=k=>STAGE_KEYS.includes(k)?STAGES[stage].v[k]:BASEP[k],differs=(a,b)=>typeof a==='number'?Math.abs(a-b)>1e-6:a!==b;
 /* 조절판: 바꾼 항목에는 처음 값으로 돌리는 단추를 붙인다 */
 function markChanged(){for(const i of document.querySelectorAll('#panel [id^=p_]')){const k=i.id.slice(2),b=baseOf(k);if(b===undefined)continue;const row=i.closest('label');let q=row.querySelector('.toBase');const on=differs(P[k],b);
@@ -21,8 +21,8 @@ function report(){
  if(out.length<=(cheat.length?4:3))out.push('','처음 값에서 바꾼 것이 없습니다.');
  out.push('',CODE+' '+JSON.stringify({v:1,who:G.who,vert:G.vert,diff:MS.diff,s:st,p:c,n:Object.fromEntries(notes.map((n,i)=>[i,n.trim()]).filter(q=>q[1]))}));return out.join('\n')}
 /* 글에서 설정을 꺼내 범위 안의 값만 받아들인다 */
-function parseShare(txt){const i=txt.lastIndexOf(CODE+' {"v":');if(i<0)return null;let o;try{o=JSON.parse(txt.slice(i+CODE.length).trim().split('\n')[0])}catch{return null}if(!o||o.v!==1)return null;
- const ok=(k,v,b)=>{const q=INFO[k];if(!q||typeof v!==typeof b)return b;if(typeof v==='number')return Number.isFinite(v)?clamp(v,q.a,q.b):b;if(q.o)return q.o.some(z=>z[0]===v)?v:b;return v};
+function parseShare(txt){const i=txt.lastIndexOf(CODE+' {"v":');if(i<0)return null;let o;try{o=JSON.parse(txt.slice(i+CODE.length).trim().split('\n')[0])}catch{return null}if(!o||o.v!==1)return null;for(const i in o.s||{})patOld(o.s[i],+i);
+ const ok=(k,v,b)=>{const q=INFO[k];if(!q||typeof v!==typeof b)return b;if(typeof v==='number')return Number.isFinite(v)?clamp(v,q.a,q.b):b;if(q.fix)return q.fix(v);if(q.o)return q.o.some(z=>z[0]===v)?v:b;return v};
  return {who:PLAYERS.includes(o.who)?o.who:G.who,vert:!!o.vert,diff:DIFF[o.diff]?o.diff:1,p:Object.fromEntries(Object.keys(BASEP).filter(k=>!STAGE_KEYS.includes(k)).map(k=>[k,o.p&&k in o.p?ok(k,o.p[k],BASEP[k]):BASEP[k]])),
   s:STAGES.map((s,i)=>Object.fromEntries(STAGE_KEYS.map(k=>[k,o.s?.[i]&&k in o.s[i]?ok(k,o.s[i][k],s.v[k]):s.v[k]]))),n:STAGES.map((_,i)=>typeof o.n?.[i]==='string'?o.n[i].slice(0,2000):'')}}
 let undoSet=null;

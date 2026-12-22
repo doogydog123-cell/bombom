@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- 파워업: 포드 단계, 크리스털 레이저 3종, 비트, 유도탄, 가속 ---------- */
 const PW={lv:1,laser:null,bits:0,missile:0,speed:0,lt:0,mt:0};let bits=[];
-const pwReset=()=>{Object.assign(PW,{lv:MS.on?0:1,laser:null,bits:0,missile:0,speed:0,lt:0,mt:0});bits=[];if(MS.on)pod=null};
+const pwReset=()=>{podStep=0;Object.assign(PW,{lv:MS.on?0:1,laser:null,bits:0,missile:0,speed:0,lt:0,mt:0});bits=[];if(MS.on)pod=null};
 /* 격추됐을 때: 한 단계씩만 잃는다(쉬움은 안 잃음) */
 function pwLose(){if(P.loseMode==='none'||DF().soft)return;if(P.loseMode==='all'){pwReset();return}PW.lv=Math.max(Math.min(1,PW.lv),PW.lv-1);for(const k of ['bits','missile','speed'])PW[k]=Math.max(0,PW[k]-1)}
 /* 넓은 전장에서는 화면에서 느껴지는 속도가 줄지 않게 조금 더 빨라진다 */
@@ -10,15 +10,15 @@ const ITEM={bomb:'#ffc83d',hp:'#58d67c',red:'#ff5a4a',blue:'#4fa8ff',yellow:'#ff
 if(SPR.item?.hp)ITEM.hp='#ff7ac0';// 심장 캡슐에 맞춰 분홍빛
 const LNAME={red:'나선 레이저',blue:'반사 레이저',yellow:'지형 레이저'};
 function pwGet(k){
- if(LNAME[k]){const had=PW.lv;PW.lv=Math.min(3,PW.lv+1);if(had===3&&PW.laser===k){ST.score+=3000;say('+3,000',ITEM[k]);return}
-  PW.laser=k;if(!had){say('포드 + '+LNAME[k]+'! C 쏘기 · F 앞뒤 바꾸기','#8ffff0',2.4);return}say(LNAME[k]+(PW.lv===3?' 최대':' '+PW.lv+'단계'),ITEM[k],1.5);return}
+ if(LNAME[k]){const had=PW.lv;PW.lv=Math.min(4,PW.lv+1);if(had===4&&PW.laser===k){ST.score+=3000;say('+3,000',ITEM[k]);return}
+  PW.laser=k;if(!had){say('포드! C 거리 · F 앞뒤 바꾸기','#8ffff0',2.4);return}say('포드 '+(PW.lv===4?'최대':'레벨 '+PW.lv)+' · '+LNAME[k],ITEM[k],1.5);return}
  if(k==='bit'){if(PW.bits<2){PW.bits++;say('비트 +1',ITEM.bit)}else ST.score+=3000}
  if(k==='missile'){if(PW.missile<3){PW.missile++;say(['','유도탄 2발','유도탄 4발','유도탄 최대 · 더 자주'][PW.missile],ITEM.missile)}else ST.score+=3000}
  if(k==='speed'){if(PW.speed<2){PW.speed++;say('가속',ITEM.speed)}else ST.score+=3000}}
-/* 레이저는 포드가 붙어 있을 때, 포드가 향한 쪽으로 나간다 */
+/* 레이저는 포드가 레벨 2부터, 코앞에 붙어 있을 때 포드가 향한 쪽으로 나간다 */
 function pwFire(){
- const p=player,z=PW.lv>=3?1.45:PW.lv>=2?1:.7;
- if(PW.laser&&PW.lv>=1&&pod&&pod.mode==='on'&&PW.lt<=0){
+ const p=player,z=PW.lv>=4?1.45:PW.lv>=3?1:.7;
+ if(PW.laser&&PW.lv>=2&&podOut()&&PW.lt<=0){
   const s=pod.side,x=pod.x+s*20,y=pod.y;
   if(PW.laser==='red'){PW.lt=.06;PW.ph=(PW.ph||0)+.85;for(const q of [0,Math.PI])shots.push({k:'helix',x,y,y0:y,ph:PW.ph+q,t:0,vx:s*800,vy:0,d:3.6*z,r:7*z,A:25*z,q:q?1:0,up:helix})}
   if(PW.laser==='blue'){PW.lt=.24;for(const a of [0,-.72,.72])shots.push({k:'bolt',x,y,vx:s*760*Math.cos(a),vy:760*Math.sin(a),d:12*z,r:7*z,z,t:0,nw:true,up:bolt})}
@@ -36,8 +36,8 @@ const homing=(s,dt)=>{s.t+=dt;if(s.t>2.6)s.dead=true;let b=null,m=1e9;for(const 
 function pwUpdate(dt){
  PW.lt-=dt;PW.mt-=dt;if(!player||player.dying||!PW.bits){bits=[];return}
  while(bits.length<PW.bits)bits.push({x:player.x-60,y:player.y,tick:0});
- bits.forEach((b,i)=>{const z=size(player),q=i?1:-1;b.x+=(player.x+player.kx-4*z-b.x)*Math.min(1,dt*13);b.y+=(player.y+q*50*z-b.y)*Math.min(1,dt*13);b.tick-=dt;
-  for(const s of bullets)if(!s.dead&&(s.x-b.x)**2+(s.y-b.y)**2<(13+s.r)**2){s.dead=true;star(s.x,s.y,20,{c:'#b8fff4'})}
+ bits.forEach((b,i)=>{const z=size(player),q=i?1:-1;b.x+=(player.x+player.kx-4*z-b.x)*Math.min(1,dt*13);b.y+=(player.y+q*50*z-b.y)*Math.min(1,dt*13);b.tick-=dt;b.rest=Math.max(0,(b.rest||0)-dt);
+  for(const s of bullets)if(!(b.rest>0)&&!s.dead&&!s.pierce&&(s.x-b.x)**2+(s.y-b.y)**2<(13+s.r)**2){s.dead=true;b.rest=.5;star(s.x,s.y,20,{c:'#b8fff4'})}
   if(b.tick<=0){b.tick=.1;for(const e of enemies)if(touch(e,b.x,b.y,12))damage(e,9,b.x+8,b.y)}})}
 function pwDraw(){for(const b of bits){ctx.save();ctx.translate(b.x,b.y);const z=size(player||{id:'plane'});ctx.scale(z,z);if(artOn('item')){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.2;ctx.fillStyle='#36e0c0';disc(0,0,21+2*Math.sin(time*9));ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.rotate(time*3.2);icon('bit');ctx.restore();continue}ctx.fillStyle=INK;disc(0,0,13);ctx.fillStyle='#8794a0';disc(0,0,11);ctx.fillStyle='#24b8a0';disc(0,0,7);ctx.fillStyle='#c8fff0';disc(-1.5,-1.5,3.4);ctx.rotate(time*5);ctx.strokeStyle='#8ffff0';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,16,0,1.4);ctx.stroke();ctx.beginPath();ctx.arc(0,0,16,3.1,4.5);ctx.stroke();ctx.restore()}}
 const streak=(l,list)=>{ctx.lineCap='round';for(const [c,w] of list){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(-l,0);ctx.lineTo(l*.7,0);ctx.stroke()}};

@@ -46,7 +46,7 @@ const SIG={armor:['curtain','split'],mother:['bloom','curtain'],squid:['spiral',
 /* 보스 한 마리의 큰 기술 진행. 쓰는 중이면 true */
 function sigTick(e,dt){
  if(!HARD()||!(e.boss||e.mid)||!SIG[e.id]||e.dying||e.dead||!player||player.dying||cut||e.x>L*1.02)return !!e.sig&&!e.dying;
- const s=e.sig,Z=zz(e);if(s){s.x=e.x-(e.id==='mother'?20:e.mid?40:20)*Z;s.y=e.y}if(!s){e.sc=(e.sc??(e.mid?5:7.5))-dt;if(e.sc>0||e.sft>0||(e.in??1)<1||e.rs>0||e.burst>0||e.rip!==undefined||e.leap||e.dy||e.x<L*.55||e.id==='triad'&&e.k>0&&triAlive(e)>1||rays.some(r=>r.src===e))return false;
+ const s=e.sig,Z=zz(e);if(s){s.x=e.x-(e.id==='mother'?20:e.mid?40:20)*Z;s.y=e.y}if(!s){e.sc=(e.sc??(e.mid?5:7.5))-dt;if(e.sc>0||e.sft>0||(e.in??1)<1||e.rs>0||e.burst>0||e.xp?.run||e.rip!==undefined||e.leap||e.dy||e.x<L*.55||e.id==='triad'&&e.k>0&&triAlive(e)>1||rays.some(r=>r.src===e))return false;
   const h=HELL(),i=h?(e.si2=(e.si2??-1)+1)%2:0,k=SKILL[SIG[e.id][i]](h);e.sig=Object.assign(k,{t:0,w:1.05,w0:1.05,sp:openSpan()});say(k.name+'!','#ff7a5a',1.3);Snd.play('siren',.5);return true}
  if(e.sft>0){e.sig=null;e.sc=6;return false}
  if(s.w>0){s.w-=dt;e.pose.charge=Math.max(e.pose.charge||0,1-s.w/s.w0);if(s.w<=0){s.t=0;s.go(s,1e-9,e)}return true}

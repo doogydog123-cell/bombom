@@ -49,7 +49,7 @@ Object.assign(FIRE,{rock:99,squid:3.2,ray:2.4,mine:99,car:3,nest:3});
 const spaceEdge=e=>{e.y=keepIn(e,e.y)};
 const rockPath=(e,dt)=>{if(e.vx===undefined){e.vx=-er(e,150,260);e.vy=er(e,-38,38);e.sp=er(e,-1.4,1.4);e.nofire=true;e.pose.seed=er(e,0,8)|0}e.x+=e.vx*dt;e.y+=e.vy*dt;e.rot+=e.sp*dt;const c=Math.max(20,ceilY(e.x)+20),f=Math.min(S-20,floorY(e.x)-20);if(e.y<c&&e.vy<0||e.y>f&&e.vy>0)e.vy*=-1;if(c>20||f<S-20)e.y=clamp(e.y,c,f);return 0};
 /* 큰 소행성은 둘로 쪼개진다 */
-function rockSplit(e){if(!(e.scale>1.3))return;for(const s of [-1,1]){const n=mkEnemy('rock',e.x,e.y+s*22,{scale:.85,hp:22,max:22,vx:e.vx*er(e,.8,1.15),vy:s*er(e,60,120),sp:s*3,nofire:true,path:rockPath});n.pose.seed=er(e,0,8)|0;enemies.push(n)}}
+function rockSplit(e){if(e.core||!(e.scale>1.3))return;for(const s of [-1,1]){const n=mkEnemy('rock',e.x,e.y+s*22,{scale:.85,hp:22,max:22,vx:e.vx*er(e,.8,1.15),vy:s*er(e,60,120),sp:s*3,nofire:true,path:rockPath});n.pose.seed=er(e,0,8)|0;enemies.push(n)}}
 const squidPath=(e,dt)=>{const q=Math.max(0,Math.sin(e.pose.t*4.2)),a=player?Math.atan2(player.y-e.y,player.x-e.x):Math.PI,far=e.age>7;e.x-=dt*(48+(far?120:0)+q*150);if(!far)e.y+=Math.sin(a)*q*135*dt;spaceEdge(e);return Math.sin(a)*q};
 const rayPath=(e,dt)=>{const v=350;e.h??=Math.PI;if(e.x<L*.36)e.turn=1;if(e.turn&&(e.d0??0)<Math.PI){const r=2.5*dt;e.d0=(e.d0||0)+r;e.h+=r*(e.dir||1)}e.x+=Math.cos(e.h)*v*dt;e.y=keepIn(e,e.y+Math.sin(e.h)*v*dt);e.rot=e.h-Math.PI;if(e.x>L+90)e.dead=true;return 0};
 const minePath=(e,dt)=>{e.nofire=true;e.x-=dt*(e.arm?40:scv*.62+20);e.y=keepIn(e,e.y+Math.sin(e.age*1.4+(e.ph||0))*16*dt);const p=player;if(!e.arm&&p&&!p.dying&&Math.hypot(p.x-e.x,p.y-e.y)<175&&e.x<L-30)e.arm=.001;
@@ -70,10 +70,10 @@ const bez=(a,b,c,d,t)=>{const u=1-t;return [0,1].map(i=>u*u*u*a[i]+3*u*u*t*b[i]+
 const LEGS=[[0,[-330,40],[-350,340],2],[1,[-470,250],[-330,-150],3],[2,[-420,420],[-360,60],0],[3,[-120,-190],[-430,60],1]],LEG=2.7,GAP=1.15,EELN=17;
 function eelAt(T){if(T<0)return null;const n=Math.floor(T/(LEG+GAP)),u=(T-n*(LEG+GAP)-GAP)/LEG;if(u<0||u>1)return null;const [a,b,c,d]=LEGS[n%LEGS.length],p=bez(HOLES[a],b,c,HOLES[d],u),q=bez(HOLES[a],b,c,HOLES[d],Math.min(1,u+.01)),r=bez(HOLES[a],b,c,HOLES[d],Math.max(0,u-.01));return [p[0],p[1],Math.atan2(q[1]-r[1],q[0]-r[0])]}
 function nestPose(e,dt){
- const p=e.pose,h=e.hp/e.max,live=!e.dying;if(live)e.et=(e.et||0)+dt*(h>.67?.85:h>.34?1.05:1.25);const T=e.et||0;p.eel=[];for(let i=0;i<EELN;i++)p.eel.push(eelAt(T-i*.088));
+ const p=e.pose,h=e.hp/e.max,live=!e.dying;/* 화면을 덮는 기믹을 쓸 때는 구멍 속에서 기다린다 */const hu=(e.et||0)%(LEG+GAP),hush=e.hush&&hu>GAP*.9&&hu<GAP;e.hx=hush?(e.hx||0)+dt:0;if(live&&!hush)e.et=(e.et||0)+dt*(h>.67?.85:h>.34?1.05:1.25);const T=e.et||0;p.eel=[];for(let i=0;i<EELN;i++)p.eel.push(eelAt(Math.min(T,T-i*.088+e.hx)));
  const n=Math.floor(T/(LEG+GAP)),u=T-n*(LEG+GAP);p.hole=[0,0,0,0];if(u<GAP+.3)p.hole[LEGS[n%4][0]]=clamp(u/GAP,0,1);
  if(battle()&&u>=GAP&&u-dt*1.3<GAP&&live)Snd.play('slash',.7);
- if(battle()&&player&&!player.dying&&live&&P.bodyRule!=='safe'&&!invul(player)){const z=zz(e);for(let i=0;i<EELN;i++){const s=p.eel[i];if(s&&Math.hypot(e.x+e.kx+s[0]*z-player.x,e.y+s[1]*z-player.y)<lerp(20,9,i/EELN)*z+5){bodyTouch(e);break}}}}
+ if(battle()&&player&&!player.dying&&live&&P.bodyRule!=='safe'&&!invul(player)){const z=zz(e);for(let i=0;i<EELN;i++){const s=p.eel[i];if(s&&hitMe(e.x+e.kx+s[0]*z,e.y+s[1]*z,lerp(20,9,i/EELN)*z*.9)){bodyTouch(e);break}}}}
 const nestAct=(e,dt)=>{
  const p=e.pose,h=e.hp/e.max,ph=h>.67?0:h>.34?1:2,z=zz(e);e.x+=(L-(nestSync()?330:190)*z-e.x)*Math.min(1,dt*1.2);e.y=S/2+(nestMode==='a'?6:-118)*z+Math.sin(e.age*.5)*14;if(e.x>L-90*z)return 0;
  e.ct=(e.ct||0)+dt;const u=e.ct,O=1.7,X=4.7,at0=(t,f)=>{if(u>=t&&u-dt<t)f()};p.open=clamp((p.open||0)+(u>O&&u<X?dt*2.6:-dt*3),0,1);p.charge=u>O-.5&&u<O+.25?seg(u,O-.5,O+.25):Math.max(0,p.charge-dt*4);

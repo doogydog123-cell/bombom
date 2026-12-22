@@ -61,14 +61,14 @@ BG.eclipse=(c,b)=>{
 const MEMO=[[0,'tunnel',0],[2800,'space',1],[6000,'canyon',3],[12100,'fleet',2],[15000,'core',4],[19000,'eclipse',6]];
 const memoAt=d=>{let i=0;while(i<MEMO.length-1&&d>=MEMO[i+1][0])i++;return i},memoOn=()=>MS.on&&MS.n===5;
 {const old=background;background=function(){old();if(!memoOn()||!battle())return;const i=memoAt(MS.d),k=MEMO[i][1],u=clamp(MS.d/MS.m.end,0,1);if(k!=='eclipse'){ctx.fillStyle='#2a1450';ctx.globalAlpha=.2;ctx.fillRect(-90,-90,L+180,S+180);ctx.globalAlpha=1;blackSun(L*(.8-.12*u),S*.27,S*(.05+.09*u),.5)}
- let a=0;for(const [d] of MEMO.slice(1)){const w=130*Math.max(1,scv/100);a=Math.max(a,1-Math.abs(MS.d-d)/w)}if(a>0){ctx.globalAlpha=Math.min(1,a*1.6);ctx.fillStyle='#120a24';ctx.fillRect(-90,-90,L+180,S+180);ctx.globalAlpha=1;blackSun(L*(.8-.12*u),S*.27,S*(.05+.09*u),Math.min(1,a*1.6)*.7)}}}
+ let a=0;for(const [d] of MEMO.slice(1)){const w=130*Math.max(1,scv/wK()/100);a=Math.max(a,1-Math.abs(MS.d-d)/w)}if(a>0){ctx.globalAlpha=Math.min(1,a*1.6);ctx.fillStyle='#120a24';ctx.fillRect(-90,-90,L+180,S+180);ctx.globalAlpha=1;blackSun(L*(.8-.12*u),S*.27,S*(.05+.09*u),Math.min(1,a*1.6)*.7)}}}
 
 /* ---------- 구간 짜기 ---------- */
 /* d에서 시작해 gap 간격으로 늘어놓는다. 줄 끝 숫자는 그 줄 다음의 간격 배율 */
 const lay=(d,gap,rows)=>rows.map(([k,o={},m=1])=>{const r=[Math.round(d),k,o];d+=gap*m;return r});
 const SKINH={tunnel:{vee:'hornet',cross:'ray',stair:'plate',circle:'leuk2'},space:{vee:'plate',circle:'squid',stair:'fighter',cross:'hornet'},canyon:{vee:'fighter',cross:'drone',circle:'leuk2',stair:'dart'},fleet:{vee:'ray',cross:'leuk2',circle:'hornet',swoop:'antib',stair:'plate'},core:{vee:'fighter',cross:'hornet',circle:'squid',stair:'ray',snake:'dart'},eclipse:{vee:'plate',cross:'fighter',circle:'hornet',stair:'antib',swoop:'ray',snake:'leuk2'}};
 /* 앞 보스가 쓰러지면 다음 기억이 되살아난다 */
-const relay=(list,k)=>()=>{const mk=f=>()=>{const e=f();e.hp*=k;e.max*=k;if(e.base)e.base*=k;return e};MS.chain=list.slice(1).map(mk);return mk(list[0])()};
+const relay=(list,k)=>()=>{const mk=(f,i)=>()=>{const e=f();e.seq=i*2;/* 차례마다 다른 패턴부터 */e.hp*=k;e.max*=k;if(e.base)e.base*=k;return e};MS.chain=list.slice(1).map((f,i)=>mk(f,i+1));return mk(list[0],0)()};
 const ROUTE6=[
  // ① 생체 통로의 벽 + 협곡 벌떼, 우주 가오리
  ...lay(30,150,[['pod',{item:'red',y:.5},.4],['vee',{y:.5,n:5}],['leuko',{y:.45,n:1},.8],['cross',{n:6}],['pod',{item:'missile',y:.5},.4],['tend',{},.7],['circle',{y:.5,n:6}],['stair',{y:.32,dir:1,n:6}],['turret',{top:1},.5],['antib',{y:.5,n:4}],['pod',{item:'red',y:.5},.4],['wave',{y:.5,n:6}],['weaver',{n:2,y:.5},.9],['snake',{y:.5,n:7}],['crab',{y:.5},.6],['vee',{y:.45,n:5}],['tend',{top:1},.6],['cross',{n:6}],['circle',{y:.5,n:6}],['pod',{item:'speed',y:.5},.5]]),
@@ -78,6 +78,13 @@ const ROUTE6=[
  ...lay(6030,290,[['check',{},.05],['swoop',{n:6}],['vee',{y:.5,n:5}],['pod',{item:'red',y:.5},.4],['squids',{n:3}],['plates',{y:.4,n:5}],['gate',{},.9],['stair',{y:.5,dir:0,n:5}],['circle',{y:.5,n:5}],['gate',{y:.45},.9],['cross',{n:6}],['pod',{item:'missile',y:.5},.4],['bike',{},.8],['antib',{y:.45,n:4}],['gate',{y:.55},.9],['vee',{y:.5,n:5}],['plates',{y:.58,n:5,ph:2}]]),
  // 구간이 바뀌는 사이가 비지 않게 잇는 떼
  [2580,'vee',{y:.5,n:5}],[2740,'circle',{y:.5,n:6}],[5770,'circle',{y:.5,n:6}],[11800,'vee',{y:.5,n:5}],[15820,'vee',{y:.5,n:5}],[16490,'vee',{y:.5,n:5}],[18540,'vee',{y:.5,n:7}],[18690,'circle',{y:.5,n:6}],[2860,'vee',{y:.4,n:7}],[2940,'cross',{n:8}],[5930,'vee',{y:.5,n:7}],[6060,'cross',{n:8}],[6260,'circle',{y:.5,n:6}],[12000,'cross',{n:6}],[12130,'vee',{y:.5,n:7}],[12210,'circle',{y:.55,n:7}],[14960,'vee',{y:.4,n:7}],[15090,'cross',{n:8}],[15960,'circle',{y:.45,n:6}],[16060,'vee',{y:.55,n:7}],[18860,'cross',{n:8}],
+ // 사이를 채우는 두 번째 떼. 오래 버티는 적을 섞어 화면에 남게 한다
+ ...lay(105,300,[['gunner',{y:.35}],['hornets',{y:.6,n:5}],['leuko',{y:.4,n:2}],['squids',{n:3}],['behind',{y:.6,n:4}],['weaver',{n:2,y:.5}],['antib',{y:.5,n:5}],['circle',{y:.4,n:7}]]),
+ ...lay(2990,265,[['heavy',{y:.6}],['misl',{n:6}],['leuko',{y:.35,n:2}],['behind',{y:.6,n:4}],['hornets',{y:.5,n:6,rear:1}],['frig',{y:.68}],['squids',{n:4}],['weaver',{n:2,y:.45}],['fighters',{y:.5,n:7,w:.11}],['heavy',{y:.4}]]),
+ ...lay(6190,560,[['hornets',{y:.5,n:5}],['misl',{n:5}],['leuko',{y:.45,n:2}],['swoop',{n:7,low:1}],['fighters',{y:.5,n:5}],['squids',{n:3}],['rays',{y:.5,n:5,dir:1}],['antib',{y:.5,n:5}]]),
+ ...lay(12200,270,[['heavy',{y:.6}],['hornets',{y:.4,n:6}],['weaver',{n:2,y:.5}],['misl',{n:6}],['frig',{y:.32}],['leuko',{y:.6,n:2}],['behind',{y:.35,n:4}],['squids',{n:4}],['fighters',{y:.45,n:7,w:.11}],['gunner',{y:.6}]]),
+ ...lay(15170,330,[['leuko',{y:.5,n:2}],['misl',{n:5}],['hornets',{y:.5,n:5}],['antib',{y:.5,n:5}],['weaver',{n:2,y:.5}],['squids',{n:3}],['fighters',{y:.5,n:5}],['leuko',{y:.45,n:2}],['misl',{n:5}],['antib',{y:.5,n:5}],['hornets',{y:.5,n:5}]]),
+ [4180,'sun',{k:'zoneV'}],[5560,'sun',{k:'shadow'}],[13380,'sun',{k:'grid'}],[14700,'sun',{k:'rush'}],
  [10700,'mid',{}],[10740,'check',{}],[10760,'pod',{item:'red',y:.45}],[10820,'pod',{item:'bit',y:.6}],[10775,'vee',{y:.5,n:7}],[10840,'cross',{n:8}],
  ...lay(10900,240,[['vee',{y:.5,n:5}],['snake',{y:.5,n:7}],['circle',{y:.5,n:6}],['pod',{item:'speed',y:.5},.4]]),
  // ④ 함대의 황혼: 앞뒤에서
@@ -88,16 +95,20 @@ const ROUTE6=[
 const LAND6=[[0,34,38],[500,60,62],[1100,78,78],[1500,40,74],[1900,74,40],[2300,50,50],[2560,40,40],[2790,-70,-70],[7150,-70,-70],[7500,56,62],[8300,78,60],[9000,54,80],[9800,64,64],[10500,40,52],[11900,40,52],[12080,-70,-70],[16150,-70,-70],[16450,44,44],[17200,62,62],[17900,40,70],[18500,44,44],[18880,-70,-70],[99999,-70,-70]];
 /* 거리 순서로 맞춘다 */
 const fitRoute=R=>R.map((r,i)=>[r,i]).sort((a,b)=>a[0][0]-b[0][0]||a[1]-b[1]).map(q=>q[0]);
-MISSIONS.push({hid:1,ease:.9,route:fitRoute(ROUTE6),land:LAND6,isles:[],get core(){return MS.d>=15000&&MS.d<19000},bulge:[1e9,1e9+1],get skins(){return SKINH[MEMO[memoAt(MS.d)][1]]},flow:[[0,1],[5900,1],[6500,2.2],[10400,2.2],[10700,1.5],[11900,1.5],[12300,1],[99999,1]],title:'되살아난 기억',end:19300,marks:[10700,19300],par:270,music:['stage6','boss6'],mid:relay([mkRover,mkQueen],.6),boss:()=>mkFuse('eater'),
+MISSIONS.push({hid:1,route:fitRoute(ROUTE6),land:LAND6,isles:[],get core(){return MS.d>=15000&&MS.d<19000},bulge:[1e9,1e9+1],get skins(){return SKINH[MEMO[memoAt(MS.d)][1]]},flow:[[0,1],[5900,1],[6500,2.2],[10400,2.2],[10700,1.5],[11900,1.5],[12300,1],[99999,1]],title:'되살아난 기억',end:19300,marks:[10700,19300],par:270,music:['stage6','boss6'],mid:relay([mkRover,mkQueen],.6),boss:()=>mkFuse('eater'),
  ending:'기억들이 잠들었다. 하늘이 조용해진다.',jumps:[['우주의 기억',2820,1],['협곡의 기억',6020,2],['되살아난 보스들',10700,2],['함대의 기억',12130,2],['몸속의 기억',15030,2],['히든 보스',19300,3]]});
 const ROUTE7=[
  ...lay(30,140,[['pod',{item:'red',y:.5},.4],['vee',{y:.5,n:7}],['pod',{item:'missile',y:.5},.4],['circle',{y:.4,n:7}],['fighters',{y:.6,n:5}],['pod',{item:'blue',y:.5},.4],['cross',{n:8}],['leuko',{y:.45,n:2}],['swoop',{n:7}],['plates',{y:.6,n:6}],['hornets',{y:.4,n:6}],['snake',{y:.5,n:8}],['pod',{item:'red',y:.5},.4],['squids',{n:4}],['antib',{y:.5,n:5}],['stair',{y:.3,dir:1,n:7}],['frig',{y:.65},.9],['swoop',{n:7,low:1}],['circle',{y:.5,n:7}],['pod',{item:'speed',y:.5},.4],['rays',{y:.35,n:6,dir:1}],['misl',{n:6}],['vee',{y:.6,n:7}],['weaver',{n:2,y:.4}],['cross',{n:8}]]),
+ ...lay(110,265,[['leuko',{y:.6,n:2}],['heavy',{y:.4}],['misl',{n:6}],['weaver',{n:2,y:.5}],['behind',{y:.35,n:4}],['fighters',{y:.5,n:7,w:.11}],['leuko',{y:.4,n:3}],['hornets',{y:.6,n:6,rear:1}],['frig',{y:.35}],['squids',{n:4}],['heavy',{y:.6}]]),
+ ...lay(3830,265,[['misl',{n:7}],['weaver',{n:2,y:.55}],['heavy',{y:.65}],['squids',{n:4}],['hornets',{y:.4,n:6,rear:1}],['leuko',{y:.6,n:3}],['misl',{n:7}],['fighters',{y:.4,n:7,w:.11}],['antib',{y:.6,n:6}],['weaver',{n:3,y:.45}],['leuko',{y:.4,n:2}],['heavy',{y:.5}]]),
+ ...lay(7265,260,[['leuko',{y:.4,n:3}],['heavy',{y:.6}],['misl',{n:7}],['squids',{n:5}],['frig',{y:.35}],['frig',{y:.65}],['weaver',{n:3,y:.5}],['leuko',{y:.6,n:3}],['fighters',{y:.5,n:9,w:.09}]]),
+ [1560,'sun',{k:'grid'}],[2700,'sun',{k:'clock'}],[4900,'sun',{k:'shadow'}],[6250,'sun',{k:'zoneC'}],[8020,'sun',{k:'tunnel'}],[9330,'sun',{k:'zoneR'}],
  [3300,'vee',{y:.45,n:7}],[3410,'circle',{y:.55,n:7}],[3500,'mid',{}],[3540,'check',{}],[3560,'pod',{item:'red',y:.5}],[3620,'pod',{item:'yellow',y:.4}],[3690,'pod',{item:'hp',y:.6}],[3570,'vee',{y:.4,n:7}],[3660,'cross',{n:8}],
  ...lay(3760,135,[['circle',{y:.5,n:7}],['behind',{y:.35,n:4}],['fighters',{y:.6,n:7,w:.11}],['leuko',{y:.4,n:2}],['swoop',{n:7}],['stair',{y:.7,dir:-1,n:7}],['pod',{item:'bit',y:.5},.4],['hornets',{y:.6,n:6}],['belt',{n:7,gap:.5}],['antib',{y:.4,n:6}],['snake',{y:.5,n:8}],['heavy',{y:.5},1.2],['plates',{y:.35,n:6}],['pod',{item:'red',y:.5},.4],['swoop',{n:7,low:1}],['vee',{y:.4,n:7}],['squids',{n:4}],['cross',{n:8}],['rays',{y:.6,n:6,dir:-1}],['echo',{},1.6],['pod',{item:'hp',y:.5},.4],['circle',{y:.4,n:7}],['frig',{y:.35},.5],['frig',{y:.7},1.1],['snake',{y:.5,n:8}]]),
  [7100,'check',{}],[7130,'pod',{item:'red',y:.5}],
  ...lay(7200,130,[['fighters',{y:.35,n:5}],['fighters',{y:.65,n:5}],['weaver',{n:3,y:.5}],['swoop',{n:7}],['swoop',{n:7,low:1}],['pod',{item:'missile',y:.5},.4],['leuko',{y:.5,n:3}],['cross',{n:10}],['misl',{n:7}],['hornets',{y:.4,n:6}],['hornets',{y:.6,n:6,rear:1}],['pod',{item:'bit',y:.5},.4],['antib',{y:.5,n:6}],['circle',{y:.5,n:8}],['train',{y:.5,n:5},1.2],['pod',{item:'red',y:.4},.4],['stair',{y:.3,dir:1,n:8}],['snake',{y:.6,n:8}],['vee',{y:.5,n:9}],['plates',{y:.5,n:7}]]),
  [9900,'check',{}],[9930,'pod',{item:'red',y:.35}],[9980,'pod',{item:'hp',y:.65}],[10040,'pod',{item:'red',y:.5}],[9780,'cross',{n:8}],[9890,'vee',{y:.5,n:7}],[10110,'circle',{y:.5,n:7}],[10300,'boss',{}]];
-MISSIONS.push({hid:2,ease:.6,route:fitRoute(ROUTE7),land:[[0,-70,-70],[99999,-70,-70]],skins:SKINH.eclipse,title:'끝나지 않는 일식',end:10300,marks:[3500,10300],par:270,music:['stage7','boss7'],mid:relay([mkMid,mkCruiser,mkAorta],.5),boss:()=>mkFuse('empress'),
+MISSIONS.push({hid:2,route:fitRoute(ROUTE7),land:[[0,-70,-70],[99999,-70,-70]],skins:SKINH.eclipse,title:'끝나지 않는 일식',end:10300,marks:[3500,10300],par:270,music:['stage7','boss7'],mid:relay([mkMid,mkCruiser,mkAorta],.5),boss:()=>mkFuse('empress'),
  ending:'일식이 영원히 걷혔다. 이 하늘은 당신의 것이다.',jumps:[['세 보스의 기억',3500,2],['뒤엉킨 하늘',3750,2],['마지막 행렬',7120,3],['진짜 마지막 보스',10300,3]]});
 
 /* ---------- 부품을 합친 보스 두 마리 ---------- */
@@ -137,7 +148,7 @@ const fuseAct=(e,dt)=>{
   s.t+=dt;if(s.t<s.len)s.go(s,dt,e);else if(s.t>s.len+.75){e.ks=null;e.gap=.45}return 0}
  e.gap=(e.gap??.8)-dt*Math.pow(D.w,.5);if(e.gap>0||rays.some(r=>r.src===e))return 0;
  if(G.peace){e.gap=.5;return 0}
- const Q=F.seq[e.phs-1],[k,...a]=Q[(e.qi=(e.qi||0)+1,(e.qi-1)%Q.length)].split(' '),n=a.map(Number);poke(e,2);e.gap=1.15;
+ const Q=F.seq[e.phs-1],[k,...a]=Q[(e.qi=(e.qi||0)+1,(e.qi-1)%Q.length)].split(' '),n=a.map(Number);if(k==='S'&&(e.xp?.run||e.xp?.co)){e.qi--;e.gap=.3;return 0}/* 큰 기술은 추가 패턴이 끝나고 쓴다 */poke(e,2);e.gap=1.15;
  const fan=(x,y,N,w,v,t)=>{const A=aim(x,y);for(let i=0;i<N;i++)foe(x,y,A+(i-(N-1)/2)*w,v,t);star(x-16*z,y,54,{c:'#ffb38a'})};
  if(k==='S'){e.ks=Object.assign(SKILL[a[0]](HELL()),{t:0,w:1.15,w0:1.15,sp:openSpan(),x:X,y:Y});say(e.ks.name+'!','#ff7a5a',1.3);Snd.play('siren',.5);return 0}
  p.fire=1;Snd.play('missile',.8);

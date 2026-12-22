@@ -5,13 +5,18 @@ const KEY='shooting_studio_v1';let store={};try{store=JSON.parse(localStorage.ge
 Object.assign(P,PRESETS.rtype);/* 처음 값이 바뀐 항목: 예전 처음 값 그대로였다면 새 값을 쓰고, 직접 바꾼 값은 지킨다 */
 const OLD1={wallRule:'kill',bodyRule:'kill',lifeMode:'one',wallGrace:.04,deathBomb:.1,beamT:1.3,hpMax:3};
 for(const k in P)if(typeof store.p?.[k]===typeof P[k]&&!(!store.ver&&k in OLD1&&store.p[k]===OLD1[k]))P[k]=store.p[k];
-if(Array.isArray(store.stages))store.stages.forEach((s,i)=>{if(stageSet[i])for(const k of STAGE_KEYS)if(typeof s?.[k]==='number'&&!(!(store.ver>=3)&&(i===1&&k==='wall'&&s[k]===0||i===2&&k==='foeDen'&&s[k]===1)))stageSet[i][k]=s[k]});
+if(Array.isArray(store.stages))store.stages.forEach((s,i)=>{patOld(s,i);if(!(store.ver>=7))patNew(s,i);if(!(store.ver>=6)&&s?.mHp===1)delete s.mHp;if(stageSet[i])for(const k of STAGE_KEYS)if(s?.[k]!==undefined&&typeof s[k]===typeof stageSet[i][k]&&!(k.endsWith('Pat')&&(s[k]=patFix(s[k]),false))&&!(!(store.ver>=3)&&(i===1&&k==='wall'&&s[k]===0||i===2&&k==='foeDen'&&s[k]===1)))stageSet[i][k]=s[k]});
+/* 1스테이지와 공통 기본값을 새로 정하기 전의 처음 값. 그대로 쓰던 사람은 새 값으로 넘어온다 */
+if(store.p&&!(store.ver>=4)){const o={sizePl:1,sizeBoss:1,camTime:1.6,ghost:.25,stopKill:26,debris:1.5,gravity:300,smoke:1.5,stopHurt:130,shakeHurt:12,bombClear:'all',lives:3,checkpoint:true,bodyRule:'hurt',bossGauge:3,bossHp:1.5,speed:250},s={scroll:55,bgFar:.18,bgNear:.38,camZoom:1,sizeAll:1,swarm:1,wall:1.25,foeHp:1};
+ for(const k in o)if(P[k]===o[k])P[k]=PRESETS.rtype[k];for(const k in s)if(stageSet[0][k]===s[k])stageSet[0][k]=STAGES[0].v[k]}
+/* 스크롤이 진행까지 빠르게 하던 때에 맞춰 줄여 둔 적 수. 이제 진행은 따로 가므로 새 값으로 넘어온다 */
+if(store.ver<5&&stageSet[0].scroll===225&&stageSet[0].swarm===.4)stageSet[0].swarm=STAGES[0].v.swarm;
 const notes=STAGES.map((_,i)=>typeof store.notes?.[i]==='string'?store.notes[i]:'');
 stage=clamp(store.stage|0,0,STAGES.length-1);stagePush();stageReset();
 resetRun();
 let tab=TABS.some(t=>t.id===store.tab)?store.tab:'stage';
 if(PLAYERS.includes(store.who))G.who=store.who;G.vert=!!store.vert;if(DIFF[store.diff])MS.diff=store.diff;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({ver:3,p:{...P},stage,stages:(stagePull(),stageSet),diff:MS.diff,tab,who:G.who,vert:G.vert,notes}))}catch{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({ver:7,p:{...P},stage,stages:(stagePull(),stageSet),diff:MS.diff,tab,who:G.who,vert:G.vert,notes}))}catch{}};
 let tt;const toast=s=>{$('toast').textContent=s;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),1800)};
 const segOn=(id,v)=>{for(const b of $(id).children){const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};
 const segInit=(id,f)=>$(id).addEventListener('click',e=>{const v=e.target.dataset?.v;if(v!==undefined)f(v)});
@@ -27,7 +32,7 @@ function cast(){
 /* ---------- 실행 단추 ---------- */
 const nearest=big=>enemies.filter(e=>!e.dying&&!e.falling&&(big===(KIND[e.id].big>=1))).sort((a,b)=>a.x-b.x)[0];
 function killOne(big){let e=nearest(big);if(!e){e=mkEnemy(big?'armor':'gunner',L*.7,S/2,{stay:L*.7});enemies.push(e)}kill(e)}
-let itemN=2;const BATTLE=[['차지포',()=>{if(player&&!player.dying)player.chHold=P.chTime+.1}],['포드 쏘기/부르기',podToggle],['포드 앞뒤 바꾸기',podFlip],['폭탄',bomb],['구르기',doRoll],['내가 맞기',()=>{if(player){player.pend=0;player.inv=player.binv=0;if(!cut)takeHit({dmg:1})}}],['내가 격추',killPlayer],['작은 적 격추',()=>killOne(false)],['큰 적 격추',()=>killOne(true)],['중간 보스',()=>bossIn(true)],['보스',()=>bossIn()],['아이템',()=>drop(Object.keys(ITEM)[(itemN++)%8],L*.66,S/2+rand(-60,60))],['처음부터',()=>{clearWorld();resetRun()}]];
+let itemN=2;const BATTLE=[['차지포',()=>{if(player&&!player.dying)player.chHold=P.chTime+.1}],['포드 거리 바꾸기',podToggle],['포드 앞뒤 바꾸기',podFlip],['폭탄',bomb],['구르기',doRoll],['내가 맞기',()=>{if(player){player.pend=0;player.inv=player.binv=0;if(!cut)takeHit({dmg:1})}}],['내가 격추',killPlayer],['작은 적 격추',()=>killOne(false)],['큰 적 격추',()=>killOne(true)],['중간 보스',()=>bossIn(true)],['보스',()=>bossIn()],['아이템',()=>drop(Object.keys(ITEM)[(itemN++)%8],L*.66,S/2+rand(-60,60))],['처음부터',()=>{clearWorld();resetRun()}]];
 const jump=(d,lv)=>()=>{if(MS.state!=='play')msStart();MS.test=true;MS.cp=MS.m.route.reduce((a,q)=>q[1]==='check'&&q[0]<=d?q[0]:a,0);msFrom(d,lv)};
 const PLAY=()=>[...BATTLE.slice(0,5),['처음 화면',()=>msTitle()],['일시정지',()=>msPause()],...MS.m.jumps.map(([n,d,lv])=>['▸ '+n,jump(d,lv)])];
 const TOG={play:[['autofire','자동 발사'],['god','무적(시험용)'],['auto','자동 조종'],['freeBomb','폭탄 무한'],['showHit','판정 보기']],battle:[['auto','자동 조종'],['autofire','자동 발사'],['immortal','안 죽는 표적'],['peace','적 사격 멈춤'],['endless','게임 오버 없음'],['freeBomb','폭탄 무한'],['showHit','판정 보기'],['gray','흑백']],view:[['repeat','동작 반복'],['showHit','판정 보기'],['gray','흑백']]};
@@ -36,17 +41,36 @@ function sync(){
  const tr=$('triggers');tr.replaceChildren();
  if(v)for(const [a,n] of VIEW_ACTS[isPl(G.subj)?'player':'enemy']){const b=el('button',{textContent:n,onclick:()=>{viewAct(a);for(const c of tr.children)c.classList.toggle('on',c===b)}});b.classList.toggle('on',view.act===a);tr.append(b)}
  else for(const [n,f] of MS.on?PLAY():BATTLE)tr.append(el('button',{textContent:n,onclick:()=>{f();cv.focus({preventScroll:true})}}));
- $('toggles').replaceChildren(...TOG[MS.on?'play':G.mode].map(([k,n])=>el('label',{},el('input',{type:'checkbox',checked:!!G[k],id:'t_'+k,onchange(){G[k]=this.checked;if(k==='gray')cv.classList.toggle('gray',this.checked);if(k==='auto'&&player)player.vx=player.vy=0}}),n)));
- $('keys').innerHTML=v?'위에서 대상을, 아래에서 동작을 고르세요. 속도를 ¼로 낮추면 자세가 잘 보입니다.':'<b>방향키/WASD</b> 이동 · <b>Shift</b> 정밀 이동 · <b>Space</b> 발사 · <b>Z</b> 모았다 떼면 차지포 · <b>C</b> 포드 쏘기/부르기 · <b>F</b> 포드 앞뒤 바꾸기 · <b>X</b> 폭탄 · <b>V</b> 구르기'+(MS.on?' · <b>P</b> 일시정지<br>▸ 단추는 그 구간부터 시작합니다. 시작 화면에서 ←→ 스테이지, ↑↓ 난이도를 고릅니다.':'')}
+ $('toggles').replaceChildren(...TOG[MS.on?'play':G.mode].map(([k,n])=>el('label',{},el('input',{type:'checkbox',checked:!!G[k],id:'t_'+k,onchange(){G[k]=this.checked;if(k==='showHit'&&$('x_showHit'))$('x_showHit').checked=G[k];if(k==='gray')cv.classList.toggle('gray',this.checked);if(k==='auto'&&player)player.vx=player.vy=0}}),n)));
+ $('keys').innerHTML=v?'위에서 대상을, 아래에서 동작을 고르세요. 속도를 ¼로 낮추면 자세가 잘 보입니다.':'<b>방향키/WASD</b> 이동 · <b>Shift</b> 정밀 이동 · <b>Space</b> 발사 · <b>Z</b> 모았다 떼면 차지포 · <b>C</b> 포드 거리(앞에서만) · <b>F</b> 포드 앞뒤 바꾸기 · <b>X</b> 폭탄 · <b>V</b> 구르기'+(MS.on?' · <b>P</b> 일시정지<br>▸ 단추는 그 구간부터 시작합니다. 시작 화면에서 ←→ 스테이지, ↑↓ 난이도를 고릅니다.':'')}
+/* 보스 패턴 목록: 더하기, 순서, 쉬는 시간, 나오는 때, 삭제 */
+function patEditor(k,touched){
+ const box=el('div',{className:'pats'}),draw=()=>{const a=patParse(P[k]),set=()=>{P[k]=patStr(a);const y=$('panel').scrollTop;touched(k);draw();$('panel').scrollTop=y};
+  box.replaceChildren(el('div',{className:'pathead'},el('b',{textContent:`추가 패턴 ${a.length}개`}),el('small',{textContent:'위에서부터 차례로 쓰고 처음으로 돌아갑니다. 원래 공격은 따로 계속합니다. 난이도를 정하면 그 난이도부터만 나옵니다.'})),
+   ...a.map((q,i)=>{const nm=patName(q[0]),s=el('select',{ariaLabel:`${i+1}번째 패턴`,onchange(){q[0]=this.value;set()}},...PATS.map(([g,o])=>el('optgroup',{label:g},...o.map(([v,l])=>el('option',{value:v,textContent:l})))));s.value=q[0];
+    const w=el('select',{ariaLabel:nm+' 나오는 때',onchange(){q[2]=+this.value;set()}},...['처음부터','체력 2/3부터','체력 1/3부터'].map((l,v)=>el('option',{value:v,textContent:l})));w.value=q[2];
+    const lv=el('select',{ariaLabel:nm+' 나오는 난이도',onchange(){q[3]=+this.value;set()}},...['모든 난이도',...PATLV.slice(1)].map((l,v)=>el('option',{value:v,textContent:l})));lv.value=q[3];
+    const alone=BXQUIET.has(q[0]),co=el('select',{ariaLabel:nm+'와 겹쳐 쓸 패턴',disabled:alone,title:alone?'화면 전체를 쓰는 기믹이라 겹칠 수 없습니다':'',onchange(){q[4]=this.value;set()}},el('option',{value:'',textContent:alone?'겹치기 없음 (단독 기믹)':'겹치기 없음'}),...PATS.map(([g,o])=>el('optgroup',{label:g},...o.filter(([v])=>patCo(q[0],v)).map(([v,l])=>el('option',{value:v,textContent:'+ '+l})))));co.value=q[4]||'';
+    const out=el('output',{textContent:q[1].toFixed(1)+'초 쉼'});
+    return el('div',{className:'pat'},el('div',{className:'patrow'},el('span',{className:'no',textContent:i+1}),s,el('button',{textContent:'↑',title:'앞으로 옮기기',ariaLabel:nm+' 앞으로 옮기기',disabled:!i,onclick(){[a[i-1],a[i]]=[a[i],a[i-1]];set()}}),el('button',{className:'del',textContent:'삭제',ariaLabel:nm+' 삭제',onclick(){a.splice(i,1);set()}})),
+     el('div',{className:'patrow'},co),el('div',{className:'patrow'},w,lv),
+     el('div',{className:'patrow'},el('input',{type:'range',min:.5,max:15,step:.1,value:q[1],ariaLabel:nm+' 쓴 뒤 쉬는 시간',oninput(){q[1]=+this.value;out.textContent=q[1].toFixed(1)+'초 쉼';P[k]=patStr(a);touched(k)}}),out,el('button',{textContent:'▶',title:'지금 써 보기',ariaLabel:nm+' 지금 써 보기',onclick(){patNow(q[0],q[4])}})))}),
+   el('button',{className:'addpat',textContent:a.length>=PATMAX?`최대 ${PATMAX}개입니다`:'+ 패턴 추가',disabled:a.length>=PATMAX,onclick(){const used=new Set(a.map(q=>q[0]));a.push([PATS.flatMap(q=>q[1]).find(q=>!used.has(q[0]))?.[0]||'ray',2.5,0,0,'']);set()}}))};draw();return box}
 /* ---------- 조절판 ---------- */
 function panel(){
  const t=TABS.find(t=>t.id===tab),box=$('panel');box.replaceChildren(el('p',{textContent:t.intro}));
  for(const b of $('tabs').children){const on=b.dataset.v===tab;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
  const touched=k=>{if(!t.stage)$('preset').value='';ST.bombs=Math.min(ST.bombs,P.bombMax);ST.hp=Math.min(ST.hp,hpMax());save();applied(k)};
- if(t.stage)box.append(el('div',{className:'stagebar'},el('b',{textContent:STAGES[stage].name}),el('button',{textContent:'이 스테이지 처음 값으로',onclick(){Object.assign(P,STAGES[stage].v);save();panel()}})));
- for(const [k,n,o,d] of t.picks||[]){const s=el('select',{id:'p_'+k,onchange(){P[k]=this.value;touched(k);if(k==='look')cast()}},...o.map(([v,l])=>el('option',{value:v,textContent:l})));s.value=P[k];box.append(el('label',{className:'pickrow'},n,s,...(d?[el('small',{textContent:d})]:[])))}
- for(const [k,n,a,b,st,f,d] of t.items){const out=el('output',{textContent:f(P[k])});box.append(el('label',{className:'row'},n,out,el('input',{type:'range',id:'p_'+k,min:a,max:b,step:st,value:P[k],oninput(){P[k]=+this.value;out.textContent=f(P[k]);touched(k)}}),...(d?[el('small',{textContent:d})]:[])))}
- for(const [k,n,d] of t.checks||[])box.append(el('label',{className:'check'},el('input',{type:'checkbox',id:'p_'+k,checked:P[k],onchange(){P[k]=this.checked;touched(k)}}),el('span',{},n,...(d?[el('small',{textContent:d})]:[]))));
+ const mine=k=>!t.side||k[0]===bossSide,label=n=>t.side?n.replace(/^(중간 )?보스 /,''):n,keysOf=[...(t.picks||[]),...t.items,...(t.checks||[]),...(t.lists||[])].map(q=>q[0]).filter(mine);
+ if(t.stage)box.append(el('div',{className:'stagebar'},el('b',{textContent:STAGES[stage].name}),el('button',{textContent:t.side?'처음 값으로':'이 스테이지 처음 값으로',onclick(){for(const k of keysOf){P[k]=STAGES[stage].v[k];applied(k)}save();panel()}})));
+ if(t.side){const go=MS.on&&MS.m.route.find(q=>q[1]===(bossSide==='m'?'mid':'boss'));box.append(el('div',{className:'seg sides'},...[['m','중간 보스'],['b','보스']].map(([v,n])=>{const b=el('button',{textContent:n,onclick(){bossSide=v;panel()}});b.classList.toggle('on',bossSide===v);b.setAttribute('aria-pressed',bossSide===v);return b})),
+  el('div',{className:'stagebar'},el('span',{textContent:BOSSNAME[bossSide][stage]}),...(go?[el('button',{textContent:'바로 싸워 보기',onclick(){jump(go[0],bossSide==='m'?2:3)();cv.focus({preventScroll:true})}})]:[])))}
+ for(const [k] of (t.lists||[]).filter(q=>mine(q[0])))box.append(patEditor(k,touched));
+ for(const [k,n0,o,d] of (t.picks||[]).filter(q=>mine(q[0]))){const n=label(n0);const s=el('select',{id:'p_'+k,onchange(){P[k]=this.value;touched(k);if(k==='look')cast()}},...o.map(([v,l])=>el('option',{value:v,textContent:l})));s.value=P[k];box.append(el('label',{className:'pickrow'},n,s,...(d?[el('small',{textContent:d})]:[])))}
+ for(const [k,n0,a,b,st,f,d] of t.items.filter(q=>mine(q[0]))){const n=label(n0);const out=el('output',{textContent:f(P[k])});box.append(el('label',{className:'row'},n,out,el('input',{type:'range',id:'p_'+k,min:a,max:b,step:st,value:P[k],oninput(){P[k]=+this.value;out.textContent=f(P[k]);touched(k)}}),...(d?[el('small',{textContent:d})]:[])));
+  // 게임 화면 아래의 "판정 보기"와 같은 칸. 크기를 만지면서 바로 볼 수 있게 여기에도 둔다
+  if(k==='hitPl')box.append(el('label',{className:'check'},el('input',{type:'checkbox',id:'x_showHit',checked:!!G.showHit,onchange(){G.showHit=this.checked;const o=$('t_showHit');if(o)o.checked=G.showHit}}),el('span',{},'판정 보기',el('small',{textContent:'맞는 곳을 빨간색으로 칠해 보여줍니다. 게임 화면 아래에 있는 것과 같습니다.'}))))}
+ for(const [k,n0,d] of (t.checks||[]).filter(q=>mine(q[0])))box.append(el('label',{className:'check'},el('input',{type:'checkbox',id:'p_'+k,checked:P[k],onchange(){P[k]=this.checked;touched(k)}}),el('span',{},label(n0),...(d?[el('small',{textContent:d})]:[]))));
  if(tab==='snd'){const names={gun:'발사',laser:'레이저',missile:'적 발사',hit:'명중',hitbig:'묵직한 명중',kill:'격추',killbig:'큰 격추',shatter:'부서짐',bosskill:'보스 격추',hurt:'피격',fall:'추락',roll:'구르기',enter:'등장',charge:'모으기',slam:'차지포',slash:'베기',beam:'광선',burst:'필살 폭발',siren:'보스 경고',gravity:'중력',deny:'폭탄 없음',get:'아이템',ready:'차지 완료',check:'체크포인트',tick:'메뉴',open:'약점 열림',combo:'연속 격추',beat:'심장 박동'};box.append(el('div',{className:'sounds'},...Snd.names.map(n=>el('button',{textContent:names[n]||n,onclick(){Snd.init();Snd.play(n)}}))))}
  box.scrollTop=0;markNeeds()}
 TABS.forEach(t=>{const b=el('button',{textContent:t.name,onclick(){tab=t.id;save();panel()}});b.dataset.v=t.id;$('tabs').append(b)});

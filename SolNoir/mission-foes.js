@@ -76,7 +76,7 @@ function motherPose(e,dt){
  let x=84,y=138;const T=[[x,y]];
  for(let i=1;i<=TAILN;i++){const q=i/TAILN,rest=-.03+q**2.1*(1.9+tele*2.4)+Math.sin(p.t*1.8-i*.4)*.07,w=lerp(-.16,.86,clamp(wh*1.35-q*.22,0,1))+Math.sin(q*3+wh*7)*.12,a=Math.PI+lerp(rest,w,k);x+=Math.cos(a)*29;y+=Math.sin(a)*29;T.push([x,y])}
  p.tail=T;
- if(G.mode==='battle'&&player&&!player.dying&&!e.dying&&P.bodyRule!=='safe'&&!invul(player)){const z=size(e)*KIND.mother.k;for(let i=1;i<T.length;i++)if(Math.hypot(e.x+e.kx+T[i][0]*z-player.x,e.y+T[i][1]*z-player.y)<lerp(20,11,i/TAILN)*z+5){bodyTouch(e);break}}}
+ if(G.mode==='battle'&&player&&!player.dying&&!e.dying&&P.bodyRule!=='safe'&&!invul(player)){const z=size(e)*KIND.mother.k;for(let i=1;i<T.length;i++)if(hitMe(e.x+e.kx+T[i][0]*z,e.y+T[i][1]*z,lerp(20,11,i/TAILN)*z*.9)){bodyTouch(e);break}}}
 function motherAct(e,dt){
  const p=e.pose,h=e.hp/e.max,ph=h>.67?0:h>.34?1:2;
  // 마지막 단계에는 천천히 밀고 들어온다
@@ -86,10 +86,11 @@ function motherAct(e,dt){
  p.open=clamp((p.open||0)+(u>O&&u<X?dt*2.4:-dt*3),0,1);p.charge=u<.7?u/.7:u>O-.5&&u<O+.2?seg(u,O-.5,O+.2):Math.max(0,p.charge-dt*4);
  const fan=(x,y,n,w,v,k)=>{const a=Math.atan2((player?.y??y)-y,(player?.x??0)-x);n=Math.max(1,Math.round(n*dens()));for(let i=0;i<n;i++)foe(x,y,a+(i-(n-1)/2)*w,v,k);star(x,y,44,{c:'#ffb38a'});p.fire=1;Snd.play('missile',.7)};
  if(!G.peace){
-  at0(.7,()=>fan(hx,hy,ph?5:3,.2,190));at0(1.2,()=>fan(hx,hy,ph?4:2,.2,190));
+  at0(.7,()=>fan(hx,hy,ph?7:5,.19,190));at0(1.2,()=>fan(hx,hy,ph?6:4,.19,190));
   at0(O+.35,()=>{// 가슴에서 고리 모양 탄
-   const n=Math.max(6,Math.round((ph===2?17:13)*dens()));for(let i=0;i<n;i++)foe(e.x-20*z,e.y,Math.PI+(i-(n-1)/2)*.17,135);Snd.play('missile')});
-  at0(O+1.1,()=>{if(ph===0)fan(e.x-20*z,e.y,1,0,150,'big');else if(enemies.filter(q=>q.serpent).length<2)enemies.push(mkEnemy('worm',e.x-10,e.y,{serpent:true,nofire:true,hp:70,max:70,scale:.8,path:serpent}))});
+   const n=Math.max(6,Math.round((ph===2?21:17)*dens()));for(let i=0;i<n;i++)foe(e.x-20*z,e.y,Math.PI+(i-(n-1)/2)*.17,135);Snd.play('missile')});
+  if(ph)at0(O+.85,()=>{const n=Math.max(5,Math.round(12*dens()));for(let i=0;i<n;i++)foe(e.x-20*z,e.y,Math.PI+(i-(n-1)/2)*.2,165);Snd.play('missile',.7)});
+  at0(O+1.1,()=>{if(ph===0)fan(e.x-20*z,e.y,3,.3,150,'big');else if(enemies.filter(q=>q.serpent).length<2)enemies.push(mkEnemy('worm',e.x-10,e.y,{serpent:true,nofire:true,hp:70,max:70,scale:.8,path:serpent}))});
   at0(O+1.9,()=>{if(ph===2)fan(e.x-20*z,e.y,3,.3,160,'big')})}
  if(u>X+.6)e.ct=0}
 const serpent=(e,dt)=>{const q=e.pose;e.x-=dt*185;e.by+=clamp((player?.y??S/2)-e.by,-58*dt,58*dt);e.y=e.by+Math.sin(e.age*3)*34+.86*30*Math.sin(q.wph);return Math.cos(e.age*3)*.6};

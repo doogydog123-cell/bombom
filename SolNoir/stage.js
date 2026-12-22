@@ -1,24 +1,47 @@
 'use strict';
 /* ---------- 스테이지: 배경 그림 + 스크롤·배율 값 ----------
    STAGE_KEYS에 있는 값은 스테이지마다 따로 저장된다. */
-const STAGE_KEYS=['scroll','bgFar','bgNear','camZoom','sizeAll','swarm','wall','bgLight','bossCam','bossScroll','foeSpd','shotSpd','foeDen','foeHp'];
+const STAGE_KEYS=['scroll','pace','bgFar','bgNear','camZoom','sizeAll','swarm','wall','bgLight','bossCam','bossScroll','foeSpd','shotSpd','foeDen','foeHp'];
+/* 중간 보스와 보스 값(boss.js). 처음 값 */
+const BOSSV={Hp:1,Def:0,Size:1,Den:1,Shot:1,Rate:1,Own:true,Pat:'',Sup:0,SupD:true,Mob:'none',MobN:4,MobT:7};
+for(const s of 'mb')for(const k in BOSSV)STAGE_KEYS.push(s+k);
 const STAGES=[
  {name:'1 생체 통로',kind:'tunnel',c:{a:'#0a1216',b:'#1d3036',z:'#0c1214',far:'#172529',near:'#203238',wall:'#2f4248',dk:'#1c2a2f',hi:'#42595d',spot:'#5c2a38',spot2:'#8f3f50',dust:'#4d6b68'},
-  v:{scroll:55,bgFar:.18,bgNear:.38,camZoom:1,sizeAll:1,swarm:1,wall:1.25,bgLight:.85,bossCam:.85,bossScroll:.5}},
+  v:{scroll:225,pace:55,bgFar:.14,bgNear:.58,camZoom:.8,sizeAll:.8,swarm:1,wall:1.1,foeHp:.7,bgLight:.85,bossCam:.85,bossScroll:.5}},
  {name:'2 광활한 우주',kind:'space',c:{a:'#070b18',b:'#111d38',z:'#0a0f1e',far:'#1a2947',near:'#22345a',wall:'#2c3a52',dk:'#1a2336',hi:'#445878',spot:'#2c4a6e',spot2:'#5f9ac4',dust:'#8fa6c8'},
-  v:{scroll:150,bgFar:.08,bgNear:.3,camZoom:.6,sizeAll:1,swarm:2,wall:1.25,bgLight:1,bossCam:.85,bossScroll:.6}},
+  v:{scroll:150,pace:150,bgFar:.08,bgNear:.3,camZoom:.6,sizeAll:1,swarm:2,wall:1.25,bgLight:1,bossCam:.85,bossScroll:.6}},
  {name:'3 거대 전함',kind:'fleet',c:{a:'#120f14',b:'#33262a',z:'#171115',far:'#2a2127',near:'#3a2e33',wall:'#4a4348',dk:'#29242a',hi:'#6e646a',spot:'#7a4a24',spot2:'#e8a03e',dust:'#8a6e62'},
-  v:{scroll:75,bgFar:.2,bgNear:.5,camZoom:.78,sizeAll:.9,swarm:1.4,foeDen:.7,wall:1.1,bgLight:.9,bossCam:.8,bossScroll:.4}},
+  v:{scroll:75,pace:100,bgFar:.2,bgNear:.5,camZoom:.78,sizeAll:.9,swarm:1.4,foeDen:.7,wall:1.1,bgLight:.9,bossCam:.8,bossScroll:.4}},
  {name:'4 고속 협곡',kind:'canyon',c:{a:'#1b1420',b:'#5a3a38',z:'#2a1c20',far:'#3e2a30',near:'#4d3431',wall:'#5c4238',dk:'#38271f',hi:'#8a6550',spot:'#38271f',spot2:'#4a342a',dust:'#c49a78'},
-  v:{scroll:260,bgFar:.22,bgNear:.55,camZoom:.88,sizeAll:.9,swarm:1.2,wall:1.35,bgLight:.85,bossCam:.85,bossScroll:.8}},
+  v:{scroll:260,pace:260,bgFar:.22,bgNear:.55,camZoom:.88,sizeAll:.9,swarm:1.2,wall:1.35,bgLight:.85,bossCam:.85,bossScroll:.8}},
  {name:'5 생체 핵',kind:'core',c:{a:'#04100f',b:'#0f3236',z:'#061418',far:'#0c262a',near:'#143a40',wall:'#362a56',dk:'#1c1532',hi:'#7a64a8',spot:'#6a4a8a',spot2:'#e8dcf0',dust:'#5fa8a4'},
-  v:{scroll:32,bgFar:.2,bgNear:.45,camZoom:1.15,sizeAll:1,swarm:.8,wall:1.45,bgLight:.85,bossCam:.75,bossScroll:.4}},
+  v:{scroll:32,pace:32,bgFar:.2,bgNear:.45,camZoom:1.15,sizeAll:1,swarm:.8,wall:1.45,bgLight:.85,bossCam:.75,bossScroll:.4}},
  // 히든 1은 지나온 거리에 따라 앞 스테이지의 배경으로 바뀐다(hidden.js의 MEMO)
  {name:'히든 1 되살아난 기억',get kind(){return memoOn()?MEMO[memoAt(MS.d)][1]:'space'},get c(){return STAGES[memoOn()?MEMO[memoAt(MS.d)][2]:1].c},
-  v:{scroll:100,bgFar:.2,bgNear:.45,camZoom:.82,sizeAll:.95,swarm:1,wall:1.25,bgLight:.9,bossCam:.88,bossScroll:.5}},
+  v:{scroll:100,pace:100,bgFar:.2,bgNear:.45,camZoom:.82,sizeAll:.95,swarm:1,wall:1.25,bgLight:.9,bossCam:.88,bossScroll:.5}},
  {name:'히든 2 끝나지 않는 일식',kind:'eclipse',c:{a:'#0a0818',b:'#241a44',z:'#3a1c3a',far:'#241a44',near:'#3a2a5a',wall:'#362a56',dk:'#1c1532',hi:'#7a64a8',spot:'#6a4a8a',spot2:'#e8dcf0',dust:'#d8ccff'},
-  v:{scroll:100,bgFar:.2,bgNear:.5,camZoom:.8,sizeAll:.95,swarm:1,wall:1.25,bgLight:1,bossCam:.9,bossScroll:.5}}
+  v:{scroll:100,pace:100,bgFar:.2,bgNear:.5,camZoom:.8,sizeAll:.95,swarm:1,wall:1.25,bgLight:1,bossCam:.9,bossScroll:.5}}
 ];
+/* 중간 보스전에는 가벼운 편대가 함께 나온다 */
+/* [중간 보스, 보스]의 추가 패턴. 읽는 법은 gimmick.js의 "패턴 목록" */
+/* [중간 보스, 보스]. 보스마다 주제가 다르다. 끝 숫자 2는 어려움부터, 3은 지옥만 (형식은 gimmick.js의 패턴 목록) */
+const BOSSPAT=[
+ // 장갑함: 기본 포격 연습 / 심연의 모체: 굵은 광선과 총알 벽
+ ['fan:2,pillar:2.2,ring+aim:2.2:0:2,homing:2.2,stop:2.2:1,bounce+pillar:2.2:1:3','ray+fan:1.8,wall:2.2,petal:1.8,core:2,split+aim:1.8:0:2,zoneH:2:1,stop+pillar:2:1,duel:2:1,cage:2:1:3,squeeze+fan:1.8:2,rush:1.8:2,ring+ray:1.8:2:2'],
+ // 여왕 오징어: 회전 / 별을 먹는 둥지: 빨아들이고 돌을 던진다
+ ['spiral:2.2,homing:2.2,double:2.4,petal+homing:2.2:0:2,stop:2.2:1,pull:2.2:1:3','pull:2,petal+stream:1.8,rush:2,double:1.8,core:2:1,zoneC:2:1,spiral+pillar:1.8:1:2,stop+aim:1.8:2,squeeze:1.8:2,clock:2:2:3,rush+homing:1.8:2:2'],
+ // 강습 순양함, 전함의 함교: 조준 사격과 미사일
+ ['aim+stream:2,homing:2.2,split:2.2,ray+homing:2.2:0:2,pillar:2:1,rush+aim:2.2:1:3','homing+stream:2,pillar:1.8,ray+split:1.8,duel:2.2,shield:2.2:1,bounce+aim:1.8:1,zoneV:2.2:1,rush:1.8:1:2,core:2:2,squeeze+homing:1.8:2:2,zoneH:2:2:3'],
+ // 협곡 장갑차, 삼위일체: 튕기고 돌진한다
+ ['pillar:2,split+stream:2.2,rush:2.2,bounce:2.2:1,ray+pillar:2.2:1:2,rush+aim:2.2:1:3','bounce+homing:2,zoneV:2,rush:2,fan+pillar:1.8,cage:2:1,petal+aim:1.8:1,tunnel:2:1,spiral+ray:1.8:1:2,duel:2:2,squeeze+stream:1.8:2,grid:2:2:3'],
+ // 대동맥 벌레, 생체 핵: 퍼지는 탄과 보호막
+ ['ring:2.8,stop:3,homing+aim:2.8:0:2,petal:3:1,split+pillar:3:1:3','petal:2,core:2.2,double+pillar:1.8,zoneC:2:1,shield:2:1,cage:2:1,spiral+aim:1.8:1:2,stop+homing:1.8:2,zoneR:2:2,ring+ray:1.8:2:2,shadow:2:2:3'],
+ // 히든 1: 지나온 보스들의 공격을 차례로 되살리고, 그림자가 쫓아온다
+ ['homing+pillar:2,split:2,rush+stream:2,petal+aim:2,grid:2:1,double+homing:2:1:3','ray+fan:1.6,shadow+petal:1.8,wall:1.8,pull:1.8,rush+homing:1.6,grid:1.8:1,shield+pillar:1.8:1,bounce+aim:1.6:1,tunnel:1.8:1,shadow+stop:1.8:1:3,duel:1.8:2,core+pillar:1.8:2,zoneC:1.8:2,squeeze+homing:1.6:2,clock:1.8:2:3'],
+ // 히든 2: 하늘 전체를 쓴다. 시계 바늘과 바둑판
+ ['stop+pillar:2,clock:2,rush+aim:2,wall:2,double+homing:1.8:1,shadow+ring:2:1:3','petal+homing:1.6,clock:1.8,rush+stream:1.6,grid:1.8,double+pillar:1.6,duel:1.8:1,zoneC:1.6:1,shadow+spiral:1.8:1,tunnel:1.8:1,cage:1.8:1,shield+rush:1.8:2,zoneR:1.6:2,stop+ray:1.6:2,core+aim:1.8:2,pull:1.8:2:3,shadow+petal:1.6:2:3']];
+const MIDMOB=['vee','circle','cross','stair','wave','vee','circle'];
+STAGES.forEach((s,i)=>{for(const r of 'mb')for(const k in BOSSV)s.v[r+k]=BOSSV[k];s.v.mMob=MIDMOB[i];s.v.bSup=24;s.v.mHp=[2.5,2,2,2,1.1,1.6,1.6][i];[s.v.mPat,s.v.bPat]=BOSSPAT[i]});
 for(const s of STAGES)s.v={foeSpd:1,shotSpd:1,foeDen:1,foeHp:1,...s.v};
 let stage=0,stageSet=STAGES.map(s=>({...s.v}));
 const stagePull=()=>{for(const k of STAGE_KEYS)stageSet[stage][k]=P[k]},stagePush=()=>{for(const k of STAGE_KEYS)P[k]=stageSet[stage][k]};
@@ -34,7 +57,7 @@ function camera(dt){
  scv+=(P.scroll*(MS.on?MS.boost:1)*(MS.on&&!MS.n&&(mo||MS.hold==='end')?0:b&&bossOn()?P.bossScroll:1)-scv)*k;scroll+=scv*dt;sFar+=scv*P.bgFar*dt;sNear+=scv*P.bgNear*dt}
 function stageReset(){setField(battle()?P.camZoom:1);scv=P.scroll}
 /* 기체 크기 배율. 그림과 판정이 함께 바뀐다 */
-const size=a=>!battle()?1:P.sizeAll*(isPl(a.id)||a.id==='pod'?P.sizePl:a.boss||a.mid?P.sizeBoss:P.sizeEn);
+const size=a=>!battle()?1:P.sizeAll*(isPl(a.id)||a.id==='pod'?P.sizePl:a.boss?P.sizeBoss*P.bSize:a.mid?P.sizeBoss*P.mSize:P.sizeEn);
 const rad=e=>KIND[e.id].r*size(e);
 /* 카메라가 멀어질 때 총알까지 너무 작아지지 않게 */
 const bulletK=()=>P.bulletKeep&&fieldZ<1?fieldZ**-.6:1;
@@ -85,8 +108,8 @@ function background(){
  if(s.kind==='tunnel'){ctx.fillStyle=shade(c.dust,b);tiles(sNear*2.2,28,10,(X,i)=>{const z=.5+hash(i)*.9;ctx.fillRect(X,S*(.15+hash(i+2)*.7)+Math.sin(time*.8+i)*8,2*z+1,1.6*z)})}}
 /* 소행성 겉에 붙은 봉우리·잔해. 부딪히지 않는 배경이라 어둡고 낮게, 포대 자리는 비워 둔다 */
 function rockDeco(top){
- if(!MS.on||!BIT.as0||!bgArt('spaceWall'))return;const gap=210,fn=top?ceilY:floorY,D=MS.d;for(let i=Math.floor((D-200)/gap);i*gap<D+L+200;i++){
-  const u=i*gap+hash(i+(top?50:0))*90,x=u-D;if(land(u,top?1:2)<60||MS.m.route.some(([d,k,o])=>k==='turret'&&!!o.top===top&&Math.abs(d+L+60-u)<130))continue;
+ if(!MS.on||!BIT.as0||!bgArt('spaceWall'))return;const gap=210/wK(),fn=top?ceilY:floorY,D1=wU(L+200);for(let i=Math.floor(wU(-200)/gap);i*gap<D1;i++){
+  const u=i*gap+hash(i+(top?50:0))*90/wK(),x=wX(u);if(land(u,top?1:2)<60||MS.m.route.some(([d,k,o])=>k==='turret'&&!!o.top===top&&Math.abs(d+L+60-u)*wK()<130))continue;
   const y=fn(x),g=Math.atan2(fn(x+30)-fn(x-30),60);if(Math.abs(g)>.55)continue;const j=mod(i*5+(top?2:0),6),q=top&&j===2?1:j,k=[.17,.24,.2,.2,.21,.2][q];
   ctx.save();ctx.translate(x,y+(top?-9:9));ctx.rotate(g);ctx.scale(1,top?-1:1);bit('as'+q,hash(i+9)>.5?-k:k,k);ctx.restore()}}
 function walls(){

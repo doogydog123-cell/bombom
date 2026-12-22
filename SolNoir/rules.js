@@ -11,9 +11,15 @@ function gain(e){
  if(!battle())return;
  if(e.id==='web'||e.id==='cell'){ST.score+=10;return}
  const b=KIND[e.id].big;ST.combo++;ST.comboT=P.comboTime;ST.cd=0;while(ST.combo>=ST.mile+P.shardEvery){ST.mile+=P.shardEvery;shardGive(e)}if(ST.combo%25===0||ST.combo===10){Snd.play('combo');if(!ST.msg)say(`${ST.combo} 연속!`,'#ffc83d',.9)}
- const base=e.boss?50000:e.mid?12000:b>=1?3000:b?400:100,v=Math.round(base*(1+Math.min(ST.combo-1,40)*.05)*DF().score/10)*10;ST.score+=v;
+ const base=worth(e),v=Math.round(base*(1+Math.min(ST.combo-1,40)*.05)*DF().score/10)*10;ST.score+=v;
  if(P.scorePop)add({k:'num',x:e.x,y:e.y-KIND[e.id].r*.6,vx:G.vert?50:0,vy:G.vert?0:-50,drag:2,life:.8,txt:v.toLocaleString(),s:b>=1?24:13});
  if(e.item)drop(e.item,e.x,e.y);else if(e.mid)drop('bomb',e.x,e.y)}
+/* 때릴 때마다 깎은 체력만큼 점수. 끝까지 깎으면 격추 점수의 절반쯤이 된다. 오래 끈다고 더 나오지는 않는다 */
+const worth=e=>e.boss?50000:e.mid?12000:KIND[e.id].big>=1?3000:KIND[e.id].big?400:100;
+function hitScore(e,d,x,y){
+ if(!battle()||!(d>0)||e.id==='web'||e.id==='cell')return;
+ e.hsc=(e.hsc||0)+d/e.max*worth(e)*.5*DF().score;const v=Math.floor(e.hsc/10)*10;if(v){e.hsc-=v;ST.score+=v;e.hsN=(e.hsN||0)+v}
+ if(P.scorePop&&e.hsN&&e.hp>d&&time>(e.hsT||0)){e.hsT=time+.3;add({k:'num',x:x+rand(-10,10),y:y-14,vx:G.vert?46:0,vy:G.vert?0:-46,drag:2,life:.55,txt:'+'+e.hsN.toLocaleString(),s:e.boss||e.mid?16:12});e.hsN=0}}
 /* 폭탄 조각: 콤보가 정해진 수만큼 쌓일 때마다 하나. 폭탄이 가득이면 조각을 들고 있다가 자리가 나면 바뀐다 */
 function shardGive(e){ST.shard=Math.min(P.shardNeed,ST.shard+1);ST.shardGet=1;Snd.play('get',.8);if(player)for(let i=0;i<12;i++){const a=rand(0,TAU);add({k:'gather',x:player.x,y:player.y,tx:0,ty:0,sx:e.x-player.x+Math.cos(a)*26,sy:e.y-player.y+Math.sin(a)*26,life:rand(.35,.6),s:rand(3,6)})}
  if(!shardCash())say(ST.shard>=P.shardNeed?'폭탄 조각 가득':`폭탄 조각 ${ST.shard}/${P.shardNeed}`,'#ffc83d',1)}
@@ -82,13 +88,23 @@ function wallCheck(p,dt){
  if(wallNow()==='kill'){p.wt=0;star(wx,wy,90,{life:.15});killPlayer();return}
  if((p.wcd||0)>time)return;p.wcd=time+.25;p.wt=0;p.bv=side*P.wallBounce;poke(p,-3);star(wx,wy,46);sparks(wx,wy,9*P.sparks,320,'#ffc06a',side*Math.PI/2,2.2);jolt(3);Snd.play('hitbig');
  if(wallNow()==='hurt')takeHit({dmg:1})}
+/* 내 기체의 모양: [x, y, 반지름]. 기체 크기 1일 때의 그림을 따라 잰 값이고 불꽃·망토·머리카락은 뺐다. 종스크롤은 위에서 본 그림 */
+const MYHULL={
+ plane:[[-42,1,13],[-22,2,12],[-2,0,12],[17,1,9],[33,2,6],[46,2,4],[57,2,2.5],[-45,-18,4],[-33,-12,5],[-44,19,4],[-34,14,4]],
+ planeV:[[-44,0,12],[-24,0,14],[-4,0,13],[15,0,9],[32,0,6],[46,0,4],[57,0,2.5],[-42,-27,7],[-24,-20,8],[-3,-15,7],[14,-13,5],[-42,27,7],[-24,20,8],[-3,15,7],[14,13,5]],
+ pilot:[[8,-20,9],[3,-1,9],[-8,16,8],[-20,27,8],[-34,41,7],[-47,54,6],[-60,66,5],[20,-4,5],[36,-5,6],[52,-6,5]],
+ pilotV:[[24,-4,9],[4,-4,12],[-16,-4,9],[-36,-4,7],[-56,-4,7],[-74,-4,6],[34,4,5],[48,4,5],[58,4,3]]};
+const hullOf=p=>{const k=size(p)*P.hitPl;return MYHULL[G.who+(G.vert?'V':'')].map(([x,y,r])=>[p.x+x*k,p.y+y*k,r*k])};
+/* 원 하나(총알, 적의 몸 한 마디)가 내 기체에 닿았는지 */
+function hitMe(x,y,r){const p=player,k=size(p)*P.hitPl,X=x-p.x,Y=y-p.y,q=95*k+r;if(X*X+Y*Y>q*q)return false;return MYHULL[G.who+(G.vert?'V':'')].some(([a,b,c])=>(a*k-X)**2+(b*k-Y)**2<(c*k+r)**2)}
+
 /* 적과 몸이 부딪혔을 때. 일반 1칸, 센 적 2칸, 중간 보스와 보스는 바로 격추(체력이 가득할 때만 1칸 남는다). 판정은 그림보다 작다 */
 const bodyDmg=e=>e.boss||e.mid?(P.bossTouch?{dmg:99}:{dmg:2}):{dmg:KIND[e.id].big>=.5||e.id==='rock'&&e.scale>1.3?2:1};
 const bodyTouch=e=>P.bodyRule==='kill'?killPlayer():takeHit(bodyDmg(e));
 function bodyHit(e,dt){
  const p=player;if(P.bodyRule==='safe'||e.id==='carrier'||e.id==='bud'||!p||p.dying||invul(p))return;// 아이템 운반기는 부딪혀도 괜찮다
- const k=e.boss||e.mid?.8:.88,r=e.id==='cell'?2:5;
- if(targets(e).some(([a,b,c])=>(a-p.x)**2+(b-p.y)**2<(c*k+r)**2))bodyTouch(e)}
+ const k=e.boss||e.mid?.8:.88,r=e.id==='cell'?.8:1;
+ if(targets(e).some(([a,b,c])=>hitMe(a,b,c*k*r)))bodyTouch(e)}
 const WALLC={safe:'#7c9a98',push:'#7fc4d8',hurt:'#f0a23c',kill:'#ff5548'};
 
 /* 보스 체력 막대와 숫자들의 움직임 */
