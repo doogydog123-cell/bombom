@@ -72,7 +72,7 @@ console.log('ORDR '+version+': '+checks+' regression checks passed (round transi
  let units=[],effects=[],paused=false,helpMana=0,storyPending=false,eggDeadline=null;
  const noop=()=>{},itemManaRegen=()=>0,processSpecialTimers=noop,refillGamble=noop,updateSpirit932=noop,calcAuras=noop,processDots=noop,processSkillQueue=noop,processManualCasts=noop,recharge941=noop,eatBonney977=()=>false,sansAsleep962=()=>false,periodicSkills=noop,attackRate940=()=>1,garpActive949=()=>false,sanji977=()=>false,snakeActive966=()=>false,yamatoActive968=()=>false,rulesFor=()=>[],spawnStory=noop,processPortals=noop,lawSpeed946=()=>1,dist2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2;
  const performAttack=(u,e)=>damage(u,e,u.d.attack_base,'pure');
- `+extract('function state(u,m){','function updateHUD()'),c);
+ `+extract('function normalAttackInterval101(u){','function unitStats101(')+extract('function state(u,m){','function updateHUD()'),c);
  let integration=0;
  for(let d=1;d<=6;d++){
   run(`difficulty=${d};round=0;phase='prep';clock=21;ended=false;paused=false;enemies=[];storyDone=14;storyPending=false;death=20;deathClock=0;legendWisp=0;wisp=5;navChoice=null;result=null;sim=0;serial=1;kills=0;bossKilled=false;spawned=0;spawnt=0;effects=[];units=[{uid:1,id:'test',x:0,y:0,cd:0,atk:0,d:{attack_base:1e12,attack_range:420,attack_cooldown:.05,abilities:[]}}]`);
