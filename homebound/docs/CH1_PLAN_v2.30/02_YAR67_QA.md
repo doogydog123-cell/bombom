@@ -1,0 +1,2 @@
+자동 회귀 41/41, 신규 7/7, 문법 163/163. 신규 테스트는 실제 로더와 부팅 continuation을 모의 DOM에서 실행. 실제 로컬 Chromium: {"error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:34693/?qa=1\nCall log:\n  - navigating to \"http://127.0.0.1:34693/?qa=1\", waiting until \"domcontentloaded\"\n"}
+실제 브라우저 부팅과 전체 플레이 미검증.

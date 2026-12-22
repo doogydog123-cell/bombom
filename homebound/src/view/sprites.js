@@ -2,10 +2,10 @@
 // YAR12 adapter. No damage, collision, random stream or inventory ownership.
 HB.Art={ready:false,images:new Map(),atlases:{},data:HB.COURIER};
 HB.Art.load=async function(){
- const entries=Object.entries(HB.COURIER_IMAGES);let loaded=0;const progress=document.getElementById('loading');
+ const entries=Object.entries(HB.COURIER_IMAGES);let loaded=0,failed=false;const progress=document.getElementById('loadStatus66');
  await Promise.all(entries.map(async ([name,src])=>{
-   const im=new Image();im.src=src;this.images.set(name,im);try{await im.decode();}catch(e){throw Error('이미지 파일: '+name+' ('+src.slice(0,120)+')');}
-   if(progress)progress.textContent=`캐릭터 및 효과 에셋 준비 중… ${++loaded}/${entries.length}`;
+   const im=new Image();im.src=src;this.images.set(name,im);try{await im.decode();}catch(e){failed=true;throw Error('이미지 파일: '+name+' ('+src.slice(0,120)+')');}
+   loaded++;if(progress&&!failed)progress.textContent=`캐릭터 및 효과 에셋 준비 중… ${loaded}/${entries.length}`;
  }));
  for(const [id,d] of Object.entries(HB.SPRITES))this.atlases[id]=HBAtlas.create(d,'',this.images);
  HB.Move=HBMove.create({spec:HB.MOVE_SPEC,move:HB.MOVE_DATA,standing:HB.SPRITES,images:this.images});
