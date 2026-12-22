@@ -1,0 +1,164 @@
+{
+  "schema": 1,
+  "kind": "2D illustrated UI only",
+  "source": "a_clean_detailed_digital_game_asset_style_illustr.png",
+  "sourceSHA256": "9021adea9fbc9130897601fa03bb20b8bc62b353c598232ef3eb0933ac2f3539",
+  "entries": {
+    "med": {
+      "icon": {
+        "path": "assets/ui/illustration59/med_icon.webp",
+        "size": [
+          256,
+          256
+        ],
+        "sha256": "60912f10da59eee790fd3489c0fdb6434cda1338afe9af5b5d9509a3384c7ed1"
+      },
+      "detail": {
+        "path": "assets/ui/illustration59/med_detail.webp",
+        "size": [
+          512,
+          512
+        ],
+        "sha256": "e49df7e22d12cfb89ea513d574fe4c76c20f9c54ddf72d15025ef35e0fe4ff85"
+      },
+      "grid": {
+        "path": "assets/ui/illustration59/med_grid.webp",
+        "size": [
+          256,
+          128
+        ],
+        "sha256": "2903d6ecbdf188a6cd88c556de2b18678a0f760b31ecd9bed1fe44f17e886675"
+      }
+    },
+    "food": {
+      "icon": {
+        "path": "assets/ui/illustration59/food_icon.webp",
+        "size": [
+          256,
+          256
+        ],
+        "sha256": "3e850d91a514d846cbeab9ed1b5b27f37e3310cd9da44b52b5f2ea9f544f45e2"
+      },
+      "detail": {
+        "path": "assets/ui/illustration59/food_detail.webp",
+        "size": [
+          512,
+          512
+        ],
+        "sha256": "d5da503f17336a3f5c1cfe9b80f9d8ac9f3292046bfd21bf5fb9e13585c1cc8e"
+      },
+      "grid": {
+        "path": "assets/ui/illustration59/food_grid.webp",
+        "size": [
+          128,
+          128
+        ],
+        "sha256": "e0ee7d2df76d819bf90dd7deabd5b218650cddc544a6cd5c05b442af120ffe97"
+      }
+    },
+    "scrap": {
+      "icon": {
+        "path": "assets/ui/illustration59/scrap_icon.webp",
+        "size": [
+          256,
+          256
+        ],
+        "sha256": "e9f46e17e642f6ef8827bdcb25daae66a901166e6fe7ff2a807c49a155d8b484"
+      },
+      "detail": {
+        "path": "assets/ui/illustration59/scrap_detail.webp",
+        "size": [
+          512,
+          512
+        ],
+        "sha256": "b54d646043d60499c36201090ec98280d1b62dc1591d5c490bea27c4126e39b4"
+      },
+      "grid": {
+        "path": "assets/ui/illustration59/scrap_grid.webp",
+        "size": [
+          128,
+          256
+        ],
+        "sha256": "60e0e58df527a87aeb4331e40ae0abebfb7be8248c945e0a3c092ab996084091"
+      }
+    },
+    "ammo": {
+      "icon": {
+        "path": "assets/ui/illustration59/ammo_icon.webp",
+        "size": [
+          256,
+          256
+        ],
+        "sha256": "7cb70eefc900f793a4cc616c28410bc74d44368a87733da87cbf087d1b424ffa"
+      },
+      "detail": {
+        "path": "assets/ui/illustration59/ammo_detail.webp",
+        "size": [
+          512,
+          512
+        ],
+        "sha256": "2d77fc08a35beb906ea85511d46e587ed47393b0248fa0e8cf020559124586f9"
+      },
+      "grid": {
+        "path": "assets/ui/illustration59/ammo_grid.webp",
+        "size": [
+          128,
+          128
+        ],
+        "sha256": "6f83f3a998a1bd6e205d29008df14c38cd39e2a4b60ee78e1f0ad5b31843e907"
+      }
+    },
+    "pistolAmmo": {
+      "icon": {
+        "path": "assets/ui/illustration59/pistolAmmo_icon.webp",
+        "size": [
+          256,
+          256
+        ],
+        "sha256": "3b9988764311f90cb7415b1a8379302b05c40e909b387df5b215cafa249b5be5"
+      },
+      "detail": {
+        "path": "assets/ui/illustration59/pistolAmmo_detail.webp",
+        "size": [
+          512,
+          512
+        ],
+        "sha256": "2e52b07f98cfa72566b045ae8a4d43bfec82e8d76c823e52335643036f659caf"
+      },
+      "grid": {
+        "path": "assets/ui/illustration59/pistolAmmo_grid.webp",
+        "size": [
+          128,
+          128
+        ],
+        "sha256": "d292e68c882828bd4f409f465bfe5f41542e9d713c406b95adb470247c5c0ab3"
+      }
+    },
+    "shell": {
+      "icon": {
+        "path": "assets/ui/illustration59/shell_icon.webp",
+        "size": [
+          256,
+          256
+        ],
+        "sha256": "442bee6a143f4d4fb9054b38383bbb540af10942fe9e9665630f11d4c4fdc8ec"
+      },
+      "detail": {
+        "path": "assets/ui/illustration59/shell_detail.webp",
+        "size": [
+          512,
+          512
+        ],
+        "sha256": "f90e05fde7500ed06a9dc8d9530391c3800f10de34aa2848f29cddb74ae671a4"
+      },
+      "grid": {
+        "path": "assets/ui/illustration59/shell_grid.webp",
+        "size": [
+          128,
+          128
+        ],
+        "sha256": "3399e1caab413b7afc44fa28367687060467e081b8169bb2f41a3f2f1e2804e2"
+      }
+    }
+  }
+}

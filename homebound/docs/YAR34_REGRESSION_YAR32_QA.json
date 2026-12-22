@@ -1,0 +1,32 @@
+{
+  "tests": {
+    "all eight gear slots and eleven art entries": true,
+    "equip multiple armor and actual damage reduction": true,
+    "broken armor does not protect": true,
+    "repair charges gold only at rest": true,
+    "backpack dimensions and capacity": true,
+    "failed bag shrink preserves gear and items": true,
+    "successful shrink returns backpack": true,
+    "shared stash transfer 1P to 2P": true,
+    "field transactions blocked and locked deposit denied": true,
+    "stash expansion cost": true,
+    "dismantle rare gear materials": true,
+    "training health cap and cost": true,
+    "endurance persists above old ceiling and recovers": true,
+    "strength and aim change combat stats": true,
+    "quick item use and no use at full HP": true,
+    "save roundtrip training storage gear": true,
+    "legacy v3 migration": true,
+    "invalid overlapping inventory rejected": true,
+    "chapter carries stash training and quick": true,
+    "UI 12 equipment slots": true,
+    "UI training present": true,
+    "UI training works": true,
+    "UI storage deposit": true,
+    "UI storage withdraw": true,
+    "UI new slot save": true,
+    "UI outside stash blocked": true,
+    "no runtime errors": true
+  },
+  "runtimeErrors": []
+}

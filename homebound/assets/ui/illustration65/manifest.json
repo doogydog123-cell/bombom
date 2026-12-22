@@ -1,0 +1,149 @@
+{
+  "source": "a_clean_high_detail_realistic_digital_game_asset.png",
+  "source_sha256": "e003ff2c54e7ae6f92b602691d5c6a58368128f2cf3c6fd08bb528cf91053834",
+  "entries": {
+    "militaryPack": {
+      "icon": {
+        "path": "assets/ui/illustration65/militaryPack_icon.webp",
+        "size": [
+          256,
+          256
+        ],
+        "sha256": "eaab001ab58e6bedc6f7c46911014b5275e6c5d50cc55c5fb3cc1b9d4dcf6ba8"
+      },
+      "grid": {
+        "path": "assets/ui/illustration65/militaryPack_grid.webp",
+        "size": [
+          384,
+          256
+        ],
+        "sha256": "593afc0b2af7622c1d19f3fe9bf0dcce657336d6e80a7b81cd269db4612ae990"
+      },
+      "detail": {
+        "path": "assets/ui/illustration65/militaryPack_detail.webp",
+        "size": [
+          512,
+          512
+        ],
+        "sha256": "be8e8ac90b7225b5cf78c37ab92e3c235217ecf2446ba266f3053ac74920ebbc"
+      }
+    },
+    "armor": {
+      "icon": {
+        "path": "assets/ui/illustration65/armor_icon.webp",
+        "size": [
+          256,
+          256
+        ],
+        "sha256": "4d741a21112e122836e11dd1fbfb33f7e03520c999c4d34fb974300908d8a96d"
+      },
+      "grid": {
+        "path": "assets/ui/illustration65/armor_grid.webp",
+        "size": [
+          256,
+          256
+        ],
+        "sha256": "4d741a21112e122836e11dd1fbfb33f7e03520c999c4d34fb974300908d8a96d"
+      },
+      "detail": {
+        "path": "assets/ui/illustration65/armor_detail.webp",
+        "size": [
+          512,
+          512
+        ],
+        "sha256": "868692ceb5ff78ff82c68c2609251b8dced2e6e6fb31a372bf013027de4f7808"
+      }
+    },
+    "flashlight": {
+      "icon": {
+        "path": "assets/ui/illustration65/flashlight_icon.webp",
+        "size": [
+          256,
+          256
+        ],
+        "sha256": "ffccf421a6b32a6366aea59ec1acc610ee2105841854a2456dceb6db4a968a10"
+      },
+      "grid": {
+        "path": "assets/ui/illustration65/flashlight_grid.webp",
+        "size": [
+          128,
+          128
+        ],
+        "sha256": "43008b8c5854fa3d1d3a7eb8ca8eb643ec3a8885472852b64d379f401a9ef0f4"
+      },
+      "detail": {
+        "path": "assets/ui/illustration65/flashlight_detail.webp",
+        "size": [
+          512,
+          512
+        ],
+        "sha256": "67c57f6b030d43ff6066e04b9e8502e019b1b8575f65c057d92524a1748e4b76"
+      }
+    },
+    "spring": {
+      "icon": {
+        "path": "assets/ui/illustration65/spring_icon.webp",
+        "size": [
+          256,
+          256
+        ],
+        "sha256": "38386b58323bc2b2b97c26a25884493a1cabb2ab0d6322fb3d141c2cdc62d41a"
+      },
+      "grid": {
+        "path": "assets/ui/illustration65/spring_grid.webp",
+        "size": [
+          128,
+          128
+        ],
+        "sha256": "58ea377e4dfde0c4c4c982d1a1b3c134d52e571fa94b0c74e55a804de172253d"
+      },
+      "detail": {
+        "path": "assets/ui/illustration65/spring_detail.webp",
+        "size": [
+          512,
+          512
+        ],
+        "sha256": "258c8fae8afbbfb44de666b1cc9ff70b574a4e5aaa4866c03f06eb18835475c2"
+      }
+    },
+    "circuit": {
+      "icon": {
+        "path": "assets/ui/illustration65/circuit_icon.webp",
+        "size": [
+          256,
+          256
+        ],
+        "sha256": "c1b56eed7694dfc284e8442962652a8663e9671854ae4d7061b5bd8c46979cf8"
+      },
+      "grid": {
+        "path": "assets/ui/illustration65/circuit_grid.webp",
+        "size": [
+          128,
+          128
+        ],
+        "sha256": "d4b5d9182f85d9ec19af9f360aa2e0241d8fc69089aa5575bcd51c641283f051"
+      },
+      "detail": {
+        "path": "assets/ui/illustration65/circuit_detail.webp",
+        "size": [
+          512,
+          512
+        ],
+        "sha256": "abbd3218ea2d9e8058f88c2cf227f6157b496268e404cfdf254614ac4c584eff"
+      }
+    },
+    "bandage_reference": {
+      "detail": {
+        "path": "assets/ui/illustration65/bandage_reference_detail.webp",
+        "size": [
+          512,
+          512
+        ],
+        "sha256": "7d893f6fe3f6c82989c91615518ccc6b093c2de45b397f3139295292d5bf9418"
+      }
+    }
+  },
+  "reference_only": [
+    "bandage_reference"
+  ]
+}

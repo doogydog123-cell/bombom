@@ -1,0 +1,2 @@
+# YAR51 적용 및 복원
+FULL은 새 폴더에 전부 압축 해제하여 START_GAME.bat 또는 index.html 실행. PATCH는 YAR50 FULL의 복제 폴더에 동일 상대경로 덮어쓰기. PATCH_MANIFEST.json은 확인용, 게임 파일이 아님. 삭제 파일 없음. YAR50 원본 및 저장 JSON 백업 후 적용. 새 저장 키 v51, YAR50 및 이전 지원 키 읽기 유지. 저장소가 폴더마다 분리될 수 있으므로 YAR50에서 쉼터 저장 JSON 내보내기 후 YAR51에서 가져오기. 역호환 보장 없음. 문제 시 기존 YAR50 폴더와 원래 저장 사용. Node 테스트: tests/*.cjs 개별 실행. 실플레이 QA는 기존 docs/LOCAL_PLAYTEST_YAR50.md 참고하되 버전은 YAR51.

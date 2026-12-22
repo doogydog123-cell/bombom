@@ -1,0 +1,21 @@
+PASS weapon 1 hits adjacent enemies in 32 directions 
+PASS weapon 2 hits adjacent enemies in 32 directions 
+PASS weapon 3 hits adjacent enemies in 32 directions 
+PASS walker: feet, torso and head hit at 70/150/300px 
+PASS walker: shot over the head misses 
+PASS runner: feet, torso and head hit at 70/150/300px 
+PASS runner: shot over the head misses 
+PASS enemy behind is not hit 
+PASS enemy at side is not hit 
+PASS wall still protects 
+PASS one round, one hit 
+PASS shotgun pellets pass on after a kill 
+PASS cannot walk through enemy 
+PASS pushing slows player 
+PASS pinned enemy stops player, no wall clip 
+INFO pinned 25
+PASS crowd never shoves standing player 
+PASS crowd stays outside body 
+INFO crowd 24.999999999999968
+PASS enemies still attack 
+PASS dash passes through 

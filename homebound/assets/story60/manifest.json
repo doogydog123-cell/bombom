@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "source": "generated 2x2 story sheet",
+  "sourceSize": [
+    1774,
+    887
+  ],
+  "scenes": {
+    "e3_arrival": {
+      "file": "assets/story60/e3_arrival.webp",
+      "size": [
+        864,
+        432
+      ],
+      "sha256": "0ecfa4f3962a0d57b50442879483e8762a99a9548b0bfef51e07f3ccc9f9ade4",
+      "sourceCrop": [
+        2,
+        2,
+        885,
+        441
+      ]
+    },
+    "e3_depart": {
+      "file": "assets/story60/e3_depart.webp",
+      "size": [
+        864,
+        432
+      ],
+      "sha256": "1aced288e31b3fd0823167f32c2e4a0f21486201bb3af3d92c64890bdea29285",
+      "sourceCrop": [
+        889,
+        2,
+        1772,
+        441
+      ]
+    },
+    "e4_arrival": {
+      "file": "assets/story60/e4_arrival.webp",
+      "size": [
+        864,
+        432
+      ],
+      "sha256": "6cace47da442f381b81b780e6aa315f475520c86cf504ad4607e6257b2a0ce82",
+      "sourceCrop": [
+        2,
+        445,
+        885,
+        885
+      ]
+    },
+    "e4_depart": {
+      "file": "assets/story60/e4_depart.webp",
+      "size": [
+        864,
+        432
+      ],
+      "sha256": "cab4a59db82cdd576a690a2ce76185deba28cd99b612fc5d943194352862ceab",
+      "sourceCrop": [
+        889,
+        445,
+        1772,
+        885
+      ]
+    }
+  }
+}

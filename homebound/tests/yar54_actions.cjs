@@ -1,0 +1,32 @@
+const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');
+const root=path.resolve(__dirname,'..');global.window=global;
+let strokes=0,labels=[],alphas=[],lines=[],fills=0;
+const ctx=new Proxy({save(){},restore(){},setTransform(){},createRadialGradient:()=>({addColorStop(){}}),stroke(){strokes++;alphas.push(this.globalAlpha)},moveTo(...v){lines.push(v)},lineTo(...v){lines.push(v)},fillText(t){labels.push(t)},fillRect(){fills++}},{get:(o,k)=>k in o?o[k]:(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
+global.document={getElementById:()=>null,createElement:()=>({getContext:()=>ctx})};
+global.Image=class{constructor(){this.complete=true;this.naturalWidth=2048;this.naturalHeight=2048;}decode(){return Promise.resolve()}};
+for(const m of fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<script src="([^"]+)"/g)){if(m[1]!=='src/main.js')vm.runInThisContext(fs.readFileSync(path.join(root,m[1]),'utf8'),{filename:m[1]});}
+const J=HB.Juice53,V=HB.Quarter46,R={}; V.ready=true;
+const t=(k,f)=>{try{f();R[k]=true;}catch(e){R[k]=false;console.error(k,e.stack)}};
+const mk=()=>{const w=new HB.StoryWorld(42);w.enterStory('street');w.enemies=[];w.map.blocks=[];w.players[0].x=400;w.players[0].y=350;return w;};
+const enemy=(w,id=700)=>({id,x:w.players[0].x+60,y:w.players[0].y,r:13,kind:'walker',hp:100,max:100,aim:0});
+const hit=(w,e,n=10)=>w.hurt(e,n,w.players[0],0,0,{x:e.x,y:e.y,h:42,slot:3});
+const mouse={mouse:{active:true,x:700,y:320}};
+const draw=(w,mode='normal',active=true,dt=0)=>J.draw(ctx,w,{juice:mode},mouse,active,dt);
+
+(async()=>{await HB.Art.load();
+const A=HB.Juice54;
+const render=(w,opts={},active=true,menu=false,dt=0)=>A.draw(ctx,w,{juice:'normal',...opts},active,menu,dt);
+const move=(w,d,roll=0,crouch=false)=>{const p=w.players[0],b=J.before(w);p.x+=d;p.walking=d>0;p.dashTime=roll;p.crouch=crouch;J.after(w,b);};
+t('stationary and teleport do not produce footsteps; actual movement accumulates',()=>{const w=mk();for(let i=0;i<20;i++)move(w,0);assert.equal(A.state(w).fx.length,0);move(w,100);assert.equal(A.state(w).fx.length,0);for(let i=0;i<9;i++)move(w,3);assert.equal(A.state(w).fx.length,1);HBQ.room={show:()=>true};assert.deepStrictEqual(render(w),['step54:grit']);assert.deepStrictEqual(render(w),[]);});
+t('actual world step with input produces footsteps, stationary input does not',()=>{const w=mk(),p=w.players[0];w.story.choice=null;const input={mouse:{active:false}};for(let i=0;i<45;i++){const b=J.before(w);w.step(V.actions(w,[{moveX:1,moveY:0}],input));J.after(w,b);}assert(A.state(w).fx.length>0);A.clear(w);for(let i=0;i<45;i++){const b=J.before(w);w.step(V.actions(w,[{}],input));J.after(w,b);}assert.equal(A.state(w).fx.length,0);});
+t('wet, soft and quiet surface profiles, menu and hidden suppress step audio',()=>{const w=mk();w.enterStory('flood44');for(let i=0;i<10;i++)move(w,3,0,true);assert.equal(A.state(w).fx[0].kind,'wet');HBQ.room={show:()=>true};assert.deepStrictEqual(render(w),['step54:wet:quiet']);w.enterStory('hotel');for(let i=0;i<9;i++)move(w,3);assert.equal(A.state(w).fx[0].kind,'soft');HBQ.room={show:()=>false};assert.deepStrictEqual(render(w),[]);for(let i=0;i<9;i++)move(w,3);HBQ.room={show:()=>true};assert.deepStrictEqual(render(w,{},true,true),[]);});
+t('roll uses bounded dust not footstep and expiry clears visual state',()=>{const w=mk();for(let i=0;i<20;i++)move(w,3,.2);assert.equal(A.state(w).fx.length,1);assert.equal(A.state(w).fx[0].kind,'roll');assert(!A.state(w).sounds.length);A.advance(w,.1);A.advance(w,.1);A.advance(w,.1);assert.equal(A.state(w).fx.length,0);});
+t('real pickup emits only on success, failed required pickup no cue',()=>{const w=mk(),p=w.players[0],d={x:p.x,y:p.y,item:{kind:'med',rarity:'common'}};w.itemDrops=[d];assert(w.pickup(p,d));assert.equal(w.itemDrops.length,0);assert(A.state(w).notes[0].label.includes('획득'));assert.deepStrictEqual(render(w,{},true,true),['pickup54']);const bad={storyId:'bat',item:{kind:'bat',rarity:'common'}};assert(!w.pickup(p,bad));assert.deepStrictEqual(render(w),[]);});
+t('real medical use changes HP once and failed use has no cue',()=>{const w=mk(),p=w.players[0];p.hp=50;assert(p.bag.add({kind:'med',rarity:'common'}));const i=p.bag.items.find(v=>v.kind==='med');assert(w.use(p,i.id));assert(p.hp>50);assert.deepStrictEqual(render(w,{},true,true),['heal54']);assert(!w.use(p,i.id));assert.deepStrictEqual(render(w),[]);});
+t('upgrade only on validated actual material transaction',()=>{const w=mk(),p=w.players[0];HB.unlock(p,3);assert(!HB.upgrade(w,p,3,'mag'));assert(!A.state(w).notes.length);assert(w.storyRest('mid',{x:400,y:350}));Q43(w).done=true;for(const k of Object.keys(p.materials))p.materials[k]=100;const n=HB.modLevel(p,3,'mag');assert(HB.upgrade(w,p,3,'mag'));assert.equal(HB.modLevel(p,3,'mag'),n+1);assert.deepStrictEqual(render(w,{},true,true),['upgrade54']);});
+t('real melee hit distinguished from gun hit even when quick melee on pistol',()=>{const w=mk(),p=w.players[0],e=enemy(w);p.slot=3;p.aim=0;w.enemies=[e];w.melee(p);assert(e.hp<100);assert.equal(J.state(w).hits[0].slot,4);assert(!Object.hasOwn(w,'_meleeJuice54'));HBQ.room={show:()=>true};assert.deepStrictEqual(draw(w),['batHit54']);});
+t('off, hidden and map transition clear ephemeral state; bounded queue; no RNG or simulation mutation',()=>{const w=mk();for(let i=0;i<40;i++)move(w,27);assert(A.state(w).fx.length<=20&&A.state(w).sounds.length<=8);const snap=JSON.stringify([w.players,w.enemies,w.events,w.story,w.tick]),rng=w.random.state();render(w);assert.equal(JSON.stringify([w.players,w.enemies,w.events,w.story,w.tick]),snap);assert.equal(w.random.state(),rng);A.note(w,'test','pickup54');assert.deepStrictEqual(render(w,{juice:'off'}),[]);assert(!A.state(w).notes.length);A.note(w,'test','pickup54');render(w,{},false);assert(!A.state(w).notes.length);move(w,27);w.enterStory('hotel');assert(!A.state(w).fx.length);});
+t('v53 portable save migrates into separate v54 key',()=>{const w=mk();assert(w.storyRest('mid',{x:400,y:350}));const d=JSON.parse(HB.Save50.encode(w));d.version='0.0.53-beta1';const raw=JSON.stringify(d),s=new Map([[HB.PREV_STORY_SAVE54,raw]]),store={getItem:k=>s.get(k)||null,setItem:(k,v)=>s.set(k,v)};assert(HB.Save50.load(store,true).world.rest);assert.equal(HB.Save50.key(w),'homebound-story-v66');assert.equal(s.get(HB.PREV_STORY_SAVE54),raw);assert(!s.has(HB.STORY_SAVE_KEY));});
+console.log(JSON.stringify(R,null,2));if(Object.values(R).some(v=>!v))process.exitCode=1;
+
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,0 +1,62 @@
+[
+  {
+    "test": "offline boot",
+    "pass": true
+  },
+  {
+    "test": "WASD movement",
+    "pass": true
+  },
+  {
+    "test": "pause",
+    "pass": true
+  },
+  {
+    "test": "resume",
+    "pass": true
+  },
+  {
+    "test": "light toggle",
+    "pass": true
+  },
+  {
+    "test": "light on",
+    "pass": true
+  },
+  {
+    "test": "debug toggle",
+    "pass": true
+  },
+  {
+    "test": "two players",
+    "pass": true
+  },
+  {
+    "test": "independent P2 input",
+    "pass": true
+  },
+  {
+    "test": "deterministic map",
+    "pass": true
+  },
+  {
+    "test": "collision",
+    "pass": true
+  },
+  {
+    "test": "fixed step deterministic",
+    "pass": true
+  },
+  {
+    "test": "co-op tether",
+    "pass": true
+  },
+  {
+    "test": "no runtime exceptions",
+    "pass": true
+  },
+  {
+    "test": "automatic CDN failure fallback",
+    "pass": true
+  }
+]

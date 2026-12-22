@@ -1,0 +1,358 @@
+{
+  "version": "0.0.37-beta1",
+  "tests": {
+    "yar37_party.cjs": {
+      "exit": 0,
+      "passed": 14,
+      "total": 14,
+      "results": {
+        "help recruits both; skip recruits neither": true,
+        "no party in tutorial": true,
+        "follow moves around walls toward player": true,
+        "wait stops movement; follow resumes": true,
+        "armed guest supports melee in defend mode": true,
+        "enemy can attack companion away from player": true,
+        "downed rescue requires range and clear surroundings": true,
+        "choice freezes companions and rejects commands": true,
+        "scene transition preserves hp and resets follow": true,
+        "car capacity leaves guest behind, van takes both": true,
+        "street spitter and limited reinforcement budget, hotel untouched": true,
+        "garage horn single use and real boss not bypassed": true,
+        "street supply one-time via actual F interaction": true,
+        "party save roundtrip and older migration; rejects bad data": true
+      }
+    },
+    "yar36_story.cjs": {
+      "exit": 0,
+      "passed": 23,
+      "total": 23,
+      "results": {
+        "unarmed start no ammo no enemies no free equipment": true,
+        "ambient dialogue never stops simulation or movement": true,
+        "bat pickup is bag item, not equipped automatically": true,
+        "actual movement from start through opened room door": true,
+        "story and sandbox save keys are separate": true,
+        "critical weapon cannot be dropped while story active": true,
+        "swing then actual F door spawns exactly one walker": true,
+        "first melee kill opens rescue room and calls for help": true,
+        "pistol acquired and equipped before first choice": true,
+        "choice freezes world only until valid choice, no invalid option": true,
+        "mercy scripted non-graphic shot consumes one round once": true,
+        "wait branch creates transformed walker; leave does not": true,
+        "actual pistol shot and reload unlock stairs": true,
+        "all three injured branches can reach stairs": true,
+        "floor transitions preserve weapon and clear transient effects": true,
+        "hotel collision path exists after each real gate opens": true,
+        "stair lobby garage street maps have traversable intended paths": true,
+        "field save denied, mid rest persists branching and map state": true,
+        "vehicle choice carries explicit passenger flags": true,
+        "tank wall breaks after actual charge into breach": true,
+        "defeating tank also opens exit, no hardlock": true,
+        "chapter end camp safe save and restore with outcome": true,
+        "previous YAR35 sandbox save still migrates": true
+      }
+    },
+    "yar37_render_mock.cjs": {
+      "exit": 0,
+      "passed": 14,
+      "total": 14,
+      "results": {
+        "hotel light=false": true,
+        "hotel light=true": true,
+        "stairs light=false": true,
+        "stairs light=true": true,
+        "lobby light=false": true,
+        "lobby light=true": true,
+        "garage light=false": true,
+        "garage light=true": true,
+        "street light=false": true,
+        "street light=true": true,
+        "party": true,
+        "horn": true,
+        "supply": true,
+        "camp": true
+      }
+    },
+    "yar35_logic.cjs": {
+      "exit": 0,
+      "passed": 17,
+      "total": 17,
+      "results": {
+        "shotgun held trigger repeats after pump": true,
+        "shotgun fresh click after pump": true,
+        "shotgun cannot fire during pump": true,
+        "pump casing delayed": true,
+        "rifle automatic": true,
+        "SMG automatic": true,
+        "pistol semi": true,
+        "sniper semi with cycle": true,
+        "shell committed once": true,
+        "shell reload interrupted before insert": true,
+        "mag insert preserves total": true,
+        "new weapon poses 8 directions and sockets": true,
+        "muzzle barrel aligned to target eight directions": true,
+        "save new weapon and migrate previous build": true,
+        "new ammo shop safe only": true,
+        "two players independent trigger state": true,
+        "new atlas and effects registration": true
+      }
+    },
+    "yar35_regression.cjs": {
+      "exit": 0,
+      "passed": 69,
+      "total": 69,
+      "results": {
+        "yar31_qa.py": {
+          "starter pistol bat": true,
+          "finite pistol reload": true,
+          "shotgun per-shell": true,
+          "bat use without ammo": true,
+          "bat nails only hits target": true,
+          "AS2.3 movement sets": true,
+          "walk run crouch clips": true,
+          "crouch fire stationary socket": true,
+          "roll direction and stamina": true,
+          "roll wall": true,
+          "recovery": true,
+          "idle and wander": true,
+          "sound routes around wall": true,
+          "outside save and upgrade blocked": true,
+          "rest separate and street restore": true,
+          "material upgrade": true,
+          "save roundtrip": true,
+          "chapter preserve": true,
+          "two player rest and roll": true,
+          "rest no shooting": true
+        },
+        "yar32_qa.py": {
+          "all eight gear slots and eleven art entries": true,
+          "equip multiple armor and actual damage reduction": true,
+          "broken armor does not protect": true,
+          "repair charges gold only at rest": true,
+          "backpack dimensions and capacity": true,
+          "failed bag shrink preserves gear and items": true,
+          "successful shrink returns backpack": true,
+          "shared stash transfer 1P to 2P": true,
+          "field transactions blocked and locked deposit denied": true,
+          "stash expansion cost": true,
+          "dismantle rare gear materials": true,
+          "training health cap and cost": true,
+          "endurance persists above old ceiling and recovers": true,
+          "strength and aim change combat stats": true,
+          "quick item use and no use at full HP": true,
+          "save roundtrip training storage gear": true,
+          "legacy v3 migration": true,
+          "invalid overlapping inventory rejected": true,
+          "chapter carries stash training and quick": true
+        },
+        "yar34_qa.py": {
+          "four throwable types": true,
+          "new player stock and separate 2P stock": true,
+          "stock cap 6 no loss": true,
+          "select locks during charge and pending": true,
+          "actual throw consumes selected stock once": true,
+          "empty selected stock no throw": true,
+          "flash stuns enemy without damage and affects teammate": true,
+          "flash respects wall": true,
+          "shock damage and stun": true,
+          "fire pulses, affects both sides, expires": true,
+          "grenade existing blast still applies": true,
+          "upgrade safe-only, spends gold and material, increases radius": true,
+          "upgrade cap and insufficient funds": true,
+          "buy safe-only and no charge at cap": true,
+          "chapter1 spitter role": true,
+          "spitter windup fixes target and creates acid": true,
+          "acid damages slows and expires": true,
+          "brute telegraph then wall stun": true,
+          "bloater death explosion once": true,
+          "screamer interrupted by damage": true,
+          "screamer bounded summons": true,
+          "boss frontal resistance back weak and stun vulnerability": true,
+          "boss phase two second charge": true,
+          "expanded wave 3 has boss, old arena no roles": true,
+          "director pressure only loud sound, budget and cooldown": true,
+          "director never spawns in rest": true,
+          "scene changes clear hazard": true,
+          "save and chapter preserve individual stock and upgrades": true,
+          "YAR33 legacy migration defaults": true,
+          "invalid saved stock rejected": true
+        }
+      }
+    }
+  },
+  "syntax": [
+    {
+      "script": "src/core/config.js",
+      "ok": true
+    },
+    {
+      "script": "data/init.js",
+      "ok": true
+    },
+    {
+      "script": "data/combat/courier.js",
+      "ok": true
+    },
+    {
+      "script": "data/combat/courier_bat.js",
+      "ok": true
+    },
+    {
+      "script": "data/combat/courier_shotgun.js",
+      "ok": true
+    },
+    {
+      "script": "data/combat/courier_pistol.js",
+      "ok": true
+    },
+    {
+      "script": "data/combat/walker_road.js",
+      "ok": true
+    },
+    {
+      "script": "data/combat/walker_dock.js",
+      "ok": true
+    },
+    {
+      "script": "data/combat/walker_medic.js",
+      "ok": true
+    },
+    {
+      "script": "data/combat/runner.js",
+      "ok": true
+    },
+    {
+      "script": "data/combat/grenade.js",
+      "ok": true
+    },
+    {
+      "script": "data/effects.js",
+      "ok": true
+    },
+    {
+      "script": "data/movement/courier_move.js",
+      "ok": true
+    },
+    {
+      "script": "data/movement/courier_pistol_move.js",
+      "ok": true
+    },
+    {
+      "script": "data/movement/courier_shotgun_move.js",
+      "ok": true
+    },
+    {
+      "script": "data/movement/courier_bat_move.js",
+      "ok": true
+    },
+    {
+      "script": "data/items.js",
+      "ok": true
+    },
+    {
+      "script": "data/finalize.js",
+      "ok": true
+    },
+    {
+      "script": "src/core/input.js",
+      "ok": true
+    },
+    {
+      "script": "src/sim/world.js",
+      "ok": true
+    },
+    {
+      "script": "src/sim/combat.js",
+      "ok": true
+    },
+    {
+      "script": "src/sim/explore.js",
+      "ok": true
+    },
+    {
+      "script": "src/view/adapter.js",
+      "ok": true
+    },
+    {
+      "script": "assets/movement/hb-movement.js",
+      "ok": true
+    },
+    {
+      "script": "src/view/sprites.js",
+      "ok": true
+    },
+    {
+      "script": "src/sim/aim.js",
+      "ok": true
+    },
+    {
+      "script": "src/sim/rpg.js",
+      "ok": true
+    },
+    {
+      "script": "src/sim/survival.js",
+      "ok": true
+    },
+    {
+      "script": "src/sim/next.js",
+      "ok": true
+    },
+    {
+      "script": "src/sim/growth.js",
+      "ok": true
+    },
+    {
+      "script": "src/sim/expansion.js",
+      "ok": true
+    },
+    {
+      "script": "src/view/render.js",
+      "ok": true
+    },
+    {
+      "script": "src/view/expansion.js",
+      "ok": true
+    },
+    {
+      "script": "assets/expansion34/catalog.js",
+      "ok": true
+    },
+    {
+      "script": "assets/expansion34/fx.js",
+      "ok": true
+    },
+    {
+      "script": "assets/expansion34/bridge.js",
+      "ok": true
+    },
+    {
+      "script": "src/sim/weapons35.js",
+      "ok": true
+    },
+    {
+      "script": "data/story/chapter01.js",
+      "ok": true
+    },
+    {
+      "script": "src/sim/story36.js",
+      "ok": true
+    },
+    {
+      "script": "src/sim/party37.js",
+      "ok": true
+    },
+    {
+      "script": "audio/sfx.js",
+      "ok": true
+    },
+    {
+      "script": "src/main.js",
+      "ok": true
+    }
+  ],
+  "browser": {
+    "status": "blocked",
+    "detail": "file:// navigation ERR_BLOCKED_BY_ADMINISTRATOR; actual UI, input, graphics and audio not verified"
+  },
+  "scope": "Node logic with mocked Image and Canvas; tests include direct positioning and phase setup; not a full human playthrough."
+}

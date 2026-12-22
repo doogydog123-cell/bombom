@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "source": "a_detailed_realistic_cinematic_portrait_montage.png",
+  "source_sha256": "14b2857d93a003e5e490567e4b07f5369a80735e3e75a0536649bfdeacffe981",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "actors": {
+    "clerk": {
+      "tense": {
+        "path": "assets/story64/clerk_tense.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "3c0476051e9ea7d101452aa9150670dfdf5c00d925ee6d2ecfd430463846c6c2"
+      },
+      "surprise": {
+        "path": "assets/story64/clerk_surprise.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "3cda80355c3a642f02e865b1d253012259a08ab7da0e6f5466bf116b39609c81"
+      },
+      "sad": {
+        "path": "assets/story64/clerk_sad.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "33158e0c05930b4f54e433eedd1b589208b85a60142572729804dcab35bcc44e"
+      },
+      "relief": {
+        "path": "assets/story64/clerk_relief.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "b0c8aebd433d1c6dd454fde781a00f08f05384873c16c32a01ede9f6bc651ea1"
+      }
+    },
+    "clinic": {
+      "tense": {
+        "path": "assets/story64/clinic_tense.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "d09534993a25b4fc57692e37e519eb6b4f09023691d2aadc97b634580d70cfd9"
+      },
+      "surprise": {
+        "path": "assets/story64/clinic_surprise.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "874c404b69710a3e3ec4e56f08fa8ef65dc59cbe8c59fa7f0c0fb300a3ca8d64"
+      },
+      "sad": {
+        "path": "assets/story64/clinic_sad.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "4f63171c21b583d4e258278f41d2c93f6040cdefdb856595a9f471898dc457dd"
+      },
+      "relief": {
+        "path": "assets/story64/clinic_relief.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "e4cf1bc2b7e627c0a70c72d5af2c1ffdc55352185393cdf404e7bc4ef2d5a8dc"
+      }
+    },
+    "resident": {
+      "tense": {
+        "path": "assets/story64/resident_tense.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "3a5be003bab39783faf6f050909c9ac1628a477d417216691d8d131547ba0d5d"
+      },
+      "surprise": {
+        "path": "assets/story64/resident_surprise.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "2e6bf611dbdc7c92f879d1f741d999d32c240ec72e9a4bc1e8439ad0073b45c8"
+      },
+      "sad": {
+        "path": "assets/story64/resident_sad.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "d75c7575a94e5fc99fb0891ba53a3f87dd7c5924cbec4594e7296ddbec0da4e9"
+      },
+      "relief": {
+        "path": "assets/story64/resident_relief.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "8d96fc3e580c8099c6539d7295eeb028fcfdeead4ec81c74f5ff20b1b69ddd51"
+      }
+    },
+    "technician": {
+      "tense": {
+        "path": "assets/story64/technician_tense.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "b7dd54ea9385ca04edf58cf2fb3406cae470b58ec2ce7b77ec1b06e8f93e0b3c"
+      },
+      "surprise": {
+        "path": "assets/story64/technician_surprise.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "17fdabfed4468c017b0a2b1b8ff096dc2b061dff921d77d2e5b9f8bfeb024b5d"
+      },
+      "sad": {
+        "path": "assets/story64/technician_sad.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "9faabd717a81f53fdc17929626ef955ecd8022a915d40d1bcdf6f847c291e91b"
+      },
+      "relief": {
+        "path": "assets/story64/technician_relief.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "9a2e608b04f854b5c8e7336770bf42c1d662ea3859bd2f8df531dc2106513abc"
+      }
+    }
+  }
+}

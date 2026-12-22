@@ -1,0 +1,22 @@
+{
+  "source": "generated 2D portrait sheet",
+  "actor": "courier_unarmed",
+  "expressions": {
+    "tense": {
+      "file": "assets/story62/courier_unarmed_tense.webp",
+      "sha256": "0336cbfe37d386aac8474993f42006c300eee41cf2b23a5add3144bbc54a1cc4"
+    },
+    "surprise": {
+      "file": "assets/story62/courier_unarmed_surprise.webp",
+      "sha256": "b3076b10655b7f3eff41019f8d3aab8530dfa8148df3062d82b3e7f8148c051c"
+    },
+    "sad": {
+      "file": "assets/story62/courier_unarmed_sad.webp",
+      "sha256": "34cac7d084514f7e40260fe82e866f9993a12abe63a8070551e60ea01cfa4943"
+    },
+    "relief": {
+      "file": "assets/story62/courier_unarmed_relief.webp",
+      "sha256": "42ca6edf111b91f68d1df06041b08f278527176b02c0c071d46d534a0e16ddbf"
+    }
+  }
+}

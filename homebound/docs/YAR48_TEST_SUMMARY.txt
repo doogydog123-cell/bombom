@@ -1,0 +1,40 @@
+0 tests/yar35_logic.cjs
+0 tests/yar35_regression.cjs
+0 tests/yar36_render_mock.cjs
+0 tests/yar36_story.cjs
+0 tests/yar37_party.cjs
+0 tests/yar37_render_mock.cjs
+0 tests/yar38_chapter.cjs
+0 tests/yar38_render_mock.cjs
+0 tests/yar39_chapter.cjs
+0 tests/yar39_render_mock.cjs
+0 tests/yar40_chapter.cjs
+0 tests/yar40_render_mock.cjs
+0 tests/yar41_chapter.cjs
+0 tests/yar41_render_mock.cjs
+0 tests/yar42_render_mock.cjs
+0 tests/yar42_vertical.cjs
+0 tests/yar43_vertical.cjs
+0 tests/yar44_vertical.cjs
+0 tests/yar45_vertical.cjs
+0 tests/yar46_integration.cjs
+0 tests/yar47_episode.cjs
+0 tests/yar48_environment.cjs
+
+AIM48 {"n":2160,"meanOld":1.7695149978718472,"meanNew":1.727339072670522,"maxOld":7.000300565731396,"maxNew":6.074308692873083}
+FOLLOW48 {"x":326.5830890865281,"y":262.98810500514526,"moved":72}
+{
+  "20 art profiles, 12 real local props, no authored collision mutation": true,
+  "decoration avoids collision and portal clearances": true,
+  "flashlight toggles, static lamp cache reused, gate geometry invalidates cache": true,
+  "sight candidate reduces projected barrel angular error while aiming at exact cursor": true,
+  "blood contact elevation, delayed bursts and slot-based FX": true,
+  "companion routes around a nearby wall and wait command remains stationary": true,
+  "invalid follower spawn repair never enters obstacles or overlaps": true,
+  "YAR47 save migrates without overwrite; v48 isolated": true,
+  "environment control indicator follows real circuit state; no secret or collision addition": true,
+  "checkpoint fingerprint changes for actual milestones, not timers and movement": true
+}
+
+Syntax 114/114
+Chromium exit 124, DOM 0 bytes

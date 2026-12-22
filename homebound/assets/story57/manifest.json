@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "style": "2D semi-realistic dialogue portrait, generated source grid",
+  "source_sha256": "8b7b2bf93c75454fa5157354a0deffc7c4f362f98b171eb75eef7fef1e1e6281",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "expression_policy": "neutral for all until same-identity expressions individually accepted",
+  "actors": {
+    "courier_unarmed": {
+      "neutral": "assets/story57/courier_unarmed_neutral.webp",
+      "cell": [
+        0,
+        0
+      ],
+      "sha256": "c8a298db6651ec1352deb3e55449d46af57668144e1d9f71ec5ba4c1c517c7c9"
+    },
+    "elder": {
+      "neutral": "assets/story57/elder_neutral.webp",
+      "cell": [
+        0,
+        1
+      ],
+      "sha256": "804c043f9b6e58b65ae54040cd645fe4b09fd6f85d6ffbf690b276bddd85714e"
+    },
+    "guest": {
+      "neutral": "assets/story57/guest_neutral.webp",
+      "cell": [
+        0,
+        2
+      ],
+      "sha256": "72c03da3b2896ed86e2ba912ad468fdf3de59dce9080d40070a3f96b4aa01282"
+    },
+    "kid": {
+      "neutral": "assets/story57/kid_neutral.webp",
+      "cell": [
+        1,
+        0
+      ],
+      "sha256": "f36bd82a3716d7a8d166f1369d858d9c917066ac027a717856f032e3a1b3163c"
+    },
+    "injured": {
+      "neutral": "assets/story57/injured_neutral.webp",
+      "cell": [
+        1,
+        1
+      ],
+      "sha256": "27f3fd3eb31458cd901bc74cdfe066384413721ae54c3def26cb43fdbf8b9488"
+    },
+    "clerk": {
+      "neutral": "assets/story57/clerk_neutral.webp",
+      "cell": [
+        1,
+        2
+      ],
+      "sha256": "19b9ea9056d2c05871e472e97639823d61e68915183812ae4e0debb7b978f753"
+    },
+    "clinic": {
+      "neutral": "assets/story57/clinic_neutral.webp",
+      "cell": [
+        2,
+        0
+      ],
+      "sha256": "ab116f34768a6da8d8710a09805046f44325bee357ce9a156a7a8053686b83f6"
+    },
+    "resident": {
+      "neutral": "assets/story57/resident_neutral.webp",
+      "cell": [
+        2,
+        1
+      ],
+      "sha256": "f8f3f5f91492c5d82e960c1bbbe4b62de46e1f0a84e79e1f4f12dd3b5a92c1f4"
+    },
+    "technician": {
+      "neutral": "assets/story57/technician_neutral.webp",
+      "cell": [
+        2,
+        2
+      ],
+      "sha256": "3e92f03746b2a50f167c138683ba7fca5dd158299150e24bd001b6f214180d74"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "version": "0.0.45-beta1",
+  "new_tests": {
+    "clinic both rooms accessible; reserved craft materials and reward": true,
+    "optional clinic can be left without accepting": true,
+    "police kit finite, real gate, stun and completion": true,
+    "optional home hidden letter and safe survivor": true,
+    "shop comic event gives finite reward": true,
+    "final rest save and restore including prior beta version": true,
+    "final timed defense 2 waves exactly 6, gate only after clear": true,
+    "final offense cuts second wave, supply cannot repeat": true,
+    "CH1 incoming damage reduced, hard unchanged": true,
+    "new portal clearance, minimap and mocked render": true
+  },
+  "regression_suites": [
+    "yar35_logic.cjs",
+    "yar35_regression.cjs",
+    "yar36_render_mock.cjs",
+    "yar36_story.cjs",
+    "yar37_party.cjs",
+    "yar37_render_mock.cjs",
+    "yar38_chapter.cjs",
+    "yar38_render_mock.cjs",
+    "yar39_chapter.cjs",
+    "yar39_render_mock.cjs",
+    "yar40_chapter.cjs",
+    "yar40_render_mock.cjs",
+    "yar41_chapter.cjs",
+    "yar41_render_mock.cjs",
+    "yar42_render_mock.cjs",
+    "yar42_vertical.cjs",
+    "yar43_vertical.cjs",
+    "yar44_vertical.cjs"
+  ],
+  "syntax_scripts": 55,
+  "browser": "headless Chromium timed out (12 s), no DOM returned; real gameplay not verified",
+  "method": "Node VM, mocked DOM/canvas, BFS clearance checks, some direct coordinates and forced enemy damage; not end-to-end player QA",
+  "playtime": "not measured"
+}

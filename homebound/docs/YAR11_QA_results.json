@@ -1,0 +1,242 @@
+[
+  {
+    "test": "offline boot",
+    "pass": true
+  },
+  {
+    "test": "WASD movement",
+    "pass": true
+  },
+  {
+    "test": "pause",
+    "pass": true
+  },
+  {
+    "test": "resume",
+    "pass": true
+  },
+  {
+    "test": "light toggle",
+    "pass": true
+  },
+  {
+    "test": "light on",
+    "pass": true
+  },
+  {
+    "test": "debug toggle",
+    "pass": true
+  },
+  {
+    "test": "two players",
+    "pass": true
+  },
+  {
+    "test": "independent P2 input",
+    "pass": true
+  },
+  {
+    "test": "mouse changes aim without camera movement",
+    "pass": true
+  },
+  {
+    "test": "single camera exact character center",
+    "pass": true
+  },
+  {
+    "test": "aim independent for every direction",
+    "pass": true
+  },
+  {
+    "test": "camera edges and coordinate roundtrip",
+    "pass": true
+  },
+  {
+    "test": "coop midpoint and vertical framing",
+    "pass": true
+  },
+  {
+    "test": "coop aim independence at stable zoom",
+    "pass": true
+  },
+  {
+    "test": "occlusion only for overlapping building",
+    "pass": true
+  },
+  {
+    "test": "deterministic map",
+    "pass": true
+  },
+  {
+    "test": "collision",
+    "pass": true
+  },
+  {
+    "test": "fixed step deterministic",
+    "pass": true
+  },
+  {
+    "test": "co-op tether",
+    "pass": true
+  },
+  {
+    "test": "8 facing directions",
+    "pass": true
+  },
+  {
+    "test": "radial deadzone and normalized diagonal",
+    "pass": true
+  },
+  {
+    "test": "separate move and aim",
+    "pass": true
+  },
+  {
+    "test": "eight-frame gait and idle",
+    "pass": true
+  },
+  {
+    "test": "wall slide and animation when blocked",
+    "pass": true
+  },
+  {
+    "test": "large step collision",
+    "pass": true
+  },
+  {
+    "test": "gamepad slot stable after disconnect",
+    "pass": true
+  },
+  {
+    "test": "tether does not pull idle partner",
+    "pass": true
+  },
+  {
+    "test": "blur clears keyboard",
+    "pass": true
+  },
+  {
+    "test": "no runtime exceptions",
+    "pass": true
+  },
+  {
+    "test": "live firing consumes ammunition",
+    "pass": true
+  },
+  {
+    "test": "live reload completes",
+    "pass": true
+  },
+  {
+    "test": "weapon switching",
+    "pass": true
+  },
+  {
+    "test": "live grenade launch",
+    "pass": true
+  },
+  {
+    "test": "grenade detonates",
+    "pass": true
+  },
+  {
+    "test": "segment wall intersection",
+    "pass": true
+  },
+  {
+    "test": "bullet wall stops damage",
+    "pass": true
+  },
+  {
+    "test": "bullet enemy kill and rewards",
+    "pass": true
+  },
+  {
+    "test": "grenade ally immunity and wall protection",
+    "pass": true
+  },
+  {
+    "test": "dash cooldown and stamina",
+    "pass": true
+  },
+  {
+    "test": "seeded combat waves",
+    "pass": true
+  },
+  {
+    "test": "flow around obstacle",
+    "pass": true
+  },
+  {
+    "test": "light blocked pixel",
+    "pass": true
+  },
+  {
+    "test": "wave progression and victory",
+    "pass": true
+  },
+  {
+    "test": "coop revive",
+    "pass": true
+  },
+  {
+    "test": "melee cone",
+    "pass": true
+  },
+  {
+    "test": "all packed atlas images loaded",
+    "pass": true
+  },
+  {
+    "test": "all 856 frames have full and bare sprites",
+    "pass": true
+  },
+  {
+    "test": "muzzle and cursor alignment in 72 directions",
+    "pass": true
+  },
+  {
+    "test": "fire event starts bullet and flash at same socket",
+    "pass": true
+  },
+  {
+    "test": "barrel cannot bypass wall",
+    "pass": true
+  },
+  {
+    "test": "charge increases maximum throw distance; close cursor honored",
+    "pass": true
+  },
+  {
+    "test": "hold does not consume grenade; release waits for throw frame",
+    "pass": true
+  },
+  {
+    "test": "focus cancellation prevents accidental throw",
+    "pass": true
+  },
+  {
+    "test": "first landing near cursor; rolls and stops",
+    "pass": true
+  },
+  {
+    "test": "grenade reflects from wall without tunneling",
+    "pass": true
+  },
+  {
+    "test": "live RMB charges without launching",
+    "pass": true
+  },
+  {
+    "test": "live RMB release launches once",
+    "pass": true
+  },
+  {
+    "test": "no combat runtime errors",
+    "pass": true
+  },
+  {
+    "test": "automatic CDN failure fallback",
+    "pass": true
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "tests": {
+    "pistol only start": true,
+    "locked weapons cannot switch": true,
+    "finite pistol reload": true,
+    "shotgun shell by shell": true,
+    "shotgun interrupt shoot": true,
+    "ammo auto reserve cap, no bag": true,
+    "material upgrades cost no gold and cap": true,
+    "expensive ammo shop": true,
+    "special facility guarantee": true,
+    "fixed police unlock": true,
+    "walk and crouch recovery": true,
+    "run toggle and consumption": true,
+    "crouched firing locks move": true,
+    "dodge cost and blocked shooting": true,
+    "vision front not rear and walls": true,
+    "noise memory not omniscient": true,
+    "save roundtrip materials and unlocks": true,
+    "2.2 mapped image data": true,
+    "inventory UI renders": true,
+    "mod UI material display": true,
+    "actual UI upgrade": true,
+    "no page runtime errors": true
+  },
+  "runtimeErrors": []
+}

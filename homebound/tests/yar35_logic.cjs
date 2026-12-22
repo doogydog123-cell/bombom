@@ -1,0 +1,25 @@
+const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');
+const root=path.resolve(__dirname,'..');global.window=global;global.document={getElementById:()=>null};
+global.Image=class{constructor(){this.complete=true;this.naturalWidth=1;}decode(){return Promise.resolve()}};
+for(const m of fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<script src="([^"]+)"/g)){if(m[1]==='src/main.js')continue;vm.runInThisContext(fs.readFileSync(path.join(root,m[1]),'utf8'),{filename:m[1]});}
+(async()=>{await HB.Art.load();const R={};const t=(k,f)=>{try{assert.ok(f());R[k]=true}catch(e){R[k]=false;console.error(k,e.message)}};
+const mk=(slot=2,n=1)=>{const w=new HB.ExploreWorld(42,n);w.map.blocks=[];w.map.portals=[];w.enemies=[];w.players.forEach((p,i)=>{p.x=500+i*50;p.y=500;HB.unlock(p,slot);p.slot=slot;p.ammo[slot]={mag:HB.WEAPONS[slot].mag,reserve:30};});return w};
+const step=(w,a={},n=1)=>{for(let i=0;i<n;i++)w.step([a]);};
+t('shotgun held trigger repeats after pump',()=>{const w=mk(),p=w.players[0];step(w,{fire:true,aim:0},180);return p.ammo[2].mag===2});
+t('shotgun fresh click after pump',()=>{const w=mk(),p=w.players[0];step(w,{fire:true,aim:0});step(w,{},60);step(w,{fire:true,aim:0});return p.ammo[2].mag===4});
+t('shotgun cannot fire during pump',()=>{const w=mk(),p=w.players[0];step(w,{fire:true});step(w,{},5);step(w,{fire:true});return p.ammo[2].mag===5&&!!p.cycleAction});
+t('pump casing delayed',()=>{const w=mk(),p=w.players[0];step(w,{fire:true});const a=!w.marks?.some(x=>x.kind==='casing');step(w,{},23);return a&&w.marks.some(x=>x.kind==='casing')});
+t('rifle automatic',()=>{const w=mk(1),p=w.players[0];step(w,{fire:true},60);return p.ammo[1].mag<20});
+t('SMG automatic',()=>{const w=mk(5),p=w.players[0];step(w,{fire:true},60);return p.ammo[5].mag<21});
+t('pistol held trigger repeats at existing rate',()=>{const w=mk(3),p=w.players[0];const rate=HB.modifiedWeapon(p,3).rate;step(w,{fire:true},120);const shots=12-p.ammo[3].mag;assert(shots>1);assert(shots<=1+Math.floor(2/rate));return true});
+t('sniper semi with cycle',()=>{const w=mk(6),p=w.players[0];step(w,{fire:true});const a=p.cycleAction?.kind==='bolt';step(w,{fire:true},120);return a&&p.ammo[6].mag===4});
+t('shell committed once',()=>{const w=mk(),p=w.players[0];p.ammo[2]={mag:1,reserve:3};step(w,{reload:true});step(w,{},35);return p.ammo[2].mag===2&&p.ammo[2].reserve===2});
+t('shell reload interrupted before insert',()=>{const w=mk(),p=w.players[0];p.ammo[2]={mag:1,reserve:3};step(w,{reload:true});step(w,{},3);step(w,{fire:true});return p.ammo[2].mag===0&&p.ammo[2].reserve===3&&p.reload===0});
+t('mag insert preserves total',()=>{const w=mk(5),p=w.players[0];p.ammo[5]={mag:1,reserve:12};step(w,{reload:true});step(w,{},100);return p.ammo[5].mag===13&&p.ammo[5].reserve===0});
+t('new weapon poses 8 directions and sockets',()=>{for(const k of [5,6]){const w=mk(k),p=w.players[0];for(let i=0;i<8;i++){p.aim=i*Math.PI/4;p.fireTime=.1;p.fireDuration=.2;const r=HB.pose(p);if(!r.muzzle||!Number.isFinite(r.barrel)||!r.art.data.id.includes(k===5?'smg':'sniper'))return false}}return true});
+t('muzzle barrel aligned to target eight directions',()=>{for(const k of [1,2,3,5,6]){const w=mk(k),p=w.players[0];for(let i=0;i<8;i++){const a=i*Math.PI/4+.13;p.aim=a;p.target={x:p.x+250*Math.cos(a),y:p.y-23+250*Math.sin(a)};p.fireTime=.1;p.fireDuration=.2;const r=HB.pose(p);const b=Math.atan2(p.target.y-r.muzzle.y,p.target.x-r.muzzle.x);if(Math.abs(Math.sin(b-r.barrel))>.005||Math.cos(b-r.barrel)<.99)return false}}return true});
+t('save new weapon and migrate previous build',()=>{const w=new HB.ExploreWorld(42,1);HB.unlock(w.players[0],5);HB.enterRest(w,w.district.portals.find(o=>o.id==='rest-start'),true);const d=JSON.parse(JSON.stringify(HB.saveData(w)));const v=HB.restoreData(d);d.version='0.0.34-beta1';delete d.players[0].ammo[6];const old=HB.restoreData(d);return v.players[0].unlocked.includes(5)&&old.players[0].ammo[6].mag===0});
+t('new ammo shop safe only',()=>{const w=new HB.ExploreWorld(42,1),p=w.players[0];HB.unlock(p,5);p.ammo[5].reserve=30;w.gold=500;const a=!HB.buy(w,p,'smgAmmo');HB.enterRest(w,w.district.portals.find(o=>o.id==='rest-start'),true);return a&&HB.buy(w,p,'smgAmmo')&&p.ammo[5].reserve===60});
+t('two players independent trigger state',()=>{const w=mk(2,2),[p,q]=w.players;for(let i=0;i<90;i++)w.step([{fire:true},{}]);return p.ammo[2].mag===4&&q.ammo[2].mag===6});
+t('new atlas and effects registration',()=>['spitter','brute','bloater','screamer','tank','smg','sniper','fire','flash','shock'].every(k=>HB.Art.atlases[k])&&!!HB.COURIER_IMAGES['34/fire_area']);
+console.log(JSON.stringify(R,null,2));if(Object.values(R).some(v=>!v))process.exitCode=1;})().catch(e=>{console.error(e);process.exitCode=1});

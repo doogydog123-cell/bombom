@@ -1,0 +1,44 @@
+{
+  "version": "0.0.44-beta1",
+  "new": {
+    "street exit leads to mandatory flooded road; actual collision & shock": true,
+    "shelter access, barrier does not trap player, gate must be reopened on reunion": true,
+    "barricade takes damage, breaks and can be repaired": true,
+    "solo route physically different, gate needs boss and key, valve stuns": true,
+    "small child passes physical narrow gap, two waves then latch": true,
+    "other party elder holds across branch and returns only after reunion": true,
+    "solo reunion actual follower traversal, end save restores chosen route": true,
+    "new maps and portals clear, render and minimap smoke": true,
+    "old 43 end save remains valid": true,
+    "optional kitchen has locked pantry, finite loot and return to original lobby": true,
+    "rank counts chosen route only, includes optional kitchen": true
+  },
+  "regression": {
+    "yar37_party.cjs": true,
+    "yar39_chapter.cjs": true,
+    "yar38_chapter.cjs": true,
+    "yar40_chapter.cjs": true,
+    "yar37_render_mock.cjs": true,
+    "yar42_vertical.cjs": true,
+    "yar35_logic.cjs": true,
+    "yar39_render_mock.cjs": true,
+    "yar40_render_mock.cjs": true,
+    "yar38_render_mock.cjs": true,
+    "yar36_render_mock.cjs": true,
+    "yar36_story.cjs": true,
+    "yar35_regression.cjs": true,
+    "yar41_render_mock.cjs": true,
+    "yar42_render_mock.cjs": true,
+    "yar43_vertical.cjs": true,
+    "yar41_chapter.cjs": true
+  },
+  "syntax": {
+    "passed": 54,
+    "total": 54
+  },
+  "browser": {
+    "passed": false,
+    "reason": "file:// ERR_BLOCKED_BY_ADMINISTRATOR"
+  },
+  "limitations": "Node simulation, some direct coordinates/kill; actual movement in follower tests; no actual playtime or visual QA. Three existing end camp contract tests call storyRest directly; new test covers new route."
+}

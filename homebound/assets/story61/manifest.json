@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "source": "generated 2x3 story sheet",
+  "sourceSize": [
+    1448,
+    1086
+  ],
+  "sourceSha256": "1e3420eed88da49533f83334ed19af6e5aa43045e57b391fb866ac35d618d15c",
+  "scenes": {
+    "e5_arrival": {
+      "file": "assets/story61/e5_arrival.webp",
+      "size": [
+        704,
+        352
+      ],
+      "sha256": "b979d29e886e68fe77da66dc16d14e95f7b8bdd74374e8c64d68dab9cce7cd3a",
+      "sourceCrop": [
+        2,
+        2,
+        722,
+        360
+      ]
+    },
+    "e5_depart": {
+      "file": "assets/story61/e5_depart.webp",
+      "size": [
+        704,
+        352
+      ],
+      "sha256": "ec4361825cb66968910e96dc0cfe7dff96d95dfe42e401cdf6c50850dc84d302",
+      "sourceCrop": [
+        726,
+        2,
+        1446,
+        360
+      ]
+    },
+    "e6_arrival": {
+      "file": "assets/story61/e6_arrival.webp",
+      "size": [
+        704,
+        352
+      ],
+      "sha256": "ae8d302c31cdfb15858dd3f7436b243f32ee33c93d764c5a9ea02920258f1020",
+      "sourceCrop": [
+        2,
+        364,
+        722,
+        722
+      ]
+    },
+    "e6_depart": {
+      "file": "assets/story61/e6_depart.webp",
+      "size": [
+        704,
+        352
+      ],
+      "sha256": "3c8c95009e36af981696d37937862a3d1e356bf3301898fafb7f2b3f8361eddb",
+      "sourceCrop": [
+        726,
+        364,
+        1446,
+        722
+      ]
+    },
+    "e7_arrival": {
+      "file": "assets/story61/e7_arrival.webp",
+      "size": [
+        704,
+        352
+      ],
+      "sha256": "44f92fd1e2d2212163a08bd513b21d1d389930fc9dae93d85de8eac659127888",
+      "sourceCrop": [
+        2,
+        726,
+        722,
+        1084
+      ]
+    },
+    "e7_depart": {
+      "file": "assets/story61/e7_depart.webp",
+      "size": [
+        704,
+        352
+      ],
+      "sha256": "4d3c3c1206addaa1a9a72beda88a4074af52a1c274bebe5472f78d838b820114",
+      "sourceCrop": [
+        726,
+        726,
+        1446,
+        1084
+      ]
+    }
+  }
+}

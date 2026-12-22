@@ -1,0 +1,47 @@
+const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');
+const root=path.resolve(__dirname,'..');global.window=global;
+global.document={getElementById:()=>null};global.Image=class{constructor(){this.complete=true;this.naturalWidth=1;}decode(){return Promise.resolve()}};
+for(const m of fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<script src="([^"]+)"/g)){if(m[1]==='src/main.js')continue;vm.runInThisContext(fs.readFileSync(path.join(root,m[1]),'utf8'),{filename:m[1]});}
+(async()=>{await HB.Art.load();const R={};const t=(k,f)=>{try{f();R[k]=true;}catch(e){R[k]=false;console.error(k,e.stack);}};
+const ticks=(w,n=1,a={})=>{for(let i=0;i<n;i++)w.step([a]);};
+const go=(w,id)=>{const o=w.map.portals.find(q=>q.id===id);assert(o,id);const p=w.players[0];assert(!w.blocked(o.x,o.y,p.r),id+' blocked');p.x=o.x;p.y=o.y;ticks(w);ticks(w,1,{interact:true});ticks(w);};
+const clear=w=>{w.enemies=[];ticks(w);};
+const end1=(vehicle='van')=>{const w=new HB.StoryWorld(42);w.enterStory('lobby');w.enemies=[];w.requestChoice('elder');w.choose('help');w.enterStory('garage');w.requestChoice('car');w.choose(vehicle);w.enterStory('street');w.enemies=[];assert(w.storyRest('end',w.map.portals[0]));return w;};
+const next=(vehicle='van')=>{const w=end1(vehicle);assert(HB.nextChapter(w));assert(HB.leaveRest(w));return w;};
+const rest=(vehicle='van')=>{const w=next(vehicle);go(w,'fuelWarning');go(w,'restStop');return w;};
+const group=(vehicle='van',decision='support')=>{const w=rest(vehicle);go(w,'brother');go(w,'fuelCan');go(w,'radioPart');go(w,'repair');clear(w);go(w,'restGroup');assert.equal(w.story.choice,'restGroup');assert(w.choose(decision));return w;};
+const nest=()=>{const w=group();go(w,'town');go(w,'tunnel');return w;};
+const rt=w=>HB.restoreData(JSON.parse(JSON.stringify(HB.saveData(w))));
+const end2=()=>{const w=nest();go(w,'relayA');go(w,'relayB');go(w,'tower');clear(w);go(w,'transmit');go(w,'endRest2');return w;};
+const hospital=()=>{const w=end2();assert(HB.nextChapter(w));assert(HB.leaveRest(w));clear(w);go(w,'hospitalGuard');go(w,'hospitalMain');return w;};
+const decision=(w,id,v)=>{go(w,id);assert.equal(w.story.choice,id);assert(w.choose(v));};
+const powers=w=>{go(w,'basement3');go(w,'fuel3');clear(w);go(w,'genB3');go(w,'backB3');go(w,'annex3');go(w,'fuse3');clear(w);go(w,'genA3');go(w,'backA3');go(w,'roof3');go(w,'relay3a');go(w,'relay3b');clear(w);go(w,'genR3');go(w,'backR3');};
+const ward=(v='negotiate')=>{const w=hospital();clear(w);decision(w,'raider3',v);if(v==='fight')clear(w);go(w,'keycard3');powers(w);assert(w.portalAllowed('ward3'));go(w,'ward3');return w;};
+const evac=(w,kind='defeat')=>{if(kind==='defeat'){clear(w);}else{w.enemies=w.enemies.filter(e=>e.role==='experiment3');go(w,'light3');go(w,'sound3');const e=w.enemies[0],p=w.players[0];for(let i=0;i<900&&e.pattern!=='lured';i++)HB.specialStep34(w,e,p,true,1/60);assert.equal(e.pattern,'lured','lure reaches target: '+e.x+','+e.y);assert(Math.hypot(e.x-790,e.y-610)<30);}go(w,'evacuate3');assert(w.story.flags.evacuate3);};
+
+const end3=(father='join')=>{const w=ward();evac(w);decision(w,'father3',father);decision(w,'patient3','share');go(w,'endRest3');return w;};
+const school=()=>{const w=end3();assert(HB.nextChapter(w));assert(HB.leaveRest(w));return w;};
+const shelter=()=>{const w=school();go(w,'bear4');go(w,'trace4');clear(w);go(w,'gym4');go(w,'reunion4');go(w,'teacher4');return w;};
+const neighborhood=()=>{const w=shelter();go(w,'residential4');return w;};
+const gym=(v='escort')=>{const w=neighborhood();clear(w);go(w,'route4a');go(w,'route4b');decision(w,'resident4',v);go(w,'returnGym4');return w;};
+
+const end4=(v='escort')=>{const w=gym(v);go(w,'defense4');clear(w);go(w,'exitGym4');go(w,'sos4');go(w,'endRest4');return w;};
+const start5=()=>{const w=end4();assert(HB.nextChapter(w));assert(HB.leaveRest(w));return w;};
+const hub5=(incident='theft',care='teacher')=>{const w=start5();w.story.flags.incident5=incident;decision(w,'care5',care);clear(w);go(w,'shelter5');go(w,'leader5');return w;};
+const office=(route='street',prevent=true)=>{const w=hub5();if(prevent)go(w,'clue5a');decision(w,'betrayal5','intervene');decision(w,'route5',route);clear(w);go(w,route==='street'?'hose5':'pump5');go(w,'office5');return w;};
+const roof=()=>{const w=office();clear(w);go(w,'vent5');go(w,'note5');go(w,'debris5');go(w,'roof5');return w;};
+t('CH4 to CH5 and save migration preserves state',()=>{const w=end4(),bag=w.players[0].bag,party=HB.party37(w);w.gold=123;const d=HB.saveData(w);d.version='0.0.40-beta1';const v=HB.restoreData(JSON.parse(JSON.stringify(d)));assert(HB.nextChapter(v));assert.equal(v.chapter,5);assert.equal(v.gold,123);assert(v.story.flags.childFound4);assert.equal(v.story.flags.incident5,'theft');const restored=rt(v);assert(HB.leaveRest(restored));assert.equal(restored.story.scene,'suburb5');assert(HB.nextChapter(w));assert.strictEqual(w.players[0].bag,bag);assert.strictEqual(HB.party37(w),party);});
+t('fixed incident selection based on prior state',()=>{assert.equal(HB.incident41({raider3:'fight'}),'collusion');assert.equal(HB.incident41({patientAid3:'carried'}),'concealment');assert.equal(HB.incident41({}),'theft');});
+t('child stays protected and choice is modal',()=>{for(const v of ['teacher','shelter']){const w=start5();go(w,'care5');const n=w.tick;ticks(w,10);assert.equal(w.tick,n);assert(!w.choose('invalid'));assert(w.choose(v));assert.equal(w.story.flags.childStatus,'teacherCare');assert(!HB.party37(w).some(q=>q.id==='child'));}});
+t('all three correct clues prevent incident; wrong clue does not',()=>{for(const [k,c] of [['theft','clue5a'],['collusion','clue5b'],['concealment','clue5c']]){const w=hub5(k);go(w,c);const n=w.tick;ticks(w,10);assert(w.tick>n);decision(w,'betrayal5','intervene');assert(w.story.flags.betrayalPrevented5);assert.equal(w.story.flags.truckFailure5,'roadCollapse');assert(w.itemDrops.some(d=>d.storyId==='supplies5'));}const w=hub5('collusion');go(w,'clue5a');decision(w,'betrayal5','intervene');assert(!w.story.flags.betrayalPrevented5);assert.equal(w.story.flags.truckFailure5,'collusion');});
+t('depart bypasses prevention even with clue; alternate route available',()=>{const w=hub5();go(w,'clue5a');decision(w,'betrayal5','depart');assert(!w.story.flags.betrayalPrevented5);assert(w.portalAllowed('route5'));});
+t('mid rest saves clue and child status',()=>{const w=hub5('theft','shelter');go(w,'clue5a');go(w,'midRest5');assert(HB.safe(w));const v=rt(w);assert(HB.leaveRest(v));assert(v.story.flags.clue5a);assert.equal(v.story.flags.schoolGroup5,'outerShelter');});
+t('both escape routes reach office; hazards extinguish',()=>{for(const route of ['street','sewer']){const w=office(route,false);assert.equal(w.story.scene,'office5');assert.equal(w.story.flags.route5,route);assert(HB.hazards41(w).length);go(w,'vent5');assert(!HB.hazards41(w).length);}});
+t('fire damages player in hazardous zone',()=>{const w=office();clear(w);const p=w.players[0];p.x=560;p.y=385;p.invuln=0;const hp=p.hp;ticks(w,2);assert(p.hp<hp);});
+t('office gate requires vent, note and clear',()=>{const w=office();assert(w.blocked(1110,430,12));assert(!w.portalAllowed('debris5'));go(w,'vent5');go(w,'note5');assert(!w.portalAllowed('debris5'));clear(w);go(w,'debris5');assert(!w.blocked(1110,430,12));go(w,'roof5');assert.equal(w.story.scene,'roof5');});
+t('crane actual lure and physical exit with live boss',()=>{const w=roof();assert(w.blocked(1180,430,12));w.enemies=w.enemies.filter(e=>e.role==='roofGiant5');assert(!w.portalAllowed('craneB5'));go(w,'craneA5');go(w,'craneB5');const e=w.enemies[0];for(let i=0;i<650&&e.pattern!=='bound5';i++)HB.specialStep34(w,e,w.players[0],true,1/60);assert.equal(e.pattern,'bound5');assert(Math.hypot(e.x-780,e.y-430)<28);go(w,'escape5');assert(!w.blocked(1180,430,12));assert.equal(w.story.flags.giantOutcome5,'bound');assert(e.hp>0);});
+t('defeat alternate and confirmed or unconfirmed radio; end save',()=>{for(const signal of [true,false]){const w=roof();clear(w);go(w,'escape5');assert.equal(w.story.flags.giantOutcome5,'defeated');if(signal)go(w,'antenna5');go(w,'radio5');assert.equal(w.story.flags.spouseSignal,signal?'confirmed':'unconfirmed');go(w,'endRest5');assert(w.story.complete&&HB.safe(w));const v=rt(w);assert.equal(v.story.flags.spouseSignal,w.story.flags.spouseSignal);assert.equal(HB.nextChapter(v),null);}});
+t('all CH5 maps reachable with gates opened',()=>{const w=new HB.StoryWorld();const reach=(a,b)=>{const s=12,C=Math.ceil(w.map.w/s),H=Math.ceil(w.map.h/s),idx=o=>Math.floor(o.y/s)*C+Math.floor(o.x/s),point=i=>({x:(i%C+.5)*s,y:(Math.floor(i/C)+.5)*s}),st=idx(a),end=idx(b),q=[st],seen=new Set(q);for(let j=0;j<q.length;j++){const i=q[j];if(i===end)return true;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=i%C+dx,y=Math.floor(i/C)+dy;if(x<0||y<0||x>=C||y>=H)continue;const k=y*C+x,pt=point(k);if(seen.has(k)||w.blocked(pt.x,pt.y,12))continue;seen.add(k);q.push(k);}}return false;};
+for(const key of Object.keys(HB.CH5.maps)){w.enterStory(key);const p=w.players[0];assert(!w.blocked(p.x,p.y,p.r),key);for(const e of w.enemies)assert(!w.blocked(e.x,e.y,e.r),key+':enemy '+e.id);if(key==='office5')w.removeGate('debris5');if(key==='roof5')w.removeGate('craneGate5');for(const o of w.map.portals){assert(!w.blocked(o.x,o.y,p.r),key+':'+o.id);assert(reach(p,o),key+':'+o.id);}}});
+console.log(JSON.stringify(R,null,2));if(Object.values(R).some(v=>!v))process.exitCode=1;
+})().catch(e=>{console.error(e);process.exitCode=1;});

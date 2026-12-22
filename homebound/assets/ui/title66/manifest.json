@@ -1,0 +1,25 @@
+{
+  "source_sha256": "f8240f291a7affb44716f4fd3464870a288cbfe07fd8fd30fc1f72ed24afd88e",
+  "source_size": [
+    1774,
+    887
+  ],
+  "entries": {
+    "title": {
+      "path": "assets/ui/title66/title.webp",
+      "size": [
+        1600,
+        398
+      ],
+      "sha256": "2433523b51b142c0e0c417d0000b0dc8d999b22379ca414b279bbc03e71ce91c"
+    },
+    "loading": {
+      "path": "assets/ui/title66/loading.webp",
+      "size": [
+        1600,
+        399
+      ],
+      "sha256": "c6768aa9d09fcdea5fbac5064ef7275836c3dbd2e9c45a55d5b9f41e14b7dc19"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>HOMEBOUND · 전투 확장 검수</title>
+<style>body{background:#10171c;color:#dce7e8;font:15px/1.7 "Malgun Gothic",sans-serif;max-width:1150px;margin:28px auto;padding:0 20px}h1{font:700 30px Arial;letter-spacing:2px}small,b{color:#ffbd68}header,section,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between}button,select{background:#1f3039;border:1px solid #415763;color:white;border-radius:7px;padding:9px;font:inherit}button:hover,select:focus{border-color:#ffbd68}canvas{background:#19252e;border:1px solid #334753;border-radius:12px;width:100%;margin:16px 0}input{accent-color:#ffbd68}#seek{flex:1}#info{color:#7edace}nav img{width:56px}nav{margin:20px 0}p{color:#a6b7bf}a{color:#8ddbc5}</style>
+<header><h1>HOMEBOUND　<small>전투 확장 검수</small></h1><b>AS 2.3　/　YAR 34</b></header>
+<section><select id="who"></select><select id="action"></select><select id="dir"></select><select id="zoom"><option value="2">2배 확대</option><option value="1">게임 크기</option><option value="3">3배 확대</option></select><label><input type="checkbox" id="markers" checked> 소켓·충돌 원</label><select id="fx"></select></section>
+<canvas width="1150" height="430"></canvas>
+<section><button id="play">정지</button><button id="prev">◀</button><button id="next">▶</button><input id="seek" type="range" min="0" value="0"><b id="counter"></b><select id="speed"><option>1</option><option>0.5</option><option>0.25</option></select></section>
+<p id="info">리소스 로딩 중</p><nav></nav>
+<p>왼쪽은 원본 동작, 오른쪽은 독립 이펙트입니다. 무기 자세는 기존 2.3 하체와 합성하며 이동 방향은 조준에서 90° 차이를 둡니다. 프레임은 0부터 셉니다. 아이콘을 누르면 투사체와 총기 원본을 확인할 수 있습니다.</p>
+<script src="../movement/adapter.js"></script><script src="../movement/hb-movement.js"></script><script src="../movement/catalog.js"></script><script src="../catalog.js"></script><script src="catalog.js"></script><script src="fx.js"></script><script src="viewer.js"></script></html>

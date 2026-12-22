@@ -1,0 +1,370 @@
+{
+ "schema": "has.movement/1.0",
+ "studioVersion": "2.3",
+ "directions": [
+  "E",
+  "SE",
+  "S",
+  "SW",
+  "W",
+  "NW",
+  "N",
+  "NE"
+ ],
+ "weapons": {
+  "rifle": {
+   "move": "courier_move",
+   "standing": "courier"
+  },
+  "pistol": {
+   "move": "courier_pistol_move",
+   "standing": "courier_pistol"
+  },
+  "shotgun": {
+   "move": "courier_shotgun_move",
+   "standing": "courier_shotgun"
+  },
+  "bat": {
+   "move": "courier_bat_move",
+   "standing": "courier_bat"
+  }
+ },
+ "legsAsset": "courier_move",
+ "legsTurnLimitDeg": 110,
+ "clips": {
+  "Walk": {
+   "frames": 12,
+   "fps": 12,
+   "loop": true,
+   "fullBody": false,
+   "durationSec": 1.0,
+   "kind": "locomotion",
+   "travelPerCycleGamePx": 45.09,
+   "maxCyclesPerSec": 2.2,
+   "plantedFrames": {
+    "L": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "R": [
+     0,
+     1,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "contacts": [
+    {
+     "frame": 0,
+     "phase": 0,
+     "foot": "L",
+     "socket": "footL",
+     "event": "footL"
+    },
+    {
+     "frame": 6,
+     "phase": 0.5,
+     "foot": "R",
+     "socket": "footR",
+     "event": "footR"
+    }
+   ],
+   "noise": {
+    "event": "noise",
+    "socketFromContact": true,
+    "relative": 0.5
+   }
+  },
+  "Run": {
+   "frames": 12,
+   "fps": 12,
+   "loop": true,
+   "fullBody": false,
+   "durationSec": 1.0,
+   "kind": "locomotion",
+   "travelPerCycleGamePx": 99.2,
+   "maxCyclesPerSec": 2.9,
+   "plantedFrames": {
+    "L": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "R": [
+     6,
+     7,
+     8,
+     9,
+     10
+    ]
+   },
+   "contacts": [
+    {
+     "frame": 0,
+     "phase": 0,
+     "foot": "L",
+     "socket": "footL",
+     "event": "footL"
+    },
+    {
+     "frame": 6,
+     "phase": 0.5,
+     "foot": "R",
+     "socket": "footR",
+     "event": "footR"
+    }
+   ],
+   "noise": {
+    "event": "noise",
+    "socketFromContact": true,
+    "relative": 1.0
+   }
+  },
+  "Strafe": {
+   "frames": 8,
+   "fps": 12,
+   "loop": true,
+   "fullBody": false,
+   "durationSec": 0.6667,
+   "kind": "locomotion",
+   "travelPerCycleGamePx": 36.07,
+   "maxCyclesPerSec": 2.4,
+   "plantedFrames": {
+    "L": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "R": [
+     0,
+     4,
+     5,
+     6,
+     7
+    ]
+   },
+   "contacts": [
+    {
+     "frame": 0,
+     "phase": 0,
+     "foot": "L",
+     "socket": "footL",
+     "event": "footL"
+    },
+    {
+     "frame": 4,
+     "phase": 0.5,
+     "foot": "R",
+     "socket": "footR",
+     "event": "footR"
+    }
+   ],
+   "noise": {
+    "event": "noise",
+    "socketFromContact": true,
+    "relative": 0.5
+   }
+  },
+  "CrouchIdle": {
+   "frames": 6,
+   "fps": 12,
+   "loop": true,
+   "fullBody": false,
+   "durationSec": 0.5,
+   "kind": "loop"
+  },
+  "CrouchWalk": {
+   "frames": 12,
+   "fps": 12,
+   "loop": true,
+   "fullBody": false,
+   "durationSec": 1.0,
+   "kind": "locomotion",
+   "travelPerCycleGamePx": 32.13,
+   "maxCyclesPerSec": 1.9,
+   "plantedFrames": {
+    "L": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7
+    ],
+    "R": [
+     0,
+     1,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ]
+   },
+   "contacts": [
+    {
+     "frame": 0,
+     "phase": 0,
+     "foot": "L",
+     "socket": "footL",
+     "event": "footL"
+    },
+    {
+     "frame": 6,
+     "phase": 0.5,
+     "foot": "R",
+     "socket": "footR",
+     "event": "footR"
+    }
+   ],
+   "noise": {
+    "event": "noise",
+    "socketFromContact": true,
+    "relative": 0.15
+   }
+  },
+  "CrouchAim": {
+   "frames": 3,
+   "fps": 12,
+   "loop": true,
+   "fullBody": false,
+   "durationSec": 0.25,
+   "kind": "loop",
+   "legs": {
+    "clip": "CrouchIdle",
+    "frame": 0,
+    "stationary": false
+   }
+  },
+  "CrouchFire": {
+   "frames": 6,
+   "fps": 12,
+   "loop": false,
+   "fullBody": false,
+   "durationSec": 0.5,
+   "kind": "action",
+   "legs": {
+    "clip": "CrouchIdle",
+    "frame": 0,
+    "stationary": true
+   }
+  },
+  "CrouchReload": {
+   "frames": 12,
+   "fps": 12,
+   "loop": false,
+   "fullBody": false,
+   "durationSec": 1.0,
+   "kind": "action",
+   "legs": {
+    "clip": "CrouchIdle",
+    "frame": 0,
+    "stationary": false
+   }
+  },
+  "CrouchDown": {
+   "frames": 5,
+   "fps": 12,
+   "loop": false,
+   "fullBody": false,
+   "durationSec": 0.4167,
+   "kind": "transition"
+  },
+  "CrouchUp": {
+   "frames": 5,
+   "fps": 12,
+   "loop": false,
+   "fullBody": false,
+   "durationSec": 0.4167,
+   "kind": "transition"
+  },
+  "Roll": {
+   "frames": 12,
+   "fps": 12,
+   "loop": false,
+   "fullBody": true,
+   "durationSec": 1.0,
+   "kind": "action",
+   "roll": {
+    "startFrame": 0,
+    "evadeFrames": [
+     2,
+     7
+    ],
+    "evadeRule": "evade[0] <= frame < evade[1]",
+    "landFrame": 8,
+    "recoverFrame": 9,
+    "crouchExitFrame": 9,
+    "endFrame": 11,
+    "directionFrom": "moveAngle",
+    "normalized": {
+     "evadeStart": 0.1667,
+     "evadeEnd": 0.5833,
+     "land": 0.6667,
+     "recover": 0.75
+    }
+   }
+  },
+  "CrouchMelee": {
+   "kind": "action",
+   "frames": 8,
+   "fps": 12,
+   "loop": false,
+   "fullBody": false,
+   "durationSec": 0.6667,
+   "weapons": [
+    "bat"
+   ],
+   "legs": {
+    "clip": "CrouchIdle",
+    "frame": 0,
+    "stationary": false
+   }
+  }
+ },
+ "events": {
+  "footL": "왼발 접지",
+  "footR": "오른발 접지",
+  "step": "발자국 표시 시점. 같은 프레임의 footL 또는 footR 소켓 사용",
+  "noise": "소음 발생 시점. 실제 반경은 게임이 결정",
+  "rollStart": "구르기 시작",
+  "evadeStart": "회피 판정 구간 시작",
+  "evadeEnd": "회피 판정 구간 끝. 이 프레임부터 제외",
+  "rollLand": "발 착지",
+  "rollRecover": "조작 복귀 가능",
+  "rollEnd": "마지막 프레임",
+  "crouched": "앉기 완료",
+  "stood": "일어서기 완료",
+  "fire": "발사",
+  "eject": "탄피",
+  "magOut": "탄창 분리",
+  "magazine": "탄창 삽입",
+  "hit": "근접 타격"
+ },
+ "ownedByGame": [
+  "이동 속도",
+  "회피 시간",
+  "스태미나",
+  "무적과 피해 판정",
+  "소음 반경과 AI 반응",
+  "충돌"
+ ],
+ "noiseNote": "relative는 달리기를 1로 둔 제안값이며 실제 수치가 아닙니다."
+}

@@ -1,0 +1,15 @@
+{
+  "rifle": "assets/ui/inventory_icons/rifle.webp",
+  "shotgun": "assets/ui/inventory_icons/shotgun.webp",
+  "pistol": "assets/ui/inventory_icons/pistol.webp",
+  "bat": "assets/ui/inventory_icons/bat.webp",
+  "grenade": "assets/ui/inventory_icons/grenade.webp",
+  "courier": "assets/ui/inventory_icons/courier.png",
+  "armor": "assets/ui/inventory_icons/armor.webp",
+  "ammo": "assets/ui/inventory_icons/ammo.webp",
+  "pistolAmmo": "assets/ui/inventory_icons/pistolAmmo.webp",
+  "shell": "assets/ui/inventory_icons/shell.webp",
+  "med": "assets/ui/inventory_icons/med.webp",
+  "food": "assets/ui/inventory_icons/food.webp",
+  "scrap": "assets/ui/inventory_icons/scrap.webp"
+}

@@ -1,0 +1,27 @@
+{
+  "tests": {
+    "yar35_logic.cjs": true,
+    "yar35_regression.cjs": true,
+    "yar36_render_mock.cjs": true,
+    "yar36_story.cjs": true,
+    "yar37_party.cjs": true,
+    "yar37_render_mock.cjs": true,
+    "yar38_chapter.cjs": true,
+    "yar38_render_mock.cjs": true,
+    "yar39_chapter.cjs": true,
+    "yar39_render_mock.cjs": true,
+    "yar40_chapter.cjs": true,
+    "yar40_render_mock.cjs": true,
+    "yar41_chapter.cjs": true,
+    "yar41_render_mock.cjs": true,
+    "yar42_render_mock.cjs": true,
+    "yar42_vertical.cjs": true,
+    "yar43_vertical.cjs": true,
+    "yar44_vertical.cjs": true,
+    "yar45_vertical.cjs": true,
+    "yar46_integration.cjs": true
+  },
+  "syntax_count": 109,
+  "syntax_failed": [],
+  "browser": "BLOCKED: ERR_BLOCKED_BY_ADMINISTRATOR file and localhost HTTP. No visual or manual play PASS."
+}

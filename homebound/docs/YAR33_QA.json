@@ -1,0 +1,18 @@
+{
+  "mode": "fixture; file/http navigation blocked by environment",
+  "tests": {
+    "entry under 20 KiB": true,
+    "all scripts and styles exist": true,
+    "no embedded image base64 in entry or data": true,
+    "all runtime image paths resolve": true,
+    "all extracted item images byte identical": true,
+    "original combat and movement files unchanged": true,
+    "all sprite image decodes": true,
+    "version and save key": true,
+    "YAR32 save migration": true,
+    "audio module unlock dedupe mute": true,
+    "no runtime errors": true
+  },
+  "runtimeErrors": [],
+  "imageReferences": 129
+}

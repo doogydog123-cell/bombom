@@ -1,0 +1,126 @@
+{
+  "version": "0.0.43-beta1",
+  "new_tests": 11,
+  "test_suites": {
+    "yar35_logic.cjs": {
+      "pass": true
+    },
+    "yar35_regression.cjs": {
+      "pass": true
+    },
+    "yar36_render_mock.cjs": {
+      "pass": true
+    },
+    "yar36_story.cjs": {
+      "pass": true
+    },
+    "yar37_party.cjs": {
+      "pass": true
+    },
+    "yar37_render_mock.cjs": {
+      "pass": true
+    },
+    "yar38_chapter.cjs": {
+      "pass": true
+    },
+    "yar38_render_mock.cjs": {
+      "pass": true
+    },
+    "yar39_chapter.cjs": {
+      "pass": true
+    },
+    "yar39_render_mock.cjs": {
+      "pass": true
+    },
+    "yar40_chapter.cjs": {
+      "pass": true
+    },
+    "yar40_render_mock.cjs": {
+      "pass": true
+    },
+    "yar41_chapter.cjs": {
+      "pass": true
+    },
+    "yar41_render_mock.cjs": {
+      "pass": true
+    },
+    "yar42_render_mock.cjs": {
+      "pass": true
+    },
+    "yar42_vertical.cjs": {
+      "pass": true
+    },
+    "yar43_vertical.cjs": {
+      "pass": true
+    }
+  },
+  "syntax": {
+    "src/core/config.js": true,
+    "data/init.js": true,
+    "data/combat/courier.js": true,
+    "data/combat/courier_bat.js": true,
+    "data/combat/courier_shotgun.js": true,
+    "data/combat/courier_pistol.js": true,
+    "data/combat/walker_road.js": true,
+    "data/combat/walker_dock.js": true,
+    "data/combat/walker_medic.js": true,
+    "data/combat/runner.js": true,
+    "data/combat/grenade.js": true,
+    "data/effects.js": true,
+    "data/movement/courier_move.js": true,
+    "data/movement/courier_pistol_move.js": true,
+    "data/movement/courier_shotgun_move.js": true,
+    "data/movement/courier_bat_move.js": true,
+    "data/items.js": true,
+    "data/finalize.js": true,
+    "src/core/input.js": true,
+    "src/sim/world.js": true,
+    "src/sim/combat.js": true,
+    "src/sim/explore.js": true,
+    "src/view/adapter.js": true,
+    "assets/movement/hb-movement.js": true,
+    "src/view/sprites.js": true,
+    "src/sim/aim.js": true,
+    "src/sim/rpg.js": true,
+    "src/sim/survival.js": true,
+    "src/sim/next.js": true,
+    "src/sim/growth.js": true,
+    "src/sim/expansion.js": true,
+    "src/view/render.js": true,
+    "src/view/expansion.js": true,
+    "assets/expansion34/catalog.js": true,
+    "assets/expansion34/fx.js": true,
+    "assets/expansion34/bridge.js": true,
+    "src/sim/weapons35.js": true,
+    "data/story/chapter01.js": true,
+    "src/sim/story36.js": true,
+    "src/sim/party37.js": true,
+    "data/story/chapter02.js": true,
+    "src/sim/chapter38.js": true,
+    "data/story/chapter03.js": true,
+    "src/sim/chapter39.js": true,
+    "data/story/chapter04.js": true,
+    "src/sim/chapter40.js": true,
+    "data/story/chapter05.js": true,
+    "src/sim/chapter41.js": true,
+    "src/sim/hotfix41b.js": true,
+    "src/sim/vertical42.js": true,
+    "src/sim/vertical43.js": true,
+    "audio/sfx.js": true,
+    "src/main.js": true
+  },
+  "browser_file": {
+    "status": "unverified",
+    "error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///mnt/data/yar43_work/index.html\nCall log:\n  - navigating to \"file:///mnt/data/yar43_work/index.html\", waiting until \"load\"\n"
+  },
+  "browser_http": {
+    "status": "unverified",
+    "error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:33381/index.html?renderer=canvas\nCall log:\n  - navigating to \"http://127.0.0.1:33381/index.html?renderer=canvas\", waiting until \"load\"\n"
+  },
+  "limitations": [
+    "Node 모의 렌더 및 로직 검사; 일부 좌표 직접 설정 및 피해량 지정",
+    "실제 플레이타임/난이도/화면 미검증",
+    "회귀 테스트의 로비 진입 동선을 신규 전투 조건에 맞게 수정",
+    "경보 제어반 벽체 충돌 발견 후 위치 수정"
+  ]
+}

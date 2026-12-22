@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "source": "a_highly_detailed_realistic_cinematic_portrait_c.png",
+  "source_sha256": "4322156c6dced06f1b9b586b66c4654be31ec0c11e05c3aef6bdc58173e1004f",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "actors": {
+    "elder": {
+      "tense": {
+        "path": "assets/story63/elder_tense.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "d3a37f4d1b3b1631c4a219147de227236f662e598594d2d5670a42f6a3ceb681"
+      },
+      "surprise": {
+        "path": "assets/story63/elder_surprise.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "a1c1eeb55f4f510fe33ff92eaf324896249f98586d28d1d74ef2ac6563e8109f"
+      },
+      "sad": {
+        "path": "assets/story63/elder_sad.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "de4ee88d0ccac0a9901031fec2029c9b872b62068c657fe0c7799c5ed3923456"
+      },
+      "relief": {
+        "path": "assets/story63/elder_relief.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "77e28f65b16dce89cf6161fd12017b59ad95528479ce08b18516f59f4cec19e7"
+      }
+    },
+    "guest": {
+      "tense": {
+        "path": "assets/story63/guest_tense.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "d0d580c83c29367ebe0ebea87b9ac3735f441831a43265865fabcc9bb89b4c88"
+      },
+      "surprise": {
+        "path": "assets/story63/guest_surprise.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "8c55c57e93e9dbc14a1cc26e60431dd8b3f1fb4e689ab9576e1ecfd6fbcde226"
+      },
+      "sad": {
+        "path": "assets/story63/guest_sad.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "ed542ef8137fe7187ae1fd141b0d4326905864b154035db11f91325f383f681a"
+      },
+      "relief": {
+        "path": "assets/story63/guest_relief.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "27a5902e02f470975b73a88a50a50ec31ffca12b7078ba4c69727c227a0f673f"
+      }
+    },
+    "kid": {
+      "tense": {
+        "path": "assets/story63/kid_tense.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "13b356bbfa0aab8835b8cbb22725cfecf2563cc631727084c2c4a71da1a5add2"
+      },
+      "surprise": {
+        "path": "assets/story63/kid_surprise.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "9966c56ebc988f411133438e0241f1b2b1175164f5a34307886076e203ea799e"
+      },
+      "sad": {
+        "path": "assets/story63/kid_sad.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "debf1d2f8799d7569bd27d65644c0394c9f5b28fe0fe65b4477df17470261a9a"
+      },
+      "relief": {
+        "path": "assets/story63/kid_relief.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "8742c6a8dc3662d53f03e0aff5242a23cfd7673402b23e6550b0248817a36b00"
+      }
+    },
+    "injured": {
+      "tense": {
+        "path": "assets/story63/injured_tense.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "0bd640758db289deba483f26da1e2fb0c9cc9c98d604babbde29e44296cc17b9"
+      },
+      "surprise": {
+        "path": "assets/story63/injured_surprise.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "35691d4eee5e7826dc19d297f64d08f039c90a17b6d71cae4eb8e2de0e69f2fa"
+      },
+      "sad": {
+        "path": "assets/story63/injured_sad.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "f4b1933399d13da88128f61c0344136499d939c1620ec0e08017395c849cbf79"
+      },
+      "relief": {
+        "path": "assets/story63/injured_relief.webp",
+        "size": [
+          308,
+          308
+        ],
+        "sha256": "78de421ea86ee9dde916f03d545b7f6ea7c9ec856a6d3fb13c16db31d590d9c7"
+      }
+    }
+  },
+  "notes": "4x4 generated sheet; native cropped 308px; neutral YAR57 retained; no identity guarantee; runtime visual QA pending."
+}

@@ -1,0 +1,42 @@
+0 tests/yar35_logic.cjs
+0 tests/yar35_regression.cjs
+0 tests/yar36_render_mock.cjs
+0 tests/yar36_story.cjs
+0 tests/yar37_party.cjs
+0 tests/yar37_render_mock.cjs
+0 tests/yar38_chapter.cjs
+0 tests/yar38_render_mock.cjs
+0 tests/yar39_chapter.cjs
+0 tests/yar39_render_mock.cjs
+0 tests/yar40_chapter.cjs
+0 tests/yar40_render_mock.cjs
+0 tests/yar41_chapter.cjs
+0 tests/yar41_render_mock.cjs
+0 tests/yar42_render_mock.cjs
+0 tests/yar42_vertical.cjs
+0 tests/yar43_vertical.cjs
+0 tests/yar44_vertical.cjs
+0 tests/yar45_vertical.cjs
+0 tests/yar46_integration.cjs
+0 tests/yar47_episode.cjs
+0 tests/yar48_environment.cjs
+0 tests/yar49_story.cjs
+0 src/core/config.js
+0 src/main.js
+0 src/sim/story49.js
+0 runtime/bridge.js
+0 audio/sfx.js
+0 tests/yar49_story.cjs
+0 tests/yar48_environment.cjs
+{
+  "14 location images and 45 distinct expressions present, no URL network dependency": true,
+  "all 7 episodes x 3 modes solo use only courier and unique scene texts": true,
+  "real active and local party only, waiting/left behind excluded": true,
+  "departure cannot proceed from middle of dialogue and reset restarts sequence": true,
+  "serialized cursor resumes at exact line, old v48 save migrates without overwrite": true,
+  "hidden dog optional, reachable, proximity and danger gated, once only, persists": true,
+  "dog sprite draw path uses local image and world-relative size": true,
+  "ambience profiles and mute routing do not depend on RNG": true,
+  "mock WebAudio: lazy unlock, cached noise, distinct events, fade/stop, mute": true,
+  "all main UI references available, advance and skip separated": true
+}

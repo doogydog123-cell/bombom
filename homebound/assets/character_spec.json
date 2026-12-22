@@ -1,0 +1,15 @@
+{
+  "revision": "YAR02",
+  "tilePx": 48,
+  "framePx": [96,96],
+  "anchorPx": [48,80],
+  "visibleHeightPx": 64,
+  "collisionRadiusPx": 12,
+  "muzzleOffsetY": -23,
+  "directionsClockwise": ["E","SE","S","SW","W","NW","N","NE"],
+  "sourceDirections": ["E","SE","S","N","NE"],
+  "mirror": {"W":"E","SW":"SE","NW":"NE"},
+  "animations": {"idle":{"frames":1},"walk":{"frames":8,"fps":12},"attack":{"frames":6,"fps":12,"planned":true}},
+  "layers": ["shadow","legs","body","armor","backpack","head","headgear","weapon"],
+  "status": "provisional production contract; procedural placeholder only; review first authored atlas before bulk production"
+}

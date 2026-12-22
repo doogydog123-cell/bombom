@@ -1,0 +1,33 @@
+Node CJS: 29/29
+New: 9/9
+JS/CJS syntax: 149/149
+Actual browser: NOT RUN
+yar35_logic.cjs: 0
+yar35_regression.cjs: 0
+yar36_render_mock.cjs: 0
+yar36_story.cjs: 0
+yar37_party.cjs: 0
+yar37_render_mock.cjs: 0
+yar38_chapter.cjs: 0
+yar38_render_mock.cjs: 0
+yar39_chapter.cjs: 0
+yar39_render_mock.cjs: 0
+yar40_chapter.cjs: 0
+yar40_render_mock.cjs: 0
+yar41_chapter.cjs: 0
+yar41_render_mock.cjs: 0
+yar42_render_mock.cjs: 0
+yar42_vertical.cjs: 0
+yar43_vertical.cjs: 0
+yar44_vertical.cjs: 0
+yar45_vertical.cjs: 0
+yar46_integration.cjs: 0
+yar47_episode.cjs: 0
+yar48_environment.cjs: 0
+yar49_story.cjs: 0
+yar50_quality.cjs: 0
+yar51_recovery.cjs: 0
+yar52_materials.cjs: 0
+yar53_juice.cjs: 0
+yar54_actions.cjs: 0
+yar55_environment_juice.cjs: 0

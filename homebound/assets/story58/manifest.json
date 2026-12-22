@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "source": "generated storyboard sheet, 2x2",
+  "sourceSize": [
+    1774,
+    887
+  ],
+  "scenes": {
+    "e1_arrival": {
+      "file": "assets/story58/e1_arrival.webp",
+      "size": [
+        880,
+        440
+      ],
+      "sha256": "acf1eccb8dbb86e81fc8b2f0e0c05804bd5778b2f8c638a60d07cc344aeaf17d",
+      "sourceCrop": [
+        2,
+        2,
+        885,
+        441
+      ]
+    },
+    "e1_depart": {
+      "file": "assets/story58/e1_depart.webp",
+      "size": [
+        880,
+        440
+      ],
+      "sha256": "8eac2da34de7d69e8cd1171bb8e5137a675d0af9ffc2c3ddb69c5570c7664f56",
+      "sourceCrop": [
+        889,
+        2,
+        1772,
+        441
+      ]
+    },
+    "e2_arrival": {
+      "file": "assets/story58/e2_arrival.webp",
+      "size": [
+        880,
+        440
+      ],
+      "sha256": "ee7163eaa15a574a732bda81a1156d320897fc277e258de510dba22da69b1720",
+      "sourceCrop": [
+        2,
+        445,
+        885,
+        885
+      ]
+    },
+    "e2_depart": {
+      "file": "assets/story58/e2_depart.webp",
+      "size": [
+        880,
+        440
+      ],
+      "sha256": "8e81a6c5833b613078903ff112a37200a91aba36c70a8b6b4c9c524009534305",
+      "sourceCrop": [
+        889,
+        445,
+        1772,
+        885
+      ]
+    }
+  }
+}
