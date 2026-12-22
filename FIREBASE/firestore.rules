@@ -578,7 +578,7 @@ match /hyperOlympicRankings/{board}/players/{uid} {
     match /users/{uid}/checkpoints/{game} {
       function player() {
         return googlePlayer() && request.auth.uid == uid &&
-          game in ['bulletqueen','deepmine1','deepmine2','fishbun','ForgeKnight','hyperolympic',
+          game in ['bulletqueen','SolNoir','deepmine1','deepmine2','fishbun','ForgeKnight','hyperolympic',
             'kingdomfactory','minesweeper','oneline','sweetcrush','onsen','runstyle','suika','thelastwall','wanderer'];
       }
       function snapshot(n) {
@@ -598,7 +598,7 @@ match /hyperOlympicRankings/{board}/players/{uid} {
       function recordOK() {
         let d = request.resource.data;
         return googlePlayer() && request.auth.uid == uid
-          && board in ['bulletqueen','naruto-rd','ordr','suika-classic','suika-endless','suika-rta']
+          && board in ['bulletqueen','SolNoir','naruto-rd','ordr','suika-classic','suika-endless','suika-rta']
           && d.keys().hasOnly(['nickname','rankKey','value','extra','updatedAt'])
           && d.nickname is string && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$')
           && d.nickname == get(/databases/$(database)/documents/users/$(uid)).data.nickname
@@ -607,6 +607,7 @@ match /hyperOlympicRankings/{board}/players/{uid} {
           && d.extra is int && d.extra >= 0 && d.extra <= 1000000000
           && (!(board in ['naruto-rd','ordr']) || (d.value <= 185 && d.extra < 100000000 && d.rankKey == d.value * 100000000 + d.extra))
           && (board != 'bulletqueen' || d.rankKey == d.value)
+          && (board != 'SolNoir' || (d.rankKey == d.value && d.extra >= 10 && d.extra <= 371))
           && (board != 'suika-classic' || (d.extra < 100000 && d.rankKey == d.value * 100000 + d.extra))
           && (board != 'suika-endless' || (d.extra < 1000000000 && d.rankKey == d.value * 1000000000 + d.extra))
           && (board != 'suika-rta' || (d.value > 0 && d.rankKey == 86400001 - d.value));

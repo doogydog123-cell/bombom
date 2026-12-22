@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- 공개용 화면 ----------
    스튜디오 없이 게임만 띄운다. 값은 늘 정식 처음 값이고, 여기서 고른 것(방향·기체·발사·소리·난이도)만 기억한다 */
-{const OP=$('opt'),bar=$('pubBar');
+function pubStart(){const OP=$('opt'),bar=$('pubBar');
  G.auto=false;msEnter();panel();sync();cv.focus({preventScroll:true});$('loading').remove();
  const draw=()=>{segOn('opDir',G.vert?'v':'h');segOn('opWho',G.who);segOn('opAuto',G.autofire?'1':'0');$('opSfx').value=P.sfxVol;$('opBgm').value=P.bgmVol};
  const open=()=>{msPause(true);keys.clear();draw();OP.append($('toast'));OP.showModal();$('opClose').focus()};
@@ -18,4 +18,5 @@
  $('pbFull').onclick=()=>{(full()?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>toast('이 브라우저에서는 전체 화면을 쓸 수 없습니다'));cv.focus({preventScroll:true})};
  document.addEventListener('fullscreenchange',()=>{$('pbFull').textContent=full()?'전체 화면 끄기':'전체 화면';if(!full())msPause(true);resize()});
  // 싸우는 동안에는 단추를 감춘다
- const show=()=>{const on=MS.state==='title'||MS.pause;if(bar.hidden===on)bar.hidden=!on;const h=!(MS.state==='play'&&MS.pause);if($('pbHome').hidden!==h)$('pbHome').hidden=h;requestAnimationFrame(show)};show()}
+ const show=()=>{const on=MS.state==='title'||MS.pause;if(bar.hidden===on)bar.hidden=!on;document.body.classList.toggle('fighting',!on);const h=!(MS.state==='play'&&MS.pause);if($('pbHome').hidden!==h)$('pbHome').hidden=h;requestAnimationFrame(show)};show()}
+siteStart(pubStart);

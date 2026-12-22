@@ -15,7 +15,9 @@ let RAGE=1;const dens=()=>P.density*P.foeDen*DF().n*(BOSSK?P[BOSSK+'Den']*RAGE:1
 const wallNow=()=>DF().soft&&P.wallRule==='kill'?'hurt':P.wallRule;
 const lives0=()=>Math.max(0,P.lives+DF().lives),bombs0=()=>Math.min(P.bombStart+DF().bombs,P.bombMax);
 const recKey=()=>'shooting_studio_best'+(MS.n?'_'+(MS.n+1):'')+(MS.diff!==1?'_d'+MS.diff:'');
-const bestOf=()=>{try{return +localStorage.getItem(recKey())||0}catch{return 0}};
+/* 기록을 두는 곳. 봄봄게임즈에서 열면 bombom.js가 계정 저장으로 바꾼다 */
+const KEEPER={get:k=>localStorage.getItem(k),set:(k,v)=>localStorage.setItem(k,v)};
+const bestOf=()=>{try{return +KEEPER.get(recKey())||0}catch{return 0}};
 /* 지옥: 작은 적이 죽으면서 한 발 되쏜다 */
 function revenge(e){if(!DF().rev||MS.ship&&!MS.ship.out||!player||player.dying||KIND[e.id].big>=1||e.nofire||e.id==='misl'||e.id==='web'||e.id==='cell'||e.x>L-10||Math.hypot(e.x-player.x,e.y-player.y)<200)return;foe(e.x,e.y,Math.atan2(player.y-e.y,player.x-e.x),150)}
 function setDiff(i){i=clamp(i,0,3);if(i===MS.diff)return;MS.diff=i;if(MS.on&&MS.state==='title'){if(MS.n>lastPick()&&!MS.force)msPick(4);else resetRun()}else if(MS.on)MS.test=true;Snd.play('tick',1,.85+i*.12);save();const s=$('diffSel');if(s)s.value=i}

@@ -14,3 +14,8 @@ body.pub{background:#05060d;display:grid;place-items:center;overflow:hidden;heig
 .opRow .seg button{flex:1;padding:8px}
 .opRow input{width:100%;accent-color:var(--acc)}
 #opt .shBar{margin-top:14px}
+/* 봄봄게임즈의 홈·저장·랭킹 단추. 싸우는 동안에는 감춘다 */
+.fighting [data-bb-tray]{display:none!important}
+#loading.err{align-content:center;gap:18px;text-align:center;padding:20px;white-space:pre-line}
+#loading.err button,#loading.err a{background:#2a2438;border:1px solid #6a5a48;border-radius:8px;color:#ffe9c8;font-size:16px;padding:10px 20px;text-decoration:none}
+@media(max-width:600px){#pubBar{top:6px;right:6px;gap:5px}#pubBar button{font-size:12px;padding:5px 9px}}

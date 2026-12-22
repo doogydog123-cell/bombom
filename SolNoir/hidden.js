@@ -5,7 +5,7 @@
    꽃잎은 한 번 얻으면 저장된다. 놓쳐도 그 스테이지만 다시 하면 된다. */
 const H2MAX=3,HKEY='shooting_studio_hidden';
 const HID=(()=>{try{const o=JSON.parse(localStorage.getItem(HKEY));if(o&&Array.isArray(o.pet))return {pet:[0,1,2,3,4].map(i=>!!o.pet[i]),s5:!!o.s5,h2:!!o.h2,fresh:0}}catch{}return {pet:[false,false,false,false,false],s5:false,h2:false}})();
-const hidSave=()=>{try{localStorage.setItem(HKEY,JSON.stringify(HID))}catch{}};
+const hidSave=()=>{try{KEEPER.set(HKEY,JSON.stringify(HID))}catch{}};
 const petN=()=>HID.pet.filter(Boolean).length,stgName=n=>n<5?`STAGE ${n+1}`:`HIDDEN ${n-4}`;
 /* 기록으로 치지 않는 플레이(시험용 단추를 쓴 경우) */
 const unfair=()=>MS.test||G.god||G.freeBomb||G.auto;
