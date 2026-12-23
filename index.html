@@ -79,7 +79,11 @@ const base='https://www.gstatic.com/firebasejs/11.10.0/';
 const guestMode=new URLSearchParams(location.search).get('guest')==='1';
 const portalUrl=new URL('./index.html',location.href);
 const guestUrl=new URL(portalUrl);guestUrl.searchParams.set('guest','1');
-document.getElementById('guestEntry').onclick=()=>location.assign(guestUrl.href);
+// 게임 주소로 바로 왔다가 로그인 화면으로 온 경우, 입장한 뒤 그 게임으로 보낸다.
+const nextName=new URLSearchParams(location.search).get('next'),nextPlay=[...main.querySelectorAll('.game a.play')].find(x=>x.getAttribute('href')===`./${nextName}/index.html`);
+const guestNext=nextPlay?.closest('.game').dataset.guestGame==='true';
+if(guestNext)document.getElementById('guestEntry').textContent=`게스트로 ${nextPlay.closest('.game').querySelector('h3').textContent} 시작`;
+document.getElementById('guestEntry').onclick=()=>{if(!guestNext)return location.assign(guestUrl.href);const u=new URL(nextPlay.href);u.searchParams.set('guest','1');location.assign(u.href)};
 document.getElementById('guestLogin').onclick=()=>location.assign(portalUrl.href);
 const auraCard=main.querySelector('[data-rank-game="aura"]');
 if(auraCard){
@@ -200,7 +204,7 @@ const auth=a.getAuth(app.initializeApp(config));await a.setPersistence(auth,a.br
 
 const provider=new a.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
 a.onAuthStateChanged(auth,user=>{main.hidden=!user;gate.hidden=!!user;out.hidden=!user;who.textContent=user?(user.displayName||user.email||'Google 계정'):'';who.title=user?.email||'';btn.disabled=false;msg.textContent='Google 계정으로 로그인하면 게임을 선택할 수 있습니다.';},e=>{main.hidden=true;gate.hidden=false;msg.textContent='인증 오류: '+(e.code||e.message);});
-btn.onclick=async()=>{btn.disabled=true;msg.textContent='로그인 중…';try{await a.signInWithPopup(auth,provider)}catch(e){msg.textContent='로그인 실패: '+(e.code||e.message);btn.disabled=false}};
+btn.onclick=async()=>{btn.disabled=true;msg.textContent='로그인 중…';try{await a.signInWithPopup(auth,provider);if(nextPlay)location.assign(nextPlay.href)}catch(e){msg.textContent='로그인 실패: '+(e.code||e.message);btn.disabled=false}};
 out.onclick=async()=>{out.disabled=true;try{await a.signOut(auth)}catch(e){alert('로그아웃 실패: '+e.message)}finally{out.disabled=false}};
 main.addEventListener('click',e=>{if(e.target.closest('a')&&!auth.currentUser){e.preventDefault();main.hidden=true;gate.hidden=false}});
 

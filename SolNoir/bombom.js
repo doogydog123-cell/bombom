@@ -9,7 +9,7 @@ const siteExtra=clear=>MS.diff*100+(MS.n+1)*10+(clear?1:0);
 function siteScore(clear){const v=Math.round(ST.score);if(!SITE.api||unfair()||!(v>0))return false;return SITE.api.season(SITEID,v,siteExtra(clear),v)}
 async function siteSend(){const a=SITE.api;if(!a||a.guest)return;const ok=await a.sync();if(!ok)toast('기록을 아직 못 보냈습니다. 다음 판이 끝나면 다시 보냅니다')}
 async function siteJoin(){
- let m;try{m=await import('../checkpoint.js?v=solnoir1')}catch(e){const r=await fetch('../checkpoint.js',{method:'HEAD',cache:'no-store'}).catch(()=>null);if(r?.status===404)return;throw Error('인터넷 연결을 확인해 주세요.')}
+ let m;try{m=await import('../checkpoint.js?v=solnoir2')}catch(e){const r=await fetch('../checkpoint.js',{method:'HEAD',cache:'no-store'}).catch(()=>null);if(r?.status===404)return;throw Error('인터넷 연결을 확인해 주세요.')}
  const api=await m.session({valid:v=>v.v===1&&!!v.best&&typeof v.best==='object',summary:v=>'최고 점수 '+Math.max(0,...Object.values(v.best)).toLocaleString()+'점',active:()=>MS.state==='play',hold:v=>msPause(v)});
  const D=JSON.parse(api.initial||'null')||{v:1,best:{},hid:null};let any=!!api.initial;
  KEEPER.get=k=>k===HKEY?D.hid&&JSON.stringify(D.hid):D.best[k]??null;

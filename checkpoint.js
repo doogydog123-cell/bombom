@@ -8,6 +8,8 @@ const params = new URLSearchParams(location.search),
   qa = ['qa', 'test', 'dev', 'debug', 'economy'].some((k) => params.has(k)),
   guest = qa || params.get('guest') === '1';
 const home = '../index.html' + (guest ? '?guest=1' : '');
+// 로그인 화면을 거친 뒤 메인이 이 게임으로 다시 보내 준다
+const login = '../index.html?next=' + encodeURIComponent(game);
 const $ = (id) => document.getElementById(id);
 const minute = 60000,
   clock = (t) => (t ? new Date(t).toLocaleTimeString('ko-KR') : '없음');
@@ -114,7 +116,7 @@ export async function intro() {
     key,
   );
   if (i) {
-    location.href = '../index.html';
+    location.href = login;
     await new Promise(() => {});
   }
 }
@@ -151,7 +153,7 @@ export async function connect() {
   await auth.authStateReady();
   const u = auth.currentUser;
   if (!u || u.isAnonymous) {
-    location.replace(home);
+    location.replace(login);
     throw Error('Google 로그인 필요');
   }
   const uid = u.uid,
