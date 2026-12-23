@@ -1098,3 +1098,40 @@ dialog.confirm345::backdrop{background:#071813b8;}
 .confirm345Buttons button{min-height:40px;cursor:pointer;font-weight:700;border:1px solid #67806c;border-radius:7px;background:#304b3d;color:#f5eedc;}
 .confirm345Buttons .confirm345Yes{background:#edcd85;color:#203a30;border-color:#e9cb8b;}
 .confirm345Buttons button:focus-visible{outline:2px solid #fff1ac;outline-offset:2px;}
+
+
+/* YAR346: align skill content at top, never distribute optional material growth as empty space. */
+#panel .compact245 .directGrid241.three241{align-items:start}
+#panel .compact245 .spiritSkill241{align-self:start;justify-content:flex-start}
+#panel .compact245 .spiritSkill241 .directActions241{margin-top:0}
+#panel .compact245 .spiritSkill241 .skillTop245{min-height:114px}
+#panel .compact245 .spiritSkill241 .skillInfo245 .desc241{height:auto;min-height:2.5em;max-height:none;overflow:visible}
+#panel .spiritGate346{display:block;color:#f5d695;background:#182e24;padding:8px;border-radius:4px}
+#panel .formation346{display:grid;gap:5px;margin:8px 0 12px}
+#panel .formationRow346{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#panel .formationSlot346{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px;min-height:82px}
+#panel .formationSlot346 img{width:40px;height:40px;object-fit:contain}
+#panel .formationSlot346 small{font-size:10px}
+#panel .formationSlot346 b{font-size:11px}
+#panel .formationSlot346.picked346{outline:2px solid #ffd67b;background:#526c50}
+#panel .formationSlot346.locked346 img{opacity:.4}
+#panel .pair346{text-align:center;min-height:28px;font-size:10px;border:1px dashed #68806b;border-radius:5px;padding:4px 0;display:flex;flex-direction:column}
+#panel .pair346.on346,#panel .synergyGrid245 .active346{border:1px solid #b3d9a1;background:#35543b}
+#panel .artIntro346{padding:10px;margin-bottom:8px;border:1px solid #64806c;border-radius:7px;background:#243b30}
+#panel .artIntro346 p,#panel .artCard346 p{font-size:12px;line-height:1.35;margin:5px 0;color:#cbdcc9}
+#panel .artGrid346{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:start}
+#panel .artCard346{display:flex;flex-direction:column;gap:7px;padding:9px;border:1px solid #607d66;background:#20382b;border-radius:7px;min-width:0}
+#panel .artCard346 header{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;position:static}
+#panel .artCard346 header img{width:42px;height:42px;object-fit:contain;border:1px solid var(--art346);border-radius:5px}
+#panel .artCard346 header div{display:flex;flex-direction:column;gap:3px}
+#panel .artCard346 header b{color:var(--art346)}
+#panel .artStats346{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;font-size:11px}
+#panel .artStats346 span{display:flex;flex-direction:column;padding:5px;background:#142c22;gap:2px;overflow-wrap:anywhere}
+#panel .artStats346 span:first-child{grid-column:1/-1}
+#panel .artButtons346{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#panel .artButtons346 button:last-child{grid-column:1/-1}
+#specialBar .artsMenu346{min-width:42px;line-height:1.05;font-size:11px;color:#ffdf91;background:#2e4934}
+#specialBar .art346Hud{border-color:var(--art346,#b7d5bf)}
+#specialBar .art346Hud[hidden],#specialBar .artsMenu346[hidden]{display:none!important}
+#specialBar:has(.art346Hud:not([hidden])){max-width:98%;flex-wrap:wrap}
+@media(max-width:760px){#panel .artGrid346{grid-template-columns:repeat(2,minmax(0,1fr))}#panel .formationSlot346{padding:3px;min-height:66px}#panel .formationSlot346 img{width:28px;height:28px}#panel .formationRow346{gap:3px}#panel .pair346{font-size:9px}}
