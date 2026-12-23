@@ -1088,3 +1088,13 @@ header #count{width:129px;min-width:129px;max-width:129px;text-align:center;flex
 #panel[data-kind=settings] .dpsGroup241>.meterSetting128{display:flex!important;align-items:center;justify-content:space-between;gap:8px;padding:4px 7px;}
 #panel[data-kind=settings] .meterLimit128{flex:none;display:flex;align-items:center;gap:4px;}
 #panel[data-kind=settings] .meterLimit128 button{min-width:30px;width:30px;}
+
+/* YAR345 in-game confirmation overlay */
+dialog.confirm345{box-sizing:border-box;width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:20px;border:1px solid #a39b68;border-radius:12px;color:#f4e8cd;background:#203d31;box-shadow:0 12px 55px #0009;z-index:100000;}
+dialog.confirm345::backdrop{background:#071813b8;}
+.confirm345 h2{font-size:17px;margin:0 0 12px;color:#f1cf86;}
+.confirm345 p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;font-size:14px;margin:0 0 18px;}
+.confirm345Buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.confirm345Buttons button{min-height:40px;cursor:pointer;font-weight:700;border:1px solid #67806c;border-radius:7px;background:#304b3d;color:#f5eedc;}
+.confirm345Buttons .confirm345Yes{background:#edcd85;color:#203a30;border-color:#e9cb8b;}
+.confirm345Buttons button:focus-visible{outline:2px solid #fff1ac;outline-offset:2px;}
