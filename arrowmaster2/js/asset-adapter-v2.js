@@ -330,7 +330,8 @@ S.drawArrowTrails283=function(arrows,alpha,z,w,h){
  for(let i=list.length-1;i>=0;i--){
   const p=list[i],kind=p.specialKind||p.kind,v=fx284Enabled()&&(p.pathPierce||p.pierced)&&baseArrowKinds283.has(kind)?(V('yar284_pierce_trail')||animatedTrail283(kind)):animatedTrail283(kind),q=arrowDef(kind);
   if(!v||!q||!ok(q.im))continue;
-  const a=flightShape31(p,alpha,z),px=a.x*z+cam.x,py=a.y*z+cam.y;
+  if(plainArrow343(kind)&&!(p.pathPierce||p.pierced))continue;
+   const a=flightShape31(p,alpha,z),px=a.x*z+cam.x,py=a.y*z+cam.y;
   if(!a.visible||px<-160||px>w+160||py<-160||py>h+160)continue;
   if(drawn>=cap){S.fx283Stats.skipped++;continue;}
   const zz=Math.max(.05,Math.round(z*20)/20),L=Math.max(49*zz,44)*(q.size||1.3)/z;
@@ -341,8 +342,8 @@ S.drawArrowTrails283=function(arrows,alpha,z,w,h){
 };
 arrowTexture27=function(p,z){const kind=p.specialKind||p.kind,q=on('arrows')&&arrowDef(kind);if(!q||!live(q)||!ok(q.im))return O.arrowTexture27(p,z);
  const arrow331=window.YAR331?.flightKind(p),span331=arrow331?Math.round(archerScale31(false,z)*z*166):0,zz=Math.max(.05,Math.round(z*20)/20),animated=animatedTrail283(kind),staticTrail=fx&&q.trail&&M.vfx[q.trail],staticReady=!!(staticTrail&&ok(staticTrail.im)&&live(staticTrail)),key=[q.id,zz,fx,low,!!animated,staticReady,arrow331,span331].join('/');let t=arrowTex.get(key);if(t){arrowTex.delete(key);arrowTex.set(key,t);return t;}
- const L=Math.max(49*zz,44)*(q.size||1.3),k=L/q.length,tr=fx&&q.trail&&M.vfx[q.trail],TL=L*(q.trailLength||1.9),W=Math.ceil(Math.max(TL+L*.15,L,span331*1.1)+16),H=Math.ceil(Math.max(q.h*k,L*.42,span331*.26)+6),cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const c=cv.getContext('2d');c.scale(2,2);c.imageSmoothingQuality='high';
- if(tr&&staticReady&&!animated){const kx=TL/tr.cellW,ky=L*(q.trailWidth||.36)/tr.cellH;c.globalAlpha=q.trailAlpha??.8;c.drawImage(tr.im,W-8-(q.trailAtTip?0:L*.16)-tr.anchor[0]*kx,H/2-tr.anchor[1]*ky,tr.cellW*kx,tr.cellH*ky);c.globalAlpha=1;}
+ const L=Math.max(49*zz,44)*(q.size||1.3)*1.2,k=L/q.length,tr=fx&&q.trail&&M.vfx[q.trail],TL=L*(q.trailLength||1.9),W=Math.ceil(Math.max(TL+L*.15,L,span331*1.1)+16),H=Math.ceil(Math.max(q.h*k,L*.42,span331*.26)+6),cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const c=cv.getContext('2d');c.scale(2,2);c.imageSmoothingQuality='high';
+ if(tr&&staticReady&&!animated&&!plainArrow343(kind)){const kx=TL/tr.cellW,ky=L*(q.trailWidth||.36)/tr.cellH;c.globalAlpha=q.trailAlpha??.8;c.drawImage(tr.im,W-8-(q.trailAtTip?0:L*.16)-tr.anchor[0]*kx,H/2-tr.anchor[1]*ky,tr.cellW*kx,tr.cellH*ky);c.globalAlpha=1;}
  if(arrow331)window.YAR331.shaft(c,arrow331,W-8,H/2,span331/166);else c.drawImage(q.im,W-8-q.anchors.tip[0]*k,H/2-q.anchors.tip[1]*k,q.w*k,q.h*k);t={cv,W,H,bytes:cv.width*cv.height*4};while(arrowTex.size&&(arrowTex.size>=80||arrowBytes310+t.bytes>8*1024*1024)){const k=arrowTex.keys().next().value;arrowBytes310-=arrowTex.get(k).bytes;arrowTex.delete(k);}if(t.bytes<=8*1024*1024){arrowTex.set(key,t);arrowBytes310+=t.bytes;}return t;};
 drawEmbedded21=function(list,x,y,z){if(!on('arrows'))return O.drawEmbedded21(list,x,y,z);for(const ar of list){const alpha=typeof embeddedAlpha245==='function'?embeddedAlpha245(ar):clamp((95-(s.tick-(ar.born??s.tick-100)))/30,0,1);if(!alpha)continue;const q=arrowDef(ar.kind);if(!ok(q?.im)){O.drawEmbedded21([ar],x,y,z);continue;}const L=Math.max(37,33/z)*(q.size||1.3)*.82,k=L/q.length,cut=.17;// 촉은 몸 안에 묻힌 것으로 보고 잘라 그린다
   const age=s.tick-(ar.born??s.tick-99),wob=age<16?Math.sin(age*1.5)*.10*(1-age/16):0;ctx.save();ctx.globalAlpha*=alpha;ctx.translate(x+ar.x,y+ar.y);ctx.rotate(ar.angle+wob);ctx.drawImage(q.im,0,0,q.anchors.tip[0]-q.length*cut,q.h,-q.anchors.tip[0]*k+q.length*cut*k,-q.anchors.tip[1]*k,(q.anchors.tip[0]-q.length*cut)*k,q.h*k);ctx.restore();}};
