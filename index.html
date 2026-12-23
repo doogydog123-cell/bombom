@@ -139,7 +139,7 @@ const auth=a.getAuth(app.initializeApp(config));await a.setPersistence(auth,a.br
   fishbun:()=>[['normal','노멀'],['burning','버닝'],['rush','러쉬']].map(([id,label])=>board(label,sub('fishbunRankings',id),d=>id==='diary'?`호칭 ${d.stage}/18 · XP ${fmt(d.score)}`:`${fmt(d.score)}${id==='training'?'개':'점'}`,{timeTie:true})),
   runstyle:()=>[['overall','종합 · 최대 거리'],['hardcore','하드코어'],['timeattack','타임어택'],['goldrush','골드 러쉬'],['daily_'+daily(),'오늘의 도전 · '+daily()]].map(([id,label])=>board(label,sub('runStyleRankings',id),d=>`${fmt(d.rankKey)}${/^(overall|world_w|hardcore)/.test(id)?'m':id==='goldrush'?' G점':'점'}`,{timeTie:true,sequential:true})),
 
-  claw:()=>[board('누적 점수',sub('seasonRecords','claw'),d=>fmt(d.value)+'점 · '+fmt(d.extra)+'개 · '+(d.value>=1000?'출입 금지':d.value>=300?'사장님 경계 대상':d.value>=100?'집게의 달인':d.value>=30?'동네 고수':'첫 손맛'))],
+  claw:()=>[board('누적 점수',sub('seasonRecords','claw'),d=>fmt(d.value)+'점 · '+fmt(d.extra)+'개 · '+(d.tries>0?'시도 '+fmt(d.tries)+'회 · 성공률 '+(d.hits/d.tries*100).toFixed(2)+'% · ':'')+(d.value>=1000?'출입 금지':d.value>=300?'사장님 경계 대상':d.value>=100?'집게의 달인':d.value>=30?'동네 고수':'첫 손맛'))],
   SolNoir:()=>[board('통합 점수',sub('seasonRecords','SolNoir'),d=>{const e=d.extra,n=Math.floor(e/10)%10;return fmt(d.value)+'점 · '+(['쉬움','보통','어려움','지옥'][Math.floor(e/100)]||'')+' '+(n>5?'히든 '+(n-5):n+'스테이지')+(e%10?' 클리어':'')})],
   bulletqueen:()=>[board('통합 점수',sub('seasonRecords','bulletqueen'),d=>fmt(d.value)+'점')],
   'naruto-rd':()=>[defense('naruto-rd')],ordr:()=>[defense('ordr')],
@@ -180,7 +180,7 @@ const auth=a.getAuth(app.initializeApp(config));await a.setPersistence(auth,a.br
  const auraCache=new Map();
  async function load(){
   if(!active||!dialog.open||!auth.currentUser)return;const uid=auth.currentUser.uid,id=++seq,b=active.boards[Number(select.value)];if(!b)return;
-  rows.setAttribute('aria-busy','true');meta.textContent='서버 기록 · 상위 50명';foot.textContent=active.game==='claw'?'지금까지 뽑은 인형의 점수 합계 · 초미니 1점부터 초대형 10점까지':active.game==='SolNoir'?'난이도 배율이 포함된 게임 점수 · 스테이지 클리어와 게임 오버 때 등록':active.game==='bulletqueen'?'난이도 가중 점수 · 이어하기 및 연습 제외':'등록된 서버 기록만 표시합니다. 내 기록은 목록에 있을 때 강조됩니다.';message('랭킹 불러오는 중…');refresh.disabled=true;
+  rows.setAttribute('aria-busy','true');meta.textContent='서버 기록 · 상위 50명';foot.textContent=active.game==='claw'?'지금까지 뽑은 인형의 점수 합계 · 초미니 1점부터 초대형 10점까지 · 성공률은 한 개라도 뽑은 판의 비율':active.game==='SolNoir'?'난이도 배율이 포함된 게임 점수 · 스테이지 클리어와 게임 오버 때 등록':active.game==='bulletqueen'?'난이도 가중 점수 · 이어하기 및 연습 제외':'등록된 서버 기록만 표시합니다. 내 기록은 목록에 있을 때 강조됩니다.';message('랭킹 불러오는 중…');refresh.disabled=true;
   try{const {f,db}=await firestore();if(!isCurrent(id,uid))return;
    const cacheKey=JSON.stringify([uid,b.path,b.field]),entry=auraCache.get(cacheKey);
    const cached=entry?.uid===uid&&Date.now()-entry.at<300000;

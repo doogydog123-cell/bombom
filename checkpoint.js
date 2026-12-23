@@ -349,7 +349,8 @@ export async function session(opts = {}) {
         check();
         const old = (await tx.get(r)).data();
         check();
-        if (!old || fields.rankKey > (old.rankKey ?? old.stage)) {
+        const oldKey = old?.rankKey ?? old?.stage;
+        if (!old || fields.rankKey > oldKey || (fields.rankKey === oldKey && (fields.tries || 0) > (old.tries || 0))) {
           const record = { ...fields, nickname, updatedAt: f.serverTimestamp() };
           if (path[0] === 'sweetCrushEndlessRankings') delete record.rankKey;
           tx.set(r, record);
@@ -363,14 +364,18 @@ export async function session(opts = {}) {
     if (!f || practice || !Number.isSafeInteger(fields.rankKey)) return false;
     const id = path.join('/'),
       best = key + ':best:' + id;
-    if (Number(localStorage.getItem(best) || -1) >= fields.rankKey) return;
+    const last = Number(localStorage.getItem(best) || -1),
+      tries = fields.tries || 0;
+    if (last > fields.rankKey || (last === fields.rankKey && Number(localStorage.getItem(best + ':tries') || 0) >= tries))
+      return;
     pending[id] = { path, fields };
     localStorage.setItem(key + ':pending', JSON.stringify(pending));
     localStorage.setItem(best, fields.rankKey);
+    if (tries) localStorage.setItem(best + ':tries', tries);
     return true;
   }
-  function season(board, value, extra, rankKey) {
-    rank(['seasonRecords', board, 'players'], { value, extra, rankKey });
+  function season(board, value, extra, rankKey, more) {
+    rank(['seasonRecords', board, 'players'], { value, extra, rankKey, ...more });
   }
   async function flush(reason = 'auto') {
     while (busy) {

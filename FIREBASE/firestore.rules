@@ -599,7 +599,10 @@ match /hyperOlympicRankings/{board}/players/{uid} {
         let d = request.resource.data;
         return googlePlayer() && request.auth.uid == uid
           && board in ['bulletqueen','SolNoir','claw','naruto-rd','ordr','suika-classic','suika-endless','suika-rta']
-          && d.keys().hasOnly(['nickname','rankKey','value','extra','updatedAt'])
+          && (d.keys().hasOnly(['nickname','rankKey','value','extra','updatedAt'])
+            || (board == 'claw' && d.keys().hasOnly(['nickname','rankKey','value','extra','updatedAt','tries','hits'])
+              && d.tries is int && d.tries > 0 && d.tries <= 1000000000
+              && d.hits is int && d.hits >= 0 && d.hits <= d.tries && d.hits <= d.extra))
           && d.nickname is string && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$')
           && d.nickname == get(/databases/$(database)/documents/users/$(uid)).data.nickname
           && d.updatedAt == request.time && d.rankKey is int && d.rankKey > 0 && d.rankKey <= 9007199254740991
@@ -615,7 +618,9 @@ match /hyperOlympicRankings/{board}/players/{uid} {
       }
       allow read: if googlePlayer();
       allow create: if recordOK();
-      allow update: if recordOK() && request.resource.data.rankKey > resource.data.rankKey;
+      allow update: if recordOK() && (request.resource.data.rankKey > resource.data.rankKey
+        || (board == 'claw' && request.resource.data.rankKey == resource.data.rankKey
+          && request.resource.data.tries > resource.data.get('tries', 0)));
     }
 
     match /{document=**} {
