@@ -59,7 +59,7 @@ let shot315Scene=null,shot315Epoch=-1,shot315Last=null;const shot315BySeq=new Ma
 function syncShot315(){if(shot315Scene!==s||shot315Epoch!==s.epoch){shot315Scene=s;shot315Epoch=s.epoch;shot315BySeq.clear();shot315Last=null;}}
 function cadence315(){return Math.max(.045,(E.dtime(s)+E.rtime(s))/100);}
 function captureShot315(e){if(!archer315Enabled)return;syncShot315();const cadence=cadence315();const q={kind331:e.kind,tick:s.tick,seq:e.seq,style:archer315Profile(e.kind,e.pierce,cadence),pitch:shotPitch31(e.angle||0,e.seq||0)*180/Math.PI,cadence};shot315Last=q;shot315BySeq.set(e.seq,q);if(shot315BySeq.size>96)shot315BySeq.delete(shot315BySeq.keys().next().value);}
-function mainLaunch315(p){return p&&p.exitX===undefined&&p.source!=='splitChild185'&&(['base','manual','rapid','extra'].includes(p.source)||['base','manual','rapid','extra'].includes(p.kind));}
+function mainLaunch315(p){const k=['base','manual','rapid','extra','burst','ice','ember','chain','explosion','pierce','mark','split','aux185'];return !!(p&&p.exitX===undefined&&p.source!=='splitChild185'&&p.source!=='helper'&&p.kind!=='helper'&&(k.includes(p.source)||k.includes(p.kind)));}
 function mainPose315(t){syncShot315();const cadence=cadence315(),q=shot315Last,age=q&&q.tick===lastShot?(s.tick-q.tick)/100:999;
  const progress=s.phase==='draw'?clamp315(1-s.remaining/E.dtime(s)):0,window315=q?Math.max(.025,Math.min(.19,q.cadence*.56)):0;
  if(q&&age>=0&&age<window315&&!(s.phase==='draw'&&progress>.08))return archer315Params(t,1,0,q.style,q.pitch,age,q.cadence);
@@ -70,7 +70,7 @@ function mainPose315(t){syncShot315();const cadence=cadence315(),q=shot315Last,a
 }
 function releaseTip315(p,z,pitch){syncShot315();const born=p.type==='shot'?p.born??s.tick:p.born;
  if(!Number.isFinite(born)||s.tick-born>18||s.tick-born<0||p.pierceCount||p.pierced)return null;
- if(window.YAR331?.active())return window.YAR331.release(archerRoot34(false,z));
+ if(window.YAR331?.active())return window.YAR331.release(archerRoot34(false,z),p);
  const q=shot315BySeq.get(p.seq)||(shot315Last?.tick===born?shot315Last:null),cadence=q?.cadence??cadence315(),style=q?.style??archer315Profile(p.specialKind||p.kind,p.pathPierce||p.pierce,cadence),deg=q?.pitch??pitch*180/Math.PI;
  const joints=archeryPose(archer315Params(born/100,1,0,style,deg,0,cadence)),root=archerRoot34(false,z);
  return {dx:root.x+joints.tip[0]*root.sc-176,dy:root.y+joints.tip[1]*root.sc-258};
@@ -79,13 +79,15 @@ function releaseTip315(p,z,pitch){syncShot315();const born=p.type==='shot'?p.bor
 function releaseOffset32(helper,z,pitch,p){if(archer315Enabled&&!helper&&mainLaunch315(p)){const q=releaseTip315(p,z,pitch);if(q)return q;}const sc=archerScale31(helper,z),P={steady34:true,draw:.75,idle:0,t:0,recoil:0,follow:0,aimPitch:0,pelvisX:0,lean:0,twist:0,crouch:0,jump:0,hurt:0,squash:0,knockX:0,bowRaise:0};const anchor=archeryPose(P),release=archeryPose({...P,aimPitch:pitch*180/Math.PI});return {dx:(release.bowWrist[0]-anchor.bowWrist[0])*sc,dy:(release.bowWrist[1]-anchor.bowWrist[1])*sc};}
 function flightShape31(p,alpha,z){
  const helper=p.kind==='helper',ox=helper?120:176,oy=helper?290:258,angle=Math.atan2(p.vy,p.vx);
- if(p.straight321){poseOut31.x=p.px+(p.x-p.px)*alpha;poseOut31.y=p.py+(p.y-p.py)*alpha;poseOut31.angle=angle;poseOut31.visible=true;return poseOut31;}
+ if(p.straight321){poseOut31.x=p.px+(p.x-p.px)*alpha;poseOut31.y=p.py+(p.y-p.py)*alpha;poseOut31.angle=angle;poseOut31.visible=true;
+ if(mainLaunch315(p)&&!window.YAR331?.active()){const a=releaseOffset32(false,z,angle,p),u=Math.max(0,1-Math.max(0,s.tick-p.born-1+alpha)/12);poseOut31.x+=a.dx*u*u;poseOut31.y+=a.dy*u*u;}
+ window.YAR331?.launchAxis(poseOut31,p,z,alpha);return poseOut31;}
  let q=pathMemo31.get(p);if(!q||q.seq!==p.seq){const pitch=shotPitch31(p.releasePitch32??angle,p.seq),off=releaseOffset32(helper,z,pitch,p);q={seq:p.seq,pitch,...off};pathMemo31.set(p,q);}
  const x=p.px+(p.x-p.px)*alpha,y=p.py+(p.y-p.py)*alpha,d=Math.hypot(x-ox,y-oy),u=Math.max(0,1-d/55),active=!p.pierceCount&&!p.pierced;
  poseOut31.x=x+(active?q.dx*u*u:0);poseOut31.y=y+(active?q.dy*u*u:0);poseOut31.angle=angle;poseOut31.visible=true;
  // Do not draw spent penetrating shafts outside the engagement. No target scan per render.
  if((p.pathPierce||p.pierced)&&p.pierceCount&&s.tick-p.born>25){const field=E.area(s.config.cap);if(x>field.right+45||y<field.top-55||y>field.bottom+55)poseOut31.visible=false;}
- return poseOut31;
+ window.YAR331?.launchAxis(poseOut31,p,z,alpha);return poseOut31;
 }
 function displayImpact31(e){return e.impact?{...e.impact}:null;}
 // Combat rig: keep the body and world anchor independent from shot timing and aim.
@@ -107,8 +109,8 @@ let gearGlow120=null;function equipmentGlow120(rootX,rootY,sc,P){if(!fx||low)ret
 function visualArcher(t,helper=false){
  const P=archerPose34(t,helper),old={...equip},tier=i=>Math.max(0,a.gear[i].equipped);Object.assign(equip,helper?helperGear45(a):{bow:tier(0),quiver:tier(1),torso:tier(2)});
  const {sc,x:rootX,y:rootY}=archerRoot34(helper,cam.z);
- ctx.save();ctx.fillStyle='#142d294c';ctx.beginPath();ctx.ellipse(rootX+180*sc,rootY+470*sc,60*sc,9*sc,0,0,7);ctx.fill();if(!helper&&s.config.fever){ctx.strokeStyle='#ffd16d';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(rootX+180*sc,rootY+470*sc,75*sc,15*sc,0,0,7);ctx.stroke();}
- ctx.translate(rootX,rootY);ctx.scale(sc,sc);if(helper||!window.YAR331?.battle())renderArcher(P);ctx.restore();if(!helper)equipmentGlow120(rootX,rootY,sc,P);Object.assign(equip,old);
+ ctx.save();ctx.fillStyle='#142d294c';ctx.beginPath();ctx.ellipse(rootX+180*sc,rootY+470*sc,60*sc*(!helper&&window.YAR331?.active()?window.YAR331.bodyScale344.x:1),9*sc,0,0,7);ctx.fill();if(!helper&&s.config.fever){ctx.strokeStyle='#ffd16d';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(rootX+180*sc,rootY+470*sc,75*sc,15*sc,0,0,7);ctx.stroke();}
+ ctx.translate(rootX,rootY);ctx.scale(sc,sc);if(helper||!window.YAR331?.battle(P))renderArcher(P);ctx.restore();if(!helper)equipmentGlow120(rootX,rootY,sc,P);Object.assign(equip,old);
 }
 function drawProjectileLegacy26(p,alpha,z){const x=p.px+(p.x-p.px)*alpha,y=p.py+(p.y-p.py)*alpha,ang=Math.atan2(p.vy,p.vx),color=VFX[p.specialKind||p.kind]||VFX.base,special=!!p.specialKind||!['base','manual','extra','helper','burst'].includes(p.kind);ctx.save();ctx.translate(x,y);ctx.rotate(ang);const length=Math.max(49,44/z),tail=length*1.05;if(fx&&special){const g=ctx.createLinearGradient(-tail-length,0,0,0);g.addColorStop(0,color+'00');g.addColorStop(.48,color+'40');g.addColorStop(1,color+'ef');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-tail-length,0);ctx.lineTo(-length*.7,-(special?9:5.5)/z);ctx.lineTo(0,0);ctx.lineTo(-length*.7,(special?9:5.5)/z);ctx.fill();}ctx.strokeStyle='#30231a';ctx.lineWidth=5.5/z;ctx.beginPath();ctx.moveTo(-length,0);ctx.lineTo(-4/z,0);ctx.stroke();ctx.strokeStyle=special?color:'#ffe3a2';ctx.lineWidth=3.7/z;ctx.stroke();ctx.fillStyle=special?color:'#f3ddb0';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-19/z,-7/z);ctx.lineTo(-15/z,0);ctx.lineTo(-19/z,7/z);ctx.closePath();ctx.fill();ctx.strokeStyle='#58412b';ctx.lineWidth=1.15/z;ctx.stroke();ctx.fillStyle=special?color:'#d9cc9a';ctx.beginPath();ctx.moveTo(-length-3/z,-5/z);ctx.lineTo(-length+10/z,-3/z);ctx.lineTo(-length+16/z,0);ctx.lineTo(-length+10/z,3/z);ctx.lineTo(-length-3/z,5/z);ctx.lineTo(-length+2/z,0);ctx.fill();if(special&&fx){ctx.strokeStyle=color;ctx.globalAlpha=.7;ctx.lineWidth=1.7/z;for(let i=0;i<3;i++){let xx=-length-i*10/z;ctx.beginPath();ctx.moveTo(xx,Math.sin(i+p.born)*7/z);ctx.lineTo(xx-7/z,Math.sin(i+p.born)*9/z);ctx.stroke();}}ctx.restore();}
 
@@ -281,7 +283,7 @@ let burnCount105=0;
 // Yar112: use a single shared formation for all eight spirits; casting origins follow the sprite.
 const spiritOrder112=['fire','shock','ice','poison','wind','earth','holy','dark','time','guard'];let spiritPositions112=new Map();
 function spiritFormation112(z,w,h){const r=archerRoot34(false,z),keys=spiritOrder112.filter(k=>G.spiritRank31(a,k)>0),out=new Map();if(!keys.length)return out;
- const cx=(r.x+185*r.sc)*z+cam.x,head=(r.y+42*r.sc)*z+cam.y,top=6,base=Math.min(64,Math.max(30,h*.115)),gap=7;
+ const cx=(r.x+185*r.sc)*z+cam.x,head=(r.y+(window.YAR331?.active()?-18:42)*r.sc)*z+cam.y,top=6,base=Math.min(64,Math.max(30,h*.115)),gap=7;
  let rows=keys.length>4&&head-top>=2*base+gap+12?2:1;
  const d=Math.min(base,(w-16-(Math.ceil(keys.length/rows)-1)*gap)/Math.ceil(keys.length/rows),Math.max(20,(head-top-10-(rows-1)*gap)/rows));
  const step=d+gap,bottom=Math.max(top+d/2,head-10-d/2),bottomCount=Math.ceil(keys.length/rows);
@@ -456,14 +458,14 @@ function visibleArrows321(alpha,z,w,h){if(low&&exitArrows321.length>12)exitArrow
 function plainArrow343(kind){return ['base','manual','extra','helper','burst','rapid'].includes(kind);}
 function drawReleaseWind343(p,z,age){
  if(!fx||age<0||age>=.10)return;
- const ang=shotPitch31(p.angle||0,p.seq||0,p.range||320,p.pierce),off=releaseOffset32(p.source==='helper'||p.kind==='helper',z,ang,p),u=age/.10;
+ const raw=shotPitch31(p.angle||0,p.seq||0,p.range||320,p.pierce),off=releaseOffset32(p.source==='helper'||p.kind==='helper',z,raw,p),ang=off.angle??raw,u=age/.10;
  ctx.save();ctx.translate(p.x+off.dx,p.y+off.dy);ctx.rotate(ang);ctx.strokeStyle='#edfaff';ctx.lineCap='round';ctx.lineWidth=1.25/z;ctx.globalAlpha=.64*(1-u);
  for(const side of [-1,1]){ctx.beginPath();ctx.moveTo((4+u*24)/z,side*(4+u*4)/z);ctx.lineTo((19+u*37)/z,side*(3+u*4)/z);ctx.stroke();}
  ctx.restore();
 }
 function drawArrowWind343(p,z,q){
  if(!fx||!q.visible||!plainArrow343(p.specialKind||p.kind))return;
- const age=Math.max(0,(s.tick-p.born)/100),u=Math.min(1,age/.10),L=Math.max(46,archerScale31(false,z)*z*166);
+ const age=Math.max(0,(s.tick-p.born)/100),u=Math.min(1,age/.10),L=Math.max(46,window.YAR331?.active()&&mainLaunch315(p)?window.YAR331.span344(z,p):archerScale31(false,z)*z*166);
  ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.angle);ctx.lineCap='round';ctx.strokeStyle='#e4f8ff';ctx.lineWidth=1.2/z;ctx.globalAlpha=(low?.28:.48)*(1-.35*u);
  for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(-L*.58/z,side*5/z);ctx.lineTo(-L*1.42/z,side*7/z);ctx.stroke();}
  ctx.restore();

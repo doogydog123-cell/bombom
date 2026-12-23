@@ -14,8 +14,8 @@ let ctx;
   try{
    for(const sex of ['male','female']){
     const canvas=$(sex);ctx=canvas.getContext('2d');
-    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.translate(49,-10);
-    if(!YAR331.render({sex,phase:pos,kind:'base',flight:true,bodyMode:mode.value}))throw Error('preview render');
+    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.translate(75,50);ctx.scale(.78,.78);
+    if(!YAR331.render({sex,phase:pos,kind:'base',flight:true,bodyMode:mode.value,game344:true,pitch344:-12}))throw Error('preview render');
    }
    return true;
   }catch(e){fail('궁수 미리보기 렌더링 실패.');return false}

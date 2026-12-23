@@ -1078,3 +1078,13 @@ header #count{width:129px;min-width:129px;max-width:129px;text-align:center;flex
 .costumeChoice318.selected318{border-color:#e3ba69;background:#3d5239;box-shadow:inset 0 0 0 1px #e3ba69}.costumeChoice318:disabled{opacity:.65}
 .costumeSave318{font-size:11px!important}.costumeActions318 button{min-height:40px}
 @media(max-width:390px){.costumeLayout318{grid-template-columns:1fr}.costumePreview318{position:static;aspect-ratio:auto;max-height:160px;min-height:120px}#costumePreview318{height:155px;width:auto;max-width:100%}}
+
+/* YAR344: options share the grid flow; no row spans, no overlap on short screens. */
+#panel[data-kind=settings] .settingsGrid22{grid-auto-rows:max-content!important;align-items:stretch;align-content:start;overflow:auto;gap:6px!important;}
+#panel[data-kind=settings] .settingsGrid22>.settingWrap241{min-height:36px;min-width:0;box-sizing:border-box;}
+#panel[data-kind=settings] .settingsGrid22>.settingWrap241>.settingCard22{height:auto;min-height:36px;box-sizing:border-box;}
+#panel[data-kind=settings] .settingsGrid22>.dpsGroup241{grid-row:auto;grid-column:1/-1;min-height:0;box-sizing:border-box;align-self:stretch;padding:4px;gap:4px;}
+#panel[data-kind=settings] .dpsGroup241>.settingCard22{height:auto!important;min-height:36px!important;box-sizing:border-box;}
+#panel[data-kind=settings] .dpsGroup241>.meterSetting128{display:flex!important;align-items:center;justify-content:space-between;gap:8px;padding:4px 7px;}
+#panel[data-kind=settings] .meterLimit128{flex:none;display:flex;align-items:center;gap:4px;}
+#panel[data-kind=settings] .meterLimit128 button{min-width:30px;width:30px;}

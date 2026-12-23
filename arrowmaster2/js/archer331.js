@@ -243,12 +243,38 @@ function marks(q,bow){
  draw([q.grip,q.elB,q.shB,q.neck,q.hip],'#8cffd5');draw([q.neck,q.shD,q.elD,q.wrist,q.nock,q.tip],'#ffe0a1');
  draw([bow.tips[0],bow.str,bow.tips[1]],'#efa5ff',[2,2]);ctx.restore()
 }
-function render({sex='male',portrait=sex,phase=0,kind='base',strong=false,flight=false,anchors=false,loaded=true,unresolved=false,refine=detailEnabled,smooth335=smoothEnabled,joint336=linkEnabled,face332=faceEnabled,blinkClock=-1,bodyMode=bodyEnabled?'normal':'original'}={}){
+const bodyScale344=Object.freeze({x:1.26,y:1.12,head:1.14});
+function aim344(q,pitch=0){
+ const a=Math.atan2(Math.sin(pitch*Math.PI/180)/bodyScale344.y,Math.cos(pitch*Math.PI/180)/bodyScale344.x),c=Math.cos(a),s=Math.sin(a),cx=(q.shB[0]+q.shD[0])/2,cy=(q.shB[1]+q.shD[1])/2;
+ const rot=p=>[cx+(p[0]-cx)*c-(p[1]-cy)*s,cy+(p[0]-cx)*s+(p[1]-cy)*c];
+ const pairs=[['shB','elB','grip'],['shD','elD','wrist']],dist=(p,r)=>Math.hypot(p[0]-r[0],p[1]-r[1]);
+ let dx=0,dy=0;
+ // Keep both hands on one common shooting axis. Translate that axis, rather than
+ // moving the shoulders off the costume or stretching a single arm to reach it.
+ for(let pass=0;pass<12;pass++)for(const [sh,el,end] of pairs){
+  const p=rot(q[end]),sx=q[sh][0],sy=q[sh][1],x=p[0]+dx-sx,y=p[1]+dy-sy,d=Math.hypot(x,y);
+  const L1=dist(q[sh],q[el]),L2=dist(q[el],q[end]),hi=(L1+L2)*1.035,lo=Math.abs(L1-L2)*.985;
+  if(d>1e-6){const f=(Math.max(lo,Math.min(hi,d))-d)/d;dx+=x*f;dy+=y*f;}
+ }
+ const turn=p=>{const v=rot(p);return [v[0]+dx,v[1]+dy]};
+ const bow=bowData(q),out={...q};for(const k of ['wrist','nock','tip','grip'])out[k]=turn(q[k]);
+ for(const [sh,el,end] of pairs){
+  const S=q[sh],T=out[end],x=T[0]-S[0],y=T[1]-S[1],d=Math.hypot(x,y),L1=dist(S,q[el]),L2=dist(q[el],q[end]);
+  if(d<1e-5){out[el]=turn(q[el]);continue}
+  const stretch=Math.max(1,d/(L1+L2-.001)),l1=L1*stretch,l2=L2*stretch;
+  const along=clamp((l1*l1-l2*l2+d*d)/(2*d),-l1,l1),h=Math.sqrt(Math.max(0,l1*l1-along*along)),ux=x/d,uy=y/d;
+  const bend=((q[end][0]-S[0])*(q[el][1]-S[1])-(q[end][1]-S[1])*(q[el][0]-S[0]))>=0?1:-1;
+  out[el]=[S[0]+ux*along-uy*h*bend,S[1]+uy*along+ux*h*bend];
+ }
+ return {q:out,bow:{...bow,tips:bow.tips.map(turn),str:turn(bow.str)},angle:a};
+}
+function render({sex='male',portrait=sex,phase=0,kind='base',strong=false,flight=false,anchors=false,loaded=true,unresolved=false,refine=detailEnabled,smooth335=smoothEnabled,joint336=linkEnabled,face332=faceEnabled,blinkClock=-1,bodyMode=bodyEnabled?'normal':'original',game344=false,pitch344=0}={}){
  if(!ready)return null;
  const improved=!!(smooth335&&refine&&detailReady&&bodyReady&&bodyMode!=='original');
- const joint=improved&&joint336;const q=joint?linked(sex,phase,bodyMode):improved?continuous(sex,phase,bodyMode):motion(sex,phase,bodyMode),n=improved?q.sample:q.i*2,m=D.profile[sex],H=D.profile[portrait],bow=bowData(q);
+ const joint=improved&&joint336;const raw=joint?linked(sex,phase,bodyMode):improved?continuous(sex,phase,bodyMode):motion(sex,phase,bodyMode),aim=game344?aim344(raw,clamp(pitch344,-27,27)):{q:raw,bow:bowData(raw),angle:0},q=aim.q,n=improved?q.sample:q.i*2,m=D.profile[sex],H=D.profile[portrait],bow=aim.bow;
  const hd=!!(refine&&detailReady&&q.bodyMode&&detail[sex+'_upper']),focus=hd&&face332&&detail[portrait+'_eyes'];
  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ if(game344){ctx.translate(180,470);ctx.scale(bodyScale344.x,bodyScale344.y);ctx.translate(-180,-470);}
  ctx.save();ctx.translate(138+(joint?(q.hip[0]-m.hip[0])*.4:0),(sex==='male'?215:235)+(joint?(q.hip[1]-m.hip[1])*.35:0));ctx.scale(.78,.78);drawPart('quiver',[0,0],-15);ctx.restore();
  drawPiece(sex,'lower',n,72,236,q.bodyMode);
  const arm=(front,clip=false)=>{
@@ -295,7 +321,7 @@ function render({sex='male',portrait=sex,phase=0,kind='base',strong=false,flight
   ctx.translate(portrait==='female'?.7:0,portrait==='female'?1.25:.25);
   ctx.rotate(-.014*q.follow336)
  }
- ctx.scale(H.head[2],H.head[2]);
+ ctx.scale(H.head[2]*(game344?bodyScale344.head:1),H.head[2]*(game344?bodyScale344.head:1));
  const hx=-H.head[0]-(portrait==='female'?10:0),hy=-H.head[1]-(portrait==='female'?5:0);
  if(focus)detailHead(portrait,q,blink332(blinkClock,phase));
  else {drawPiece(portrait,'head',n,hx,hy);
@@ -303,16 +329,17 @@ function render({sex='male',portrait=sex,phase=0,kind='base',strong=false,flight
  ctx.restore();
  arm(true);
  ctx.beginPath();ctx.moveTo(...bow.tips[0]);ctx.lineTo(...bow.str);ctx.lineTo(...bow.tips[1]);ctx.strokeStyle='#342330b0';ctx.lineWidth=2.05;ctx.stroke();ctx.strokeStyle='#fff0c6';ctx.lineWidth=1.04;ctx.stroke();
- ctx.save();ctx.translate(...q.grip);ctx.scale(bow.scale,bow.scale);flexBow([0,0],0,q.string);ctx.restore();arm(false,true);
+ ctx.save();ctx.translate(...q.grip);ctx.rotate(aim.angle);ctx.scale(bow.scale,bow.scale);flexBow([0,0],0,q.string);ctx.restore();arm(false,true);
  if(q.loaded&&loaded){
+  const loadedShaft=k=>{ctx.save();ctx.translate(...q.tip);ctx.rotate(aim.angle);shaft(ctx,k,0,0);ctx.restore()};
   if(unresolved){
    // Only draw the shared shaft until the engine resolves its random special.
-   ctx.save();ctx.filter='grayscale(1)';shaft(ctx,'base',...q.tip);ctx.restore();
-  }else shaft(ctx,kind,...q.tip);
+   ctx.save();ctx.filter='grayscale(1)';loadedShaft('base');ctx.restore();
+  }else loadedShaft(kind);
   arm(true,true)
  }else if(!q.loaded&&flight&&phase<13.7){
-  const release=motion(sex,9,'original').tip;
-  shaft(ctx,kind,release[0]+(phase-10)*100+(improved?0:51),release[1])
+  const r=game344?aim344(motion(sex,9,'original'),clamp(pitch344,-27,27)):{q:motion(sex,9,'original'),angle:0};
+  const step=(phase-10)*100+(improved?0:51);ctx.save();ctx.translate(r.q.tip[0]+Math.cos(r.angle)*step,r.q.tip[1]+Math.sin(r.angle)*step);ctx.rotate(r.angle);shaft(ctx,kind,0,0);ctx.restore()
  }
  const flashPhase=joint?q.phase:q.i;
  if(strong&&flashPhase>=10&&flashPhase<12){
@@ -343,28 +370,48 @@ function state(s,shot,dt,rt){
  return {phase:0,loaded:false}
 }
 function modeForTicks(t){return !bodyEnabled?'original':t<=32?'rapid':'normal'}
-function battle(){
+// YAR344: old archer draw/release rhythm and aim; new art uses compact game proportions.
+function battlePose344(P){
+ const releasing=P.release315,draw=s.phase==='draw'&&!releasing;
+ return {phase:releasing?10+Math.min(4.99,5*P.rel315):draw?9*clamp(P.draw,0,1):15,
+ loaded:draw,kind:shot315Last?.kind331||'base',unresolved:draw&&!!s.config.passiveArrows&&!s.config.practice,
+ pitch344:clamp((P.aimPitch||0)+(P.idle||0)*34,-27,27)};
+}
+function battle(P){
  if(!active())return false;
- const dt=E.dtime(s),rt=E.rtime(s),v=state(s,shot315Last,dt,rt);
- render({sex:body,portrait:head,...v,bodyMode:modeForTicks(dt+rt),blinkClock:s.tick*10});return true
+ const dt=E.dtime(s),rt=E.rtime(s),v=battlePose344(P||mainPose315(s.tick/100));
+ render({sex:body,portrait:head,...v,game344:true,bodyMode:modeForTicks(dt+rt),blinkClock:s.tick*10});return true
 }
-function release(root){
- const p=motion(body,9,'original').tip;
- return {dx:root.x+p[0]*root.sc-176,dy:root.y+p[1]*root.sc-258}
+const launchMemo344=new WeakMap();
+function localRelease344(p){
+ const old=p&&launchMemo344.get(p);
+ if(old&&old.seq===p.seq&&old.scene===s)return old;
+ const born=p?.born??s.tick,shot=shot315Last,dt=E.dtime(s),rt=E.rtime(s),mode=modeForTicks(dt+rt);
+ // All arrows of the same volley use the displayed bow, including independently charged arrows.
+ const aux=p?.source==='aux185',matched=shot&&shot.tick===born;
+ const v=aux&&!matched?battlePose344(mainPose315(s.tick/100)):{phase:9,pitch344:clamp(matched?shot.pitch:(shot315BySeq.get(p?.seq)?.pitch??(p?.angle??p?.releasePitch32??0)*180/Math.PI),-27,27)};
+ const raw=bodyReady&&detailReady&&mode!=='original'&&smoothEnabled?(linkEnabled?linked(body,v.phase,mode):continuous(body,v.phase,mode)):motion(body,v.phase,mode);
+ const a=aim344(raw,v.pitch344),r={seq:p?.seq,scene:s,tip:a.q.tip,angle:v.pitch344*Math.PI/180};
+ if(p&&typeof p==='object')launchMemo344.set(p,r);return r
 }
+function release(root,p){
+ const r=localRelease344(p),tip=r.tip;
+ return {dx:root.x+(180+(tip[0]-180)*bodyScale344.x)*root.sc-176,dy:root.y+(470+(tip[1]-470)*bodyScale344.y)*root.sc-258,angle:r.angle}
+}
+function span344(z,p){const a=localRelease344(p).angle,local=Math.atan2(Math.sin(a)/bodyScale344.y,Math.cos(a)/bodyScale344.x);
+ return archerScale31(false,z)*z*166*Math.hypot(Math.cos(local)*bodyScale344.x,Math.sin(local)*bodyScale344.y)}
 function profile(v){
  if(!v||typeof v!=='object'||Object.keys(v).sort().join()!=='arrow,body,head,schema,strong,tier'||v.schema!==D.schema||!sexes.includes(v.body)||!sexes.includes(v.head)||!D.key.includes(v.arrow)||!Number.isInteger(v.tier)||v.tier<0||v.tier>11||typeof v.strong!=='boolean')throw Error('331 머리·몸통 규격을 확인하세요. 기존 JSON은 코스튬 공방에서 엽니다.');
  return v
 }
-function launchAxis(out,p,z){
+function launchAxis(out,p,z,alpha=1){
  if(!active()||!mainLaunch315(p)||p.pierceCount||p.pierced||!Number.isFinite(p.born))return;
- const age=s.tick-p.born;
- if(age<0||age>3)return;
- if(age===0){
-  // The real shot supplies the resolved texture at the nock. The simulation continues untouched.
-  const anchor=release(archerRoot34(false,z));out.x=176+anchor.dx;out.y=258+anchor.dy;
- }
- out.angle*=age/3
+ const age=Math.max(0,s.tick-p.born-1+alpha);if(age>=12)return;
+ const anchor=release(archerRoot34(false,z),p),x=p.px+(p.x-p.px)*alpha,y=p.py+(p.y-p.py)*alpha;
+ const u=clamp(age/12,0,1),w=1-u*u*(3-2*u);
+ // Start exactly at the drawn tip, then blend into the normal contact renderer.
+ const angle=out.angle,delta=Math.atan2(Math.sin(angle-anchor.angle),Math.cos(angle-anchor.angle));
+ out.x=mix(out.x,x+anchor.dx,w);out.y=mix(out.y,y+anchor.dy,w);out.angle=angle-delta*w;
 }
-return Object.freeze({get load(){return load},active,get body(){return body},get head(){return head},select340,status340:()=>status340,override340:override||legacyOverride,continuous,linked,blink332,faceReady:()=>faceReady,bodyReady:()=>bodyReady,detailReady:()=>detailReady,modeForTicks,motion,bowData,render,release,kindOf,flightKind,shaft,state,battle,profile,launchAxis})
+return Object.freeze({get load(){return load},active,get body(){return body},get head(){return head},select340,status340:()=>status340,override340:override||legacyOverride,continuous,linked,blink332,faceReady:()=>faceReady,bodyReady:()=>bodyReady,detailReady:()=>detailReady,modeForTicks,motion,bowData,render,release,kindOf,flightKind,shaft,state,battle,profile,launchAxis,aim344,bodyScale344,battlePose344,span344})
 })();
