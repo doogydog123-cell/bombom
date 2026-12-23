@@ -163,7 +163,118 @@ function glove(hand,angle,grip,release=0){
  ctx.restore();
 }
 
+// YAR317: cosmetic only; no account, RNG, damage or save writes.
+const archer317Query=new URLSearchParams(typeof location==='undefined'?'':location.search);
+const archer317Enabled=archer317Query.get('archer317')!=='off';
+const costume317Catalog=Object.freeze({"schema":"singung.archer.costume/1","status":"RUNTIME_CANDIDATE","rig":"archer317","slots":["head","body"],"heads":[{"id":"elf_male_01","label":"남성 엘프 · 숲의 척후병","front":"head_male_front","back":"head_male_back","description":"갈색 머리 · 숲의 척후병"},{"id":"elf_female_01","label":"여성 엘프 · 숲의 척후병","front":"head_female_front","back":"head_female_back","description":"금빛 머리 · 숲의 척후병"},{"id":"lune_elf_01","label":"은빛 엘프 · 초승달","description":"백은빛 머리와 달 모양 핀, 청록빛 귀걸이","front":"lune_elf_01__front","back":"lune_elf_01__back"}],"bodies":[{"id":"ranger_common_01","label":"공용 숲의 정찰복","parts":["torso","cape","seat","upper_arm","forearm","hand_grip","hand_draw","thigh","shin","boot"],"motionStyle":"default","stats":null,"slots":{"torso":"torso","cape":"cape","seat":"seat","upper_arm":"upper_arm","forearm":"forearm","hand_grip":"hand_grip","hand_draw":"hand_draw","thigh":"thigh","shin":"shin","boot":"boot"},"description":"가죽 보호대와 숲빛 망토를 갖춘 공용 정찰복"},{"id":"lune_cloak_01","label":"달그림자 순찰복","description":"인디고 망토와 금빛 견갑 · 바람결 동작","parts":["lune_cloak_01__torso","lune_cloak_01__cape","lune_cloak_01__seat","lune_cloak_01__upper_arm","lune_cloak_01__forearm","lune_cloak_01__hand_grip","lune_cloak_01__hand_draw","lune_cloak_01__thigh","lune_cloak_01__shin","lune_cloak_01__boot"],"slots":{"torso":"lune_cloak_01__torso","cape":"lune_cloak_01__cape","seat":"lune_cloak_01__seat","upper_arm":"lune_cloak_01__upper_arm","forearm":"lune_cloak_01__forearm","hand_grip":"lune_cloak_01__hand_grip","hand_draw":"lune_cloak_01__hand_draw","thigh":"lune_cloak_01__thigh","shin":"lune_cloak_01__shin","boot":"lune_cloak_01__boot"},"motionStyle":"wind","stats":null}],"bow":"original equipment only","quiver":"original equipment only","scale":"3 source pixels per logical unit","parts":{"head_male_back":{"image":"./assets/archer317/head_male_back.webp","source":"source_art/head_male_back.svg","viewBox":[-72,-120,130,162],"pivotPx":[216,360],"sizePx":[390,486],"distal":null,"axis":"none","alphaBounds":[36,72,207,273],"sha256":"8ccae092e795f6b1adab48cddba14e064585d2ba9311c374695e4f31f2ab904c"},"head_male_front":{"image":"./assets/archer317/head_male_front.webp","source":"source_art/head_male_front.svg","viewBox":[-72,-120,130,138],"pivotPx":[216,360],"sizePx":[390,414],"distal":null,"axis":"none","alphaBounds":[21,6,372,390],"sha256":"347992b4a1216a180901c21dabb1b1339d0a92a764ebc3038a1ce5da7c5aec1e"},"head_female_back":{"image":"./assets/archer317/head_female_back.webp","source":"source_art/head_female_back.svg","viewBox":[-72,-120,130,162],"pivotPx":[216,360],"sizePx":[390,486],"distal":null,"axis":"none","alphaBounds":[27,54,279,470],"sha256":"c4196264ba63895b81ceec2cdb68c480d537ea7fd23fb43ac81ce73698570d0b"},"head_female_front":{"image":"./assets/archer317/head_female_front.webp","source":"source_art/head_female_front.svg","viewBox":[-72,-120,130,138],"pivotPx":[216,360],"sizePx":[390,414],"distal":null,"axis":"none","alphaBounds":[21,10,366,390],"sha256":"084595d15ee7ccf5c1891a1ce69eaea06a1fcd6d73d1dbc6cda9d4f8f86afa98"},"torso":{"image":"./assets/archer317/torso.webp","source":"source_art/torso.svg","viewBox":[-49,-136,98,158],"pivotPx":[147,408],"sizePx":[294,474],"distal":null,"axis":"none","alphaBounds":[15,18,279,456],"sha256":"db35987fa8b756a63bfb3ae41ec53d18fc20bbdc175fa498bc56c12c114e1f74"},"cape":{"image":"./assets/archer317/cape.webp","source":"source_art/cape.svg","viewBox":[-75,-14,101,170],"pivotPx":[225,42],"sizePx":[303,510],"distal":null,"axis":"none","alphaBounds":[24,18,279,485],"sha256":"0881f7277b89a61382cb18a473743b1c4386af86ff60c0c414fb52a418d02896"},"seat":{"image":"./assets/archer317/seat.webp","source":"source_art/seat.svg","viewBox":[-40,-20,80,52],"pivotPx":[120,60],"sizePx":[240,156],"distal":null,"axis":"none","alphaBounds":[18,18,222,132],"sha256":"104930d5b6355f706ebe31dd47e7a9a0b989cc37f0f2014a31bff1a2f80b76e1"},"upper_arm":{"image":"./assets/archer317/upper_arm.webp","source":"source_art/upper_arm.svg","viewBox":[-19,-28,89,56],"pivotPx":[57,84],"sizePx":[267,168],"distal":[58,0],"axis":"x","alphaBounds":[19,21,255,148],"sha256":"fcdf4d921c3a7825bc1537454c0fce34f01058c782abf0b0091c9c064140399c"},"forearm":{"image":"./assets/archer317/forearm.webp","source":"source_art/forearm.svg","viewBox":[-16,-21,96,42],"pivotPx":[48,63],"sizePx":[288,126],"distal":[70,0],"axis":"x","alphaBounds":[15,18,267,111],"sha256":"87b1e11944081e99af194a71a834a16f939af956c05d021cb1daae6b2bd79aba"},"hand_grip":{"image":"./assets/archer317/hand_grip.webp","source":"source_art/hand_grip.svg","viewBox":[-18,-18,38,36],"pivotPx":[54,54],"sizePx":[114,108],"distal":null,"axis":"none","alphaBounds":[12,18,93,89],"sha256":"85789370f851bb8c754cffd7c00f6f0a9aa778dbf5e3af71b50a56b3c38d5f47"},"hand_draw":{"image":"./assets/archer317/hand_draw.webp","source":"source_art/hand_draw.svg","viewBox":[-18,-18,38,36],"pivotPx":[54,54],"sizePx":[114,108],"distal":null,"axis":"none","alphaBounds":[12,18,99,87],"sha256":"9773c4eabb5c57d18ca78e256bf9897d03748c74d14cc58147e5df994f1b951f"},"thigh":{"image":"./assets/archer317/thigh.webp","source":"source_art/thigh.svg","viewBox":[-16,-30,106,60],"pivotPx":[48,90],"sizePx":[318,180],"distal":[76,0],"axis":"x","alphaBounds":[18,23,294,159],"sha256":"c82281dc2291dee14ce9a600993b0e6159137a0417b8a06e5e39da9e5e314f40"},"shin":{"image":"./assets/archer317/shin.webp","source":"source_art/shin.svg","viewBox":[-17,-27,120,54],"pivotPx":[51,81],"sizePx":[360,162],"distal":[93,0],"axis":"x","alphaBounds":[18,19,342,141],"sha256":"da0faeb056044be9458098127a7d56d57897a64bd8446d48d9dc05cba3ce2886"},"boot":{"image":"./assets/archer317/boot.webp","source":"source_art/boot.svg","viewBox":[-27,-27,66,51],"pivotPx":[81,81],"sizePx":[198,153],"distal":null,"axis":"none","alphaBounds":[15,18,180,137],"sha256":"e9e0bcf0e4b52c7105b9527f9e4c38ccb421015ba534185338cad9ebe1fbaff4"},"lune_elf_01__front":{"pivotPx":[216,360],"sizePx":[390,414],"distal":null,"axis":"none","viewBox":[-72,-120,130,138],"alphaBounds":[21,10,366,390],"sha256":"ce389413745d05af99bf8ad4ab384b3112e0fd4659956c4166193d4608b0e3f6","image":"./assets/archer319/lune_elf_01/front.webp"},"lune_elf_01__back":{"pivotPx":[216,360],"sizePx":[390,486],"distal":null,"axis":"none","viewBox":[-72,-120,130,162],"alphaBounds":[27,54,279,470],"sha256":"443cfd29c4a5370a74edd8276739885455ba8ca46da4eed4c6a16007cf95093b","image":"./assets/archer319/lune_elf_01/back.webp"},"lune_cloak_01__torso":{"pivotPx":[147,408],"sizePx":[294,474],"distal":null,"axis":"none","viewBox":[-49,-136,98,158],"alphaBounds":[15,18,279,456],"sha256":"fca55ebd9663b149a36adfa7ad5fc8e724ec2429c471861be2af54d7ed65db53","image":"./assets/archer319/lune_cloak_01/torso.webp"},"lune_cloak_01__cape":{"pivotPx":[225,42],"sizePx":[303,510],"distal":null,"axis":"none","viewBox":[-75,-14,101,170],"alphaBounds":[11,18,279,485],"sha256":"fa30269734a74dda5eb8588ccd3f1c057b1d98fa353646ba412a04cf0fa1cef9","image":"./assets/archer319/lune_cloak_01/cape.webp"},"lune_cloak_01__seat":{"pivotPx":[120,60],"sizePx":[240,156],"distal":null,"axis":"none","viewBox":[-40,-20,80,52],"alphaBounds":[18,18,222,132],"sha256":"243e5aeda7b02c5d9fe77a65fb331608b5a63da4b4bbafe056990ddf1b233280","image":"./assets/archer319/lune_cloak_01/seat.webp"},"lune_cloak_01__upper_arm":{"pivotPx":[57,84],"sizePx":[267,168],"distal":[58,0],"axis":"x","viewBox":[-19,-28,89,56],"alphaBounds":[19,21,255,148],"sha256":"805dc2c4176d72a6b6393658e017bafd88c81cdb0c5b4ccd64e87739eacbc338","image":"./assets/archer319/lune_cloak_01/upper_arm.webp"},"lune_cloak_01__forearm":{"pivotPx":[48,63],"sizePx":[288,126],"distal":[70,0],"axis":"x","viewBox":[-16,-21,96,42],"alphaBounds":[15,18,267,111],"sha256":"65d581f5ba43c5501892f9a34494fa72565132971640ee9c2e08eccf561a6af2","image":"./assets/archer319/lune_cloak_01/forearm.webp"},"lune_cloak_01__hand_grip":{"pivotPx":[54,54],"sizePx":[114,108],"distal":null,"axis":"none","viewBox":[-18,-18,38,36],"alphaBounds":[12,18,93,89],"sha256":"b5062110deb599356d9e5a68aa96ae5636b68f9020d1c6a252ada7507b95042f","image":"./assets/archer319/lune_cloak_01/hand_grip.webp"},"lune_cloak_01__hand_draw":{"pivotPx":[54,54],"sizePx":[114,108],"distal":null,"axis":"none","viewBox":[-18,-18,38,36],"alphaBounds":[12,18,99,87],"sha256":"4a44f01f5bb65660f164799284a873d4930430f3bcdded0c89462f4164ddd4ba","image":"./assets/archer319/lune_cloak_01/hand_draw.webp"},"lune_cloak_01__thigh":{"pivotPx":[48,90],"sizePx":[318,180],"distal":[76,0],"axis":"x","viewBox":[-16,-30,106,60],"alphaBounds":[18,23,294,159],"sha256":"c716f3c2dc1c8b6332484e96a5f25616c2ca47ea1b4448f6dda2600f33ef53db","image":"./assets/archer319/lune_cloak_01/thigh.webp"},"lune_cloak_01__shin":{"pivotPx":[51,81],"sizePx":[360,162],"distal":[93,0],"axis":"x","viewBox":[-17,-27,120,54],"alphaBounds":[18,19,342,141],"sha256":"41ec18c82059f0b0e189d078f5301b10d051a6f1cf3ac1d88373fce5114f3955","image":"./assets/archer319/lune_cloak_01/shin.webp"},"lune_cloak_01__boot":{"pivotPx":[81,81],"sizePx":[198,153],"distal":null,"axis":"none","viewBox":[-27,-27,66,51],"alphaBounds":[15,18,180,137],"sha256":"8f45afe047e52bacd97c5b2a92f57c57c4c9ff1adaa58f5de714cd5c96dfb30f","image":"./assets/archer319/lune_cloak_01/boot.webp"}},"defaultHead":"elf_male_01","bodyPolicy":"equipment default: new starter body for tier 0-2, exact original body for tier >=3; explicit ranger costume overrides appearance only","fallback":"archer317=off restores YAR315 presentation","bodySlots319":["torso","cape","seat","upper_arm","forearm","hand_grip","hand_draw","thigh","shin","boot"],"motion319":["default","wind","guard"]});
+const costume317Images={};
+if(archer317Enabled)for(const [key,p] of Object.entries(costume317Catalog.parts)){const im=new Image();im.src=p.image;costume317Images[key]=im;}
+// Only validated ids; optional URL override for development preview. YAR318 adds UI/save.
+let costume317Selection=archer317Query.has('head317')||archer317Query.has('body317')?{head:archer317Query.get('head317')==='female'?'elf_female_01':'elf_male_01',body:archer317Query.get('body317')==='ranger'?'ranger_common_01':archer317Query.get('body317')==='equipment'?'equipment':'auto'}:{head:'elf340_male',body:'body340_male'};
+function costume317Ready(keys){return keys.every(k=>costume317Images[k]?.complete&&costume317Images[k].naturalWidth===costume317Catalog.parts[k]?.sizePx[0]&&costume317Images[k].naturalHeight===costume317Catalog.parts[k]?.sizePx[1]);}
+function costume317Part(key,pos,angle=0,stretch=1){const a=costume317Catalog.parts[key],im=costume317Images[key];ctx.save();ctx.translate(...pos);ctx.rotate(angle*D2R);ctx.scale(stretch,1);ctx.drawImage(im,-a.pivotPx[0]/3,-a.pivotPx[1]/3,a.sizePx[0]/3,a.sizePx[1]/3);ctx.restore();}
+function costume317Limb(key,a,b){const v=vsub(b,a);costume317Part(key,a,vang(v),vlen(v)/costume317Catalog.parts[key].distal[0]);}
+// 340: keep the legacy catalog intact; fullbody costumes use their own rig.
+const COSTUME340_HEADS=Object.freeze({elf340_male:'male',elf340_female:'female'});
+const COSTUME340_BODIES=Object.freeze({body340_male:'male',body340_female:'female'});
+function isHead340(id){return Object.hasOwn(COSTUME340_HEADS,id)}
+function isBody340(id){return Object.hasOwn(COSTUME340_BODIES,id)}
+function setCostume317(head,body){
+ const modern=isHead340(head)&&isBody340(body);
+ const legacy=costume317Catalog.heads.some(h=>h.id===head)&&(['auto','equipment'].includes(body)||costume317Catalog.bodies.some(b=>b.id===body));
+ if(!modern&&!legacy)return false;
+ costume317Selection={head,body};return true;
+}
+function costume317Head(){const id=costume317Selection.head;return costume317Catalog.heads.find(h=>h.id===(isHead340(id)?'elf_'+COSTUME340_HEADS[id]+'_01':id))||costume317Catalog.heads[0];}
+function costume317Body(tier=equip.torso,id=costume317Selection.body){
+ const pick=id==='auto'||isBody340(id)?(tier<3?'ranger_common_01':'equipment'):id;
+ return costume317Catalog.bodies.find(v=>v.id===pick)||null;
+}
+function costume319Keys(h,b){return [h.front,h.back,...(b?b.parts:[])];}
+// Local garment and trailing motion only. The source pose, hands and arrow axis are never mutated.
+function drape319(body,P){
+ const mode=body?.motionStyle||'default',d=P.draw||0,f=P.follow||0;
+ const weight=({normal:1,rapid:.62,power:1.23,special:1.08})[P.style315]||1;
+ if(mode==='wind')return {cape:(-6*d+10*f)*weight+2.1*Math.sin(P.t*3.3),hair:(-2*d+4*f)*weight,hand:4*f,hem:1.4*d-2*f};
+ if(mode==='guard')return {cape:(3*d-5*f)*weight,hair:-1.7*f,hand:-2.2*f,hem:-1.8*d+2*f};
+ return {cape:0,hair:0,hand:0,hem:0};
+}
+function costume317Legs(P,j){const widen=P.style315==='power'?17*P.draw:P.style315==='special'?10*P.draw:0;const out={};for(const [side,off,ank,bend] of [['A',[-21,9],[125-widen,458],1],['B',[21,9],[240+widen,458],-1]]){const hip=vadd(j.pelvis,off);out[side]={hip,knee:ik(hip,ank,SEG.thigh,SEG.shin,bend),ank};}return out;}
+function renderCostume317(P,j,h,body){
+ const {pelvis,torsoAng,neck,headAng,bowSh,drawSh,bowWrist,drawWrist,bowElbow,drawElbow,angle}=j;
+ const map=body?.slots,trim=drape319(body,P),legs=costume317Legs(P,j),tension=P.release315?Math.max(0,1-P.rel315*4):P.noArrow?0:P.draw;
+ const {tips,rest}=string315(bowWrist,angle,tension),nock=P.release315?vadd(rest,vsub(j.nock,rest).map(x=>x*tension)):P.noArrow?rest:j.nock;
+ ctx.save();
+ if(body){costume317Part(map.cape,torsoPt(pelvis,torsoAng,[.32,.10]),torsoAng*.7+3+Math.sin(P.t*2.8)*2.5+(P.follow||0)*6+trim.cape);}
+ else cape(pelvis,torsoAng,P.t,P.capeLag);
+ drawPart('quiver',torsoPt(pelvis,torsoAng,[.17,-.19]),torsoAng+4);
+ costume317Part(h.back,neck,headAng+Math.sin(P.t*2.8)*.65+(P.follow||0)*2+trim.hair);
+ if(body){costume317Part(map.seat,pelvis,trim.hem);for(const L of Object.values(legs)){costume317Limb(map.thigh,L.hip,L.knee);costume317Limb(map.shin,L.knee,L.ank);costume317Part(map.boot,L.ank);}costume317Limb(map.upper_arm,drawSh,drawElbow);costume317Part(map.torso,pelvis,torsoAng);costume317Limb(map.upper_arm,bowSh,bowElbow);costume317Limb(map.forearm,bowElbow,bowWrist);}
+ else {
+ // Exact original equipment art and procedural sleeves retained in equipment mode.
+ if(imgs.thighA.naturalWidth){ctx.save();ctx.translate(...pelvis);ctx.beginPath();ctx.moveTo(-35,-14);ctx.lineTo(35,-14);ctx.lineTo(30,18);ctx.quadraticCurveTo(0,35,-30,18);ctx.closePath();ctx.clip();ctx.drawImage(imgs.thighA,67,69,70,98,-36,-15,72,45);ctx.restore();}
+ for(const side of 'AB'){const L=legs[side];drawPart('thigh'+side,L.hip,segAng('thigh'+side,L.hip,L.knee),SEG.thigh);shin(side,L);}
+ drawPart('torso',pelvis,torsoAng);sleeve(bowSh,bowElbow,true);bracer(bowElbow,bowWrist,true);sleeve(drawSh,drawElbow,false);}
+ flexBow(bowWrist,angle,tension);
+ // String and shaft belong behind the opaque face layer; not a fake cut in the string.
+ drawString(tips,nock);if(!P.noArrow)drawArrow(j.nock,angle,false);
+ costume317Part(h.front,neck,headAng);
+ if(body){costume317Limb(map.forearm,drawElbow,drawWrist);costume317Part(map.hand_grip,bowWrist,angle-10);costume317Part(map.hand_draw,drawWrist,angle+(P.follow||0)*12+trim.hand);}else{bracer(drawElbow,drawWrist,false);glove(bowWrist,angle-10,true);glove(drawWrist,angle,false,P.follow);}
+ ctx.restore();
+}
+
+// YAR315: common 2D rig prototype. Pure presentation; no combat/saving dependencies.
+const ARCHER315_PROFILES=Object.freeze({
+ normal:{lean:2,shift:2,crouch:1,pull:133,follow:1},
+ rapid:{lean:4,shift:4,crouch:2,pull:124,follow:.55},
+ power:{lean:-7,shift:-10,crouch:8,pull:143,follow:1.5},
+ special:{lean:-4,shift:-5,crouch:5,pull:138,follow:1.25}
+});
+const clamp315=(x,l=0,h=1)=>Math.max(l,Math.min(h,x));
+const ease315=x=>{x=clamp315(x);return x*x*(3-2*x);};
+function archer315Profile(kind,pierce,cadence){return pierce||kind==='explosion'||kind==='pierce'?'power':['ice','ember','chain','split','mark'].includes(kind)?'special':kind==='rapid'||cadence<.30?'rapid':'normal';}
+// Release age is measured from the existing engine shot event, never from animation time.
+function archer315Params(t,progress,idle,style,pitch,age,cadence){
+ const profile=ARCHER315_PROFILES[style]||ARCHER315_PROFILES.normal,window315=Math.max(.025,Math.min(.19,cadence*.56));
+ const release=age>=0&&age<window315,rel=release?clamp315(age/window315):1;
+ const draw=release?1-.66*ease315(rel):ease315(progress),follow=release?Math.sin(Math.PI*rel)*profile.follow:0;
+ const force=release?1-ease315(rel):draw;
+ return {rig315:true,style315:style,release315:release,rel315:rel,draw,idle:release?0:idle,t,noArrow:release||idle>.01,steady34:false,recoil:release?Math.sin(Math.PI*rel)*.7:0,follow,aimPitch:pitch,lean:profile.lean*force,crouch:profile.crouch*force,jump:0,fall:0,hurt:0,twist:0,pelvisX:profile.shift*force,bowRaise:0,capeLag:follow*5,squash:0,knockX:0,showBones:false,trail:false,single:false};
+}
+function archeryPose315(P){
+ const profile=ARCHER315_PROFILES[P.style315]||ARCHER315_PROFILES.normal,d=clamp315(P.draw),idle=clamp315(P.idle||0),follow=P.follow||0;
+ const breathe=Math.sin(P.t*2.1)*.65*(1-d),strong=archer317Enabled?(P.style315==='power'?1:P.style315==='special'?.55:0):0,pelvis=[175+P.pelvisX-strong*7*d,294+P.crouch+breathe+strong*7*d];
+ const dramatic=archer317Enabled?(P.style315==='power'?1:P.style315==='special'?.55:0):0;
+ const torsoAng=2*d+P.lean-2.3*follow-dramatic*5*d,neck=torsoPt(pelvis,torsoAng,[.50,.05]);
+ const pitch=clamp315(P.aimPitch||0,-54.43,42.97),angle=pitch+idle*34;
+ const headAng=torsoAng*.25+pitch*.15-2*d;
+ const bowSh=torsoPt(pelvis,torsoAng,[.82,.18]),drawSh=torsoPt(pelvis,torsoAng,[.25,.185]);
+ // All arrow geometry shares one axis: grip -> rest -> nock -> arrow tip.
+ // The draw hand approaches a cheek anchor at every aim angle. Solve grip on the
+ // bow arm's reachable circle, then place string and shaft on that same line.
+ const u=vrot([1,0],angle),cheek=vadd(neck,archer317Enabled?vrot([27,-20+idle*23],headAng):[7,-6+idle*23]),nock=vadd(cheek,vrot([62*(1-d)+(133-profile.pull)*d-6*follow,0],angle));
+ const base=vadd(nock,vrot([0,7],angle)),w=vsub(base,bowSh),dot=w[0]*u[0]+w[1]*u[1],reach=110+7*d-12*idle-3*follow;
+ const pull=Math.max(10,-dot+Math.sqrt(Math.max(0,dot*dot+reach*reach-vlen(w)**2)));
+ const bowWrist=vadd(base,vrot([pull,0],angle)),rest=vadd(bowWrist,vrot([0,-7],angle));
+ const drawWrist=vsub(nock,vrot([9+follow*8,0],angle));
+ // Rear elbow uses bounded projected 2D segment lengths (foreshortening allowed).
+ // Preserve the preferred silhouette without breaking the hand/string anchor.
+ const bowElbow=ik(bowSh,bowWrist,61,65,1),rear=vrot([38-87*d-7*follow-dramatic*9*d,40-48*d-dramatic*9*d],pitch*.35);
+ let drawElbow=vadd(drawSh,rear);const within=(p,c,r)=>{const v=vsub(p,c),l=vlen(v);return l>r?vadd(c,v.map(x=>x*r/l)):p;};
+ for(let i=0;i<6;i++){drawElbow=within(drawElbow,drawSh,64);drawElbow=within(drawElbow,drawWrist,69);}
+ // Avoid nearly zero-length projected segments when the cheek is close to the rear shoulder.
+ if(archer317Enabled&&Math.min(vlen(vsub(drawElbow,drawSh)),vlen(vsub(drawElbow,drawWrist)))<22){const delta=vsub(drawWrist,drawSh),len=vlen(delta),mid=vadd(drawSh,delta.map(x=>x*.5)),normal=len>.001?[-delta[1]/len,delta[0]/len]:[-1,0];const sign=normal[0]>0?-1:1;drawElbow=vadd(mid,normal.map(x=>x*29*sign));}
+ const tip=vadd(nock,vrot([192,0],angle));
+ return {pelvis,torsoAng,neck,headAng,bowSh,drawSh,bowWrist,drawWrist,bowElbow,drawElbow,angle,rest,nock,tip};
+}
+function string315(pos,angle,tension){
+ const {tips}=stringGeometry(pos,angle,tension),[a,b]=tips.map(p=>vrot(vsub(p,pos),-angle));
+ const u=clamp315((-7-a[1])/((b[1]-a[1])||1));
+ return {tips,rest:vadd(pos,vrot([a[0]+(b[0]-a[0])*u,-7],angle))};
+}
+
 function archeryPose(P){
+ if(P.rig315)return archeryPose315(P);
  const d=P.draw,steady=!!P.steady34,breathe=steady?0:Math.sin(P.t*2.1),bodyDraw=steady?.75:d;
  const pelvis=[175+P.pelvisX+Math.sin(P.t*70)*4*P.hurt-P.knockX,307-LEG_EXTENSION+P.crouch+breathe*1.4-P.jump+P.squash*6];
  const torsoAng=2.5*bodyDraw+P.lean+P.twist*.45+breathe*.65-(steady?0:P.recoil*2);
@@ -198,6 +309,7 @@ function archeryPose(P){
 }
 
 function bowAngle(P){
+ if(P.rig315)return archeryPose315(P).angle;
  return -2*P.draw-4*P.recoil+P.bowRaise*.16+20*(P.idle||0)+(P.aimPitch||0);
 }
 function bowFlex(side,tension){
@@ -300,8 +412,10 @@ function shin(side,L){
  ctx.drawImage(im,0,cut,im.width,im.height-cut,x-px*s,seam,im.width*s,(im.height-cut)*s);
 }
 function renderArcher(P){
- const {pelvis,torsoAng,neck,headAng,bowSh,drawSh,bowWrist,drawWrist,bowElbow,drawElbow}=archeryPose(P);
- const bowAng=bowAngle(P);
+ const joints=archeryPose(P);
+ if(P.rig315&&archer317Enabled&&!P.showBones&&!P.single){const h=costume317Head(),body=costume317Body(),keys=costume319Keys(h,body);if(costume317Ready(keys)){renderCostume317(P,joints,h,body);return;}}
+ const {pelvis,torsoAng,neck,headAng,bowSh,drawSh,bowWrist,drawWrist,bowElbow,drawElbow}=joints;
+ const bowAng=P.rig315?joints.angle:bowAngle(P);
  const legs={};
  for(const[side,off,ank,bend]of[['A',[-21,9],[125,458],1],['B',[21,9],[240,458],-1]]){
   const hip=vadd(pelvis,off),ankle=[ank[0],ank[1]-P.jump];
@@ -337,19 +451,20 @@ function renderArcher(P){
  sleeve(drawSh,drawElbow,false);
 
  const shot=P.flight??-1;
- const tension=P.noArrow?0:shot<0?P.draw:Math.max(0,1-shot/STRING_RETURN);
+ const tension=P.rig315?(P.release315?Math.max(0,1-P.rel315*4):P.noArrow?0:P.draw):P.noArrow?0:shot<0?P.draw:Math.max(0,1-shot/STRING_RETURN);
  flexBow(bowWrist,bowAng,tension);
- const {tips,rest}=stringGeometry(bowWrist,bowAng,tension);
+ const {tips,rest}=P.rig315?string315(bowWrist,bowAng,tension):stringGeometry(bowWrist,bowAng,tension);
  const [tipTop,tipBot]=tips;
- const {tail,angle:arrowAngle,nock}=arrowState(P,bowWrist,drawWrist,rest,shot);
+ const arrow=P.rig315?{tail:joints.nock,angle:joints.angle,nock:P.release315?vadd(rest,vsub(joints.nock,rest).map(x=>x*tension)):P.noArrow?rest:joints.nock}:arrowState(P,bowWrist,drawWrist,rest,shot);
+ const {tail,angle:arrowAngle,nock}=arrow;
  drawPart('head',neck,headAng);
  bracer(drawElbow,drawWrist,false);
  drawString(tips,nock);
 
  const tipX=tail[0]+vrot([192,0],arrowAngle)[0];
- if(!P.noArrow&&tipX<(P.single?610:455))drawArrow(tail,arrowAngle,P.trail&&shot>=0);
- glove(bowWrist,-10,true);
- glove(drawWrist,vang(vsub(drawWrist,drawElbow)),false,P.follow);
+ if(!P.noArrow&&(P.rig315||tipX<(P.single?610:455)))drawArrow(tail,arrowAngle,P.trail&&shot>=0);
+ glove(bowWrist,P.rig315?bowAng-10:-10,true);
+ glove(drawWrist,P.rig315?bowAng:vang(vsub(drawWrist,drawElbow)),false,P.follow);
  if(P.hurt){ctx.globalAlpha=.35*P.hurt;ctx.fillStyle='#ff5040';
   ctx.beginPath();ctx.ellipse(200,300,120,175,0,0,7);ctx.fill();ctx.globalAlpha=1;}
  if(P.showBones){

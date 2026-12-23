@@ -1,0 +1,141 @@
+{
+  "version": 311,
+  "cell": 96,
+  "center": [
+    48,
+    48
+  ],
+  "sets": {
+    "sigil": {
+      "rows": [
+        "fireball",
+        "lava",
+        "meteor",
+        "lightning",
+        "chain",
+        "storm",
+        "iceArrow",
+        "iceBurst",
+        "blizzard",
+        "venomDart",
+        "poisonCloud",
+        "venomField",
+        "windBlade",
+        "gust",
+        "tornado",
+        "rockfall",
+        "quake",
+        "earthBreak",
+        "lightArrow",
+        "holyBurst",
+        "blessing",
+        "darkOrb",
+        "gravity",
+        "darkBurst",
+        "timeBolt",
+        "timeWave",
+        "timeEcho",
+        "guardStrike",
+        "guardWave",
+        "guardBless"
+      ],
+      "cols": 8,
+      "file": "sigil.webp",
+      "sha256": "63a39ca0d48098c7c29f8b34c7a49f5c60140f7d78a8f521f72b9e34f1f17e54"
+    },
+    "impact": {
+      "rows": [
+        "fireball",
+        "lava",
+        "meteor",
+        "lightning",
+        "chain",
+        "storm",
+        "iceArrow",
+        "iceBurst",
+        "blizzard",
+        "venomDart",
+        "poisonCloud",
+        "venomField",
+        "windBlade",
+        "gust",
+        "tornado",
+        "rockfall",
+        "quake",
+        "earthBreak",
+        "lightArrow",
+        "holyBurst",
+        "darkOrb",
+        "gravity",
+        "darkBurst",
+        "timeBolt",
+        "timeWave",
+        "guardStrike",
+        "guardWave"
+      ],
+      "cols": 16,
+      "file": "impact.webp",
+      "sha256": "922d97708511a8e2e26a2577ca47340ad3c27b700947501c706adadb02a6dea1"
+    },
+    "residue": {
+      "rows": [
+        "fireball",
+        "lava",
+        "meteor",
+        "lightning",
+        "chain",
+        "storm",
+        "iceArrow",
+        "iceBurst",
+        "blizzard",
+        "venomDart",
+        "poisonCloud",
+        "venomField",
+        "windBlade",
+        "gust",
+        "tornado",
+        "rockfall",
+        "quake",
+        "earthBreak",
+        "lightArrow",
+        "holyBurst",
+        "darkOrb",
+        "gravity",
+        "darkBurst",
+        "timeBolt",
+        "timeWave",
+        "guardStrike",
+        "guardWave"
+      ],
+      "cols": 16,
+      "file": "residue.webp",
+      "sha256": "c528d39b9ae73968a24f740b323bd87e1ae8881876c31d84aa3cb7a93d95ed6d"
+    },
+    "zone": {
+      "rows": [
+        "lava",
+        "blizzard",
+        "poisonCloud",
+        "venomField",
+        "tornado",
+        "quake",
+        "gravity",
+        "timeWave",
+        "guardWave"
+      ],
+      "cols": 20,
+      "file": "zone.webp",
+      "sha256": "c078a7b12e1450b9342293bad8fcd3030b3f666aed91672a0a4b1ae72b72a219"
+    },
+    "support": {
+      "rows": [
+        "blessing",
+        "timeEcho",
+        "guardBless"
+      ],
+      "cols": 12,
+      "file": "support.webp",
+      "sha256": "038e138aa44a48f758fcd5fe18904de0b5e77335a5ec3c9145db3c2b2be05899"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "singung2.flight/310",
+  "base": "YAR307",
+  "names": [
+    "fireball",
+    "lava",
+    "meteor",
+    "iceArrow",
+    "iceBurst",
+    "blizzard",
+    "venomDart",
+    "poisonCloud",
+    "venomField",
+    "windBlade",
+    "gust",
+    "tornado",
+    "rockfall",
+    "quake",
+    "earthBreak",
+    "lightArrow",
+    "holyBurst",
+    "darkOrb",
+    "gravity",
+    "darkBurst",
+    "timeBolt",
+    "timeWave",
+    "guardStrike",
+    "guardWave"
+  ],
+  "cell": 112,
+  "cols": 16,
+  "anchor": [
+    72,
+    56
+  ],
+  "frames": 384,
+  "sha256": "f322b361fccf3a1b97246c60daf7b4f52edea2655db85155eb0a9d6b8deb5ea2"
+}
