@@ -34,6 +34,12 @@
   .hbtn:active{ transform:scale(.94); }
   #btn-auto.on, #btn-speed.on{ background:linear-gradient(180deg,#f7d774,#d99a16); color:#3a2700; border-color:#ffe9a8; font-weight:900; }
 
+  #stage-row{ display:flex; gap:6px; padding:6px 12px 0; }
+  .stage-btn{ flex:1; padding:7px 2px; border-radius:10px; cursor:pointer; font-weight:800; font-size:12.5px;
+    color:#e8dcc0; background:linear-gradient(180deg,rgba(74,48,20,.9),rgba(44,28,12,.9));
+    border:1px solid #a67c3a; box-shadow:inset 0 1px 0 rgba(255,235,190,.3); white-space:nowrap; }
+  .stage-btn.cur{ background:linear-gradient(180deg,#f7d774,#d99a16); color:#3a2700; border-color:#ffe9a8; }
+  .stage-btn.locked{ filter:grayscale(.9) brightness(.55); cursor:default; }
   /* 상대 */
   #opponent{ display:flex; align-items:flex-end; gap:6px; padding:2px 14px 0; min-height:148px; }
   #tazza-wrap{ position:relative; width:138px; height:148px; flex:none; }
@@ -216,6 +222,13 @@
     <button class="hbtn" id="btn-auto">🤖 자동</button>
     <button class="hbtn" id="btn-reset">리셋</button>
   </header>
+
+  <nav id="stage-row">
+    <button class="stage-btn" data-stage="1">1 김선달</button>
+    <button class="stage-btn" data-stage="2">2 홍련</button>
+    <button class="stage-btn" data-stage="3">3 백도사</button>
+    <button class="stage-btn" data-stage="4">무한</button>
+  </nav>
 
   <section id="opponent">
     <div id="tazza-wrap"><img id="tazza" alt="상대 타짜"></div>
@@ -675,6 +688,40 @@ function cardEl(card, faceDown){
     '<div class="card-back"></div></div>';
   return el;
 }
+function stageUnlocked(stage){
+  // 1->2->3 순서대로 깨야 해금. 무한은 3스테이지 클리어(4챕터 도달) 후.
+  return (save.bestChapter||1) >= stage;
+}
+function renderStages(){
+  document.querySelectorAll('.stage-btn').forEach(function(btn){
+    var st=parseInt(btn.getAttribute('data-stage'),10);
+    var unlocked=stageUnlocked(st);
+    var cur = st<4 ? save.chapter===st : save.chapter>=4;
+    btn.classList.toggle('locked', !unlocked);
+    btn.classList.toggle('cur', cur);
+    var names={1:'1 김선달',2:'2 홍련',3:'3 백도사',4:'무한'};
+    btn.textContent=(unlocked?'':'🔒 ')+names[st];
+  });
+}
+function startStage(stage){
+  if(!stageUnlocked(stage)){ log('아직 잠겨 있어요. 앞 스테이지를 먼저 깨세요.'); return; }
+  if(busy && phase==='betting'){ log('판이 끝나면 이동할 수 있어요.'); return; }
+  save.chapter=stage;
+  if(stage>3) rollRandomOpponent();
+  var stake = stage===1 ? START_MONEY : chapterStake();
+  save.my=stake; save.ai=stake;
+  save.streak=0; save.proposals=3; save.bbojiUsed=false; save.dealer='me';
+  pendingProp=null; potCarry=0; myBet=0; aiBet=0;
+  phase='idle'; round=1; myCards=[]; aiCards=[];
+  clearCards(); hideStamp();
+  setExpression('neutral');
+  say(oppInfo().intro);
+  log('스테이지 '+(stage<4?stage:'무한')+' 시작! 기본금 '+fmt(ante())+'원, 자금 각 '+fmt(stake)+'원');
+  var main=$('btn-main'); main.textContent='패 받기';
+  main.onclick=function(){ ac(); startHand(false); };
+  renderMoney(); renderPot(false); renderHandName(); persist(); updateButtons();
+  main.style.display='block';
+}
 function renderMoney(){
   if(save.my>(save.bestMoney||0)) save.bestMoney=save.my;
   if(save.chapter>(save.bestChapter||1)) save.bestChapter=save.chapter;
@@ -684,6 +731,7 @@ function renderMoney(){
   var winRatePct=totalGames? (save.wins/totalGames*100).toFixed(1) : '0.0';
   $('record').textContent = save.wins+'승 '+save.losses+'패 '+(save.draws||0)+'무 · 승률 '+winRatePct+'%';
   $('opp-name').textContent = oppInfo().name;
+  renderStages();
     $('chapter-label').textContent='챕터 '+save.chapter+' · 최고 챕터 '+(save.bestChapter||1)+' · 최고 '+fmt(save.bestMoney||0)+'원';
   $('me-dealer').classList.toggle('on', save.dealer==='me');
   $('ai-dealer').classList.toggle('on', save.dealer==='ai');
@@ -1332,10 +1380,13 @@ $('tazza').src=oppInfo().neutral;
 renderMoney(); renderPot(false); renderHandName();
 $('btn-main').onclick=function(){ ac(); startHand(false); };
 $('btn-propose').onclick=function(){ ac(); playerPropose(); };
+document.querySelectorAll('.stage-btn').forEach(function(btn){
+  btn.onclick=function(){ ac(); startStage(parseInt(btn.getAttribute('data-stage'),10)); };
+});
 
 /* ---------- 자동 플레이 ---------- */
 var autoPlay=false;
-var SPEEDS=[1,1.5,2,5,10], speedIdx=0;
+var SPEEDS=[1,1.2,1.5,2], speedIdx=0;
 $('btn-speed').onclick=function(){
   speedIdx=(speedIdx+1)%SPEEDS.length;
   gameSpeed=SPEEDS[speedIdx];
