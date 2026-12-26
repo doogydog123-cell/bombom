@@ -2256,6 +2256,9 @@ let setBack='play',bgm=Object.assign({on:true,vol:.35},store.get('wipeout_bgm'))
 function openSet(from){setBack=from;homeAsk=0;bindW=null;bindM='';for(const k in keys)keys[k]=false;mouse.l=mouse.r=false;openUI('set');}
 function closeSet(){wipeAsk='';bindW=null;if(setBack==='play')closeUI();else openUI(setBack);}
 function wipeAll(){for(const k of['wipeout3_run','wipeout_rec','wipeout3_best','wipeout_meta','wipeout_tips'])store.del(k);rec={};tips={};meta=metaNew();}
+const wipeAllT=()=>'층 기록, 별, 환생을 모두 삭제. 다른 게임은 그대로'+(!ADMIN&&ON().site&&!ON().guest?'<br>계정에서도 지워져 다른 PC도 1층부터. 랭킹은 남음':'');
+/* signed in: the emptied record goes to the account right away, so the old one cannot come back */
+async function wipeSync(){const on=ON();if(ADMIN||!on.site||on.guest)return;try{await on.site(null);say('전멸전 기록을 지웠습니다',2.4);}catch(e){say('이 기기에서는 지웠습니다. 계정에서도 지우려면 Esc를 누르고 저장을 눌러 주세요',5);}}
 const sw=(k,on,l)=>`<button data-a="sw" data-v="${k}" class="swi ${on?'on':''}" role="switch" aria-checked="${!!on}" aria-label="${l}">${on?'켜짐':'꺼짐'}</button>`;
 const settingsHTML=()=>`<div class="head"><div class="top"><h1>설정</h1><button class="go" data-a="setClose" data-key="Escape">${setBack==='play'?'계속하기':'돌아가기'} <kbd>Esc</kbd></button></div></div>
  ${setBack!=='title'?`<div class="row svr"><button class="buy" data-a="saveNow">저장</button><button data-a="home">${homeAsk?'이번 층은 처음부터 다시 합니다. 나갈까요?':'홈으로'}</button><button data-a="toBind">키 설정 보기</button><span class="syncMsg dim" role="status">${esc(syncT)}</span></div>`:'<div class="row svr"><button data-a="toBind">키 설정 보기</button></div>'}<div class="cols"><div><h3>소리</h3>
@@ -2270,8 +2273,8 @@ const settingsHTML=()=>`<div class="head"><div class="top"><h1>설정</h1><butto
  <div class="ln set"><div class="nm"><b>자동 플레이</b></div><div class="vl">싸우고, 강화하고, 다음 층까지 알아서 감. 기록에는 안 남음 <kbd>F8</kbd></div>${sw('bot',bot.on,'자동 플레이')}</div>
  <div class="ln set"><div class="nm"><b>배속</b></div><div class="vl"><kbd>F9</kbd></div><span class="bulk">${[1,2,4].map(n=>`<button data-a="spd" data-v="${n}" class="${bot.x===n?'on':''}" aria-pressed="${bot.x===n}">×${n}</button>`).join('')}</span></div>`:''}
  </div><div>${padHTML()}<h3>초기화</h3>
- <div class="ln set"><div class="nm"><b>이번 판</b></div><div class="vl">장비와 층을 지우고 1층부터. 층 기록, 별, 환생은 남음</div><button data-a="wipe" data-v="run">${wipeAsk==='run'?'정말 지울까요?':'처음부터'}</button></div>
- <div class="ln set"><div class="nm"><b>전부</b></div><div class="vl">층 기록, 별, 환생까지 모두 삭제</div><button class="bad" data-a="wipe" data-v="all">${wipeAsk==='all'?'정말 전부?':'전부 삭제'}</button></div>
+ <div class="ln set tall"><div class="nm"><b>이번 판</b></div><div class="vl">장비와 층을 지우고 1층부터. 층 기록, 별, 환생은 남음</div><button data-a="wipe" data-v="run">${wipeAsk==='run'?'정말 지울까요?':'처음부터'}</button></div>
+ <div class="ln set tall"><div class="nm"><b>전멸전 기록</b></div><div class="vl">${wipeAllT()}</div><button class="bad" data-a="wipe" data-v="all">${wipeAsk==='all'?'정말 삭제할까요?':'전멸전 기록 삭제'}</button></div>
  ${P&&run&&store.get('wipeout3_run')?codeHTML():''}</div></div>${bindHTML()}`;
 /* ---------- music: made on the spot, layers join as the fight heats up ---------- */
 const MU={g:null,n:0,t:0,lv:0,f:null,id:0};
@@ -2920,7 +2923,7 @@ function act(a,v,s){
  if(a==='bind'){bindW={a:v,d:s};bindM=ACT[v][0]+(s==='k'?': 새 키나 마우스 버튼을 누르세요. 취소는 Esc':': 새 패드 버튼을 누르세요. 취소는 Esc');return render();}if(a==='bindReset'){bindS.k={};bindS.p={};bindW=null;bindM='기본값으로 되돌렸습니다';store.set('wipeout_keys',bindS);mapKeys();dropKeys();return render();}
  if(a==='tipsAgain'){tips={};helpOn=true;store.set('wipeout_help',true);saveTips();return render();}if(a==='helpX'){tips.shop=1;saveTips();return render();}
  if(a==='toBind'){const e=document.getElementById('binds');if(e)e.scrollIntoView();return;}if(a==='saveNow'){sync('manual');return;}if(a==='home'){goHome();return;}if(a==='rank')return openRank(uiMode);if(a==='rankX')return closeRank();if(a==='rankUp'){rankUp();return;}if(a==='cloud'){cloudLoad();return;}
- if(a==='wipe'){if(wipeAsk!==v){wipeAsk=v;return render();}wipeAsk='';if(v==='all')wipeAll();else store.del('wipeout3_run');return newGame();}
+ if(a==='wipe'){if(wipeAsk!==v){wipeAsk=v;return render();}wipeAsk='';if(v==='all')wipeAll();else store.del('wipeout3_run');newGame();if(v==='all')wipeSync();return;}
  if(ADMIN&&a==='copy'){copyCode();return;}if(ADMIN&&a==='paste'){pasteCode();return;}
  if(a==='new'){if(v==='ask'){const b=ui.querySelector('[data-v=ask]');b.dataset.v='yes';b.textContent='정말요? 한 번 더 누르면 장비가 사라집니다';return;}return newGame();}
  if(a==='shop')return openShop();if(a==='shopD'){commit();P.hp=P.maxHp;P.carry=null;return openShop();}if(a==='easy'){run.th=thEase();run.thL=1;return retry();}if(a==='gift'){takeGift(v);return render();}if(a==='retry')return retry();if(a==='again')return goFloor(+v);if(a==='load')return loadGame();if(a==='close')return closeUI();

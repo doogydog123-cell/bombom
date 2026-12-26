@@ -91,3 +91,6 @@ canvas{display:block;cursor:none;width:100vw;height:100vh}
 #siteNote h1{margin:0;font-size:26px;color:#fac775}#siteNote p{margin:0}#siteNote div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #siteNote a,#siteNote button{border:0;border-radius:8px;padding:11px 18px;background:#2a2f4a;color:#fff;font:600 15px system-ui,"Malgun Gothic",sans-serif;text-decoration:none;cursor:pointer}
 #ui{scrollbar-width:thin}#ui .in{padding-bottom:130px}
+/* 두 줄이 넘는 설명이 옆줄과 겹치지 않게 */
+#ui .ln.set.tall{height:auto;min-height:52px;padding-top:7px;padding-bottom:7px}
+#ui .ln.set.tall .vl{height:auto;overflow:visible;white-space:normal}
