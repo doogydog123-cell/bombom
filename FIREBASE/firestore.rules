@@ -578,7 +578,7 @@ match /hyperOlympicRankings/{board}/players/{uid} {
     match /users/{uid}/checkpoints/{game} {
       function player() {
         return googlePlayer() && request.auth.uid == uid &&
-          game in ['bulletqueen','SolNoir','claw','deepmine1','deepmine2','fishbun','ForgeKnight','hyperolympic',
+          game in ['bulletqueen','SolNoir','claw','jeonmyeol','deepmine1','deepmine2','fishbun','ForgeKnight','hyperolympic',
             'kingdomfactory','minesweeper','oneline','sweetcrush','onsen','runstyle','suika','thelastwall','wanderer'];
       }
       function snapshot(n) {
@@ -598,11 +598,14 @@ match /hyperOlympicRankings/{board}/players/{uid} {
       function recordOK() {
         let d = request.resource.data;
         return googlePlayer() && request.auth.uid == uid
-          && board in ['bulletqueen','SolNoir','claw','naruto-rd','ordr','suika-classic','suika-endless','suika-rta']
+          && board in ['bulletqueen','SolNoir','claw','jeonmyeol','naruto-rd','ordr','suika-classic','suika-endless','suika-rta']
           && (d.keys().hasOnly(['nickname','rankKey','value','extra','updatedAt'])
             || (board == 'claw' && d.keys().hasOnly(['nickname','rankKey','value','extra','updatedAt','tries','hits'])
               && d.tries is int && d.tries > 0 && d.tries <= 1000000000
-              && d.hits is int && d.hits >= 0 && d.hits <= d.tries && d.hits <= d.extra))
+              && d.hits is int && d.hits >= 0 && d.hits <= d.tries && d.hits <= d.extra)
+            || (board == 'jeonmyeol' && d.keys().hasOnly(['nickname','rankKey','value','extra','updatedAt','floor','rebirth'])
+              && d.floor is int && d.floor >= 1 && d.floor <= 999
+              && d.rebirth is int && d.rebirth >= 0 && d.rebirth <= 999))
           && d.nickname is string && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$')
           && d.nickname == get(/databases/$(database)/documents/users/$(uid)).data.nickname
           && d.updatedAt == request.time && d.rankKey is int && d.rankKey > 0 && d.rankKey <= 9007199254740991
@@ -612,6 +615,7 @@ match /hyperOlympicRankings/{board}/players/{uid} {
           && (board != 'bulletqueen' || d.rankKey == d.value)
           && (board != 'SolNoir' || (d.rankKey == d.value && d.extra >= 10 && d.extra <= 371))
           && (board != 'claw' || (d.rankKey == d.value && d.extra > 0 && d.value >= d.extra && d.value <= d.extra * 10))
+          && (board != 'jeonmyeol' || (d.value >= 1 && d.value <= d.floor * 5 && d.extra < 1000000000 && d.rankKey == d.value * 1000000000 + d.extra))
           && (board != 'suika-classic' || (d.extra < 100000 && d.rankKey == d.value * 100000 + d.extra))
           && (board != 'suika-endless' || (d.extra < 1000000000 && d.rankKey == d.value * 1000000000 + d.extra))
           && (board != 'suika-rta' || (d.value > 0 && d.rankKey == 86400001 - d.value));
