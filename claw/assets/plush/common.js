@@ -1,0 +1,2 @@
+"use strict";
+ClawPack.classic=()=>{var gi=(o,t,r)=>[o,t,r],Dl={size:1,mass:.18,torso:[.046,.054,.04],head:[.049,.044,.043],headY:.086,pad:170,neck:.1,limb:.012,ear:.004,bean:1,mu:.7,arm:[gi(.036,.03,.004),gi(.066,.004,.01),gi(.086,-.016,.014)],armR:[.0175,.018],leg:[gi(.025,-.04,.008),gi(.036,-.066,.024),gi(.042,-.082,.042)],legR:[.022,.022],ears:[[gi(.034,.114,0),gi(.038,.122,0)]],earR:.0165};return Object.fromEntries(ClawPack.keys.map(k=>[k,ClawPack.profiles[k](gi,Dl)]))};

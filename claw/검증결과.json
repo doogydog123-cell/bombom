@@ -1,0 +1,58 @@
+{
+  "fixture": "Firestore emulator with supplied rules",
+  "isolated": true,
+  "before": {
+    "v": 1,
+    "score": 41,
+    "wins": 12,
+    "tries": 28,
+    "hits": 11
+  },
+  "after": {
+    "v": 1,
+    "score": 43,
+    "wins": 13,
+    "tries": 29,
+    "hits": 12,
+    "caught": [
+      "v16_52"
+    ]
+  },
+  "revision": 8,
+  "board": {
+    "value": 43,
+    "extra": 13,
+    "rankKey": 43,
+    "tries": 29,
+    "hits": 12
+  },
+  "runs": [
+    {
+      "slot": "mini1",
+      "workers": 4,
+      "won": 1,
+      "hz": 120.02810622525996
+    }
+  ],
+  "checks": [
+    "legacy restored",
+    "account save and leaderboard advanced",
+    "catalogue on fresh browser context",
+    "cross-account save read denied",
+    "equal-score attempts accepted"
+  ],
+  "localMaxCapacity": [
+    {
+      "machine": "micro",
+      "toys": 32,
+      "physicsStepsPerSecond": 119.81,
+      "workers": 4
+    },
+    {
+      "machine": "mini",
+      "toys": 28,
+      "physicsStepsPerSecond": 119.83,
+      "workers": 4
+    }
+  ]
+}
