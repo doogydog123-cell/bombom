@@ -60,7 +60,7 @@ server.on('error', error => {
   process.exitCode = 1;
 });
 server.listen(port, host, () => {
-  console.log('CLAW 16-M   ' + origin);
+  console.log('CLAW 16-N   ' + origin);
   console.log('게임이 실행되는 동안 이 창을 열어 두세요. Ctrl+C로 종료합니다.');
   if (!process.argv.includes('--no-open') && process.platform === 'win32') {
     const browser = spawn('explorer.exe', [origin], { stdio: 'ignore', windowsHide: true });
