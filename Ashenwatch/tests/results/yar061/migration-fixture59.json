@@ -1,0 +1,14 @@
+{
+  "version": 61,
+  "scope": "qa",
+  "t": 14.999999999999963,
+  "workers": 4,
+  "stock": [
+    120,
+    130,
+    85,
+    0,
+    0
+  ],
+  "oldSlotUnchanged": true
+}

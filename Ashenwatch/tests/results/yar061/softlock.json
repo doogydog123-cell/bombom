@@ -1,0 +1,171 @@
+{
+  "baseline": [
+    {
+      "fixture": "human-stage4-timeout",
+      "ended": false,
+      "stock": [
+        10,
+        37,
+        14,
+        130,
+        0
+      ],
+      "workerCost": [
+        30,
+        0,
+        10,
+        0,
+        0
+      ]
+    },
+    {
+      "fixture": "orc-stage6-softlock",
+      "ended": false,
+      "stock": [
+        30.60000000000003,
+        21.999999999999986,
+        4.199999999999932,
+        80.80000000000001,
+        104.00000000000001
+      ],
+      "workerCost": [
+        26,
+        0,
+        14,
+        0,
+        0
+      ]
+    }
+  ],
+  "fixed": {
+    "fixtures": [
+      {
+        "fixture": "human-stage4-timeout",
+        "restore": "DEFEAT",
+        "restart": "PASS",
+        "oldSlotUnchanged": true,
+        "ledger": "PASS"
+      },
+      {
+        "fixture": "orc-stage6-softlock",
+        "restore": "DEFEAT",
+        "restart": "PASS",
+        "oldSlotUnchanged": true,
+        "ledger": "PASS"
+      }
+    ],
+    "cases": [
+      [
+        0,
+        "empty and broke",
+        "DEFEAT"
+      ],
+      [
+        0,
+        "affordable worker / paid queue",
+        "PASS"
+      ],
+      [
+        0,
+        "paid queue with no stock",
+        "PASS"
+      ],
+      [
+        0,
+        "living workers",
+        "PASS"
+      ],
+      [
+        0,
+        "living soldier",
+        "PASS"
+      ],
+      [
+        0,
+        "irrelevant construction",
+        "DEFEAT"
+      ],
+      [
+        0,
+        "already achieved objectives",
+        "VICTORY"
+      ],
+      [
+        1,
+        "empty and broke",
+        "DEFEAT"
+      ],
+      [
+        1,
+        "affordable worker / paid queue",
+        "PASS"
+      ],
+      [
+        1,
+        "paid queue with no stock",
+        "PASS"
+      ],
+      [
+        1,
+        "living workers",
+        "PASS"
+      ],
+      [
+        1,
+        "living soldier",
+        "PASS"
+      ],
+      [
+        1,
+        "irrelevant construction",
+        "DEFEAT"
+      ],
+      [
+        1,
+        "already achieved objectives",
+        "VICTORY"
+      ],
+      [
+        2,
+        "empty and broke",
+        "DEFEAT"
+      ],
+      [
+        2,
+        "affordable worker / paid queue",
+        "PASS"
+      ],
+      [
+        2,
+        "paid queue with no stock",
+        "PASS"
+      ],
+      [
+        2,
+        "living workers",
+        "PASS"
+      ],
+      [
+        2,
+        "living soldier",
+        "PASS"
+      ],
+      [
+        2,
+        "irrelevant construction",
+        "DEFEAT"
+      ],
+      [
+        2,
+        "already achieved objectives",
+        "VICTORY"
+      ]
+    ],
+    "uiText": [
+      "particles",
+      "localized JSON",
+      "objective help",
+      "ending export action"
+    ]
+  }
+}

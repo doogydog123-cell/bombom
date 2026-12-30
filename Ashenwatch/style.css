@@ -28,3 +28,8 @@
 .mixGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}.mixEntry{display:flex;align-items:center;gap:5px;padding:5px;background:#202d2b;border:1px solid #536259;border-radius:4px;min-width:0;font-size:12px}.mixEntry img{width:28px;height:28px;object-fit:contain;image-rendering:pixelated}.mixEntry span{flex:1;min-width:0}.mixEntry select{color:#e8e4d8;background:#15221f;border:1px solid #859284;border-radius:3px;padding:4px;font-size:13px}
 
 .groupPlanTabs{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:6px 0}.groupPlanTabs button{padding:5px 2px;font-size:12px}.mixEntry input{width:56px;background:#1d2a29;color:#e6dec8;border:1px solid #7a8065;padding:4px;border-radius:3px}.mixEntry small{font-size:10px;color:#b7b9a6;display:block}
+
+/* RC2 B-05: allow two-line names; preserve tooltips and fixed panel. */
+.tileName{white-space:normal;word-break:break-all;line-height:10px;max-height:20px;text-align:center;text-overflow:clip;flex-shrink:0}
+#objective .objectiveHint{color:#ffe4a1;font-size:11px;line-height:1.4;margin-top:4px}
+#objective .objectiveVerify{border-color:#e5bd68;background:#51452b;color:#fff0bf;font-weight:bold}

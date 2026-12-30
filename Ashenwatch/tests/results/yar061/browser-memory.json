@@ -1,0 +1,119 @@
+{
+  "memory_loaded_ui": "PASS",
+  "human-stage4-timeout": "PASS",
+  "orc-stage6-softlock": "PASS",
+  "v59_json_import": "PASS",
+  "localized_parse": "PASS",
+  "tile_layout": [
+    {
+      "race": 0,
+      "viewport": [
+        1024,
+        768
+      ],
+      "scroll": [
+        1024,
+        768
+      ],
+      "clipped": []
+    },
+    {
+      "race": 0,
+      "viewport": [
+        1280,
+        720
+      ],
+      "scroll": [
+        1280,
+        720
+      ],
+      "clipped": []
+    },
+    {
+      "race": 0,
+      "viewport": [
+        1440,
+        900
+      ],
+      "scroll": [
+        1440,
+        900
+      ],
+      "clipped": []
+    },
+    {
+      "race": 1,
+      "viewport": [
+        1024,
+        768
+      ],
+      "scroll": [
+        1024,
+        768
+      ],
+      "clipped": []
+    },
+    {
+      "race": 1,
+      "viewport": [
+        1280,
+        720
+      ],
+      "scroll": [
+        1280,
+        720
+      ],
+      "clipped": []
+    },
+    {
+      "race": 1,
+      "viewport": [
+        1440,
+        900
+      ],
+      "scroll": [
+        1440,
+        900
+      ],
+      "clipped": []
+    },
+    {
+      "race": 2,
+      "viewport": [
+        1024,
+        768
+      ],
+      "scroll": [
+        1024,
+        768
+      ],
+      "clipped": []
+    },
+    {
+      "race": 2,
+      "viewport": [
+        1280,
+        720
+      ],
+      "scroll": [
+        1280,
+        720
+      ],
+      "clipped": []
+    },
+    {
+      "race": 2,
+      "viewport": [
+        1440,
+        900
+      ],
+      "scroll": [
+        1440,
+        900
+      ],
+      "clipped": []
+    }
+  ],
+  "ending_export": "PASS",
+  "pageerrors": []
+}

@@ -1,22 +1,31 @@
-# ASHEN WATCH — YAR060 / 1.0.0 RC 내부 QA
-2026-12-30. 기준: YAR059 전체 분리 배포 ZIP. 본개발 기능 동결. 외부 독립 QA 개시 가능, 정식 출시 승인 보류.
+# ASHEN WATCH — YAR061 / 1.0.0 RC2 QA
+2026-12-30. Base: original YAR060 split release. External QA report and actual two B-01 checkpoint JSONs retained without modification. This is a fix candidate, not an approved release.
 
-- 변경: 표시 버전 및 캐시 키 60, 별도 v60 저장 슬롯/스키마 및 v59 이전 지원. 전투·경제·지도·AI·에셋 변경 없음. 배포는 외부 assets/ 구조 유지.
+## External findings and changes
+- B-01 P0: human Stage 4, stock [10,37,14,130,0], worker cost [30,0,10,0,0]; orc Stage 6, stock [30.6,22,4.2,80.8,104], worker cost [26,0,14,0,0]. Both have 0 living player units and empty queue. RC1 restored and checkEnd() remained active. RC2 checks every resource, living units, paid queue, currently trainable affordable types and potential facility production (paid or affordable facility and unit). Existing territorial defeat and victory checks have precedence. No free assets or units. On terminal no-recovery, DEFEAT immediately, including old paused saves, and autosave only new slot. Restart same stage/history. No live units but sufficient resources or paid queue is not defeat.
+- B-02: Korean title particles fixed.
+- B-03: malformed JSON message localized; explicit Korean validation reasons preserved.
+- B-04: all end dialogs have JSON backup action, including CAMPAIGN COMPLETE, without changing state.
+- B-05: two-line labels, compact names for narrow layout, full name retained in tooltip. No scrolling.
+- Q05: persistent instruction to select 3+ non-healer troops, use confirmation movement and then confirm; button emphasized. Manual confirmation remains mandatory; no automatic war or ownership change.
+- Version 61, old slot v60 first, legacy v59 etc supported. No economic/combat stat or asset change.
 
-| 항목 | 판정 | 이번 시험 근거 |
+## New internal evidence
+| Test | Result | Method |
 |---|---|---|
-| JS 문법 | PASS | node --check |
-| 초기 시작 9건, 손상 저장 12종, 정상 투사체 | PASS | final60, 통제/함수 |
-| Stage9→10, 패배 재시작 3종족 | PASS | final60, 모의 저장소/통제 |
-| 과거 최종 승리 JSON 3종족 | PASS | final60, v41/42 실제 자동 완주 데이터 복원; 최신 완주 아님 |
-| 저장 v33~60, 군단별 충원, 범위 차단 | PASS | regression60, 생성 스냅샷 및 기능 시험 |
-| 실제 v57 백업 이전/일꾼 4명/원본 보존 | PASS | migration60, 모의 저장소 |
-| 공성 18건, 복수 군단, 상성, 집결 | PASS | siege45/front54/combat37/muster52 결과가 v59와 바이트 동일 |
-| 에셋 해시 269개, HTTP 제공 251개 | PASS | http60, PNG 211/WAV 37, 실제 HTTP 응답과 파일 바이트 비교 |
-| 시작 이미지 153개/초상화 3개, 음원 37개/이벤트 28종 | PASS | assets60/verify_audio, 모의 Image/WebAudio |
-| 실제 Chromium 파일/HTTP 접속 | 차단 | 두 경로 모두 ERR_BLOCKED_BY_ADMINISTRATOR, pageerror 0은 실행 성공 근거 아님 |
-| 최신 전체 캠페인/실제 수동 전술/FPS/청감/분리 에셋 브라우저 로딩/네이티브 재접속 | 미검증 | 외부 독립 QA 요청 |
+| B-01 original two external saves | PASS | Original RC1 source checkEnd leaves both running; RC2 load old v60 slot immediately DEFEAT, save new slot, preserves old slot, same-stage restart with 3 workers and history, no ledger errors. Node control and Chromium actual file import/restart. |
+| B-01 21 edge cases | PASS | 3 races × 7 scenarios; broke, affordable worker/queue, already paid queue/no stock, surviving worker, surviving soldier, irrelevant construction, already won. Controlled state, not campaign play. |
+| B-02/B-03 | PASS | Actual title buttons/invalid JSON input in memory-loaded Chromium. |
+| B-04 | PASS | Controlled final victory state and actual JSON file download in Chromium, win state preserved. |
+| B-05 | PASS | 3 races × 3 resolutions at Stage 10, DOM label clipping check 0, document scroll equals viewport. |
+| Q05 help | PASS (logic) | Controlled objective ownership test confirms instruction and button; full actual Q05 route retest by external QA. |
+| Q04 v59 fixture | PASS | Original v59 JS creates Stage1, trains a worker normally, advances 150 ticks, exports v59 QA JSON. RC2 imports in Chromium, four workers. In mock Map, legacy button migrates v59 slot to v61 and old slot unchanged. |
+| Existing guard / v33–60 migration | PASS | final61.js, regression61.js, migration61.js; 12 invalid saves, 9 initial states, three historical endings, 9→10 & defeat/restart. |
+| Combat / siege / front / muster | PASS | Four JSON outputs byte-for-byte equal to RC1 historical test outputs. 18 siege cases; controlled tests. |
+| Assets | PASS | 269 manifest hashes, 211 PNG, 37 WAV, 251 HTTP resources via Python client. |
+| Browser JavaScript errors | 0 | In memory-loaded Chromium above. |
 
-시험 원자료 tests/results/yar060/. 이전 차수 원자료 별도 보존. 이번에는 새 캠페인 공략을 실행하지 않았으며 기존 결과를 재실행 PASS로 표시하지 않는다. 후반 손실 증가 원인은 미분석, 밸런스 동결. 실행된 범위에서 새 P0 미발견이며 전수 무결함을 보장하지 않는다.
+## Boundaries
+Real local HTTP Chromium navigation is blocked by administrator. Memory-loaded UI test supplies the same code/CSS with test-only data URI image mapping and mock storage; not evidence of RC2 live external asset fetch or native browser persistence. RC1 external QA verified real live loading and reload, but this is not a fresh RC2 PASS. External re-QA B-01 and Q04 are release gates; B-02–05 and Q05 guidance short checks. No full RC2 campaign replay required unless regression found. Q09 tactics comparison / Q11 actual user hardware FPS / Q14 listening and optional remaining Q items stay explicitly unverified. Balance feedback (late resource surplus, automation rewards) deferred to post-release, not changed. No direct live deployment performed.
 
-재현: node --check game.js; node tests/final60.js game.js; node tests/regression60.js game.js; node tests/migration60.js; node tests/assets60.js; node verify_audio.js game.js; python tests/http60.py; node tests/siege45.js game.js; node tests/front54.js game.js; node tests/combat37.js game.js; node tests/muster52.js game.js; python tests/http_browser60.py; python tests/browser60.py. 외부 QA 지문 docs/EXTERNAL-QA.md.
+Evidence: tests/results/yar061/softlock.json, browser-memory.json, browser.json, migration-fixture59.json, fixture59-qa.json, original two checkpoints, final-guards.json, regression.json, four combat regression JSONs, http.json. Scripts tests/softlock61.js (argument original RC1 game.js), tests/make-v59-fixture61.js (argument original v59 game.js), tests/migration-fixture61.js, tests/browser-memory61.py. Original full external report docs/history/YAR060-RC/EXTERNAL-QA-REPORT.md.

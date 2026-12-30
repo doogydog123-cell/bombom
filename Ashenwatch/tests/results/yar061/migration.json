@@ -1,0 +1,7 @@
+{
+  "migration": "PASS",
+  "version": 61,
+  "workers": 4,
+  "oldSlotUnchanged": true,
+  "storage": "mock Map, not native browser"
+}

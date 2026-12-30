@@ -1,0 +1,308 @@
+[
+  {
+    "race": 0,
+    "dst": [
+      10,
+      11
+    ],
+    "first": [
+      31.1,
+      32.3
+    ],
+    "capture": [
+      50.8,
+      59.2
+    ],
+    "simultaneousAttackWindSeconds": 9.1,
+    "fronts": [
+      {
+        "surviving": 57,
+        "enemiesRemaining": 0,
+        "byType": {
+          "shield": {
+            "count": 10,
+            "participated": 7,
+            "unitAttacks": 1,
+            "fortAttacks": 22
+          },
+          "sword": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 47,
+            "fortAttacks": 18
+          },
+          "spear": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 36,
+            "fortAttacks": 32
+          },
+          "archer": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 94,
+            "fortAttacks": 28
+          },
+          "mage": {
+            "count": 10,
+            "participated": 8,
+            "unitAttacks": 10,
+            "fortAttacks": 7
+          },
+          "healer": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 0,
+            "fortAttacks": 0
+          }
+        }
+      },
+      {
+        "surviving": 58,
+        "enemiesRemaining": 0,
+        "byType": {
+          "shield": {
+            "count": 10,
+            "participated": 9,
+            "unitAttacks": 0,
+            "fortAttacks": 27
+          },
+          "sword": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 36,
+            "fortAttacks": 29
+          },
+          "spear": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 27,
+            "fortAttacks": 34
+          },
+          "archer": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 73,
+            "fortAttacks": 52
+          },
+          "mage": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 14,
+            "fortAttacks": 7
+          },
+          "healer": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 0,
+            "fortAttacks": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "race": 1,
+    "dst": [
+      10,
+      11
+    ],
+    "first": [
+      31.5,
+      31.8
+    ],
+    "capture": [
+      51.1,
+      58.3
+    ],
+    "simultaneousAttackWindSeconds": 8.7,
+    "fronts": [
+      {
+        "surviving": 58,
+        "enemiesRemaining": 0,
+        "byType": {
+          "shield": {
+            "count": 10,
+            "participated": 6,
+            "unitAttacks": 1,
+            "fortAttacks": 16
+          },
+          "sword": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 53,
+            "fortAttacks": 17
+          },
+          "spear": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 39,
+            "fortAttacks": 28
+          },
+          "archer": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 102,
+            "fortAttacks": 22
+          },
+          "mage": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 9,
+            "fortAttacks": 8
+          },
+          "healer": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 0,
+            "fortAttacks": 0
+          }
+        }
+      },
+      {
+        "surviving": 56,
+        "enemiesRemaining": 0,
+        "byType": {
+          "shield": {
+            "count": 10,
+            "participated": 9,
+            "unitAttacks": 0,
+            "fortAttacks": 26
+          },
+          "sword": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 41,
+            "fortAttacks": 33
+          },
+          "spear": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 37,
+            "fortAttacks": 29
+          },
+          "archer": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 75,
+            "fortAttacks": 45
+          },
+          "mage": {
+            "count": 10,
+            "participated": 9,
+            "unitAttacks": 11,
+            "fortAttacks": 6
+          },
+          "healer": {
+            "count": 10,
+            "participated": 8,
+            "unitAttacks": 0,
+            "fortAttacks": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "race": 2,
+    "dst": [
+      10,
+      11
+    ],
+    "first": [
+      28.4,
+      27.7
+    ],
+    "capture": [
+      45.7,
+      54
+    ],
+    "simultaneousAttackWindSeconds": 6.5,
+    "fronts": [
+      {
+        "surviving": 60,
+        "enemiesRemaining": 0,
+        "byType": {
+          "shield": {
+            "count": 10,
+            "participated": 4,
+            "unitAttacks": 0,
+            "fortAttacks": 10
+          },
+          "sword": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 49,
+            "fortAttacks": 26
+          },
+          "spear": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 41,
+            "fortAttacks": 25
+          },
+          "archer": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 83,
+            "fortAttacks": 26
+          },
+          "mage": {
+            "count": 10,
+            "participated": 9,
+            "unitAttacks": 9,
+            "fortAttacks": 7
+          },
+          "healer": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 0,
+            "fortAttacks": 0
+          }
+        }
+      },
+      {
+        "surviving": 56,
+        "enemiesRemaining": 0,
+        "byType": {
+          "shield": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 0,
+            "fortAttacks": 33
+          },
+          "sword": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 33,
+            "fortAttacks": 34
+          },
+          "spear": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 34,
+            "fortAttacks": 31
+          },
+          "archer": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 68,
+            "fortAttacks": 52
+          },
+          "mage": {
+            "count": 10,
+            "participated": 10,
+            "unitAttacks": 16,
+            "fortAttacks": 7
+          },
+          "healer": {
+            "count": 10,
+            "participated": 9,
+            "unitAttacks": 0,
+            "fortAttacks": 0
+          }
+        }
+      }
+    ]
+  }
+]
