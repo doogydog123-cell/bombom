@@ -43,3 +43,15 @@
 #panelTitle{display:flex;align-items:center;gap:5px;justify-content:space-between;white-space:nowrap;overflow:hidden}#regionPolicyBtn{font-size:11px;line-height:1.1;padding:2px 5px;flex:none;margin-left:auto} .regionGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 10px;text-align:left}.regionGrid label{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12px;min-width:0}.regionGrid input[type=number],.regionGrid select{width:68px;min-width:0;background:#17251c;color:#f2e3bd;border:1px solid #65735a;border-radius:3px;padding:3px;font:inherit}.regionGrid input[type=checkbox]{margin:0 4px 0 0}.regionGrid label:has(input[type=checkbox]){justify-content:flex-start} @media(max-width:1120px){.regionGrid label{font-size:11px}}
 
 #regionTitleText{overflow:hidden;text-overflow:ellipsis;min-width:0}#regionPolicyBtn{height:14px;font-size:10px;line-height:12px;padding:0 5px}
+
+/* YAR066 human-play QC: fixed dialog shell, scroll only help contents. */
+#dialog.helpDialog .keylist{flex:1 1 auto;min-height:0;overflow-y:auto;align-content:start;padding-right:5px;scrollbar-color:#a48e5e #18271f}
+#dialog.helpDialog>h2,#dialog.helpDialog>p,#dialog.helpDialog>.dialogactions{flex:0 0 auto}
+#dialog.helpDialog>.dialogactions{margin-top:0}
+#logs div:nth-child(n+4){display:block}#logs .ambient{font-size:10px;color:#91a094;opacity:.8;border-top:1px solid #536052}
+#expeditionInfo{position:absolute;top:121px;left:9px;max-width:385px;background:#15251de8;border-left:3px solid #b5a66e;padding:4px 8px;font-size:11px;color:#f0d9a5;pointer-events:none}
+#combatAlert{position:absolute;top:145px;right:10px;max-width:285px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;z-index:2}#combatAlert[hidden]{display:none}#combatAlert button{white-space:normal;text-align:left;background:#49251fee;color:#ffdfb6;border-color:#ce735b;font-size:11px;padding:5px 8px}#combatAlert small{background:#49251f;padding:3px 6px}
+#pcNotice{display:none}@media(max-width:849px),(max-height:499px){#pcNotice{display:block;position:fixed;inset:0 0 auto;z-index:30;background:#1b271ff5;color:#f5dfaa;border-bottom:1px solid #ad9563;text-align:center;padding:10px;font-size:13px;line-height:1.5;pointer-events:none}}
+
+#missionHud{position:absolute;top:9px;left:9px;width:min(385px,46%);display:flex;flex-direction:column;align-items:flex-start;gap:5px;pointer-events:none}
+#missionHud #objective,#missionHud #nextStep,#missionHud #expeditionInfo{position:static;max-width:100%}
