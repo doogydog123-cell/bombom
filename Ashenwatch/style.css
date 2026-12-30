@@ -33,3 +33,8 @@
 .tileName{white-space:normal;word-break:break-all;line-height:10px;max-height:20px;text-align:center;text-overflow:clip;flex-shrink:0}
 #objective .objectiveHint{color:#ffe4a1;font-size:11px;line-height:1.4;margin-top:4px}
 #objective .objectiveVerify{border-color:#e5bd68;background:#51452b;color:#fff0bf;font-weight:bold}
+
+/* Portal controls share the existing fixed dialog action row. */
+#dialog .aw-rank-link{display:flex;align-items:center;justify-content:center;padding:6px 8px;color:#f0d391;border:1px solid #536052;border-radius:4px;background:#2c3b32;text-decoration:none;white-space:nowrap;font-size:12px}#dialog .aw-account-status{align-self:center;flex:0 1 100px;min-width:0;max-width:120px;color:#d9c28b;font-size:11px;line-height:1.25;overflow-wrap:anywhere}#dialog .dialogactions:has(.aw-account-status){gap:5px}#dialog .dialogactions:has(.aw-account-status)>button{padding-inline:5px;min-width:0;font-size:12px}
+
+#dialog .aw-account-status{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:2.5em}
