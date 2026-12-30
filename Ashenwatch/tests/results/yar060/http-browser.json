@@ -1,0 +1,5 @@
+{
+  "blocked_or_error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:34949/index.html\nCall log:\n  - navigating to \"http://127.0.0.1:34949/index.html\", waiting until \"domcontentloaded\"\n",
+  "pageerrors": [],
+  "requestfailed": []
+}

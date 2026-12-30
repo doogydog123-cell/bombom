@@ -1,0 +1,21 @@
+﻿OpenVFX - ASHEN WATCH YAR046
+Source: https://openvfx.ai/engines/sprite-sheets/
+License: https://openvfx.ai/license.txt
+Original files, unmodified.
+
+https://openvfx.ai/sheets/slash.arc.pixel.png
+https://openvfx.ai/sheets/slash.arc.pixel.json
+https://openvfx.ai/sheets/slash.spin.pixel.png
+https://openvfx.ai/sheets/slash.spin.pixel.json
+https://openvfx.ai/sheets/slash.thrust.pixel.png
+https://openvfx.ai/sheets/slash.thrust.pixel.json
+https://openvfx.ai/sheets/slash.flurry.pixel.png
+https://openvfx.ai/sheets/slash.flurry.pixel.json
+https://openvfx.ai/sheets/impact.blade-hit.pixel.png
+https://openvfx.ai/sheets/impact.blade-hit.pixel.json
+https://openvfx.ai/sheets/impact.block.pixel.png
+https://openvfx.ai/sheets/impact.block.pixel.json
+https://openvfx.ai/sheets/impact.hit-spark.pixel.png
+https://openvfx.ai/sheets/impact.hit-spark.pixel.json
+https://openvfx.ai/sheets/impact.arrow-hit.pixel.png
+https://openvfx.ai/sheets/impact.arrow-hit.pixel.json

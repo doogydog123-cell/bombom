@@ -1,0 +1,21 @@
+﻿OpenVFX - ASHEN WATCH YAR048
+Source: https://openvfx.ai/engines/sprite-sheets/
+License: https://openvfx.ai/license.txt
+Original files, unmodified.
+
+https://openvfx.ai/sheets/destruction.collapse.pixel.png
+https://openvfx.ai/sheets/destruction.collapse.pixel.json
+https://openvfx.ai/sheets/destruction.stone-crumble.pixel.png
+https://openvfx.ai/sheets/destruction.stone-crumble.pixel.json
+https://openvfx.ai/sheets/destruction.debris-rain.pixel.png
+https://openvfx.ai/sheets/destruction.debris-rain.pixel.json
+https://openvfx.ai/sheets/impact.ground-slam.pixel.png
+https://openvfx.ai/sheets/impact.ground-slam.pixel.json
+https://openvfx.ai/sheets/impact.ember-dust-ring.pixel.png
+https://openvfx.ai/sheets/impact.ember-dust-ring.pixel.json
+https://openvfx.ai/sheets/smoke.dust-cloud.pixel.png
+https://openvfx.ai/sheets/smoke.dust-cloud.pixel.json
+https://openvfx.ai/sheets/earth.rockfall.pixel.png
+https://openvfx.ai/sheets/earth.rockfall.pixel.json
+https://openvfx.ai/sheets/smoke.column.pixel.png
+https://openvfx.ai/sheets/smoke.column.pixel.json

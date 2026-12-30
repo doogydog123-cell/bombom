@@ -1,0 +1,1 @@
+Original OpenVFX PNG/JSON and license are preserved byte-for-byte. Runtime vfx-*.png copies and -r1/-r2/-r3 color variants generated for ASHEN WATCH YAR046. Variants are altered versions, not official OpenVFX originals. Original author: OpenVFX Contributors; zlib license.

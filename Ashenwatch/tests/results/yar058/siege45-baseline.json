@@ -1,0 +1,200 @@
+[
+  {
+    "race": 0,
+    "k": "siege",
+    "mode": "attack",
+    "broken": 21.5,
+    "seconds": 27.3,
+    "owner": 0,
+    "remainingFort": 0,
+    "hp": 200.448,
+    "dist": 16
+  },
+  {
+    "race": 0,
+    "k": "siege",
+    "mode": "auto",
+    "broken": 21.5,
+    "seconds": 27.3,
+    "owner": 0,
+    "remainingFort": 0,
+    "hp": 200.448,
+    "dist": 68
+  },
+  {
+    "race": 0,
+    "k": "archer",
+    "mode": "attack",
+    "broken": null,
+    "seconds": 8.2,
+    "owner": 2,
+    "remainingFort": 1124.0192000000004,
+    "hp": 0,
+    "dist": 163
+  },
+  {
+    "race": 0,
+    "k": "archer",
+    "mode": "auto",
+    "broken": null,
+    "seconds": 8.2,
+    "owner": 2,
+    "remainingFort": 1124.0192000000004,
+    "hp": 0,
+    "dist": 163
+  },
+  {
+    "race": 0,
+    "k": "sword",
+    "mode": "attack",
+    "broken": null,
+    "seconds": 12.9,
+    "owner": 2,
+    "remainingFort": 1067.2895999999992,
+    "hp": 0,
+    "dist": 62
+  },
+  {
+    "race": 0,
+    "k": "sword",
+    "mode": "auto",
+    "broken": null,
+    "seconds": 12.9,
+    "owner": 2,
+    "remainingFort": 1067.2895999999992,
+    "hp": 0,
+    "dist": 62
+  },
+  {
+    "race": 1,
+    "k": "siege",
+    "mode": "attack",
+    "broken": 21.2,
+    "seconds": 27,
+    "owner": 0,
+    "remainingFort": 0,
+    "hp": 185.6,
+    "dist": 16
+  },
+  {
+    "race": 1,
+    "k": "siege",
+    "mode": "auto",
+    "broken": 21.2,
+    "seconds": 27,
+    "owner": 0,
+    "remainingFort": 0,
+    "hp": 185.6,
+    "dist": 68
+  },
+  {
+    "race": 1,
+    "k": "archer",
+    "mode": "attack",
+    "broken": null,
+    "seconds": 8.2,
+    "owner": 2,
+    "remainingFort": 1124.0192000000004,
+    "hp": 0,
+    "dist": 163
+  },
+  {
+    "race": 1,
+    "k": "archer",
+    "mode": "auto",
+    "broken": null,
+    "seconds": 8.2,
+    "owner": 2,
+    "remainingFort": 1124.0192000000004,
+    "hp": 0,
+    "dist": 163
+  },
+  {
+    "race": 1,
+    "k": "sword",
+    "mode": "attack",
+    "broken": null,
+    "seconds": 12.9,
+    "owner": 2,
+    "remainingFort": 1043.4017279999996,
+    "hp": 0,
+    "dist": 62
+  },
+  {
+    "race": 1,
+    "k": "sword",
+    "mode": "auto",
+    "broken": null,
+    "seconds": 12.9,
+    "owner": 2,
+    "remainingFort": 1043.4017279999996,
+    "hp": 0,
+    "dist": 62
+  },
+  {
+    "race": 2,
+    "k": "siege",
+    "mode": "attack",
+    "broken": 21.3,
+    "seconds": 26.7,
+    "owner": 0,
+    "remainingFort": 0,
+    "hp": 185.6,
+    "dist": 16
+  },
+  {
+    "race": 2,
+    "k": "siege",
+    "mode": "auto",
+    "broken": 21.3,
+    "seconds": 26.7,
+    "owner": 0,
+    "remainingFort": 0,
+    "hp": 185.6,
+    "dist": 67.67999999999938
+  },
+  {
+    "race": 2,
+    "k": "archer",
+    "mode": "attack",
+    "broken": null,
+    "seconds": 8.2,
+    "owner": 2,
+    "remainingFort": 1124.0192000000004,
+    "hp": 0,
+    "dist": 163.55200000000025
+  },
+  {
+    "race": 2,
+    "k": "archer",
+    "mode": "auto",
+    "broken": null,
+    "seconds": 8.2,
+    "owner": 2,
+    "remainingFort": 1124.0192000000004,
+    "hp": 0,
+    "dist": 163.55200000000025
+  },
+  {
+    "race": 2,
+    "k": "sword",
+    "mode": "attack",
+    "broken": null,
+    "seconds": 12.8,
+    "owner": 2,
+    "remainingFort": 1067.2895999999992,
+    "hp": 0,
+    "dist": 65.44000000000096
+  },
+  {
+    "race": 2,
+    "k": "sword",
+    "mode": "auto",
+    "broken": null,
+    "seconds": 12.8,
+    "owner": 2,
+    "remainingFort": 1067.2895999999992,
+    "hp": 0,
+    "dist": 65.44000000000096
+  }
+]

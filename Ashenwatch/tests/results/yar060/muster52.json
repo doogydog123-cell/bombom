@@ -1,0 +1,35 @@
+[
+  {
+    "race": 0,
+    "routeLength": 2,
+    "launch": 23.9,
+    "survivors": 60,
+    "threatsKilled": 6,
+    "blockedTicks": 0,
+    "initialHP": 8190.719999999999,
+    "finalHP": 8190.719999999999,
+    "combatSeen": true
+  },
+  {
+    "race": 1,
+    "routeLength": 2,
+    "launch": 26.5,
+    "survivors": 60,
+    "threatsKilled": 6,
+    "blockedTicks": 0,
+    "initialHP": 7583.999999999998,
+    "finalHP": 7583.999999999998,
+    "combatSeen": true
+  },
+  {
+    "race": 2,
+    "routeLength": 2,
+    "launch": 22.9,
+    "survivors": 60,
+    "threatsKilled": 6,
+    "blockedTicks": 0,
+    "initialHP": 7583.999999999998,
+    "finalHP": 7583.999999999998,
+    "combatSeen": true
+  }
+]

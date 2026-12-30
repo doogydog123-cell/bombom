@@ -1,0 +1,21 @@
+﻿OpenVFX - ASHEN WATCH YAR047
+Source: https://openvfx.ai/engines/sprite-sheets/
+License: https://openvfx.ai/license.txt
+Original files, unmodified.
+
+https://openvfx.ai/sheets/projectile.bolt.pixel.png
+https://openvfx.ai/sheets/projectile.bolt.pixel.json
+https://openvfx.ai/sheets/explosion.blast.pixel.png
+https://openvfx.ai/sheets/explosion.blast.pixel.json
+https://openvfx.ai/sheets/heal.burst.pixel.png
+https://openvfx.ai/sheets/heal.burst.pixel.json
+https://openvfx.ai/sheets/heal.aura.pixel.png
+https://openvfx.ai/sheets/heal.aura.pixel.json
+https://openvfx.ai/sheets/shield.bubble.pixel.png
+https://openvfx.ai/sheets/shield.bubble.pixel.json
+https://openvfx.ai/sheets/shield.break.pixel.png
+https://openvfx.ai/sheets/shield.break.pixel.json
+https://openvfx.ai/sheets/arcane.boltbreaker-circle.pixel.png
+https://openvfx.ai/sheets/arcane.boltbreaker-circle.pixel.json
+https://openvfx.ai/sheets/lightning.strike.pixel.png
+https://openvfx.ai/sheets/lightning.strike.pixel.json

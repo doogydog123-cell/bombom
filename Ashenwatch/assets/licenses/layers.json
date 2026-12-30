@@ -1,0 +1,81 @@
+{
+  "sword": [
+    "body/male/light.png",
+    "legs/pants/male/white_pants_male.png",
+    "feet/shoes/male/brown_shoes_male.png",
+    "torso/shirts/longsleeve/male/teal_longsleeve.png",
+    "torso/plate/chest_male.png",
+    "torso/plate/arms_male.png",
+    "hair/male/plain/raven2.png",
+    "weapons/right hand/male/dagger_male.png"
+  ],
+  "mage": [
+    "body/male/light.png",
+    "legs/pants/male/white_pants_male.png",
+    "feet/shoes/male/brown_shoes_male.png",
+    "legs/skirt/male/robe_skirt_male.png",
+    "torso/shirts/longsleeve/male/teal_longsleeve.png",
+    "torso/robes_female_no_th-sh/purple.png",
+    "hair/male/long/white-blonde.png",
+    "weapons/right hand/male/woodwand_male.png"
+  ],
+  "priest": [
+    "body/male/light.png",
+    "legs/pants/male/white_pants_male.png",
+    "feet/shoes/male/brown_shoes_male.png",
+    "legs/skirt/male/robe_skirt_male.png",
+    "torso/shirts/longsleeve/male/white_longsleeve.png",
+    "torso/robes_female_no_th-sh/white.png",
+    "hair/male/plain/blonde2.png",
+    "weapons/right hand/male/woodwand_male.png"
+  ],
+  "archer": [
+    "body/male/light.png",
+    "legs/pants/male/teal_pants_male.png",
+    "feet/shoes/male/brown_shoes_male.png",
+    "torso/shirts/longsleeve/male/brown_longsleeve.png",
+    "torso/leather/chest_male.png",
+    "head/caps/male/leather_cap_male.png",
+    "weapons/right hand/either/bow.png",
+    "weapons/left hand/either/arrow.png"
+  ],
+  "paladin": [
+    "body/male/light.png",
+    "legs/armor/male/golden_greaves_male.png",
+    "feet/armor/male/golden_boots_male.png",
+    "torso/shirts/longsleeve/male/white_longsleeve.png",
+    "torso/gold/chest_male.png",
+    "head/helms/male/golden_helm_male.png",
+    "weapons/right hand/male/dagger_male.png"
+  ],
+  "skel": [
+    "body/male/skeleton.png",
+    "weapons/right hand/male/dagger_male.png"
+  ],
+  "zombie": [
+    "body/male/darkelf.png",
+    "legs/pants/male/teal_pants_male.png",
+    "torso/shirts/longsleeve/male/maroon_longsleeve.png",
+    "hair/male/bedhead/raven.png"
+  ],
+  "bonebow": [
+    "body/male/skeleton.png",
+    "weapons/right hand/either/bow_skeleton.png",
+    "weapons/left hand/either/arrow_skeleton.png"
+  ],
+  "lich": [
+    "body/male/skeleton.png",
+    "legs/skirt/male/robe_skirt_male.png",
+    "torso/robes_female_no_th-sh/black.png",
+    "head/hoods/male/cloth_hood_male.png",
+    "weapons/right hand/male/woodwand_male.png"
+  ],
+  "guard": [
+    "body/male/skeleton.png",
+    "legs/armor/male/metal_pants_male.png",
+    "feet/armor/male/metal_boots_male.png",
+    "torso/plate/chest_male.png",
+    "head/helms/male/metal_helm_male.png",
+    "weapons/right hand/male/dagger_male.png"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "manifest": "PASS",
+  "png": 211,
+  "wav": 37,
+  "http_direct_error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:32783/index.html\nCall log:\n  - navigating to \"http://127.0.0.1:32783/index.html\", waiting until \"domcontentloaded\"\n",
+  "browser_failure": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at http://127.0.0.1:8765/index.html\nCall log:\n  - navigating to \"http://127.0.0.1:8765/index.html\", waiting until \"domcontentloaded\"\n",
+  "pageerrors": [],
+  "bad_responses": [],
+  "http_file_delivery": "PASS",
+  "files": 251
+}

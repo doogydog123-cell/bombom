@@ -1,0 +1,4 @@
+{
+  "blocked_or_error": "Page.goto: net::ERR_BLOCKED_BY_ADMINISTRATOR at file:///mnt/data/aw58/index.html\nCall log:\n  - navigating to \"file:///mnt/data/aw58/index.html\", waiting until \"domcontentloaded\"\n",
+  "pageerrors": []
+}

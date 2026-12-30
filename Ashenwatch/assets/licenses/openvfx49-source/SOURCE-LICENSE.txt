@@ -1,0 +1,6 @@
+﻿OpenAssets / OpenVFX - source audio samples
+License: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+https://openvfx.ai/about/
+Original manifests and selected file metadata are included.
+Source samples have not been edited.

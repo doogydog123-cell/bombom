@@ -1,0 +1,16 @@
+{
+  "assets": 37,
+  "types": 28,
+  "events": [
+    "ui",
+    "build",
+    "complete",
+    "ready",
+    "mine",
+    "wood",
+    "collapse",
+    "block",
+    "shieldBreak"
+  ],
+  "policy": "PASS PCM cache, pitch, stereo, cooldown, offscreen, world cap 9, total cap 12, release/stop/mute, simulation RNG unchanged"
+}

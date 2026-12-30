@@ -1,0 +1,6 @@
+{
+  "race0": "PASS exact group, count live/queue/incoming, cost and population, disabled",
+  "race1": "PASS exact group, count live/queue/incoming, cost and population, disabled",
+  "race2": "PASS exact group, count live/queue/incoming, cost and population, disabled",
+  "guards": "PASS legacy, overlap, invalid save, v33 migration"
+}
