@@ -38,3 +38,8 @@
 #dialog .aw-rank-link{display:flex;align-items:center;justify-content:center;padding:6px 8px;color:#f0d391;border:1px solid #536052;border-radius:4px;background:#2c3b32;text-decoration:none;white-space:nowrap;font-size:12px}#dialog .aw-account-status{align-self:center;flex:0 1 100px;min-width:0;max-width:120px;color:#d9c28b;font-size:11px;line-height:1.25;overflow-wrap:anywhere}#dialog .dialogactions:has(.aw-account-status){gap:5px}#dialog .dialogactions:has(.aw-account-status)>button{padding-inline:5px;min-width:0;font-size:12px}
 
 #dialog .aw-account-status{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-height:2.5em}
+
+/* YAR064 regional management within fixed existing UI */
+#panelTitle{display:flex;align-items:center;gap:5px;justify-content:space-between;white-space:nowrap;overflow:hidden}#regionPolicyBtn{font-size:11px;line-height:1.1;padding:2px 5px;flex:none;margin-left:auto} .regionGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 10px;text-align:left}.regionGrid label{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12px;min-width:0}.regionGrid input[type=number],.regionGrid select{width:68px;min-width:0;background:#17251c;color:#f2e3bd;border:1px solid #65735a;border-radius:3px;padding:3px;font:inherit}.regionGrid input[type=checkbox]{margin:0 4px 0 0}.regionGrid label:has(input[type=checkbox]){justify-content:flex-start} @media(max-width:1120px){.regionGrid label{font-size:11px}}
+
+#regionTitleText{overflow:hidden;text-overflow:ellipsis;min-width:0}#regionPolicyBtn{height:14px;font-size:10px;line-height:12px;padding:0 5px}

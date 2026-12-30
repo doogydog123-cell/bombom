@@ -5,7 +5,7 @@ export function recordClear(p,s,practice){const q=[...p];if(!practice&&s?.scope=
 export const modeFor=(search,protocol)=>{const p=new URLSearchParams(search);return ['qa','test','dev','debug','economy'].some(k=>p.has(k))?'qa':p.get('guest')==='1'||!/^https?:$/.test(protocol)?'guest':'account'};
 const cfg={apiKey:'AIzaSyCZt_8RUuoGWoZ0oB7wXxGAZIb5M5N_aKw',authDomain:'bombom-games.firebaseapp.com',projectId:'bombom-games',storageBucket:'bombom-games.firebasestorage.app',messagingSenderId:'906260317001',appId:'1:906260317001:web:e289435785ec4ec0c55098'};
 const sdk='https://www.gstatic.com/firebasejs/11.10.0/';
-const snapshotOK=s=>s&&s.format==='ashen-watch-save'&&s.scope==='normal'&&Number.isInteger(s.version)&&s.version>=13&&s.version<=61&&s.S?.version===s.version&&Number.isInteger(s.S.stage)&&s.S.stage>=1&&s.S.stage<=10&&[0,1,2].includes(s.S.race);
+const snapshotOK=s=>s&&s.format==='ashen-watch-save'&&s.scope==='normal'&&Number.isInteger(s.version)&&s.version>=13&&s.version<=65&&s.S?.version===s.version&&Number.isInteger(s.S.stage)&&s.S.stage>=1&&s.S.stage<=10&&[0,1,2].includes(s.S.race);
 export function validPayload(x){return !!x&&x.format==='ashen-watch-account-v1'&&snapshotOK(x.snapshot)&&progressOK(x.progress)&&typeof x.practice==='boolean';}
 const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 async function encode(p){const raw=new TextEncoder().encode(JSON.stringify(p));if(raw.length>6*1024*1024)throw Error('저장 용량 초과');let bytes=raw,encoding='json';if(raw.length>300000&&typeof CompressionStream!=='undefined'){bytes=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());encoding='gzip'}if(bytes.length>921600)throw Error('서버 저장 용량 초과 · JSON 백업 권장');return {bytes,encoding};}
