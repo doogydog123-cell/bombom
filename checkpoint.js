@@ -151,8 +151,11 @@ export async function connect() {
   const [app, a, f] = await Promise.all(
     ['app', 'auth', 'firestore'].map((n) => import(sdk + 'firebase-' + n + '.js')),
   );
-  const instance = app.getApps().length ? app.getApp() : app.initializeApp(config),
-    auth = a.getAuth(instance);
+  // 기본 getAuth는 로그인 정보를 IndexedDB로 옮겨서 열려 있던 봄봄 메인을 로그아웃시킨다
+  const keep = await import('./auth-keep.js');
+  const first = !app.getApps().length,
+    instance = first ? app.initializeApp(config) : app.getApp(),
+    auth = first ? await keep.openAuth(a, instance, config) : a.getAuth(instance);
   await auth.authStateReady();
   const u = auth.currentUser;
   if (!u || u.isAnonymous) {
@@ -164,7 +167,7 @@ export async function connect() {
   function check() {
     if (auth.currentUser?.uid !== uid) throw Error('계정 변경');
   }
-  a.onAuthStateChanged(auth, (v) => {
+  keep.watchAuth(a, auth, config, (v) => {
     if (v?.uid !== uid) {
       document.body.inert = true;
       location.replace(home);

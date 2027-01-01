@@ -116,8 +116,8 @@ if(guestMode){
 }else{
 
 try{
-const [app,a]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js')]);
-const auth=a.getAuth(app.initializeApp(config));await a.setPersistence(auth,a.browserLocalPersistence);
+const [app,a,keep]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import('./auth-keep.js')]);
+const auth=await keep.openAuth(a,app.initializeApp(config),config);
 // Portal rankings: read-only, sharing the existing authenticated Firebase app.
 {
  const dialog=document.getElementById('bbRankHome'), title=document.getElementById('bbRankTitle'), select=document.getElementById('bbRankBoard'), rows=document.getElementById('bbRankRows'), meta=document.getElementById('bbRankMeta'), foot=document.getElementById('bbRankFoot'), refresh=document.getElementById('bbRankRefresh');
@@ -214,9 +214,10 @@ const auth=a.getAuth(app.initializeApp(config));await a.setPersistence(auth,a.br
 }
 
 const provider=new a.GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
-a.onAuthStateChanged(auth,user=>{main.hidden=!user;gate.hidden=!!user;out.hidden=!user;who.textContent=user?(user.displayName||user.email||'Google 계정'):'';who.title=user?.email||'';btn.disabled=false;msg.textContent='Google 계정으로 로그인하면 게임을 선택할 수 있습니다.';},e=>{main.hidden=true;gate.hidden=false;msg.textContent='인증 오류: '+(e.code||e.message);});
-btn.onclick=async()=>{btn.disabled=true;msg.textContent='로그인 중…';try{await a.signInWithPopup(auth,provider);if(nextPlay)location.assign(nextPlay.href)}catch(e){msg.textContent='로그인 실패: '+(e.code||e.message);btn.disabled=false}};
-out.onclick=async()=>{out.disabled=true;try{await a.signOut(auth)}catch(e){alert('로그아웃 실패: '+e.message)}finally{out.disabled=false}};
+const show=user=>{main.hidden=!user;gate.hidden=!!user;out.hidden=!user;who.textContent=user?(user.displayName||user.email||'Google 계정'):'';who.title=user?.email||'';btn.disabled=false;msg.textContent='Google 계정으로 로그인하면 게임을 선택할 수 있습니다.';};
+keep.watchAuth(a,auth,config,show,e=>{main.hidden=true;gate.hidden=false;msg.textContent='인증 오류: '+(e.code||e.message);});
+btn.onclick=async()=>{btn.disabled=true;msg.textContent='로그인 중…';try{await a.signInWithPopup(auth,provider);await keep.forget(config);if(nextPlay)location.assign(nextPlay.href)}catch(e){msg.textContent='로그인 실패: '+(e.code||e.message);btn.disabled=false}};
+out.onclick=async()=>{out.disabled=true;try{await keep.forget(config);await a.signOut(auth);show(null)}catch(e){alert('로그아웃 실패: '+e.message)}finally{out.disabled=false}};
 main.addEventListener('click',e=>{if(e.target.closest('a')&&!auth.currentUser){e.preventDefault();main.hidden=true;gate.hidden=false}});
 
 // ORDR versioned release notice; game engine and saved progress are untouched.

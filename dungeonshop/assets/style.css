@@ -1,0 +1,12 @@
+@font-face{font-family:NG;src:url(NanumGothicBold.woff?v=9b98bb5d)}@font-face{font-family:NX;src:url(NanumGothicExtraBold.woff?v=e0945b37)}
+html,body{margin:0;height:100%;background:#0d0a10;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{display:flex;align-items:center;justify-content:center}
+canvas{image-rendering:pixelated;display:block;outline:none}
+#siteWait{position:fixed;inset:0;margin:auto;width:min(320px,86vw);height:max-content;padding:22px;box-sizing:border-box;background:#fbf1d8;border:3px solid #6f5230;border-radius:12px;color:#4a3528;font:15px/1.6 NG,system-ui,sans-serif;text-align:center;z-index:5}
+#siteWait[hidden],[data-bb-tray][hidden]{display:none!important}
+#siteWait p{margin:8px 0}
+#siteWait button,#siteWait a{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border:0;border-radius:8px;background:#e59a4c;color:#fff;font:inherit;font-weight:bold;text-decoration:none;cursor:pointer}
+#siteWait a{background:#8a7358}
+[data-bb-tray]{right:5px!important;bottom:auto!important;background:#fbf1d8e8!important;border:2px solid #6f5230!important;border-radius:8px!important;padding:2px!important;gap:2px!important}
+[data-bb-tray] button{background:#e7d9ba!important;color:#5a4030!important;border-radius:5px!important;padding:3px 7px!important;min-height:26px!important;font-size:11px!important}
+[data-bb-tray] button:hover{background:#f3e8cd!important}

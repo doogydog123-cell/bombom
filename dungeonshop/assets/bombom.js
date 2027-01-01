@@ -13,7 +13,7 @@ function notice(title, text, ...buttons) {
 }
 
 async function join() {
-  const site = await import('../checkpoint.js?v=dungeonshop1');
+  const site = await import('../../checkpoint.js?v=dungeonshop2');
   const api = await site.session({
     valid: v => v.v === 1 && (v.d === null || (typeof v.d === 'string' && JSON.parse(v.d).v > 0)),
     summary: v => { try { const d = JSON.parse(v.d); return '지하 ' + (d.end ? 1000 : d.dp?.f || 0) + '층 · ' + Math.floor(d.gold).toLocaleString('ko-KR') + '원'; } catch { return '던전 앞 가게 기록'; } },
@@ -32,6 +32,10 @@ async function join() {
   /* "처음부터 다시"는 게임이 이미 두 번 물었으니 나갈 때 또 묻지 않는다 */
   window.addEventListener('beforeunload', e => { if (reset) { api.save(); e.stopImmediatePropagation(); } });
 
+  /* 그림을 다 받은 뒤에 켠다. 하나라도 못 받으면 안내 화면이 뜬다 */
+  await Promise.all([...document.querySelectorAll('link[rel=preload][as=image]')].map(l => new Promise((ok, no) => {
+    const i = new Image(); i.onload = ok; i.onerror = () => no(Error('그림을 받지 못했어요. 인터넷 연결을 확인해 주세요.')); i.src = l.href;
+  })));
   await site.scripts();
   wait.hidden = true;
   api.start(() => { if (!reset) try { save(); } catch {} return JSON.stringify({ v: 1, d: data }); });
