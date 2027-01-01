@@ -1,0 +1,64 @@
+// 꿈나라: [자러 가기]를 누르면 그 결말의 인물들이 종이 구름 위에서 재잘거린다. 결말 넷을 다 보면 숨은 결말이 나온다. 쉼터에서 졸고 계신 할머니도 여기에. meetui.js 다음에 불러온다
+const DRW = { n: 0, k: '' }, HIDN = { t1: '밥상 하나', t2: '아무것도 안 나오는 잔치', t3: '혹 넷의 합창', t4: '대보름', t5: '첫눈 오는 갈림길', t6: '얼굴' };
+LAZYP.cloudP = g => { P(g, 'M66 470 C8 462 6 392 62 380 C48 312 122 280 166 312 C190 240 300 236 326 304 C372 268 446 306 434 372 C500 378 506 462 446 470Z', '#f4efff', 0); P(g, 'M80 452 C150 470 360 470 438 450', null, 10, '#cfc4ec'); P(g, 'M140 372 q26 -34 62 -10 M286 352 q34 -30 66 2', null, 9, '#d9d0f2'); };
+// 얼굴이 보이지 않는 작은 아이. 누구인지는 아직 아무도 모른다
+LAZYP.whoP = g => { const c = '#4b3c78'; P(g, 'M118 486 C96 470 104 372 170 334 L342 334 C408 372 416 470 394 486 Q256 506 118 486Z', c, 0); P(g, 'M170 360 C120 380 96 430 116 452 C140 462 176 430 190 396Z M342 360 C392 380 416 430 396 452 C372 462 336 430 322 396Z', '#5a4a8a', 0); E(g, 256, 226, 128, 122, c); E(g, 256, 88, 40, 36, c); P(g, 'M232 74 Q214 40 236 24 Q250 44 256 66 Q268 40 288 30 Q296 56 278 80Z', c, 0); for (const s of [-1, 1]) E(g, 256 + s * 126, 240, 22, 28, c); P(g, 'M200 486 Q256 440 312 486', null, 7, '#5a4a8a'); };
+LAZYP.handP = g => { g.save(); g.translate(256, 400); g.scale(1, .62); E(g, 0, 26, 74, 80, '#4b3c78'); for (const [x, y, a, l] of [[-54, -70, -.35, 34], [-19, -98, -.1, 40], [22, -96, .12, 38], [58, -62, .36, 30], [-90, 26, -1.05, 30]]) { g.save(); g.translate(x, y); g.rotate(a); E(g, 0, 0, 18, l * 1.05, '#4b3c78'); g.restore(); } g.restore(); };
+// 꿈의 하늘. 별과 겹겹의 종이 언덕
+function drmSky() {
+  if (ROOMC.drm) return ROOMC.drm; const c = ROOMC.drm = document.createElement('canvas'), g = c.getContext('2d'), r = seedR(77); c.width = 1600; c.height = 900; g.lineJoin = g.lineCap = 'round'; g.fillStyle = lin(g, 0, 0, 0, 900, '#1c1f56', '#4a3f8c', '#a478b8'); g.fillRect(0, 0, 1600, 900);
+  for (let i = 0; i < 90; i++) { const x = r() * 1600, y = r() * 560, s = 1.6 + r() * 3; E(g, x, y, s, s, i % 4 ? '#fff3cf' : '#bcd3ff'); } const lay = (d, f) => { g.save(); g.shadowColor = '#140e3aaa'; g.shadowBlur = 26; g.shadowOffsetY = -6; P(g, d, f, 9, '#fffaf0'); g.restore(); };
+  lay('M-20 920 L-20 640 C140 540 320 560 470 640 C640 540 900 520 1060 630 C1240 540 1460 560 1620 650 L1620 920Z', '#6a5bb0'); lay('M-20 920 L-20 730 C200 650 420 680 620 740 C840 660 1100 670 1280 740 C1420 700 1540 700 1620 730 L1620 920Z', '#8a72c4'); return c;
+}
+// 등장인물: [열쇠, 그림, 가로, 세로(발), 크기, 몸짓]. 말하는 이의 이름은 WHOD 로 열쇠를 찾는다
+const WHOD = { 동생: 'sis', 오빠: 'bro', 호랑이: 'tg', 어머니: 'mom', 나: 'me', 방망이: 'cl', 뿔이: 'pp', 나무꾼: 'nmk', '최 영감': 'ch', 대장: 'dk', 바다: 'sea', '떡값 호랑이': 'tg', '설거지 호랑이': 'tg2', '두 호랑이': 'tg2', 방망이들: 'cl', '바다 방망이': 'cl2', '자는 방망이': 'cl3', '노래 영감': 'nor', '박 영감': 'bak', 혹: 'hk', 상쇠: 'sz', 수탉: 'rk', 심사위원: 'mj', '혹들': 'hk', '고깔 쓴 혹': 'hk2', '볏 단 혹': 'hk3', '산에 사는 혹': 'hk4', '작은 아이': 'who', '나무꾼 아저씨': 'nmk', '나무꾼 어머니': 'eom', 선녀: 'sn', '솔이와 연이': 'sy', 용마: 'ym', '언니 선녀': 'un', 돌개바람: 'dg', '들꽃 수탉': 'ck', 첫째: 'n1', 둘째: 'n2', 막내: 'n3', 아씨: 'as', '투덜이 호랑이': 'h1', '대장 호랑이': 'h4', '무동 호랑이': 'md', '가마 호랑이': 'gm', '심 봉사': 'si', 청이: 'ch', 고래: 'go', 인당수: 'id' };
+const DCAST = {
+  t1: {
+    right: [['hay', 'hayT', 76, 50, 19, 'sw', 'tg'], ['sis', 'psun', 22, 26, 14, 'fl'], ['bro', 'pmoon', 44, 23, 12, 'fl'], ['mom', 'mom', 32, 50, 16, 'sw'], ['me', 'ME', 53, 51, 14, 'sw']],
+    mine: [['x', 'csun', 50, 21, 12, 'fl'], ['tg', 'tgB', 30, 50, 23, 'sw'], ['mom', 'mom', 52, 50, 16, 'sw'], ['sis', 'sibs', 71, 50, 15, 'sw'], ['me', 'ME', 85, 51, 13, 'sw']],
+    wash: [['x', 'dishes', 14, 50, 13, ''], ['tg', 'tigerH', 32, 50, 22, 'sw'], ['x2', 'dishes', 47, 51, 10, ''], ['bro', 'broS', 61, 50, 12.5, 'sw', 'bro'], ['sis', 'sis', 72, 50, 12.5, 'sw'], ['me', 'ME', 86, 51, 13, 'sw']],
+    face: [['x', 'r_well', 48, 50, 21, ''], ['sis', 'sis', 24, 50, 13, 'sw'], ['bro', 'bro', 34, 50, 13.5, 'sw'], ['me', 'ME', 68, 50, 15, 'sw'], ['mom', 'mom', 86, 49, 15, 'sw']],
+    hid: [['x', 'psun', 13, 18, 11, 'fl'], ['x2', 'pmoon', 88, 17, 9, 'fl'], ['tg', 'tgB', 17, 47, 20, 'sw'], ['tg2', 'tigerH', 84, 47, 20, 'sw f'], ['sis', 'sis', 38, 43, 11, 'sw'], ['bro', 'bro', 47, 43, 11.5, 'sw'], ['mom', 'mom', 57.5, 43, 13.5, 'sw'], ['me', 'ME', 31, 50, 12, 'sw'], ['tb', 'table', 50, 53, 24, ''], ['who', 'whoP', 66, 50.5, 8, '']],
+  },
+  t2: {
+    right: [['x', 'riceP', 14, 49, 17, ''], ['cl', 'clubz', 36, 50, 18, 'sw'], ['pp', 'ppul', 55, 50, 14, 'hop'], ['nmk', 'nmk', 70, 50, 15, 'hop'], ['me', 'ME', 85, 51, 13, 'sw']],
+    mine: [['x', 'slideP', 25, 50, 26, ''], ['ch', 'choep', 23, 32, 11, 'sw'], ['dk', 'dkbp', 47, 50, 18, 'sw'], ['cl', 'clubj', 64, 50, 16, 'hop'], ['me', 'ME', 82, 51, 14, 'sw']],
+    wash: [['x', 'gageZ', 78, 47, 24, ''], ['cl', 'clubz', 22, 50, 17, 'sw'], ['x3', 'k_zz', 30, 30, 7, 'fl'], ['x2', 'leafP', 22, 53, 24, ''], ['me', 'ME', 42, 51, 14, 'sw'], ['nmk', 'nmkS', 60, 50, 15, 'sw']],
+    face: [['sea', 'seaP', 28, 50, 36, ''], ['cl', 'clubj', 50, 51, 16, 'sw'], ['x', 'k_shell', 63, 51, 6, ''], ['x2', 'k_mbee', 60, 28, 7, 'fl'], ['me', 'ME', 82, 51, 14, 'sw']],
+    hid: [['ch', 'choep', 12, 44.5, 14, 'sw'], ['dk', 'dkbp', 86, 46, 17, 'sw'], ['cl', 'clubj', 32, 44, 14, 'hop'], ['cl4', 'clubO', 45, 44, 13, 'hop'], ['cl2', 'clubp', 58, 45, 14, 'sw'], ['cl3', 'clubz', 71, 47, 14, 'sw'], ['me', 'ME', 22, 53.5, 12, 'sw'], ['tb', 'k_sang', 50, 53, 21, ''], ['who', 'whoP', 65, 51.5, 8, '']],
+  },
+  t3: DCAST3, t4: DCAST4, t5: DCAST5, t6: DCAST6,
+};
+const drmU = v => `calc(var(--u)*${v})`;
+function drmStage(v, k) {
+  const old = BK.el, meP = WEARS[wearOf(APP.s)][1] + 'j', set = h('div', { cls: 'set' }, h('div', { cls: 'wl' }, drmSky()), [[8, 14, 17, 0], [70, 11, 13, 1], [94, 25, 18, 2]].map(([x, y, w, i]) => h('div', { cls: 'cld', css: `left:${drmU(x)};top:${drmU(y)};width:${drmU(w)};--w:${-i * 5}s` }, paper('cloudP'))), h('div', { cls: 'gnd', css: `left:${drmU(-7)};top:${drmU(18.5)};width:${drmU(60)}` }, rp('quiltG')), h('div', { cls: 'gnd f', css: `left:${drmU(47)};top:${drmU(19.5)};width:${drmU(60)}` }, rp('quiltG')), [[12, 53, 27, 3], [50, 56, 34, 4], [90, 53.5, 26, 5]].map(([x, y, w, i]) => h('div', { cls: 'cld nr', css: `left:${drmU(x)};top:${drmU(y)};width:${drmU(w)};--w:${-i * 3}s` }, paper('cloudP'))),
+    DCAST[v][k].map(([id, n, x, y, w, m], i) => { const c = paper(n === 'ME' ? meP : n); return h('div', { cls: 'it a ' + m, 'data-a': id, css: `left:${drmU(x)};top:${drmU(y)};width:${drmU(w)};height:${drmU(w)};--d:${200 + i * 110}ms;--w:${-i * .7}s` }, c); }));
+  const el = h('div', { cls: 'rm drm' + (k === 'hid' ? ' hid' : '') }, set, h('div', { cls: 'cap' }, h('p')), h('q', { cls: 'sb' }), moreTag('다음')); RM.el = BK.el = el; RM.set = set; el.onclick = old.onclick; scr(el); drmCloud(0);
+}
+// 구름이 화면을 덮었다가 걷힌다
+function drmCloud(shut) { const e = h('div', { cls: 'cwp ' + (shut ? 'in' : 'out') }, [0, 1, 2, 3, 4, 5].map(i => h('div', { css: `--i:${i};left:${(i % 3) * 34 - 14}%;top:${i < 3 ? -22 : 34}%` }, paper('cloudP')))); BK.el.append(e); if (!shut) setTimeout(() => e.remove(), 1100); }
+const drmAuto = sec => { const n = ++DRW.n; later(() => { if (DRW.n === n && APP.next) { BK.lock = 0; APP.next(); } }, sec * 1000); };
+function drmSay(t) {
+  const m = /^([^:“”]{1,8}):\s*(.*)$/.exec(t), id = m && WHOD[m[1]], q = BK.el.querySelector('.sb'), cap = BK.el.querySelector('.cap'); q.classList.remove('on'); cap.classList.toggle('on', !id); BK.el.querySelectorAll('.spk').forEach(e => e.classList.remove('spk')); BK.el.classList.add('ok');
+  if (!id) { cap.firstChild.textContent = t; SND.play('popup'); return drmAuto(1.6 + t.length * .075); } const L = [...BK.el.querySelectorAll('.it.a')], a = L.find(e => e.dataset.a === id) || L.find(e => id === 'tg' && e.dataset.a === 'hay') || L.find(e => (id === 'bro' || id === 'sis') && e.dataset.a === 'sis') || L.find(e => id === 'hk' && e.dataset.a === 'nor') || L[0], lump = id === 'hk' && a && a.dataset.a === 'nor';
+  for (const e of m[1] === '방망이들' ? L.filter(e => /^cl/.test(e.dataset.a)) : m[1] === '혹들' ? L.filter(e => /^hk/.test(e.dataset.a)) : m[1] === '두 호랑이' ? L.filter(e => /^tg/.test(e.dataset.a)) : [a]) { e.offsetWidth; e.classList.add('spk'); } q.textContent = m[2]; q.style.left = q.style.top = '0px'; const r = a.firstChild.getBoundingClientRect(), z = BK.el.getBoundingClientRect(), w = q.offsetWidth, H = q.offsetHeight, x = clamp(r.left - z.left + r.width * (lump ? .2 : .5) - w * (lump ? .8 : .5), 14, z.width - w - 14), y = Math.max(14, r.top - z.top + r.height * .02 - H); q.style.left = x + 'px'; q.style.top = y + 'px'; q.style.setProperty('--tl', clamp((r.left - z.left + r.width * (lump ? .2 : .5) - x) / w * 100, 12, 88) + '%'); q.offsetWidth; q.classList.add('on'); q.classList.toggle('zz', /드르렁|음냐/.test(m[2])); q.classList.toggle('lump', !!lump); SND.play('popup'); drmAuto(1.5 + m[2].length * .085);
+}
+// 모두 웃는다. 하하 호호 글자가 떠오른다
+function drmLaugh(sec) { BK.el.querySelector('.sb').classList.remove('on'); BK.el.querySelector('.cap').classList.remove('on'); BK.el.classList.add('lol'); SND.play('luck'); ['하하하', '호호호', '히히', '깔깔깔', '하하', '껄껄'].forEach((t, i) => later(() => { BK.set0().append(h('b', { cls: 'haha', text: t, css: `left:${drmU(12 + i * 15)};top:${drmU(30 - (i % 3) * 5)};rotate:${(i % 2 ? 1 : -1) * (5 + i * 2)}deg` })); SND.play('popup'); }, i * 190)); drmAuto(sec); }
+BK.set0 = () => BK.el.querySelector('.set');
+// 꿈을 꾼다. k 는 결말의 열쇠 또는 hid
+function dreamOn(v, k, done) {
+  const s = APP.s, T = LN(v + '_dream_' + k), bed = LN(k === 'hid' ? 'dream_bed_hid' : 'dream_bed'), hid = k === 'hid', WH = DB.text[v + '_dream_who'] ? LNS(v + '_dream_who', s.name) : LN('dream_who'); useTale(v, 1); atticStage({}); W.showHero = 0; roomOn(); roomFace('kd', 'b'); roomArm('gm_a0'); RM.el.classList.add('slp'); SND.music(hid ? 'end_right' : 'hub');
+  let out = 0; const fin = () => { if (out) return; out = 1; DRW.n++; BK.n++; APP.next = APP.skipAll = null; s.drm = Object.assign({}, s.drm, { [v]: Object.assign({}, (s.drm || {})[v], { [k]: 1 }) }); if (hid) s.hid = Object.assign({}, s.hid, { [v]: 1 }); store(); veil(done); };
+  runBook([() => { roomLine(bed[0]); drmAuto(3.1); }, () => { roomFace('gm', 'z'); roomLine(bed[1]); drmAuto(2.6); }, next => { BK.lock = performance.now() + 700; drmCloud(1); SND.play('gust'); later(() => { drmStage(v, k); later(() => { BK.lock = 0; next(); }, 1300); BK.lock = performance.now() + 1200; }, 640); },
+    ...T.map((t, i) => () => { const f = (({ t5: DACT5, t6: DACT6 }[v] || {})[k] || {})[i]; if (f) f(); drmSay(t); }), () => { if (hid) later(() => { const e = BK.el.querySelector('[data-a=who]'); if (!e || v === 't6') return; const c = paper('handP'), w = h('div', { cls: 'it a hnd', css: e.style.cssText }, c); e.classList.add('gone3'); e.after(w); }, 900); hid && v === 't6' ? drmAuto(1.2) : drmLaugh(hid ? 3 : 2.6); },
+    ...(hid ? [() => { BK.el.classList.remove('lol'); BK.el.classList.add('hush'); drmSay(WH[0]); }, () => { drmSay(WH[1]); SND.play('chime'); }, () => { BK.el.append(h('div', { cls: 'hidt' }, h('small', { text: '숨은 결말' }), h('b', { text: HIDN[v] }), h('span', { text: '목차에 다섯째 그림이 생겼다' }))); BK.el.querySelector('.cap').classList.remove('on'); SND.play('evo'); drmAuto(3.6); }, ...(v === 't6' ? last6() : [])] : [])], fin, fin);
+}
+const hidDue = (s, v) => (Object.keys(endsOf(s, v)).length > 3 || v === 't6' && ['t1', 't2', 't4', 't5', 't6'].every(t => endsOf(s, t).right)) && !(s.hid || {})[v]; /* 여섯째 책의 숨은 결말은 본편 다섯의 원작 결말만 다 보아도 열린다: 1권을 닫는 장면이라 많은 사람이 보아야 한다 */
+sleepy = () => { const s = APP.s, v = TID(), E = endsOf(s, v), f = hidDue(s, v) ? 'hid' : E[APP.endf] ? APP.endf : Object.keys(E).pop(); if (!f) return tower(); dreamOn(v, f, () => tower()); };
+
+// ── 쉼터에서 졸고 계신 할머니. 누르면 잠꼬대를 하신다
+function granPic() { if (ROOMC.gran) return ROOMC.gran; const c = ROOMC.gran = document.createElement('canvas'), g = c.getContext('2d'); c.width = 512; c.height = 730; g.drawImage(rp('gm_b'), 0, 218); g.drawImage(rp('gm_hz'), 46, 8, 420, 420); g.drawImage(rp('gm_a0'), 0, 218); return c; }
+function granNap(s) {
+  const p = toScreen(6.1, 0, 1.7), k = p[2] * 1.9, q = h('q', { cls: 'dzq' }); let n = 0, t; const e = h('button', { cls: 'dz', 'aria-label': '졸고 계신 할머니', css: `left:${p[0]}px;top:${p[1]}px;width:${k}px`, onclick: () => { SND.wake(); n++; const up = n % 6 === 5, any = VOL.some(v => v.id && taleOpen(s, v.id) && !(s.hid || {})[v.id] && nEnd(s, v.id)), L = up ? LN('doze_up') : any && n % 3 === 2 ? LN('doze_hid') : Object.keys(s.hid || {}).length && n % 3 === 2 ? LN('doze_who') : LN('doze'); let x = L[Math.floor(Math.random() * L.length)]; if (x === q.textContent && L.length > 1) x = L[(L.indexOf(x) + 1) % L.length]; q.textContent = x; q.classList.remove('on'); q.offsetWidth; q.classList.add('on'); e.classList.remove('nod'); e.offsetWidth; e.classList.add('nod'); SND.play('popup'); clearTimeout(t); t = setTimeout(() => q.classList.remove('on'), 3200); } }, granPic(), h('i', { text: 'Z' }), h('i', { text: 'z' }), q); return e;
+}

@@ -1,0 +1,14 @@
+/* ---------- 봄봄게임즈에서만 쓰는 모양: 켜질 때의 안내와 저장 알림 ---------- */
+@font-face{font-family:Gmibook;src:url(../font/gmibook-r.woff) format("woff");font-weight:100 799;font-display:swap}
+@font-face{font-family:Gmibook;src:url(../font/gmibook-b.woff) format("woff");font-weight:800 900;font-display:swap}
+#siteWait{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:.7em;background:#10122a;color:#f3ecdc}
+#siteWait b{font:900 4.4em/1 Batang,Gmibook,serif;letter-spacing:-.05em}
+#siteWait span{font:700 1.15em Batang,Gmibook,serif;color:#b9bbdc}
+#siteWait i{width:15em;height:.3em;border-radius:1em;background:#ffffff1c;overflow:hidden}
+#siteWait u{display:block;height:100%;width:0;background:#f4c552;transition:width .15s}
+#siteNote{position:fixed;inset:0;margin:auto;z-index:100;width:min(25em,88vw);height:max-content;padding:1.5em 1.6em 1.6em;border-radius:.3em .8em .4em .7em;background:#f3ecdc;color:#2c2140;box-shadow:.4em .5em 0 #0006;text-align:center}
+#siteNote h2{margin:0;font:900 1.5em/1.3 Batang,Gmibook,serif;color:inherit}#siteNote p{margin:.8em 0 1.2em;font:700 1.02em/1.6 Batang,Gmibook,serif}
+#siteNote div{display:flex;gap:.6em;justify-content:center;flex-wrap:wrap}
+#siteNote button,#siteNote a{padding:.6em 1.2em;border:0;border-radius:.3em .7em .35em .6em;background:#3b3f74;color:#fff6e2;font:700 1em Batang,Gmibook,serif;text-decoration:none;cursor:pointer}
+#siteSay{position:fixed;left:50%;bottom:1.1em;translate:-50% 0;z-index:90;max-width:90vw;padding:.4em 1.1em .45em;border-radius:.25em .6em .3em .55em;background:#f3ecdc;color:#3c2c1c;font:700 .95em/1.5 Batang,Gmibook,serif;box-shadow:.15em .2em 0 #0006;opacity:0;pointer-events:none;transition:opacity .35s}
+#siteSay.on{opacity:1}#siteSay.bad{background:#ffe3d4;color:#7a2c1c}

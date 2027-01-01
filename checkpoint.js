@@ -29,6 +29,7 @@ const policy = {
   claw: [0, '자리에서 일어날 때 누적 점수 저장 · 기계 속 인형은 이 기기에만 보관'],
   jeonmyeol: [10, '층을 깰 때와 저장 버튼을 누를 때 저장 · 전투 도중에 나가면 그 층은 처음부터'],
   dungeonshop: [10, '수동 저장을 누를 때와 홈으로 나갈 때 저장'],
+  geumeum: [0, '이야기를 끝까지 읽거나 밤새 읽기 한 판이 끝나면 계정에 자동 저장'],
   'naruto-rd': [0, '한 판 최고 기록만 등록 · 이어하기 없음'],
   ordr: [0, '한 판 최고 기록만 등록 · 이어하기 없음'],
   sweetcrush: [10, '3개 추가 해결 시 저장'],
@@ -99,7 +100,7 @@ function ask(title, body, choices, remember) {
     el.showModal();
   });
 }
-export async function intro() {
+export async function intro(quiet) {
   const key = 'bb:notice:3:' + game + ':' + (qa ? 'test' : guest ? 'guest' : 'user');
   if (localStorage.getItem(key)) return;
   const text = guest
@@ -111,7 +112,9 @@ export async function intro() {
       (minutes ? '\n변경 시 현실 시간 ' + minutes + '분마다 자동 저장' : '') +
       (only
         ? ''
-        : '\n기기를 바꾸기 전 저장 후 나가기를 이용하세요. 강제 종료하면 서버에 최신 기록이 없을 수 있습니다.');
+        : quiet
+          ? '\n그 사이에 바뀐 것은 이 기기에 남아 있다가 다음 자동 저장 때 함께 올라갑니다.'
+          : '\n기기를 바꾸기 전 저장 후 나가기를 이용하세요. 강제 종료하면 서버에 최신 기록이 없을 수 있습니다.');
   const i = await ask(
     guest ? '게스트 플레이 안내' : '게임 저장 안내',
     text,
@@ -180,7 +183,7 @@ async function codec(bytes, decode) {
   return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
 }
 export async function session(opts = {}) {
-  await intro();
+  await intro(opts.quiet);
   const { uid, f, db, check } = await connect(),
     key = 'bb:3:' + game + ':' + uid;
   if (navigator.locks)
@@ -537,6 +540,7 @@ export async function session(opts = {}) {
     capture = get || capture;
     started = true;
     if (!only && !save()) throw Error(error);
+    if (opts.quiet) return hush();
     tray.dataset.bbTray = '';
     document.body.append(tray);
     for (const link of document.querySelectorAll('a[href="../"],a[href="../index.html"]'))
@@ -592,6 +596,19 @@ export async function session(opts = {}) {
       }
     });
     if (!guest && Object.keys(pending).length && !practice) queue();
+  }
+  // 단추 없이 게임이 정한 때에만 서버에 올리는 방식. 기기에는 똑같이 5초마다 남긴다
+  function hush() {
+    setInterval(save, 5000);
+    window.addEventListener('beforeunload', (e) => {
+      if (save() && !busy) return;
+      e.preventDefault();
+      e.returnValue = '';
+    });
+    window.addEventListener('pagehide', save);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) save();
+    });
   }
   let timer;
   function queue(delay = 300000) {

@@ -579,7 +579,7 @@ match /hyperOlympicRankings/{board}/players/{uid} {
       function player() {
         return googlePlayer() && request.auth.uid == uid &&
           game in ['bulletqueen','SolNoir','claw','jeonmyeol','deepmine1','deepmine2','fishbun','ForgeKnight','hyperolympic',
-            'kingdomfactory','minesweeper','oneline','sweetcrush','onsen','runstyle','suika','thelastwall','wanderer','dungeonshop'];
+            'kingdomfactory','minesweeper','oneline','sweetcrush','onsen','runstyle','suika','thelastwall','wanderer','dungeonshop','geumeum'];
       }
       function snapshot(n) {
         let d = request.resource.data;
