@@ -1,4 +1,4 @@
-@font-face{font-family:NG;src:url(NanumGothicBold.woff?v=2bbf97e9)}@font-face{font-family:NX;src:url(NanumGothicExtraBold.woff?v=9aa80cc1)}
+@font-face{font-family:NG;src:url(NanumGothicBold.woff?v=7b28708c)}@font-face{font-family:NX;src:url(NanumGothicExtraBold.woff?v=f8ff3005)}
 html,body{margin:0;height:100%;background:#0d0a10;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{display:flex;align-items:center;justify-content:center}
 canvas{image-rendering:pixelated;display:block;outline:none}
@@ -9,4 +9,7 @@ canvas{image-rendering:pixelated;display:block;outline:none}
 #siteWait a{background:#8a7358}
 [data-bb-tray]{right:5px!important;bottom:auto!important;background:#fbf1d8e8!important;border:2px solid #6f5230!important;border-radius:8px!important;padding:2px!important;gap:2px!important}
 [data-bb-tray] button{background:#e7d9ba!important;color:#5a4030!important;border-radius:5px!important;padding:3px 7px!important;min-height:26px!important;font-size:11px!important}
+[data-bb-tray].bb-phone button{padding:3px 9px!important;min-height:30px!important}
+[data-bb-tray].bb-phone button:nth-child(3){max-width:34px;overflow:hidden;font-size:0!important}
+[data-bb-tray].bb-phone button:nth-child(3)::after{content:'⋯';font-size:15px}
 [data-bb-tray] button:hover{background:#f3e8cd!important}

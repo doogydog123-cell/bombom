@@ -45,7 +45,8 @@ async function join() {
   tray.addEventListener('click', e => e.target.blur?.());
   setInterval(() => {
     const k = K / (devicePixelRatio || 1);
-    tray.style.top = (PT ? 250 : 146) * k + 'px';
+    tray.classList.toggle('bb-phone', PT);
+    tray.style.top = (PT ? BBY : 146) * k + 'px';
     tray.hidden = !(scene === 'town' || scene === 'vil') || !!(ui || bm || END || SCN || big || tool);
   }, 150);
 }
