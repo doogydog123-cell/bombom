@@ -579,7 +579,7 @@ match /hyperOlympicRankings/{board}/players/{uid} {
       function player() {
         return googlePlayer() && request.auth.uid == uid &&
           game in ['bulletqueen','SolNoir','claw','jeonmyeol','deepmine1','deepmine2','fishbun','ForgeKnight','hyperolympic',
-            'kingdomfactory','minesweeper','oneline','sweetcrush','onsen','runstyle','suika','thelastwall','wanderer'];
+            'kingdomfactory','minesweeper','oneline','sweetcrush','onsen','runstyle','suika','thelastwall','wanderer','dungeonshop'];
       }
       function snapshot(n) {
         let d = request.resource.data;
@@ -625,6 +625,182 @@ match /hyperOlympicRankings/{board}/players/{uid} {
       allow update: if recordOK() && (request.resource.data.rankKey > resource.data.rankKey
         || (board == 'claw' && request.resource.data.rankKey == resource.data.rankKey
           && request.resource.data.tries > resource.data.get('tries', 0)));
+    }
+
+    // Tile World — client-submitted campaign leaderboard; not server-verified gameplay.
+    // Separate from the generic checkpoint allowlist so other games' schemas stay unchanged.
+    match /users/{uid}/checkpoints/tileworld {
+      function ownTileWorld() {
+        return googlePlayer() && request.auth.uid == uid;
+      }
+      function validTileWorldSave(rev) {
+        let d = request.resource.data;
+        return d.keys().hasAll(['revision','bytes','encoding','updatedAt','practice','stage','score','rankKey'])
+          && d.keys().hasOnly(['revision','bytes','encoding','updatedAt','practice','stage','score','rankKey'])
+          && d.revision is int && d.revision == rev && d.updatedAt == request.time
+          && d.bytes is bytes && d.bytes.size() > 0 && d.bytes.size() <= 921600
+          && d.encoding in ['json','gzip'] && d.practice is bool
+          && d.stage is int && d.stage >= 0 && d.stage <= 1000
+          && d.score is int && d.score >= 0 && d.score < 1000000000
+          && d.rankKey is int && d.rankKey == d.stage * 1000000000 + d.score;
+      }
+      allow get: if ownTileWorld();
+      allow create: if ownTileWorld() && validTileWorldSave(1);
+      allow update: if ownTileWorld() && validTileWorldSave(resource.data.revision + 1)
+        && (!resource.data.practice || request.resource.data.practice);
+      allow delete: if false;
+    }
+    match /tileWorldRankings/{uid} {
+      function validTileWorldRank() {
+        let d = request.resource.data;
+        let p = get(/databases/$(database)/documents/users/$(uid)).data;
+        let s = get(/databases/$(database)/documents/users/$(uid)/checkpoints/tileworld).data;
+        return d.keys().hasAll(['nickname','stage','score','rankKey','updatedAt'])
+          && d.keys().hasOnly(['nickname','stage','score','rankKey','updatedAt'])
+          && d.nickname is string && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$') && d.nickname == p.nickname
+          && d.stage is int && d.stage >= 1 && d.stage <= 1000
+          && d.score is int && d.score >= 0 && d.score < 1000000000
+          && d.rankKey is int && d.rankKey == d.stage * 1000000000 + d.score
+          && s.practice == false && s.stage == d.stage && s.score == d.score && s.rankKey == d.rankKey
+          && d.updatedAt == request.time;
+      }
+      allow read: if googlePlayer();
+      allow create: if googlePlayer() && request.auth.uid == uid && validTileWorldRank();
+      allow update: if googlePlayer() && request.auth.uid == uid && validTileWorldRank()
+        && request.resource.data.rankKey > resource.data.rankKey;
+      allow delete: if false;
+    }
+
+    // Light Prism — client-submitted campaign leaderboard; not server-verified gameplay.
+    // Separate from the generic checkpoint allowlist so other games' schemas stay unchanged.
+    match /users/{uid}/checkpoints/LightPrism {
+      function ownLightPrism() {
+        return googlePlayer() && request.auth.uid == uid;
+      }
+      function validLightPrismSave(rev) {
+        let d = request.resource.data;
+        return d.keys().hasAll(['revision','bytes','encoding','updatedAt','practice','stage','score','rankKey'])
+          && d.keys().hasOnly(['revision','bytes','encoding','updatedAt','practice','stage','score','rankKey'])
+          && d.revision is int && d.revision == rev && d.updatedAt == request.time
+          && d.bytes is bytes && d.bytes.size() > 0 && d.bytes.size() <= 921600
+          && d.encoding in ['json','gzip'] && d.practice is bool
+          && d.stage is int && d.stage >= 0 && d.stage <= 1000
+          && d.score is int && d.score >= 0 && d.score <= 1000000000
+          && d.rankKey is int && d.rankKey == d.stage * 1000000001 + d.score;
+      }
+      allow get: if ownLightPrism();
+      allow create: if ownLightPrism() && validLightPrismSave(1);
+      allow update: if ownLightPrism() && validLightPrismSave(resource.data.revision + 1)
+        && (!resource.data.practice || request.resource.data.practice);
+      allow delete: if false;
+    }
+    match /lightPrismRankings/{uid} {
+      function validLightPrismRank() {
+        let d = request.resource.data;
+        let p = get(/databases/$(database)/documents/users/$(uid)).data;
+        let s = get(/databases/$(database)/documents/users/$(uid)/checkpoints/LightPrism).data;
+        return d.keys().hasAll(['nickname','stage','score','rankKey','updatedAt'])
+          && d.keys().hasOnly(['nickname','stage','score','rankKey','updatedAt'])
+          && d.nickname is string && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$') && d.nickname == p.nickname
+          && d.stage is int && d.stage >= 1 && d.stage <= 1000
+          && d.score is int && d.score >= 0 && d.score <= 1000000000
+          && d.rankKey is int && d.rankKey == d.stage * 1000000001 + d.score
+          && s.practice == false && s.stage == d.stage && s.score == d.score && s.rankKey == d.rankKey
+          && d.updatedAt == request.time;
+      }
+      allow read: if googlePlayer();
+      allow create: if googlePlayer() && request.auth.uid == uid && validLightPrismRank();
+      allow update: if googlePlayer() && request.auth.uid == uid && validLightPrismRank()
+        && request.resource.data.rankKey > resource.data.rankKey;
+      allow delete: if false;
+    }
+
+    // Cozy Yarn — unique built-in clears; client-submitted, not server-verified gameplay.
+    match /users/{uid}/checkpoints/CozyYarn {
+      function ownCozyYarn() { return googlePlayer() && request.auth.uid == uid; }
+      function validCozyYarnSave(rev) {
+        let d = request.resource.data;
+        return d.keys().hasAll(['revision','bytes','encoding','updatedAt','practice','cleared'])
+          && d.keys().hasOnly(['revision','bytes','encoding','updatedAt','practice','cleared'])
+          && d.revision is int && d.revision == rev && d.updatedAt == request.time
+          && d.bytes is bytes && d.bytes.size() > 0 && d.bytes.size() <= 921600
+          && d.encoding in ['json','gzip'] && d.practice is bool
+          && d.cleared is int && d.cleared >= 0 && d.cleared <= 2119;
+      }
+      allow get: if ownCozyYarn();
+      allow create: if ownCozyYarn() && validCozyYarnSave(1);
+      allow update: if ownCozyYarn() && validCozyYarnSave(resource.data.revision + 1)
+        && (!resource.data.practice || request.resource.data.practice)
+        && (request.resource.data.practice || request.resource.data.cleared >= resource.data.cleared);
+      allow delete: if false;
+    }
+    match /cozyYarnRankings/{uid} {
+      function validCozyYarnRank() {
+        let d = request.resource.data;
+        let p = get(/databases/$(database)/documents/users/$(uid)).data;
+        let s = getAfter(/databases/$(database)/documents/users/$(uid)/checkpoints/CozyYarn).data;
+        return d.keys().hasAll(['nickname','cleared','rankKey','updatedAt'])
+          && d.keys().hasOnly(['nickname','cleared','rankKey','updatedAt'])
+          && d.nickname is string && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$') && d.nickname == p.nickname
+          && d.cleared is int && d.cleared >= 1 && d.cleared <= 2119
+          && d.rankKey is int && d.rankKey == d.cleared
+          && s.practice == false && s.cleared == d.cleared
+          && d.updatedAt == request.time;
+      }
+      allow read: if googlePlayer();
+      allow create: if googlePlayer() && request.auth.uid == uid && validCozyYarnRank();
+      allow update: if googlePlayer() && request.auth.uid == uid && validCozyYarnRank()
+        && request.resource.data.rankKey > resource.data.rankKey;
+      allow delete: if false;
+    }
+
+    // ASHEN WATCH — client-submitted unique campaign clears, not server-verified gameplay.
+    // Dedicated path; no changes to other games' allowlists or schemas.
+    match /users/{uid}/checkpoints/Ashenwatch {
+      function ownAshen() { return googlePlayer() && request.auth.uid == uid; }
+      function validAshenSave(rev) {
+        let d = request.resource.data;
+        return d.keys().hasAll(['revision','bytes','encoding','updatedAt','practice','human','orc','elf','cleared','rankKey'])
+          && d.keys().hasOnly(['revision','bytes','encoding','updatedAt','practice','human','orc','elf','cleared','rankKey'])
+          && d.revision is int && d.revision == rev && d.revision <= 9007199254740991
+          && d.updatedAt == request.time && d.bytes is bytes && d.bytes.size() > 0 && d.bytes.size() <= 921600
+          && d.encoding in ['json','gzip'] && d.practice is bool
+          && d.human is int && d.human >= 0 && d.human <= 10
+          && d.orc is int && d.orc >= 0 && d.orc <= 10
+          && d.elf is int && d.elf >= 0 && d.elf <= 10
+          && d.cleared is int && d.cleared == d.human + d.orc + d.elf
+          && d.rankKey is int && d.rankKey == d.cleared;
+      }
+      allow get: if ownAshen();
+      allow create: if ownAshen() && validAshenSave(1);
+      allow update: if ownAshen() && validAshenSave(resource.data.revision + 1)
+        && (!resource.data.practice || request.resource.data.practice)
+        && request.resource.data.human >= resource.data.human
+        && request.resource.data.orc >= resource.data.orc
+        && request.resource.data.elf >= resource.data.elf;
+      allow delete: if false;
+    }
+    match /ashenWatchRankings/{uid} {
+      function validAshenRank() {
+        let d = request.resource.data;
+        let p = get(/databases/$(database)/documents/users/$(uid)).data;
+        let s = getAfter(/databases/$(database)/documents/users/$(uid)/checkpoints/Ashenwatch).data;
+        return d.keys().hasAll(['nickname','human','orc','elf','cleared','rankKey','updatedAt'])
+          && d.keys().hasOnly(['nickname','human','orc','elf','cleared','rankKey','updatedAt'])
+          && d.nickname is string && d.nickname.matches('^[가-힣A-Za-z0-9]{1,8}$') && d.nickname == p.nickname
+          && d.human is int && d.human >= 0 && d.human <= 10
+          && d.orc is int && d.orc >= 0 && d.orc <= 10
+          && d.elf is int && d.elf >= 0 && d.elf <= 10
+          && d.cleared is int && d.cleared >= 1 && d.cleared == d.human + d.orc + d.elf
+          && d.rankKey is int && d.rankKey == d.cleared
+          && s.practice == false && s.human == d.human && s.orc == d.orc && s.elf == d.elf
+          && s.cleared == d.cleared && s.rankKey == d.rankKey && d.updatedAt == request.time;
+      }
+      allow read: if googlePlayer();
+      allow create: if googlePlayer() && request.auth.uid == uid && validAshenRank();
+      allow update: if googlePlayer() && request.auth.uid == uid && validAshenRank()
+        && request.resource.data.rankKey > resource.data.rankKey;
+      allow delete: if false;
     }
 
     match /{document=**} {
