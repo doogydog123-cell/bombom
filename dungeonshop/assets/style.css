@@ -1,4 +1,4 @@
-@font-face{font-family:NG;src:url(NanumGothicBold.woff?v=b334b28a)}@font-face{font-family:NX;src:url(NanumGothicExtraBold.woff?v=29149949)}
+@font-face{font-family:NG;src:url(NanumGothicBold.woff?v=1b549720)}@font-face{font-family:NX;src:url(NanumGothicExtraBold.woff?v=8797ff97)}
 html,body{margin:0;height:100%;background:#0d0a10;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{display:flex;align-items:center;justify-content:center}
 canvas{image-rendering:pixelated;display:block;outline:none}
