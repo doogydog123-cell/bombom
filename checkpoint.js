@@ -29,6 +29,7 @@ const policy = {
   claw: [0, '자리에서 일어날 때 누적 점수 저장 · 기계 속 인형은 이 기기에만 보관'],
   jeonmyeol: [10, '층을 깰 때와 저장 버튼을 누를 때 저장 · 전투 도중에 나가면 그 층은 처음부터'],
   dungeonshop: [10, '수동 저장을 누를 때와 홈으로 나갈 때 저장'],
+  Emberwatch: [0, '수동 저장, 스테이지 클리어, 패배 및 홈으로 나갈 때 저장 · 진행 중인 전투는 복원되지 않습니다.'],
   geumeum: [0, '이야기를 끝까지 읽거나 밤새 읽기 한 판이 끝나면 계정에 자동 저장'],
   'naruto-rd': [0, '한 판 최고 기록만 등록 · 이어하기 없음'],
   ordr: [0, '한 판 최고 기록만 등록 · 이어하기 없음'],
@@ -267,7 +268,8 @@ export async function session(opts = {}) {
       const g = JSON.parse(localStorage.getItem('bb:3:' + game + ':guest'));
       if (
         g &&
-        confirm('게스트 기록을 계정으로 복사할까요? 이후 이 게임의 계정 기록은 계속 랭킹에서 제외됩니다.')
+        confirm('게스트 기록을 계정으로 복사할까요?'+
+          (ranked?' 이후 이 게임의 계정 기록은 계속 랭킹에서 제외됩니다.':''))
       ) {
         parse(g.raw);
         local = { ...g, rev: -1, practice: true, dirty: true };
@@ -631,6 +633,7 @@ export async function session(opts = {}) {
     uid,
     key,
     guest,
+    error: () => error,
     initial: raw,
     backup() {
       save();
